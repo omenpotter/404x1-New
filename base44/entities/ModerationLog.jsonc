@@ -76,6 +76,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the superuser needs to review and decide on an unban"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

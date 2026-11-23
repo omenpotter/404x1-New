@@ -23,6 +23,14 @@ export const PAGES = {
     title: '404X1 Arcade Game',
     description: 'Play the 404X1 arcade game in your browser. Scores feed the community leaderboard and reputation points for signed-in players.',
   },
+  About: {
+    title: 'About 404X1 — the 404 ERROR token hub on X1',
+    description: 'What 404X1 does, who it is for and who builds it: the 404 token on X1, live on-chain market data, chat, arcade and reputation points. Built by ARKBS Labs.',
+  },
+  Contact: {
+    title: 'Contact 404X1 — X, Telegram and Docs',
+    description: 'How to reach the team behind 404X1: the builder on X, the community Telegram group, and the docs for token, reputation point and chat answers.',
+  },
 };
 
 /** Real pages kept out of search: user-generated, personal, moderation or sign-in flows. */

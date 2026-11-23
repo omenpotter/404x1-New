@@ -29,6 +29,11 @@
     "reason": {
       "type": "string",
       "description": "Reason for grant"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

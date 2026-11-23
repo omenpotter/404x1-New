@@ -26,6 +26,11 @@
       "type": "string",
       "format": "date-time",
       "description": "Timestamp of the conversion"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

@@ -25,6 +25,11 @@
     "time_seconds": {
       "type": "number",
       "description": "Total time survived in seconds"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

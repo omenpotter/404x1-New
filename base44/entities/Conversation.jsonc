@@ -36,6 +36,11 @@
       },
       "default": [],
       "description": "Player IDs who removed this conversation from their own list. The conversation and its messages are kept for every other participant, and a new message brings it back."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

@@ -19,6 +19,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether a score has already been submitted for this session"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [

@@ -282,6 +282,8 @@ export default function Home() {
             <a href="https://x.com/rkbehelvi" target="_blank" rel="noopener noreferrer">Twitter</a>
             <a href="https://t.me/+jpYK0gMfA5o1MGFk" target="_blank" rel="noopener noreferrer">Telegram</a>
             <a href={createPageUrl('Profile')}>Profile</a>
+            <a href={createPageUrl('About')}>About</a>
+            <a href={createPageUrl('Contact')}>Contact</a>
           </div>
         </footer>
       </div>

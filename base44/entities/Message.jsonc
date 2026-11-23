@@ -72,6 +72,11 @@
       "type": "boolean",
       "default": false,
       "description": "Tagged true for messages created during stress tests \u2014 used for cleanup"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
     }
   },
   "required": [
