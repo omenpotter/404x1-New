@@ -32,9 +32,10 @@ review, and this report does not do so.
 | Base44 → repo sync | The repository head contains the latest Base44 change (the NO CROSS hint endpoint), so the repo was **not behind** Base44 at audit start |
 
 **Backup:** the baseline commit `f770e0e` is itself the recoverable baseline. A full source archive
-(`docs/multichain/backup/arena-audit-backup-2026-12-05.tgz`, covering `src/`, `base44/`, `tests/`)
-was requested during the audit and is **waiting for owner approval** in the chat card; until it is
-approved, roll back with the git commands in section 12.
+was taken and approved: `docs/multichain/backup/arena-audit-backup-2026-12-05.tgz` (336 KB, covering
+`src/`, `base44/`, `tests/`). Restore it with
+`tar xzf docs/multichain/backup/arena-audit-backup-2026-12-05.tgz -C .`, or use the git commands in
+section 12.
 
 Documents read before any change:
 `ARENA_IMPLEMENTATION_AND_QUALIFICATION.md`, `PRICING_REVIEW_AND_HANDOVER.md`,
