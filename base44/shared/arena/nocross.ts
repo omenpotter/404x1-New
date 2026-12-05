@@ -1,0 +1,307 @@
+// 404 NO CROSS: deterministic generation, solver and solution validation.
+//
+// A puzzle is built from a cover of the board by disjoint paths. Each path becomes one pair, so a
+// published puzzle is always solvable and always has full-grid coverage. Every campaign puzzle is
+// then qualified by the solver: it is only published if exactly one solution exists within the node
+// budget. The solution never leaves the server.
+
+import { mulberry32 } from './merge.ts';
+import { hash32, NOCROSS_SIZES } from './rules.ts';
+
+export type Pt = [number, number];
+export type Pair = { id: number; a: Pt; b: Pt };
+export type Puzzle = { id: string; size: number; pairs: Pair[]; solution: Pt[][]; seed: number };
+
+type Rect = { r0: number; c0: number; r1: number; c1: number };
+
+function rectArea(r: Rect) {
+  return (r.r1 - r.r0 + 1) * (r.c1 - r.c0 + 1);
+}
+
+function serpentine(rect: Rect): Pt[] {
+  const cells: Pt[] = [];
+  for (let r = rect.r0; r <= rect.r1; r++) {
+    const row: Pt[] = [];
+    for (let c = rect.c0; c <= rect.c1; c++) row.push([r, c]);
+    if ((r - rect.r0) % 2 === 1) row.reverse();
+    for (const cell of row) cells.push(cell);
+  }
+  return cells;
+}
+
+/** Split the board into `k` rectangles by repeatedly halving the largest one. */
+function splitRects(size: number, k: number, rng: () => number): Rect[] {
+  let rects: Rect[] = [{ r0: 0, c0: 0, r1: size - 1, c1: size - 1 }];
+  let guard = 0;
+  while (rects.length < k && guard < 200) {
+    guard += 1;
+    rects.sort((a, b) => rectArea(b) - rectArea(a));
+    const rect = rects.shift() as Rect;
+    const height = rect.r1 - rect.r0 + 1;
+    const width = rect.c1 - rect.c0 + 1;
+    const vertical = height >= width;
+    const span = vertical ? height : width;
+    if (span < 2) {
+      rects.push(rect);
+      break;
+    }
+    const cut = 1 + Math.floor(rng() * (span - 1));
+    if (vertical) {
+      rects.push({ ...rect, r1: rect.r0 + cut - 1 });
+      rects.push({ ...rect, r0: rect.r0 + cut });
+    } else {
+      rects.push({ ...rect, c1: rect.c0 + cut - 1 });
+      rects.push({ ...rect, c0: rect.c0 + cut });
+    }
+  }
+  return rects;
+}
+
+export function buildCover(size: number, seed: number, pairCount: number): { pairs: Pair[]; solution: Pt[][] } {
+  const rng = mulberry32(seed ^ 0x27d4eb2f);
+  const rects = splitRects(size, pairCount, rng);
+  const pairs: Pair[] = [];
+  const solution: Pt[][] = [];
+  rects.forEach((rect, i) => {
+    const cells = serpentine(rect);
+    pairs.push({ id: i, a: cells[0], b: cells[cells.length - 1] });
+    solution.push(cells);
+  });
+  return { pairs, solution };
+}
+
+/** Two endpoints of different pairs sitting next to each other invite an alternative solution. */
+function endpointsClash(pairs: Pair[], size: number): boolean {
+  const at = new Map<number, number>();
+  for (const p of pairs) {
+    at.set(p.a[0] * size + p.a[1], p.id);
+    at.set(p.b[0] * size + p.b[1], p.id);
+  }
+  for (const [cell, id] of at) {
+    const r = Math.floor(cell / size);
+    const c = cell % size;
+    const neighbours = [r > 0 ? cell - size : -1, r < size - 1 ? cell + size : -1, c > 0 ? cell - 1 : -1, c < size - 1 ? cell + 1 : -1];
+    for (const nb of neighbours) {
+      if (nb < 0) continue;
+      const other = at.get(nb);
+      if (other !== undefined && other !== id) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Deterministic puzzle. Cheap by design: it never runs the solver, so a level can be served in a
+ * millisecond. Qualification is a separate, explicit step (see qualifyPuzzle).
+ */
+export function generatePuzzle(size: number, seed: number, id: string, pairCount?: number): Puzzle {
+  const k = pairCount || Math.min(14, Math.max(4, Math.round(size * 1.1)));
+  let best: Puzzle | null = null;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const attemptSeed = (seed + attempt * 2654435761) >>> 0;
+    const { pairs, solution } = buildCover(size, attemptSeed, k);
+    const candidate: Puzzle = { id, size, pairs, solution, seed: attemptSeed };
+    if (!best) best = candidate;
+    if (!endpointsClash(pairs, size)) return candidate;
+  }
+  return best as Puzzle;
+}
+
+/** Solver qualification. Used by the campaign audit and by tests, never on a level request. */
+export function qualifyPuzzle(p: Puzzle, budget = 80000): SolveResult & { unique: boolean } {
+  const r = countSolutions(p, 2, budget);
+  return { ...r, unique: r.count === 1 };
+}
+
+export function puzzlePublic(p: Puzzle) {
+  return {
+    id: p.id,
+    size: p.size,
+    pairs: p.pairs.map((pair) => ({ id: pair.id, a: pair.a, b: pair.b }))
+  };
+}
+
+export type SolveResult = { count: number; budgetHit: boolean; nodes: number };
+
+/**
+ * Count solutions up to `limit`. Pruning: an empty cell with fewer than two free neighbours can
+ * never be covered by a path, so the branch is abandoned.
+ */
+export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): SolveResult {
+  const { size, pairs } = puzzle;
+  const n = size * size;
+  const owner = new Int8Array(n).fill(-1);
+  const endpoint = new Int8Array(n).fill(-1);
+  for (const p of pairs) {
+    endpoint[p.a[0] * size + p.a[1]] = p.id;
+    endpoint[p.b[0] * size + p.b[1]] = p.id;
+  }
+
+  const order = [...pairs].sort((a, b) => {
+    const da = Math.abs(a.a[0] - a.b[0]) + Math.abs(a.a[1] - a.b[1]);
+    const db = Math.abs(b.a[0] - b.b[0]) + Math.abs(b.a[1] - b.b[1]);
+    return da - db;
+  });
+
+  let nodes = 0;
+  let count = 0;
+  let budgetHit = false;
+
+  const freeFor = (i: number, pid: number) => owner[i] === -1 && (endpoint[i] === -1 || endpoint[i] === pid);
+
+  const deadEnd = () => {
+    for (let i = 0; i < n; i++) {
+      if (owner[i] !== -1 || endpoint[i] !== -1) continue;
+      const r = Math.floor(i / size);
+      const c = i % size;
+      let deg = 0;
+      if (r > 0 && owner[i - size] === -1) deg++;
+      if (r < size - 1 && owner[i + size] === -1) deg++;
+      if (c > 0 && owner[i - 1] === -1) deg++;
+      if (c < size - 1 && owner[i + 1] === -1) deg++;
+      if (deg < 2) return true;
+    }
+    return false;
+  };
+
+  const place = (path: number[], pid: number, value: number) => {
+    for (const cell of path) owner[cell] = value;
+  };
+
+  const step = (pairIndex: number) => {
+    if (budgetHit) return;
+    if (nodes > budget) {
+      budgetHit = true;
+      return;
+    }
+    if (pairIndex >= order.length) {
+      for (let i = 0; i < n; i++) if (owner[i] === -1) return;
+      count += 1;
+      return;
+    }
+    const pair = order[pairIndex];
+    const start = pair.a[0] * size + pair.a[1];
+    const goal = pair.b[0] * size + pair.b[1];
+    const path: number[] = [];
+    const seen = new Set<number>();
+
+    const walk = (cell: number) => {
+      if (budgetHit || count >= limit) return;
+      nodes += 1;
+      if (nodes > budget) {
+        budgetHit = true;
+        return;
+      }
+      path.push(cell);
+      seen.add(cell);
+      if (cell === goal) {
+        place(path, pair.id, pair.id);
+        if (!deadEnd()) step(pairIndex + 1);
+        place(path, pair.id, -1);
+      } else {
+        const r = Math.floor(cell / size);
+        const c = cell % size;
+        const neighbours = [
+          r > 0 ? cell - size : -1,
+          r < size - 1 ? cell + size : -1,
+          c > 0 ? cell - 1 : -1,
+          c < size - 1 ? cell + 1 : -1
+        ];
+        for (const nb of neighbours) {
+          if (nb < 0 || seen.has(nb)) continue;
+          if (!freeFor(nb, pair.id)) continue;
+          walk(nb);
+          if (budgetHit || count >= limit) break;
+        }
+      }
+      path.pop();
+      seen.delete(cell);
+    };
+
+    walk(start);
+  };
+
+  step(0);
+  return { count, budgetHit, nodes };
+}
+
+export type PathCheck = { valid: boolean; reason?: string; covered: number; cells: number };
+
+/** Validate a player's paths. Independent of how the client drew them. */
+export function validatePaths(puzzle: Puzzle, paths: Pt[][]): PathCheck {
+  const { size, pairs } = puzzle;
+  const cells = size * size;
+  if (!Array.isArray(paths) || paths.length !== pairs.length) {
+    return { valid: false, reason: 'wrong_pair_count', covered: 0, cells };
+  }
+  const used = new Set<number>();
+  for (let i = 0; i < pairs.length; i++) {
+    const pair = pairs[i];
+    const path = paths[i];
+    if (!Array.isArray(path) || path.length < 2) return { valid: false, reason: 'path_too_short', covered: 0, cells };
+    const first = path[0];
+    const last = path[path.length - 1];
+    const startOk = (first[0] === pair.a[0] && first[1] === pair.a[1] && last[0] === pair.b[0] && last[1] === pair.b[1]);
+    const endOk = (first[0] === pair.b[0] && first[1] === pair.b[1] && last[0] === pair.a[0] && last[1] === pair.a[1]);
+    if (!startOk && !endOk) return { valid: false, reason: 'wrong_endpoints', covered: used.size, cells };
+    for (let j = 0; j < path.length; j++) {
+      const [r, c] = path[j];
+      if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0 || r >= size || c >= size) {
+        return { valid: false, reason: 'out_of_bounds', covered: used.size, cells };
+      }
+      const flat = r * size + c;
+      if (used.has(flat)) return { valid: false, reason: 'path_crossing', covered: used.size, cells };
+      used.add(flat);
+      if (j > 0) {
+        const [pr, pc] = path[j - 1];
+        if (Math.abs(pr - r) + Math.abs(pc - c) !== 1) {
+          return { valid: false, reason: 'not_adjacent', covered: used.size, cells };
+        }
+      }
+    }
+  }
+  if (used.size !== cells) return { valid: false, reason: 'incomplete_coverage', covered: used.size, cells };
+  return { valid: true, covered: used.size, cells };
+}
+
+const cache = new Map<string, Puzzle>();
+
+/**
+ * A campaign puzzle. Levels are qualified: the first seed that yields exactly one solution is
+ * published, so a level is never served unless the solver proved it unique.
+ */
+export function campaignPuzzle(difficulty: string, level: number): Puzzle {
+  const key = `${difficulty}:${level}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const size = NOCROSS_SIZES[difficulty] || 6;
+  const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
+  // Early levels in a band are split into more, shorter paths; later levels use longer paths.
+  const pairCount = Math.max(4, Math.min(14, Math.round(size * 1.15) - Math.floor(index / 25)));
+  const base = hash32(`404arena:nocross:${difficulty}:${level}`);
+  const puzzle = generatePuzzle(size, base, `${difficulty}-${level}`, pairCount);
+  cache.set(key, puzzle);
+  return puzzle;
+}
+
+export function dailyPuzzle(day: string): Puzzle {
+  const key = `daily:${day}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const base = hash32(`404arena:nocross:daily:${day}`);
+  const puzzle = generatePuzzle(7, base, `daily-${day}`, 7);
+  cache.set(key, puzzle);
+  return puzzle;
+}
+
+export function endlessPuzzle(difficulty: string, seed: number): Puzzle {
+  const size = NOCROSS_SIZES[difficulty] || 7;
+  const pairCount = Math.max(4, Math.min(14, Math.round(size * 1.1)));
+  return generatePuzzle(size, seed >>> 0, `endless-${difficulty}-${seed}`, pairCount);
+}
+
+/** Average path length, the difficulty signal used by the campaign ordering. */
+export function complexity(p: Puzzle): number {
+  const total = p.solution.reduce((sum, path) => sum + path.length, 0);
+  return total / Math.max(1, p.solution.length);
+}

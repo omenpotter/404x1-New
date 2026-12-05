@@ -1,0 +1,106 @@
+{
+  "name": "Achievement",
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string",
+      "description": "Stable identifier. Never renamed once players may have unlocked it."
+    },
+    "game": {
+      "type": "string",
+      "enum": [
+        "snake",
+        "merge",
+        "duel",
+        "nocross",
+        "arena"
+      ],
+      "description": "Game the achievement belongs to, or arena for cross-game milestones."
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "criteria": {
+      "type": "string",
+      "enum": [
+        "score",
+        "wins",
+        "streak",
+        "levels",
+        "tile",
+        "runs",
+        "perfect"
+      ],
+      "description": "What is measured."
+    },
+    "threshold": {
+      "type": "number",
+      "description": "Value the measurement must reach."
+    },
+    "mode": {
+      "type": "string",
+      "description": "Optional mode restriction. Empty means any mode."
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "Optional difficulty restriction. Empty means any difficulty."
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "bronze",
+        "silver",
+        "gold",
+        "platinum"
+      ],
+      "enumColors": [
+        "yellow",
+        "gray",
+        "blue",
+        "purple"
+      ],
+      "default": "bronze"
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "slug",
+    "game",
+    "name",
+    "criteria",
+    "threshold"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}

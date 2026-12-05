@@ -1,0 +1,50 @@
+{
+  "name": "PlayerAchievement",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "description": "Achievement unlocked. Uniqueness per player is enforced by the server before insert."
+    },
+    "game": {
+      "type": "string"
+    },
+    "unlocked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "value": {
+      "type": "number",
+      "description": "The measurement that unlocked it, kept for display."
+    }
+  },
+  "required": [
+    "player_id",
+    "slug"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}

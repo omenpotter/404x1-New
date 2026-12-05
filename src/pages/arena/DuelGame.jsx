@@ -1,0 +1,460 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { audio, trackFor } from '@/arena/audio';
+import { arenaMatch, arenaStart, arenaSubmit } from '@/arena/api';
+import { DIFFICULTIES, DUEL_MODES, DUEL_PRESETS, MODE_LABEL, rememberPlay } from '@/arena/catalog';
+import { SYMBOLS, aiMove, newBoard, sequencesOnBoard, winsFor } from '@/arena/logic/duel';
+import '@/styles/arena.css';
+
+const OPPONENTS = [
+  { id: 'computer', label: 'VS COMPUTER' },
+  { id: 'local', label: 'LOCAL 2P' },
+  { id: 'online', label: 'ONLINE' }
+];
+
+export default function DuelGame() {
+  const [mode, setMode] = useState('classic');
+  const [opponent, setOpponent] = useState('computer');
+  const [difficulty, setDifficulty] = useState('medium');
+
+  const [board, setBoard] = useState([]);
+  const [turn, setTurn] = useState(0);
+  const [scores, setScores] = useState([0, 0]);
+  const [winner, setWinner] = useState(-1);
+  const [symbol, setSymbol] = useState('4');
+  const [phase, setPhase] = useState('idle');
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+  const [winCells, setWinCells] = useState([]);
+
+  const preset = DUEL_PRESETS[mode] || DUEL_PRESETS.classic;
+  const variant = preset.variant;
+
+  const boardRef = useRef([]);
+  const movesRef = useRef([]);
+  const seenRef = useRef(new Set());
+  const runRef = useRef(null);
+  const turnRef = useRef(0);
+  const scoresRef = useRef([0, 0]);
+  const aiTimer = useRef(null);
+
+  // online
+  const [match, setMatch] = useState(null);
+  const [roomCode, setRoomCode] = useState('');
+  const [inviteName, setInviteName] = useState('');
+  const [invites, setInvites] = useState([]);
+  const [onlineBusy, setOnlineBusy] = useState(false);
+  const pollRef = useRef(null);
+
+  const reset = useCallback(() => {
+    const size = preset.size;
+    boardRef.current = newBoard(size);
+    movesRef.current = [];
+    seenRef.current = new Set();
+    scoresRef.current = [0, 0];
+    turnRef.current = 0;
+    setBoard(boardRef.current);
+    setTurn(0);
+    setScores([0, 0]);
+    setWinner(-1);
+    setWinCells([]);
+    setResult(null);
+    setError(null);
+  }, [preset.size]);
+
+  const finishLocal = useCallback(async (finalWinner, finalScores, finalBoard) => {
+    setWinner(finalWinner);
+    if (finalWinner === 0) audio.sfx('win');
+    else if (finalWinner === -2) audio.sfx('draw');
+    else audio.sfx('lose');
+    setPhase('over');
+    if (!runRef.current) return;
+    try {
+      const res = await arenaSubmit(runRef.current.token, { moves: movesRef.current });
+      setResult(res);
+    } catch (e) {
+      setError(e.message);
+    }
+    void finalScores;
+    void finalBoard;
+  }, []);
+
+  const evaluate = useCallback((nextBoard, nextScores, nextSeen, mover) => {
+    const size = preset.size;
+    const win = preset.win;
+    if (variant === 'classic') {
+      if (winsFor(nextBoard, size, win, SYMBOLS[mover])) {
+        finishLocal(mover, nextScores, nextBoard);
+        return { finished: true, scores: nextScores };
+      }
+      turnRef.current = mover === 0 ? 1 : 0;
+      setTurn(turnRef.current);
+    } else {
+      const keys = sequencesOnBoard(nextBoard, size, win);
+      const fresh = keys.filter((k) => !nextSeen.has(k));
+      if (fresh.length) {
+        for (const k of fresh) nextSeen.add(k);
+        const updated = [...nextScores];
+        updated[mover] += fresh.length;
+        scoresRef.current = updated;
+        setScores(updated);
+        audio.sfx('sequence');
+        turnRef.current = mover;
+        setTurn(mover);
+      } else {
+        turnRef.current = mover === 0 ? 1 : 0;
+        setTurn(turnRef.current);
+      }
+    }
+    if (nextBoard.every((c) => c !== '')) {
+      const final = scoresRef.current;
+      let w = -2;
+      if (variant === 'sequence') {
+        if (final[0] > final[1]) w = 0;
+        else if (final[1] > final[0]) w = 1;
+        else w = -2;
+      }
+      finishLocal(w, final, nextBoard);
+      return { finished: true, scores: final };
+    }
+    return { finished: false, scores: scoresRef.current };
+  }, [preset.size, preset.win, variant, finishLocal]);
+
+  const place = useCallback((index, sym) => {
+    if (phase !== 'playing') return;
+    if (boardRef.current[index]) return;
+    if (winner !== -1) return;
+    const seat = turnRef.current;
+    if (variant === 'classic' && sym !== SYMBOLS[seat]) return;
+
+    const next = [...boardRef.current];
+    next[index] = sym;
+    boardRef.current = next;
+    movesRef.current = [...movesRef.current, { i: index, s: sym }];
+    setBoard(next);
+    setSymbol(sym);
+    audio.sfx('place');
+
+    const res = evaluate(next, [...scoresRef.current], seenRef.current, seat);
+    if (!res.finished && variant === 'classic') {
+      // nothing extra
+    }
+  }, [phase, winner, variant, evaluate]);
+
+  const start = useCallback(async () => {
+    setPhase('starting');
+    setError(null);
+    reset();
+    try {
+      const res = await arenaStart('duel', mode, variant === 'classic' ? 'normal' : 'normal');
+      runRef.current = res;
+      setPhase('playing');
+      rememberPlay('duel', mode, difficulty);
+      audio.init();
+      audio.play(trackFor('duel', mode));
+      audio.sfx('start');
+    } catch (e) {
+      setError(e.message);
+      setPhase('idle');
+    }
+  }, [mode, variant, difficulty, reset]);
+
+  // Computer reply.
+  useEffect(() => {
+    if (opponent !== 'computer' || phase !== 'playing' || winner !== -1) return;
+    if (turn !== 1) return;
+    if (aiTimer.current) clearTimeout(aiTimer.current);
+    aiTimer.current = setTimeout(() => {
+      const move = aiMove({
+        board: boardRef.current,
+        size: preset.size,
+        win: preset.win,
+        variant,
+        symbol: variant === 'classic' ? SYMBOLS[1] : Math.random() < 0.5 ? '4' : '0',
+        seen: seenRef.current,
+        level: difficulty
+      });
+      if (!move) return;
+      const next = [...boardRef.current];
+      next[move.i] = move.s;
+      boardRef.current = next;
+      movesRef.current = [...movesRef.current, move];
+      setBoard(next);
+      audio.sfx('place');
+      evaluate(next, [...scoresRef.current], seenRef.current, 1);
+    }, 320);
+    return () => { if (aiTimer.current) clearTimeout(aiTimer.current); };
+  }, [turn, opponent, phase, winner, difficulty, variant, preset.size, preset.win, evaluate]);
+
+  // ---- online ------------------------------------------------------------
+
+  const refreshMatch = useCallback(async (id) => {
+    try {
+      const res = await arenaMatch('state', { match_id: id });
+      setMatch(res.match);
+      if (res.match.status === 'finished' && phase !== 'over') {
+        setPhase('over');
+        if (res.match.winner_index === res.match.seat) audio.sfx('win');
+        else if (res.match.winner_index === -2) audio.sfx('draw');
+        else audio.sfx('lose');
+      }
+      return res.match;
+    } catch (e) {
+      setError(e.message);
+      return null;
+    }
+  }, [phase]);
+
+  useEffect(() => {
+    if (!match?.id || opponent !== 'online') return;
+    if (pollRef.current) clearInterval(pollRef.current);
+    pollRef.current = setInterval(() => refreshMatch(match.id), 1500);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, [match?.id, opponent, refreshMatch]);
+
+  useEffect(() => {
+    if (opponent !== 'online') return;
+    arenaMatch('pending').then((res) => setInvites(res.invites || [])).catch(() => {});
+  }, [opponent]);
+
+  const onlineAction = async (action, data = {}) => {
+    setOnlineBusy(true);
+    setError(null);
+    try {
+      const res = await arenaMatch(action, data);
+      if (res.match) {
+        setMatch(res.match);
+        setPhase(res.match.status === 'finished' ? 'over' : 'playing');
+      }
+      if (action === 'invite') setInviteName('');
+      if (action === 'accept' || action === 'decline') {
+        const pending = await arenaMatch('pending');
+        setInvites(pending.invites || []);
+      }
+      return res;
+    } catch (e) {
+      setError(e.message);
+      return null;
+    } finally {
+      setOnlineBusy(false);
+    }
+  };
+
+  const onlineMove = async (index, sym) => {
+    if (!match || match.status !== 'active' || !match.your_turn) return;
+    if (match.board?.[index]) return;
+    audio.sfx('place');
+    await onlineAction('move', { match_id: match.id, i: index, s: sym });
+  };
+
+  // ---- rendering ---------------------------------------------------------
+
+  const cells = board.length ? board : new Array(preset.size * preset.size).fill('');
+  const size = preset.size;
+  const onlineSeat = match?.seat ?? 0;
+  const onlineSymbol = variant === 'classic' ? match?.players?.[onlineSeat]?.symbol || '4' : symbol;
+
+  const onCell = (index) => {
+    if (opponent === 'online') {
+      if (!match) return;
+      if (match.status !== 'active') return;
+      const sym = variant === 'classic' ? onlineSymbol : symbol;
+      onlineMove(index, sym);
+      return;
+    }
+    if (variant === 'classic') {
+      place(index, SYMBOLS[turnRef.current]);
+    } else {
+      place(index, symbol);
+    }
+  };
+
+  const myTurn = opponent === 'online' ? !!match?.your_turn : true;
+
+  return (
+    <div className="game-shell">
+      <div className="game-top">
+        <div className="game-title">
+          <h1>404</h1>
+          <p>VICTORY FOUND. OPPONENT NOT FOUND.</p>
+        </div>
+        <div className="game-hud">
+          <div className="hud-item hot"><span>YOU</span><b>{opponent === 'online' ? match?.scores?.[onlineSeat] ?? 0 : scores[0]}</b></div>
+          <div className="hud-item"><span>THEM</span><b>{opponent === 'online' ? match?.scores?.[onlineSeat === 0 ? 1 : 0] ?? 0 : scores[1]}</b></div>
+          <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
+        </div>
+      </div>
+
+      <div className="game-toolbar">
+        <div className="group">
+          <div className="seg" role="group" aria-label="Mode">
+            {DUEL_MODES.map((m) => (
+              <button key={m} type="button" aria-pressed={mode === m} onClick={() => { setMode(m); audio.sfx('ui_click'); }} disabled={phase === 'playing'}>
+                {MODE_LABEL[m]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="group">
+          <div className="seg" role="group" aria-label="Opponent">
+            {OPPONENTS.map((o) => (
+              <button key={o.id} type="button" aria-pressed={opponent === o.id} onClick={() => { setOpponent(o.id); setMatch(null); setPhase('idle'); audio.sfx('ui_click'); }}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+          {opponent === 'computer' && (
+            <div className="seg" role="group" aria-label="Computer level">
+              {DIFFICULTIES.map((d) => (
+                <button key={d} type="button" aria-pressed={difficulty === d} onClick={() => setDifficulty(d)}>{d.toUpperCase()}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {opponent !== 'online' && (
+        <div className="game-toolbar">
+          <div className="group">
+            {variant === 'sequence' && phase === 'playing' && (
+              <div className="seg" role="group" aria-label="Symbol">
+                {SYMBOLS.map((s) => (
+                  <button key={s} type="button" aria-pressed={symbol === s} onClick={() => setSymbol(s)}>{s}</button>
+                ))}
+              </div>
+            )}
+            <span className="hint">
+              {phase === 'playing' ? (variant === 'classic' ? `Seat ${turn + 1} to move · ${SYMBOLS[turn]}` : `Seat ${turn + 1} to move`) : `${MODE_LABEL[mode]} · ${preset.size}×${preset.size} · ${preset.win} to win`}
+            </span>
+          </div>
+          <div className="group">
+            {phase === 'playing' && <button type="button" className="abtn abtn-sm" onClick={() => { setPhase('over'); finishLocal(-1, scores, board); }}>SURRENDER</button>}
+            <button type="button" className="abtn abtn-primary" onClick={start} disabled={phase === 'playing'}>
+              {phase === 'over' ? 'PLAY AGAIN' : 'START MATCH'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {opponent === 'online' && !match && (
+        <div className="apanel" style={{ marginBottom: 14 }}>
+          <div className="apanel-head"><h3>ONLINE LOBBY</h3><span className="hint">server-authoritative</span></div>
+          <div className="overlay-actions" style={{ justifyContent: 'flex-start', marginBottom: 12 }}>
+            <button type="button" className="abtn abtn-primary" disabled={onlineBusy} onClick={() => onlineAction('quick', { mode })}>QUICK MATCH</button>
+            <button type="button" className="abtn" disabled={onlineBusy} onClick={() => onlineAction('create', { mode, visibility: 'private', rated: false })}>PRIVATE ROOM</button>
+            <button type="button" className="abtn" disabled={onlineBusy} onClick={() => onlineAction('create', { mode, visibility: 'public', rated: true })}>RANKED ROOM</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+            <input
+              value={roomCode}
+              onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+              placeholder="ROOM CODE"
+              maxLength={6}
+              style={{ background: '#0a1310', color: '#e8fff1', border: '1px solid #1d2b22', borderRadius: 4, padding: '8px 10px', fontFamily: 'JetBrains Mono, monospace', letterSpacing: 2, width: 140 }}
+            />
+            <button type="button" className="abtn abtn-sm" disabled={onlineBusy || roomCode.length !== 6} onClick={() => onlineAction('join', { code: roomCode })}>JOIN</button>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              value={inviteName}
+              onChange={(e) => setInviteName(e.target.value)}
+              placeholder="CHALLENGE USERNAME"
+              style={{ background: '#0a1310', color: '#e8fff1', border: '1px solid #1d2b22', borderRadius: 4, padding: '8px 10px', fontFamily: 'JetBrains Mono, monospace', width: 200 }}
+            />
+            <button type="button" className="abtn abtn-sm" disabled={onlineBusy || !inviteName} onClick={() => onlineAction('invite', { to_username: inviteName, mode })}>SEND INVITE</button>
+          </div>
+
+          {invites.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <div className="hint" style={{ marginBottom: 6 }}>INCOMING CHALLENGES</div>
+              {invites.map((i) => (
+                <div key={i.id} className="lb-row">
+                  <span className="lb-rank">VS</span>
+                  <span className="lb-name">{i.from}</span>
+                  <span className="lb-mode">{MODE_LABEL[i.mode] || i.mode}</span>
+                  <span>
+                    <button type="button" className="abtn abtn-sm" onClick={() => onlineAction('accept', { invite_id: i.id })}>ACCEPT</button>{' '}
+                    <button type="button" className="abtn abtn-sm abtn-ghost" onClick={() => onlineAction('decline', { invite_id: i.id })}>DECLINE</button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {error && <p className="hint" style={{ color: '#ff8fa0' }}>{error}</p>}
+        </div>
+      )}
+
+      {opponent === 'online' && match && (
+        <div className="game-toolbar">
+          <div className="group">
+            <span className="duel-seat active"><span className="dot" /> {match.players?.[onlineSeat]?.username || 'YOU'}</span>
+            <span className="hint">vs</span>
+            <span className="duel-seat"><span className="dot" /> {match.players?.[onlineSeat === 0 ? 1 : 0]?.username || 'WAITING'}</span>
+          </div>
+          <div className="group">
+            {match.room_code && <span className="hint">CODE {match.room_code}</span>}
+            {match.status === 'waiting' && <span className="hint">Waiting for an opponent…</span>}
+            {match.status === 'active' && <span className="hint">{match.your_turn ? 'Your turn' : 'Their turn'}</span>}
+            {match.status === 'active' && <button type="button" className="abtn abtn-sm abtn-danger" onClick={() => onlineAction('surrender', { match_id: match.id })}>SURRENDER</button>}
+            {match.status === 'finished' && <button type="button" className="abtn abtn-sm" onClick={() => onlineAction('rematch', { match_id: match.id })}>REMATCH</button>}
+            <button type="button" className="abtn abtn-sm abtn-ghost" onClick={() => { setMatch(null); setPhase('idle'); }}>LEAVE</button>
+          </div>
+        </div>
+      )}
+
+      <div className="duel-wrap">
+        <div
+          className="duel-board"
+          style={{ gridTemplateColumns: `repeat(${opponent === 'online' ? match?.board_size || size : size}, 1fr)` }}
+          role="grid"
+          aria-label="404 board"
+        >
+          {(opponent === 'online' ? match?.board || [] : cells).map((cell, i) => {
+            const value = opponent === 'online' ? cell : cells[i];
+            const clickable = opponent === 'online'
+              ? match?.status === 'active' && match?.your_turn && !value
+              : phase === 'playing' && !value && (variant === 'sequence' || turn === 0 || opponent === 'local');
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`duel-cell ${value === '4' ? 's4' : value === '0' ? 's0' : ''} ${winCells.includes(i) ? 'win' : ''}`}
+                onClick={() => onCell(i)}
+                disabled={!clickable}
+                aria-label={`Cell ${i + 1}${value ? `, ${value}` : ', empty'}`}
+              >
+                {value}
+              </button>
+            );
+          })}
+          {(opponent === 'online' && !match) && <div className="apanel-empty">Join a room to see the board.</div>}
+        </div>
+      </div>
+
+      {phase === 'over' && (
+        <div className="apanel" style={{ marginTop: 12 }}>
+          <h3 style={{ fontFamily: 'Chakra Petch, sans-serif', marginTop: 0 }}>
+            {opponent === 'online'
+              ? (match?.winner_index === -2 ? 'DRAW' : match?.winner_index === onlineSeat ? 'VICTORY FOUND' : 'DEFEAT')
+              : (winner === -2 ? 'DRAW' : winner === 0 ? 'VICTORY FOUND' : winner === 1 ? 'DEFEAT' : 'MATCH ENDED')}
+          </h3>
+          {opponent !== 'online' && result && <p className="hint">Verified · score {result.score} · rank #{result.rank}</p>}
+          {opponent !== 'online' && !result && !error && <p className="hint">Verifying match…</p>}
+          {error && <p className="hint" style={{ color: '#ff8fa0' }}>{error}</p>}
+          <div className="overlay-actions" style={{ justifyContent: 'flex-start' }}>
+            {opponent === 'online' && match?.status === 'finished' && (
+              <button type="button" className="abtn abtn-primary" onClick={() => onlineAction('rematch', { match_id: match.id })}>REMATCH</button>
+            )}
+            <Link to="/Arena" className="abtn">ARENA</Link>
+          </div>
+        </div>
+      )}
+
+      <p className="hint" style={{ marginTop: 12 }}>
+        {variant === 'classic'
+          ? 'Classic: one symbol each, straight lines only. The server replays every move and decides the winner.'
+          : 'Sequence: both players may place 4 or 0. Every new run of the target length scores a point and keeps the turn.'}
+      </p>
+    </div>
+  );
+}

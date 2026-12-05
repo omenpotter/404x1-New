@@ -1,0 +1,76 @@
+{
+  "name": "ArenaInvite",
+  "type": "object",
+  "properties": {
+    "from_player_id": {
+      "type": "string"
+    },
+    "from_username": {
+      "type": "string"
+    },
+    "to_player_id": {
+      "type": "string"
+    },
+    "to_username": {
+      "type": "string"
+    },
+    "match_id": {
+      "type": "string",
+      "description": "Match the invite points at. Empty until the invite is accepted."
+    },
+    "mode": {
+      "type": "string"
+    },
+    "rated": {
+      "type": "boolean",
+      "default": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "accepted",
+        "declined",
+        "expired"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "pending"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "from_player_id",
+    "to_player_id",
+    "mode"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}

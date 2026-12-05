@@ -1,0 +1,63 @@
+{
+  "name": "ArenaRewardPolicy",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Policy slot. One record per slot; 'game_rewards' is the only slot that exists today."
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Master switch. Disabled by default and only the owner may change it."
+    },
+    "amounts_json": {
+      "type": "string",
+      "description": "JSON of per-game, per-mode and per-achievement amounts. Empty while unset."
+    },
+    "daily_cap": {
+      "type": "number",
+      "default": 0
+    },
+    "weekly_cap": {
+      "type": "number",
+      "default": 0
+    },
+    "cooldown_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "updated_by": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "key"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}

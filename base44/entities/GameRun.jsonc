@@ -1,0 +1,148 @@
+{
+  "name": "GameRun",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner of the run. Always set from the authenticated session, never from the request body."
+    },
+    "game": {
+      "type": "string",
+      "enum": [
+        "snake",
+        "merge",
+        "duel",
+        "nocross"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple",
+        "yellow"
+      ],
+      "description": "Which Arena game the run belongs to."
+    },
+    "mode": {
+      "type": "string",
+      "description": "Gameplay mode inside that game, e.g. classic, endless, sequence_master."
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "Difficulty label, or 'normal' for modes that do not use one."
+    },
+    "daily": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the run was played against the daily challenge seed."
+    },
+    "daily_date": {
+      "type": "string",
+      "description": "UTC day key (YYYY-MM-DD) of the daily challenge, when daily is true."
+    },
+    "seed": {
+      "type": "number",
+      "description": "Server-issued deterministic seed for the run."
+    },
+    "token": {
+      "type": "string",
+      "description": "Single-use run token. A submitted run can never be submitted again."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "submitted",
+        "expired",
+        "flagged"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "gray",
+        "red"
+      ],
+      "default": "open",
+      "description": "Lifecycle of the run."
+    },
+    "score": {
+      "type": "number",
+      "default": 0,
+      "description": "Score the server computed from the submitted play record."
+    },
+    "secondary": {
+      "type": "number",
+      "default": 0,
+      "description": "Secondary metric: highest tile for merge, moves for duel, level for campaign."
+    },
+    "moves": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of moves the server accepted."
+    },
+    "duration_ms": {
+      "type": "number",
+      "default": 0,
+      "description": "Play duration measured from the server issue time to submission."
+    },
+    "verified": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the play record passed server validation. Only verified runs enter competitive leaderboards."
+    },
+    "verification": {
+      "type": "string",
+      "description": "Short machine reason for the verification outcome."
+    },
+    "flag_reason": {
+      "type": "string",
+      "description": "Set when an administrator invalidated the run."
+    },
+    "metrics_json": {
+      "type": "string",
+      "description": "JSON string of game-specific metrics kept for review. Never rendered directly."
+    },
+    "reward_eligible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Always false while the RP reward policy is disabled. Recorded so a future policy can decide, but it never credits anything."
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Server issue time."
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Submission time."
+    }
+  },
+  "required": [
+    "player_id",
+    "game",
+    "mode",
+    "token"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}

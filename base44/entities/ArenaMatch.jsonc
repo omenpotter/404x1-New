@@ -1,0 +1,178 @@
+{
+  "name": "ArenaMatch",
+  "type": "object",
+  "properties": {
+    "game": {
+      "type": "string",
+      "default": "duel",
+      "description": "Only 404 (duel) matches are stored here."
+    },
+    "variant": {
+      "type": "string",
+      "enum": [
+        "classic",
+        "sequence"
+      ],
+      "description": "Classic assigns one symbol per player; sequence lets both play either symbol."
+    },
+    "mode": {
+      "type": "string",
+      "description": "Board preset, e.g. classic, master, sequence_legendary."
+    },
+    "board_size": {
+      "type": "number"
+    },
+    "win_length": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "active",
+        "finished",
+        "abandoned"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "default": "waiting"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "public"
+    },
+    "room_code": {
+      "type": "string",
+      "description": "Six character code for a private room. Empty for public matches."
+    },
+    "rated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Rated matches update the multiplayer rating. Only rated matches affect standings."
+    },
+    "host_id": {
+      "type": "string"
+    },
+    "player_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Players in seat order. Seat 0 moves first."
+    },
+    "player_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "player_symbols": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Assigned symbol per seat for classic matches. Empty for sequence matches."
+    },
+    "board": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Flat board, row major. Each cell is '', '4' or '0'."
+    },
+    "moves_json": {
+      "type": "string",
+      "description": "JSON array of the moves played. The board is always rebuilt from this list, so the stored state cannot drift from the moves."
+    },
+    "turn_index": {
+      "type": "number",
+      "default": 0,
+      "description": "Seat whose turn it is."
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Sequence match points per seat."
+    },
+    "moves_count": {
+      "type": "number",
+      "default": 0
+    },
+    "winner_index": {
+      "type": "number",
+      "default": -1,
+      "description": "Winning seat, -1 for none yet, -2 for a draw."
+    },
+    "result": {
+      "type": "string",
+      "enum": [
+        "win",
+        "loss",
+        "draw",
+        "surrender",
+        "abandoned"
+      ],
+      "description": "Outcome label from the perspective of seat 0."
+    },
+    "rating_delta": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Rating change per seat once the match finished."
+    },
+    "rematch_of": {
+      "type": "string",
+      "description": "Match this one is a rematch of."
+    },
+    "last_move_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "A waiting room or a stalled match expires so abandoned records cannot accumulate."
+    }
+  },
+  "required": [
+    "mode",
+    "host_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
+  }
+}
