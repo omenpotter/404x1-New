@@ -9,8 +9,8 @@ import {
 //  - every accepted change writes an audit record;
 //  - treasury, bridge and automated-trading switches can never be turned on here.
 
-const LIVE_STATES = ['bonding_curve', 'graduation_pending', 'pumpswap_live'];
-const ALLOWED_STATUS = ['prelaunch', 'scheduled', 'pending_verification', 'bonding_curve', 'graduation_pending', 'pumpswap_live', 'data_unavailable', 'paused'];
+const LIVE_STATES = ['live', 'bonding_curve', 'graduation_pending', 'pumpswap_live'];
+const ALLOWED_STATUS = ['live', 'prelaunch', 'scheduled', 'pending_verification', 'bonding_curve', 'graduation_pending', 'pumpswap_live', 'data_unavailable', 'paused'];
 const EDITABLE = [
   'display_name', 'edition', 'mint_address', 'decimals', 'supply', 'supply_note', 'launch_status',
   'launch_at', 'explorer_url', 'trading_url', 'venue', 'announcement', 'creator_wallet',
@@ -45,20 +45,83 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'verify') {
-      const mint = String(body.mint_address || existing?.mint_address || '').trim();
-      if (!isValidMint(mint)) return Response.json({ ok: false, error: 'That is not a valid base58 mint address' }, { status: 400 });
-      const [info, dex] = await Promise.allSettled([fetchMintInfo(mint), fetchDexPairs(mint)]);
+      const requested = String(body.mint_address || existing?.mint_address || '').trim();
+      if (!isValidMint(requested)) return Response.json({ ok: false, error: 'That is not a valid base58 mint address' }, { status: 400 });
+      const [info, dex] = await Promise.allSettled([fetchMintInfo(requested), fetchDexPairs(requested)]);
       const mintInfo: any = info.status === 'fulfilled' ? info.value : { valid: false, error: 'RPC check failed' };
       const pairs = dex.status === 'fulfilled' ? dex.value.pairs : [];
+      const dexSource = dex.status === 'fulfilled' ? dex.value.source : 'none';
       const top = pairs[0] || null;
+      const now = new Date().toISOString();
+      const supplyUi = mintInfo.valid && mintInfo.supply
+        ? Number(mintInfo.supply) / 10 ** Number(mintInfo.decimals || 0)
+        : null;
+
+      // The chain read is the evidence. Recording it is a separate, explicit act:
+      // it needs confirmation, and replacing a stored mint needs the highest authority.
+      const storedMint = existing?.mint_address || '';
+      const differs = requested !== storedMint;
+      const highest = operator.user_role === 'superuser' || isPlatform;
+      const persist = body.confirm === true && (!differs || highest);
+      let saved: any = null;
+
+      if (persist) {
+        const patch: Record<string, any> = { last_checked_at: now };
+        if (differs) patch.mint_address = requested;
+        if (mintInfo.valid) {
+          patch.verification_status = 'verified';
+          patch.verified_at = now;
+          if (Number.isFinite(mintInfo.decimals)) patch.decimals = Number(mintInfo.decimals);
+          if (Number.isFinite(supplyUi)) {
+            patch.supply = supplyUi;
+            patch.supply_note = 'Read from the mint account during on-chain verification.';
+          }
+        } else {
+          patch.verification_status = 'failed';
+          patch.verified_at = null;
+        }
+        // A replaced or unconfirmed mint never keeps markets or links switched on.
+        if (differs || !mintInfo.valid) {
+          patch.markets_enabled = false;
+          patch.trading_links_enabled = false;
+          if (differs && requested) patch.launch_status = 'pending_verification';
+        }
+        patch.treasury_actions_enabled = false;
+        patch.bridge_enabled = false;
+        patch.automated_trading_enabled = false;
+        patch.updated_by = operator.username;
+        saved = existing
+          ? await base44.asServiceRole.entities.NetworkConfig.update(existing.id, patch)
+          : await base44.asServiceRole.entities.NetworkConfig.create({ network, display_name: network, ...patch });
+        try {
+          await base44.asServiceRole.entities.ModerationLog.create({
+            moderator_id: String(operator.id || 'system'),
+            moderator_username: String(operator.username || 'operator'),
+            moderator_role: String(operator.user_role || 'admin'),
+            target_player_id: `network:${network}`,
+            target_username: `${network} network configuration`,
+            action_type: 'network_verification',
+            reason: mintInfo.valid
+              ? `On-chain verification recorded for ${requested}${differs ? ' (official mint replaced)' : ''}`
+              : `On-chain verification failed for ${requested}: ${mintInfo.error || 'mint not confirmed'}`,
+            escalated: differs,
+            escalated_to: differs ? 'superuser' : undefined,
+            escalation_reason: differs ? 'Official mint address was replaced; review required.' : undefined,
+          });
+        } catch { /* the audit record must never block a recorded verification */ }
+      }
+
       return Response.json({
         ok: true,
+        persisted: persist,
+        saved,
         report: {
-          mint,
+          mint: requested,
           mint_valid: mintInfo.valid === true,
           error: mintInfo.error || null,
           decimals: mintInfo.decimals ?? null,
           supply: mintInfo.supply ?? null,
+          supply_ui: supplyUi,
           mint_authority: mintInfo.mintAuthority ?? null,
           freeze_authority: mintInfo.freezeAuthority ?? null,
           name: top?.baseName || null,
@@ -67,7 +130,9 @@ export default async function (req: Request): Promise<Response> {
           pumpfun_detected: pairs.some(p => p.dexId === 'pumpfun'),
           pumpswap_detected: pairs.some(p => p.dexId === 'pumpswap'),
           suggested_status: lifecycleFromPairs(pairs),
-          checked_at: new Date().toISOString(),
+          source: dexSource,
+          rpc: mintInfo.endpoint || null,
+          checked_at: now,
         },
       });
     }
@@ -111,10 +176,31 @@ export default async function (req: Request): Promise<Response> {
     if (patch.launch_status !== undefined && !ALLOWED_STATUS.includes(patch.launch_status)) {
       return Response.json({ error: 'Unknown lifecycle state' }, { status: 400 });
     }
+    // A mint replaced in this same request is unverified by definition, so it can never
+    // inherit the verification of the mint it replaced.
+    const effectiveVerified = mintChanged ? 'unverified' : (existing?.verification_status || 'unverified');
     if (LIVE_STATES.includes(nextStatus)) {
-      if (!isValidMint(nextMint) || existing?.verification_status !== 'verified') {
+      if (!isValidMint(nextMint) || effectiveVerified !== 'verified') {
         return Response.json({ error: 'A live lifecycle state needs a verified on-chain mint first' }, { status: 400 });
       }
+    }
+    if (network === 'solana' && (patch.auth_enabled === true || patch.rewards_enabled === true)) {
+      return Response.json({ error: 'Solana wallet authentication and token rewards are not implemented yet; keep both off' }, { status: 400 });
+    }
+    const enablingMarkets = patch.markets_enabled === true && existing?.markets_enabled !== true;
+    const enablingLinks = patch.trading_links_enabled === true && existing?.trading_links_enabled !== true;
+    if (enablingMarkets || enablingLinks) {
+      if (effectiveVerified !== 'verified' || !isValidMint(nextMint)) {
+        return Response.json({ error: 'Market data and trading links can only be published for a verified on-chain mint' }, { status: 400 });
+      }
+      if (body.confirm !== true) {
+        return Response.json({ error: 'Publishing market data or a trading link requires explicit confirmation' }, { status: 400 });
+      }
+    }
+    // Suspension is absolute: pausing a network also withdraws its published market and link.
+    if (nextStatus === 'paused') {
+      patch.markets_enabled = false;
+      patch.trading_links_enabled = false;
     }
 
     // Reserved switches are structurally off: no path through this endpoint turns them on.

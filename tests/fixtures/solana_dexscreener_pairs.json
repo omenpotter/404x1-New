@@ -1,0 +1,36 @@
+{
+  "note": "Isolated fixture shaped like the documented DexScreener token response. One legitimate Solana pair, one Solana pair for a different mint, one pair on another chain reusing the same mint string.",
+  "pairs": [
+    {
+      "chainId": "solana",
+      "dexId": "pumpfun",
+      "pairAddress": "9xQeWvG816bUx9EPa1Jm2v9v9v9v9v9v9v9v9v9v9v9",
+      "url": "https://dexscreener.com/solana/9xQeWvG816bUx9EPa1Jm2v9v9v9v9v9v9v9v9v9v9v9",
+      "baseToken": { "address": "So11111111111111111111111111111111111111112", "symbol": "404", "name": "404" },
+      "liquidity": { "usd": 42000 },
+      "priceUsd": "0.00042",
+      "fdv": 420000,
+      "marketCap": 420000,
+      "volume": { "h24": 12000 },
+      "priceChange": { "h24": 8.5 }
+    },
+    {
+      "chainId": "solana",
+      "dexId": "raydium",
+      "pairAddress": "lookalike-pair",
+      "url": "https://dexscreener.com/solana/lookalike-pair",
+      "baseToken": { "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", "symbol": "404", "name": "404" },
+      "liquidity": { "usd": 99000000 },
+      "priceUsd": "1.00"
+    },
+    {
+      "chainId": "ethereum",
+      "dexId": "uniswap",
+      "pairAddress": "0xdeadbeef",
+      "url": "https://dexscreener.com/ethereum/0xdeadbeef",
+      "baseToken": { "address": "So11111111111111111111111111111111111111112", "symbol": "404", "name": "404" },
+      "liquidity": { "usd": 5000000 },
+      "priceUsd": "3.00"
+    }
+  ]
+}

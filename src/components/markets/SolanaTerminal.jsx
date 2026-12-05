@@ -13,20 +13,23 @@ const usd = (n) => (n == null ? 'N/A' : '$' + Number(n).toLocaleString('en-US', 
  */
 export default function SolanaTerminal({ config }) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
+  const [nonce, setNonce] = useState(0);
+  const reload = () => setNonce((n) => n + 1);
 
   useEffect(() => {
     let alive = true;
+    setState((s) => ({ ...s, loading: true }));
     fetchSolanaStatus()
       .then((data) => { if (alive) setState({ loading: false, data, error: null }); })
       .catch((e) => { if (alive) setState({ loading: false, data: null, error: e.message }); });
     return () => { alive = false; };
-  }, []);
+  }, [nonce]);
 
   const { loading, data, error } = state;
   const market = data?.market || null;
   const pairs = (data?.pairs || []).filter((p) => typeof p.url === 'string' && p.url.startsWith('https://'));
 
-  if (loading) {
+  if (loading && !data) {
     return <div className="mc-empty" aria-busy="true">Checking Solana status…</div>;
   }
 
@@ -49,8 +52,14 @@ export default function SolanaTerminal({ config }) {
         </div>
         <p>{REASON_TEXT[data.reason] || 'No verified market data is available for this network.'}</p>
         <p className="mc-src">
-          Lifecycle state: {String(data.status || 'prelaunch').replace(/_/g, ' ')} ·{' '}
+          Lifecycle state: {String(data.status || 'prelaunch').replace(/_/g, ' ')}
+          {data.checked_at ? ` · checked ${new Date(data.checked_at).toLocaleTimeString()}` : ''} ·{' '}
           <Link className="mc-inline-link" to={createPageUrl('Launch')}>Open the launch centre</Link>
+        </p>
+        <p style={{ marginTop: 10 }}>
+          <button className="ds-btn ghost" onClick={reload} disabled={loading}>
+            {loading ? 'Checking…' : 'Refresh status'}
+          </button>
         </p>
       </div>
     );
@@ -61,7 +70,13 @@ export default function SolanaTerminal({ config }) {
       <div className="hm-sechead">
         <h2 className="ds-h2">Solana market · 404 / SOL</h2>
         <span className="ds-chip ok" role="status">VERIFIED · {data.status?.replace(/_/g, ' ')}</span>
-        <span className="hm-src mono">Source: {data.source} · {data.fetched_at ? new Date(data.fetched_at).toLocaleTimeString() : ''}</span>
+        <span className="hm-src mono">
+          Source: {data.source} · {data.fetched_at ? new Date(data.fetched_at).toLocaleTimeString() : ''}
+          {data.age_seconds != null ? ` · ${data.age_seconds}s old` : ''}{data.cached ? ' · cached' : ''}
+        </span>
+        <button className="ds-btn ghost" onClick={reload} disabled={loading}>
+          {loading ? 'Refreshing…' : 'Refresh'}
+        </button>
       </div>
 
       <div className="hm-metrics">

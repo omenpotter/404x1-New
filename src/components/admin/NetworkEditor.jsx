@@ -10,16 +10,33 @@ const FLAGS = [
   ['prelaunch_enabled', 'Pre-launch page visible'],
 ];
 
+/** Capabilities that exist in configuration but not in code yet. The server refuses them. */
+const NOT_IMPLEMENTED = { solana: ['auth_enabled', 'rewards_enabled'] };
+
 const TEXT_FIELDS = [
   ['display_name', 'Display name'],
   ['edition', 'Edition'],
   ['mint_address', 'Official mint address'],
   ['supply', 'Supply'],
+  ['supply_note', 'Supply note (public)'],
   ['trading_url', 'Official trading link'],
   ['venue', 'Venue'],
   ['explorer_url', 'Explorer base URL'],
   ['creator_wallet', 'Creator wallet (public)'],
 ];
+
+/** datetime-local works in local time; the API stores ISO. */
+const toLocal = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+const toIso = (value) => {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+};
 
 function fromRow(network, row) {
   return {
@@ -28,11 +45,13 @@ function fromRow(network, row) {
     edition: row?.edition || (network === 'solana' ? 'Solana Edition' : 'Genesis Edition'),
     mint_address: row?.mint_address || '',
     supply: row?.supply != null ? String(row.supply) : '',
+    supply_note: row?.supply_note || '',
     trading_url: row?.trading_url || '',
     venue: row?.venue || (network === 'solana' ? 'Pump.fun' : 'xDEX'),
     explorer_url: row?.explorer_url || '',
     creator_wallet: row?.creator_wallet || '',
     launch_status: row?.launch_status || 'prelaunch',
+    launch_at: toLocal(row?.launch_at),
     announcement: row?.announcement || '',
     ...Object.fromEntries(FLAGS.map(([k]) => [k, Boolean(row?.[k])])),
   };
@@ -44,17 +63,32 @@ export default function NetworkEditor({ network, row, onSaved }) {
   const [form, setForm] = useState(initial);
   const [confirm, setConfirm] = useState(false);
   const [report, setReport] = useState(null);
+  const [recorded, setRecorded] = useState(false);
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState(null);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
   const dirtyMint = form.mint_address !== (row?.mint_address || '');
+  const unavailable = NOT_IMPLEMENTED[network] || [];
+  const verified = row?.verification_status === 'verified';
+  const enabling = (form.markets_enabled && !row?.markets_enabled) || (form.trading_links_enabled && !row?.trading_links_enabled);
 
   const verify = async () => {
-    setBusy('verify'); setMessage(null);
+    setBusy('verify'); setMessage(null); setRecorded(false);
     try {
-      const out = await adminNetworkCall({ action: 'verify', network, mint_address: form.mint_address });
+      // An unchanged mint is verified and recorded in one step. A new mint is only reported
+      // until the confirmation box is ticked, and the server decides who may replace it.
+      const out = await adminNetworkCall({
+        action: 'verify', network, mint_address: form.mint_address, confirm: confirm || !dirtyMint,
+      });
       setReport(out.report);
+      setRecorded(Boolean(out.persisted));
+      if (out.persisted) {
+        setMessage({ text: 'On-chain result recorded against this network.' });
+        onSaved?.();
+      } else {
+        setMessage({ bad: true, text: 'Report only. Replacing the stored mint needs the highest authority and a confirmation.' });
+      }
     } catch (e) {
       setMessage({ bad: true, text: e.message });
     } finally { setBusy(''); }
@@ -64,8 +98,10 @@ export default function NetworkEditor({ network, row, onSaved }) {
     setBusy('save'); setMessage(null);
     try {
       const patch = { ...form };
-      if (patch.supply !== '') patch.supply = Number(patch.supply); else delete patch.supply;
       delete patch.network;
+      if (patch.supply !== '') patch.supply = Number(patch.supply); else delete patch.supply;
+      patch.launch_at = toIso(form.launch_at);
+      for (const k of unavailable) patch[k] = false;
       await adminNetworkCall({ action: 'save', network, patch, confirm });
       setMessage({ text: 'Saved. An audit record was written.' });
       setConfirm(false);
@@ -84,9 +120,11 @@ export default function NetworkEditor({ network, row, onSaved }) {
             <input value={form[key]} onChange={set(key)} spellCheck="false" autoComplete="off" />
             {key === 'mint_address' && (
               <small>
-                {row?.verification_status === 'verified'
-                  ? 'Currently verified on chain. Changing it clears verification and disables markets and links.'
-                  : 'Leave empty until the owner supplies the real Pump.fun mint. Placeholders are rejected.'}
+                {verified
+                  ? `Currently verified on chain${row?.verified_at ? ` (${new Date(row.verified_at).toLocaleString()})` : ''}. Changing it clears verification and disables markets and links.`
+                  : row?.verification_status === 'failed'
+                    ? 'Last verification failed. Check the address and verify again.'
+                    : 'Leave empty until the owner supplies the real Pump.fun mint. Placeholders are rejected.'}
               </small>
             )}
           </label>
@@ -97,7 +135,13 @@ export default function NetworkEditor({ network, row, onSaved }) {
           <select value={form.launch_status} onChange={set('launch_status')}>
             {Object.entries(LIFECYCLE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
-          <small>A live state requires a verified mint first.</small>
+          <small>A live state requires a verified mint first. Pausing withdraws market data and links.</small>
+        </label>
+
+        <label className="mc-field">
+          <span>Launch date and time (countdown)</span>
+          <input type="datetime-local" value={form.launch_at} onChange={set('launch_at')} />
+          <small>Leave empty to show no countdown at all. Only an owner-confirmed time belongs here.</small>
         </label>
       </div>
 
@@ -108,12 +152,18 @@ export default function NetworkEditor({ network, row, onSaved }) {
 
       <fieldset className="mc-panel" style={{ border: '1px solid var(--border)' }}>
         <h3>Feature switches</h3>
-        {FLAGS.map(([key, label]) => (
-          <label key={key} className="mc-check">
-            <input type="checkbox" checked={form[key]} onChange={set(key)} />
-            <span>{label}</span>
-          </label>
-        ))}
+        {FLAGS.map(([key, label]) => {
+          const off = unavailable.includes(key);
+          return (
+            <label key={key} className="mc-check">
+              <input type="checkbox" checked={!off && form[key]} disabled={off} onChange={set(key)} />
+              <span>
+                {label}
+                {off && <em className="mc-src"> — not implemented for this network yet; the server keeps it off.</em>}
+              </span>
+            </label>
+          );
+        })}
         <p className="mc-src" style={{ marginTop: 10 }}>
           Treasury actions, bridging and automated trading are permanently off and cannot be enabled here.
         </p>
@@ -123,14 +173,14 @@ export default function NetworkEditor({ network, row, onSaved }) {
         <button className="ds-btn" onClick={verify} disabled={busy !== ''}>
           {busy === 'verify' ? 'Verifying…' : 'Verify mint on chain'}
         </button>
-        <button className="ds-btn solid" onClick={save} disabled={busy !== '' || (dirtyMint && !confirm)}>
+        <button className="ds-btn solid" onClick={save} disabled={busy !== '' || ((dirtyMint || enabling) && !confirm)}>
           {busy === 'save' ? 'Saving…' : 'Save configuration'}
         </button>
       </div>
 
       <label className="mc-check">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-        <span>I confirm this change. Replacing an official mint address or trading link is audited and visible to the owner.</span>
+        <span>I confirm this change. Replacing an official mint address, publishing market data or publishing a trading link is audited and visible to the owner.</span>
       </label>
 
       {message && (
@@ -143,11 +193,18 @@ export default function NetworkEditor({ network, row, onSaved }) {
         <div className="mc-report" role="status">
           <div><span className={report.mint_valid ? 'ok' : 'bad'}>{report.mint_valid ? 'Mint account found' : 'Mint not confirmed'}</span>{report.error ? ` — ${report.error}` : ''}</div>
           <div>Name / symbol: {report.name || '—'} / {report.symbol || '—'}</div>
-          <div>Decimals: {report.decimals ?? '—'} · Supply: {report.supply ?? '—'}</div>
+          <div>
+            Decimals: {report.decimals ?? '—'} · Supply: {report.supply ?? '—'}
+            {report.supply_ui != null ? ` (${Number(report.supply_ui).toLocaleString('en-US', { maximumFractionDigits: 0 })} tokens)` : ''}
+          </div>
           <div>Mint authority: {report.mint_authority || 'none'} · Freeze authority: {report.freeze_authority || 'none'}</div>
           <div>Pump.fun pair: {report.pumpfun_detected ? 'detected' : 'not detected'} · PumpSwap pool: {report.pumpswap_detected ? 'detected' : 'not detected'}</div>
-          <div>Suggested state: {report.suggested_status || 'none derived'}</div>
-          <div className="mc-src">Checked {report.checked_at ? new Date(report.checked_at).toLocaleString() : ''}. Verification is read-only; it never signs a transaction.</div>
+          <div>Suggested state: {report.suggested_status || 'none derived'}{report.source && report.source !== 'none' ? ` · provider index: ${report.source}` : ''}</div>
+          <div className="mc-src">
+            Read via {report.rpc || 'no RPC endpoint responded'}.
+            Checked {report.checked_at ? new Date(report.checked_at).toLocaleString() : ''}.{' '}
+            {recorded ? 'Recorded against this network.' : 'Not recorded yet.'} Verification is read-only; it never signs a transaction.
+          </div>
         </div>
       )}
     </div>

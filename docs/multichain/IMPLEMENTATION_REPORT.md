@@ -3,6 +3,10 @@
 Date: 2026-12-05
 Status: **NOT PUBLISHED — AWAITING OWNER APPROVAL**
 
+> Superseded for audit purposes by `docs/multichain/FINAL_AUDIT.md`, which was produced from the
+> source and live endpoint responses and corrects several claims below (notably that Solana
+> verification could be recorded, and that market publication required confirmation).
+
 ## A. Executive summary
 
 The existing X1 application now has a chain-aware core: a network registry, a stored and

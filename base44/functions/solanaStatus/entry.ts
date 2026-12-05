@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
-import { fetchDexPairs, fetchMintInfo, isValidMint, lifecycleFromPairs, publicConfigRow } from '../../shared/solana.ts';
+import { fetchDexPairs, fetchMintInfo, isValidMint, lifecycleFromPairs, marketFreshness, publicConfigRow } from '../../shared/solana.ts';
 
 // Read-only Solana market status. The mint is taken from stored configuration only,
 // never from the caller, so this endpoint cannot be pointed at an arbitrary token.
@@ -16,25 +16,31 @@ export default async function (req: Request): Promise<Response> {
     const row = (rows || [])[0];
     const config = publicConfigRow(row);
 
+    const checkedAt = new Date().toISOString();
     if (!config) {
-      return Response.json({ ok: true, available: false, reason: 'not_configured', status: 'prelaunch' });
+      return Response.json({ ok: true, available: false, reason: 'not_configured', status: 'prelaunch', checked_at: checkedAt });
+    }
+    // Emergency suspension: a paused network publishes nothing, whatever the other flags say.
+    if (config.launch_status === 'paused') {
+      return Response.json({ ok: true, available: false, reason: 'paused', status: 'paused', checked_at: checkedAt });
     }
     if (config.markets_enabled !== true) {
-      return Response.json({ ok: true, available: false, reason: 'markets_disabled', status: config.launch_status || 'prelaunch' });
+      return Response.json({ ok: true, available: false, reason: 'markets_disabled', status: config.launch_status || 'prelaunch', checked_at: checkedAt });
     }
     const mint = config.mint_address;
     if (!isValidMint(mint) || config.verification_status !== 'verified') {
-      return Response.json({ ok: true, available: false, reason: 'mint_unverified', status: config.launch_status || 'prelaunch' });
+      return Response.json({ ok: true, available: false, reason: 'mint_unverified', status: config.launch_status || 'prelaunch', checked_at: checkedAt });
     }
 
     const hit = cache.get(mint);
     if (hit && Date.now() - hit.at < TTL_MS) {
-      return Response.json({ ...hit.body, cached: true });
+      return Response.json({ ...hit.body, cached: true, ...marketFreshness(hit.body.fetched_at) });
     }
 
     const [mintInfo, dex] = await Promise.allSettled([fetchMintInfo(mint), fetchDexPairs(mint)]);
     const info = mintInfo.status === 'fulfilled' ? mintInfo.value : { valid: false, error: 'RPC check failed' };
     const pairs = dex.status === 'fulfilled' ? dex.value.pairs : [];
+    const dexSource = dex.status === 'fulfilled' ? dex.value.source : 'none';
     const top = pairs[0] || null;
 
     const body = {
@@ -63,8 +69,12 @@ export default async function (req: Request): Promise<Response> {
         : null,
       pairs: pairs.slice(0, 5).map(p => ({ dex: p.dexId, pair: p.pairAddress, url: p.url, liquidity_usd: p.liquidityUsd })),
       trading_url: config.trading_links_enabled === true ? config.trading_url || '' : '',
-      source: 'DexScreener public API + Solana RPC',
+      source: `DexScreener public API (${dexSource}) + Solana RPC`,
       fetched_at: new Date().toISOString(),
+      checked_at: checkedAt,
+      age_seconds: 0,
+      stale: false,
+      cached: false,
     };
     cache.set(mint, { at: Date.now(), body });
     return Response.json(body);

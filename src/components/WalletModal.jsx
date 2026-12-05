@@ -30,6 +30,8 @@ async function signAuthMessage(walletType, address) {
     signResult = await window.phantom.solana.signMessage(msgBytes, 'utf8');
   } else if (walletType === 'backpack') {
     signResult = await window.backpack.signMessage(msgBytes);
+  } else if (walletType === 'solflare') {
+    signResult = await window.solflare.signMessage(msgBytes, 'utf8');
   }
   if (!signResult?.signature) throw new Error('Wallet signature failed');
   const sigHex = Array.from(signResult.signature).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -41,6 +43,7 @@ function detectWallets() {
     x1: typeof window.x1Wallet !== 'undefined' && window.x1Wallet !== null,
     phantom: typeof window.phantom !== 'undefined' && typeof window.phantom?.solana !== 'undefined',
     backpack: typeof window.backpack !== 'undefined' && window.backpack !== null,
+    solflare: typeof window.solflare !== 'undefined' && window.solflare !== null,
     metamask: typeof window.ethereum !== 'undefined' && window.ethereum !== null,
   };
 }
@@ -63,6 +66,16 @@ export default function WalletModal() {
     return () => window.removeEventListener('open_wallet_modal', handler);
   }, []);
 
+  // Escape closes either step, so the dialog is not a keyboard trap.
+  useEffect(() => {
+    if (!showWalletModal && !showUsernameModal) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setShowWalletModal(false); setShowUsernameModal(false); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [showWalletModal, showUsernameModal]);
+
   const connectWallet = async (walletType) => {
     setWalletConnecting(true);
     setWalletConnectError('');
@@ -79,6 +92,10 @@ export default function WalletModal() {
       } else if (walletType === 'backpack') {
         if (!window.backpack) { setWalletConnectError('Backpack not installed'); return; }
         const resp = await window.backpack.connect();
+        address = resp.publicKey.toString();
+      } else if (walletType === 'solflare') {
+        if (!window.solflare) { setWalletConnectError('Solflare not installed'); return; }
+        const resp = await window.solflare.connect();
         address = resp.publicKey.toString();
       } else if (walletType === 'metamask') {
         if (!window.ethereum) { setWalletConnectError('MetaMask not installed'); return; }
@@ -170,7 +187,8 @@ export default function WalletModal() {
       {showWalletModal && (
         <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:'rgba(0,0,0,0.92)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}
           onClick={() => setShowWalletModal(false)}>
-          <div style={{ background:'#080d0a', border:'2px solid #00ff88', padding:'32px', width:'100%', maxWidth:'420px', fontFamily:"var(--font-body)" }}
+          <div role="dialog" aria-modal="true" aria-label="Connect a wallet"
+            style={{ background:'#080d0a', border:'2px solid #00ff88', padding:'32px', width:'100%', maxWidth:'420px', fontFamily:"var(--font-body)" }}
             onClick={e => e.stopPropagation()}>
             <div style={{ fontFamily:"var(--font-display)", color:'#00ff88', fontSize:'20px', letterSpacing:'3px', marginBottom:'24px', textAlign:'center' }}>CONNECT WALLET</div>
 
@@ -179,6 +197,7 @@ export default function WalletModal() {
                 { type: 'x1', label: '⭐ X1 Wallet', installed: w.x1, highlight: true, installUrl: 'https://chromewebstore.google.com/detail/kcfmcpdmlchhbikbogddmgopmjbflnae' },
                 { type: 'phantom', label: '👻 Phantom', installed: w.phantom, installUrl: 'https://phantom.app' },
                 { type: 'backpack', label: '🎒 Backpack', installed: w.backpack, installUrl: 'https://www.backpack.app' },
+                { type: 'solflare', label: '🔥 Solflare', installed: w.solflare, installUrl: 'https://solflare.com' },
                 { type: 'metamask', label: '🦊 MetaMask', installed: w.metamask, installUrl: 'https://metamask.io' },
               ].map(({ type, label, installed, highlight, installUrl }) => (
                 installed ? (
@@ -205,7 +224,8 @@ export default function WalletModal() {
 
       {showUsernameModal && (
         <div style={{ position:'fixed', top:0, left:0, right:0, bottom:0, background:'rgba(0,0,0,0.92)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px' }}>
-          <div style={{ background:'#080d0a', border:'2px solid #00ff88', padding:'32px', width:'100%', maxWidth:'420px', fontFamily:"var(--font-body)" }}>
+          <div role="dialog" aria-modal="true" aria-label="Choose a username"
+            style={{ background:'#080d0a', border:'2px solid #00ff88', padding:'32px', width:'100%', maxWidth:'420px', fontFamily:"var(--font-body)" }}>
             <div style={{ fontFamily:"var(--font-display)", color:'#00ff88', fontSize:'20px', letterSpacing:'3px', marginBottom:'8px', textAlign:'center' }}>SET USERNAME</div>
             <div style={{ color:'#ffb020', fontSize:'11px', textAlign:'center', marginBottom:'20px' }}>⚠️ Username is PERMANENT and cannot be changed!</div>
             <input

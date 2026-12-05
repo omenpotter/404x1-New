@@ -2,8 +2,18 @@
 // and the sanitising of a stored NetworkConfig row into a public shape.
 // Nothing here writes, signs or broadcasts a transaction.
 
-const SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
+// Read-only RPC failover. One public endpoint refusing this runtime's egress must not
+// blind the whole verification path, so the official endpoint and a neutral public one
+// are both tried, in order. An owner-supplied SOLANA_RPC_URL always wins.
+const RPC_FALLBACKS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
+
+export function rpcEndpoints(): string[] {
+  const g: any = globalThis as any;
+  const fromEnv = g?.Deno?.env?.get?.('SOLANA_RPC_URL') || g?.process?.env?.SOLANA_RPC_URL || '';
+  return [...new Set([String(fromEnv || '').trim(), ...RPC_FALLBACKS].filter(Boolean))];
+}
 const DEXSCREENER = 'https://api.dexscreener.com/latest/dex/tokens';
+const DEXSCREENER_SEARCH = 'https://api.dexscreener.com/latest/dex/search?q=';
 const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const PLACEHOLDER = /^(pending|tba|tbd|todo|xxx+|0x0+|<.*>|null|undefined)$/i;
 const TRADING_HOSTS: Record<string, string[]> = {
@@ -33,6 +43,7 @@ export function isApprovedTradingUrl(url: unknown, network: string, mint: unknow
 export type MintInfo = {
   valid: boolean;
   error?: string;
+  endpoint?: string;
   owner?: string;
   decimals?: number;
   supply?: string;
@@ -40,36 +51,47 @@ export type MintInfo = {
   freezeAuthority?: string | null;
 };
 
+/** Pure parse of a jsonParsed getAccountInfo response. Kept separate so it can be tested offline. */
+export function parseMintAccount(body: any): MintInfo {
+  const value = body?.result?.value;
+  if (!value) return { valid: false, error: 'Mint account not found on Solana' };
+  const info = value?.data?.parsed?.info;
+  if (!info) return { valid: false, error: 'Account is not a parsed token mint' };
+  return {
+    valid: true,
+    owner: value.owner,
+    decimals: Number(info.decimals),
+    supply: String(info.supply ?? ''),
+    mintAuthority: info.mintAuthority ?? null,
+    freezeAuthority: info.freezeAuthority ?? null,
+  };
+}
+
 /** Read the mint account itself. This is the authoritative decimals/supply check. */
 export async function fetchMintInfo(mint: string): Promise<MintInfo> {
   if (!isValidMint(mint)) return { valid: false, error: 'Mint address is not a valid base58 public key' };
-  try {
-    const res = await fetch(SOLANA_RPC, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0', id: 1, method: 'getAccountInfo',
-        params: [mint, { encoding: 'jsonParsed', commitment: 'confirmed' }],
-      }),
-      signal: AbortSignal.timeout(9000),
-    });
-    if (!res.ok) return { valid: false, error: `Solana RPC returned ${res.status}` };
-    const body = await res.json();
-    const value = body?.result?.value;
-    if (!value) return { valid: false, error: 'Mint account not found on Solana' };
-    const info = value?.data?.parsed?.info;
-    if (!info) return { valid: false, error: 'Account is not a parsed token mint' };
-    return {
-      valid: true,
-      owner: value.owner,
-      decimals: Number(info.decimals),
-      supply: String(info.supply ?? ''),
-      mintAuthority: info.mintAuthority ?? null,
-      freezeAuthority: info.freezeAuthority ?? null,
-    };
-  } catch (e) {
-    return { valid: false, error: `Solana RPC unreachable: ${(e as Error).message}` };
+  let lastError = 'No Solana RPC endpoint responded';
+  for (const endpoint of rpcEndpoints()) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0', id: 1, method: 'getAccountInfo',
+          params: [mint, { encoding: 'jsonParsed', commitment: 'confirmed' }],
+        }),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!res.ok) { lastError = `Solana RPC returned ${res.status}`; continue; }
+      const parsed = parseMintAccount(await res.json());
+      // A healthy endpoint saying "not found" is authoritative: do not shop for a better answer.
+      if (parsed.valid || parsed.error === 'Mint account not found on Solana') return { ...parsed, endpoint };
+      lastError = parsed.error || lastError;
+    } catch (e) {
+      lastError = `Solana RPC unreachable: ${(e as Error).message}`;
+    }
   }
+  return { valid: false, error: lastError };
 }
 
 export type DexPair = {
@@ -86,34 +108,59 @@ export type DexPair = {
   baseName: string;
 };
 
-/** Documented public endpoint. Only pairs whose base token is exactly this mint are kept. */
-export async function fetchDexPairs(mint: string): Promise<{ ok: boolean; pairs: DexPair[]; error?: string }> {
-  if (!isValidMint(mint)) return { ok: false, pairs: [], error: 'Invalid mint' };
+/**
+ * Pure: keep only pairs on Solana whose base token is exactly this mint, then order by liquidity.
+ * A lookalike symbol on another chain, or another mint, is never admitted.
+ */
+export function normalizePairs(raw: any, mint: string): DexPair[] {
+  const list = Array.isArray(raw) ? raw : [];
+  return list
+    .filter((p: any) => p?.chainId === 'solana' && String(p?.baseToken?.address || '') === mint)
+    .map((p: any) => ({
+      dexId: String(p.dexId || ''),
+      pairAddress: String(p.pairAddress || ''),
+      url: String(p.url || ''),
+      liquidityUsd: Number(p?.liquidity?.usd || 0),
+      priceUsd: p?.priceUsd != null ? Number(p.priceUsd) : null,
+      fdv: p?.fdv != null ? Number(p.fdv) : null,
+      marketCap: p?.marketCap != null ? Number(p.marketCap) : null,
+      volume24h: p?.volume?.h24 != null ? Number(p.volume.h24) : null,
+      change24h: p?.priceChange?.h24 != null ? Number(p.priceChange.h24) : null,
+      baseSymbol: String(p?.baseToken?.symbol || ''),
+      baseName: String(p?.baseToken?.name || ''),
+    }))
+    .sort((a, b) => b.liquidityUsd - a.liquidityUsd);
+}
+
+async function getJson(url: string): Promise<any> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
+  if (!res.ok) throw new Error(`Market provider returned ${res.status}`);
+  return res.json();
+}
+
+/**
+ * Documented public endpoints. The token endpoint is primary; the search endpoint is the
+ * fallback, so one endpoint failing or lagging does not blank the market page.
+ */
+export async function fetchDexPairs(mint: string): Promise<{ ok: boolean; pairs: DexPair[]; source: string; error?: string }> {
+  if (!isValidMint(mint)) return { ok: false, pairs: [], source: 'none', error: 'Invalid mint' };
+  let primaryOk = false;
+  let firstError = '';
   try {
-    const res = await fetch(`${DEXSCREENER}/${mint}`, { signal: AbortSignal.timeout(9000) });
-    if (!res.ok) return { ok: false, pairs: [], error: `Market provider returned ${res.status}` };
-    const body = await res.json();
-    const raw = Array.isArray(body?.pairs) ? body.pairs : [];
-    const pairs: DexPair[] = raw
-      .filter((p: any) => p?.chainId === 'solana' && String(p?.baseToken?.address || '') === mint)
-      .map((p: any) => ({
-        dexId: String(p.dexId || ''),
-        pairAddress: String(p.pairAddress || ''),
-        url: String(p.url || ''),
-        liquidityUsd: Number(p?.liquidity?.usd || 0),
-        priceUsd: p?.priceUsd != null ? Number(p.priceUsd) : null,
-        fdv: p?.fdv != null ? Number(p.fdv) : null,
-        marketCap: p?.marketCap != null ? Number(p.marketCap) : null,
-        volume24h: p?.volume?.h24 != null ? Number(p.volume.h24) : null,
-        change24h: p?.priceChange?.h24 != null ? Number(p.priceChange.h24) : null,
-        baseSymbol: String(p?.baseToken?.symbol || ''),
-        baseName: String(p?.baseToken?.name || ''),
-      }));
-    pairs.sort((a, b) => b.liquidityUsd - a.liquidityUsd);
-    return { ok: true, pairs };
+    const pairs = normalizePairs((await getJson(`${DEXSCREENER}/${mint}`))?.pairs, mint);
+    primaryOk = true;
+    if (pairs.length) return { ok: true, pairs, source: 'tokens' };
   } catch (e) {
-    return { ok: false, pairs: [], error: `Market provider unreachable: ${(e as Error).message}` };
+    firstError = (e as Error).message;
   }
+  try {
+    const pairs = normalizePairs((await getJson(DEXSCREENER_SEARCH + encodeURIComponent(mint)))?.pairs, mint);
+    if (pairs.length) return { ok: true, pairs, source: 'search' };
+  } catch (e) {
+    if (!firstError) firstError = (e as Error).message;
+  }
+  if (primaryOk) return { ok: true, pairs: [], source: 'tokens' };
+  return { ok: false, pairs: [], source: 'none', error: `Market provider unreachable: ${firstError}` };
 }
 
 /** Which lifecycle state a verified pair implies. Graduation is never inferred from market cap. */
@@ -123,6 +170,14 @@ export function lifecycleFromPairs(pairs: DexPair[]): string | null {
   if (dexIds.has('pumpswap')) return 'pumpswap_live';
   if (dexIds.has('pumpfun')) return 'bonding_curve';
   return null;
+}
+
+/** How old a figure is. Anything past a minute is reported as stale rather than shown as live. */
+export function marketFreshness(fetchedAt: unknown, now: number = Date.now()): { age_seconds: number | null; stale: boolean } {
+  const t = typeof fetchedAt === 'string' ? Date.parse(fetchedAt) : NaN;
+  if (!Number.isFinite(t)) return { age_seconds: null, stale: true };
+  const age = Math.max(0, Math.round((now - t) / 1000));
+  return { age_seconds: age, stale: age > 60 };
 }
 
 const PUBLIC_KEYS = [

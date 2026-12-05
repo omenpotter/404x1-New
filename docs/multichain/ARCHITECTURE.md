@@ -48,11 +48,13 @@ until the mint is verified. Changing a mint resets verification, markets and lin
 | Network | Source | Notes |
 | --- | --- | --- |
 | X1 | X1 mainnet RPC (existing `src/lib/xchart/*`) | Unchanged. Verified swaps only. |
-| Solana | Solana public RPC `getAccountInfo` | Mint decimals, supply, authorities. Read-only. |
-| Solana | DexScreener public token endpoint | Price, FDV, liquidity, volume, pairs. Documented public API. |
+| Solana | Solana RPC `getAccountInfo` | Mint decimals, supply, authorities. Read-only. Endpoint failover: `SOLANA_RPC_URL` if set, then the official endpoint, then a neutral public endpoint. |
+| Solana | DexScreener token endpoint, then its search endpoint | Price, FDV, liquidity, volume, pairs. Both documented public endpoints. |
 
 Both calls run with a 9s timeout and `Promise.allSettled`, so a provider outage produces
-"Data unavailable", never zeros. The endpoint caches per mint for 45 seconds.
+"Data unavailable", never zeros. The endpoint caches per mint for 45 seconds and reports
+`age_seconds`, `stale` and `cached`, so an old figure is labelled rather than presented as live.
+The official Solana RPC refuses this runtime's egress (403), which is why the failover exists.
 
 ## 6. Feature flags
 

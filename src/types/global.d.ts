@@ -8,6 +8,7 @@ declare global {
     x1Wallet?: any;
     phantom?: any;
     backpack?: any;
+    solflare?: any;
     ethereum?: any;
     solana?: any;
   }

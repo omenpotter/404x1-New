@@ -97,12 +97,18 @@
 .mc-report .bad { color: var(--red); }
 .mc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
+.mc-field input:disabled,
+.mc-check input:disabled { opacity: .45; cursor: not-allowed; }
+
 @media (max-width: 640px) {
   .mc-card { padding: 18px; }
   .mc-card-name { font-size: 21px; }
   .mc-card-facts div { flex-direction: column; gap: 4px; }
   .mc-card-facts dd { text-align: left; }
   .mc-switch-nav { display: none; }
+  .mc-tabs { display: flex; width: 100%; max-width: 100%; overflow-x: auto; }
+  .mc-tab { flex: 1 0 auto; min-height: 40px; }
+  .mc-step { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
