@@ -5,6 +5,7 @@ import { useNetworkConfig } from '@/lib/useNetworkConfig';
 import { LIFECYCLE, LIFECYCLE_ORDER, CHAINS } from '@/lib/networks';
 import { nf } from '@/components/markets/format';
 import SolanaTerminal from '@/components/markets/SolanaTerminal';
+import TreasuryPanel from '@/components/launch/TreasuryPanel';
 import '@/styles/multichain.css';
 
 function useTick(active) {
@@ -172,6 +173,7 @@ export default function Launch() {
                   Creator fees are governed by Pump.fun's current rules and are not assumed here.
                 </p>
               </div>
+              <TreasuryPanel />
             </div>
           </section>
 

@@ -96,6 +96,10 @@
       "type": "string",
       "description": "Creator wallet approved by the owner for public display. Never a private key."
     },
+    "treasury_wallet": {
+      "type": "string",
+      "description": "Treasury wallet the owner publishes for balance transparency. Read-only: its SOL and SPL balances are shown from chain. Never a private key."
+    },
     "markets_enabled": {
       "type": "boolean",
       "default": false,

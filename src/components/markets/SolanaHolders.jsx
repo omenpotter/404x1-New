@@ -37,6 +37,14 @@ export default function SolanaHolders() {
             <div><dt>Top 10 share</dt><dd>{pct(topPct)}</dd></div>
             <div><dt>Largest accounts returned</dt><dd>{holders.length}</dd></div>
             <div>
+              <dt>Distinct holders</dt>
+              <dd>
+                {data.unique_holders?.available
+                  ? nf(data.unique_holders.count, 0)
+                  : 'Unavailable from this RPC'}
+              </dd>
+            </div>
+            <div>
               <dt>Creator holdings</dt>
               <dd>{data.creator ? `${nf(data.creator.balance ?? 0, 2)} (${pct(data.creator.pct)})` : 'Not published'}</dd>
             </div>

@@ -23,6 +23,7 @@ const TEXT_FIELDS = [
   ['venue', 'Venue'],
   ['explorer_url', 'Explorer base URL'],
   ['creator_wallet', 'Creator wallet (public)'],
+  ['treasury_wallet', 'Treasury wallet (public, balances read from chain)'],
 ];
 
 /** datetime-local works in local time; the API stores ISO. */
@@ -50,6 +51,7 @@ function fromRow(network, row) {
     venue: row?.venue || (network === 'solana' ? 'Pump.fun' : 'xDEX'),
     explorer_url: row?.explorer_url || '',
     creator_wallet: row?.creator_wallet || '',
+    treasury_wallet: row?.treasury_wallet || '',
     launch_status: row?.launch_status || 'prelaunch',
     launch_at: toLocal(row?.launch_at),
     announcement: row?.announcement || '',

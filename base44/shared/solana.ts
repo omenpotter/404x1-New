@@ -163,6 +163,96 @@ export async function fetchOwnerBalance(mint: string, owner: string): Promise<{ 
   return { ok: true, balance: ownerBalance(res.body), endpoint: res.endpoint };
 }
 
+// Classic SPL Token program. Token-2022 mints live in a different program and are not
+// enumerated here; every Pump.fun mint uses this one.
+const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+
+function base64Bytes(value: unknown): Uint8Array | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const bin = atob(value);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  } catch { return null; }
+}
+
+/**
+ * Pure: count distinct wallets holding a non-zero balance.
+ * Input is the `result` of `getProgramAccounts` requested with dataSlice offset 32, length 40,
+ * so each row is the documented SPL Token account tail: owner(32) + amount(u64 little endian).
+ * No account is decoded beyond that documented layout.
+ */
+export function countUniqueHolders(result: any): { count: number | null; scanned: number; reason?: string } {
+  if (!Array.isArray(result)) return { count: null, scanned: 0, reason: 'holder_scan_unavailable' };
+  const owners = new Set<string>();
+  let scanned = 0;
+  for (const row of result) {
+    const data = row?.account?.data;
+    const bytes = base64Bytes(Array.isArray(data) ? data[0] : data);
+    if (!bytes || bytes.length < 40) continue;
+    scanned += 1;
+    let amount = 0n;
+    for (let i = 39; i >= 32; i--) amount = (amount << 8n) | BigInt(bytes[i]);
+    if (amount === 0n) continue;
+    owners.add(Array.from(bytes.subarray(0, 32)).map((b) => b.toString(16).padStart(2, '0')).join(''));
+  }
+  // Rows that arrived but could not be read must never be reported as "zero holders".
+  if (!scanned && result.length) return { count: null, scanned: 0, reason: 'holder_scan_unreadable' };
+  return { count: owners.size, scanned };
+}
+
+/**
+ * Distinct holder count for a mint. `getProgramAccounts` is a documented RPC method, but many
+ * public endpoints refuse it, so a refusal is reported as unavailable rather than as zero.
+ */
+export async function fetchHolderCount(mint: string): Promise<{ ok: boolean; count: number | null; scanned: number; endpoint?: string; error?: string }> {
+  if (!isValidMint(mint)) return { ok: false, count: null, scanned: 0, error: 'Invalid mint' };
+  const res = await rpcCall('getProgramAccounts', [TOKEN_PROGRAM, {
+    encoding: 'base64',
+    commitment: 'confirmed',
+    dataSlice: { offset: 32, length: 40 },
+    filters: [{ dataSize: 165 }, { memcmp: { offset: 0, bytes: mint } }],
+  }]);
+  if (!res.ok) return { ok: false, count: null, scanned: 0, error: res.error };
+  if (res.body?.error) {
+    return { ok: false, count: null, scanned: 0, error: String(res.body.error.message || 'RPC refused the account scan') };
+  }
+  const parsed = countUniqueHolders(res.body?.result);
+  return { ok: parsed.count !== null, count: parsed.count, scanned: parsed.scanned, endpoint: res.endpoint, error: parsed.reason };
+}
+
+export type TreasuryToken = { mint: string; amount: number };
+
+/** Pure: lamports and parsed token accounts → SOL balance plus non-zero SPL balances. */
+export function summarizeTreasury(balanceBody: any, tokenBody: any): { sol: number | null; tokens: TreasuryToken[] } {
+  const lamports = Number(balanceBody?.result?.value);
+  const sol = Number.isFinite(lamports) ? lamports / 1e9 : null;
+  const list = tokenBody?.result?.value;
+  const tokens = (Array.isArray(list) ? list : [])
+    .map((row: any) => {
+      const info = row?.account?.data?.parsed?.info;
+      const amount = Number(info?.tokenAmount?.uiAmount);
+      return { mint: String(info?.mint || ''), amount: Number.isFinite(amount) ? amount : 0 };
+    })
+    .filter((t: TreasuryToken) => t.mint && t.amount > 0)
+    .sort((a: TreasuryToken, b: TreasuryToken) => b.amount - a.amount)
+    .slice(0, 10);
+  return { sol, tokens };
+}
+
+/** Public balances of an owner-published treasury wallet. Reads only; nothing is signed. */
+export async function fetchTreasury(wallet: string): Promise<{ ok: boolean; wallet: string; sol: number | null; tokens: TreasuryToken[]; endpoint?: string; error?: string }> {
+  if (!isValidMint(wallet)) return { ok: false, wallet: '', sol: null, tokens: [], error: 'No valid treasury wallet' };
+  const [balance, tokens] = await Promise.all([
+    rpcCall('getBalance', [wallet, { commitment: 'confirmed' }]),
+    rpcCall('getTokenAccountsByOwner', [wallet, { programId: TOKEN_PROGRAM }, { encoding: 'jsonParsed' }]),
+  ]);
+  if (!balance.ok) return { ok: false, wallet, sol: null, tokens: [], error: balance.error };
+  const out = summarizeTreasury(balance.body, tokens.ok ? tokens.body : null);
+  return { ok: true, wallet, ...out, endpoint: balance.endpoint };
+}
+
 export type DexPair = {
   dexId: string;
   pairAddress: string;
@@ -268,6 +358,8 @@ export function publicConfigRow(row: any) {
   out.mint_address = verified && isValidMint(row.mint_address) ? row.mint_address : '';
   out.trading_url = verified && isApprovedTradingUrl(row.trading_url, row.network, row.mint_address) ? row.trading_url : '';
   out.creator_wallet = verified && typeof row.creator_wallet === 'string' ? row.creator_wallet : '';
+  // A treasury address is published only when it is a real base58 public key.
+  out.treasury_wallet = isValidMint(row.treasury_wallet) ? String(row.treasury_wallet).trim() : '';
   // Reserved switches are always reported off, whatever a row happens to contain.
   out.bridge_enabled = false;
   out.treasury_actions_enabled = false;

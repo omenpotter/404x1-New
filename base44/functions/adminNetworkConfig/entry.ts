@@ -13,7 +13,7 @@ const LIVE_STATES = ['live', 'bonding_curve', 'graduation_pending', 'pumpswap_li
 const ALLOWED_STATUS = ['live', 'prelaunch', 'scheduled', 'pending_verification', 'bonding_curve', 'graduation_pending', 'pumpswap_live', 'data_unavailable', 'paused'];
 const EDITABLE = [
   'display_name', 'edition', 'mint_address', 'decimals', 'supply', 'supply_note', 'launch_status',
-  'launch_at', 'explorer_url', 'trading_url', 'venue', 'announcement', 'creator_wallet',
+  'launch_at', 'explorer_url', 'trading_url', 'venue', 'announcement', 'creator_wallet', 'treasury_wallet',
   'markets_enabled', 'trading_links_enabled', 'auth_enabled', 'rewards_enabled', 'prelaunch_enabled', 'description',
 ];
 
@@ -161,6 +161,14 @@ export default async function (req: Request): Promise<Response> {
       patch.markets_enabled = false;
       patch.trading_links_enabled = false;
       if (nextMint) patch.launch_status = 'pending_verification';
+    }
+
+    if (patch.treasury_wallet !== undefined) {
+      const wallet = String(patch.treasury_wallet || '').trim();
+      if (wallet && !isValidMint(wallet)) {
+        return Response.json({ error: 'Treasury wallet failed format validation' }, { status: 400 });
+      }
+      patch.treasury_wallet = wallet;
     }
 
     if (patch.trading_url) {

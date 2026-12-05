@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import {
-  fetchDexPairs, fetchMintInfo, fetchOwnerBalance, fetchTopHolders,
+  fetchDexPairs, fetchHolderCount, fetchMintInfo, fetchOwnerBalance, fetchTopHolders,
   isValidMint, marketFreshness, publicConfigRow,
 } from '../../shared/solana.ts';
 import { fetchPoolOhlcv, fetchPoolTrades, isValidTimeframe } from '../../shared/geckoterminal.ts';
@@ -72,7 +72,9 @@ export default async function (req: Request): Promise<Response> {
       return Response.json(payload);
     }
 
-    const [info, holdersOut] = await Promise.all([fetchMintInfo(mint), fetchTopHolders(mint, 0)]);
+    const [info, holdersOut, countOut] = await Promise.all([
+      fetchMintInfo(mint), fetchTopHolders(mint, 0), fetchHolderCount(mint),
+    ]);
     if (!holdersOut.ok) return unavailable('holders_unavailable', { mint, error: holdersOut.error });
     const supplyUi = info.valid && info.supply
       ? Number(info.supply) / 10 ** Number(info.decimals || 0)
@@ -99,7 +101,16 @@ export default async function (req: Request): Promise<Response> {
       holders,
       supply: supplyUi,
       creator,
-      source: 'Solana RPC getTokenLargestAccounts + getMultipleAccounts',
+      // Distinct wallets, counted from documented token-account fields. A refused scan is
+      // reported as unavailable, never as zero holders.
+      unique_holders: {
+        available: countOut.ok,
+        count: countOut.count,
+        accounts_scanned: countOut.scanned,
+        reason: countOut.ok ? null : (countOut.error || 'holder_scan_unavailable'),
+        source: 'Solana RPC getProgramAccounts (classic SPL token accounts)',
+      },
+      source: 'Solana RPC getTokenLargestAccounts + getMultipleAccounts + getProgramAccounts',
     };
     cache.set(key, { at: Date.now(), body: payload });
     return Response.json(payload);
