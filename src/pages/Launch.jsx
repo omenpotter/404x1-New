@@ -6,6 +6,8 @@ import { LIFECYCLE, LIFECYCLE_ORDER, CHAINS } from '@/lib/networks';
 import { nf } from '@/components/markets/format';
 import SolanaTerminal from '@/components/markets/SolanaTerminal';
 import TreasuryPanel from '@/components/launch/TreasuryPanel';
+import HolderRewards from '@/components/launch/HolderRewards';
+import { SOLANA_LAUNCH } from '@/lib/launchConfig';
 import '@/styles/multichain.css';
 
 function useTick(active) {
@@ -93,6 +95,15 @@ export default function Launch() {
                 <div><dt>Mint</dt><dd>{verified ? config.mint : 'Pending launch'}</dd></div>
                 <div><dt>Launch venue</dt><dd>Pump.fun</dd></div>
                 <div><dt>Post-graduation</dt><dd>PumpSwap</dd></div>
+                <div><dt>Mayhem Mode</dt><dd>{SOLANA_LAUNCH.mayhemMode ? 'On' : 'Off'} (proposed)</dd></div>
+                <div>
+                  <dt>Official website</dt>
+                  <dd>
+                    <a className="mc-inline-link" href={SOLANA_LAUNCH.website} target="_blank" rel="noopener noreferrer">
+                      {SOLANA_LAUNCH.website.replace(/^https?:\/\//, '')}
+                    </a>
+                  </dd>
+                </div>
                 <div>
                   <dt>Launch date</dt>
                   <dd>{config.launchAt ? new Date(config.launchAt).toLocaleString() : 'Not announced'}</dd>
@@ -127,6 +138,10 @@ export default function Launch() {
                 X1 market: <Link className="mc-inline-link" to={createPageUrl('Markets')}>open the terminal</Link>.
               </p>
             </div>
+          </div>
+
+          <div style={{ marginTop: 18 }}>
+            <HolderRewards />
           </div>
 
           <section className="mc-section" style={{ marginTop: 18 }} aria-labelledby="mc-announce">
@@ -167,9 +182,10 @@ export default function Launch() {
               <div className="mc-panel">
                 <h3>Developer holdings</h3>
                 <p><strong>Actual holdings:</strong> pending launch, nothing to report.</p>
-                <p><strong>Planning only:</strong> a proposed 2 SOL initial developer purchase, not authorised and not executed.</p>
+                <p><strong>Planning only:</strong> a proposed {SOLANA_LAUNCH.proposedDevPurchaseSol} SOL initial developer purchase, not authorised and not executed.</p>
+                <p><strong>Creator rewards:</strong> proposed 100% to eligible Solana holders, subject to Pump.fun rules.</p>
                 <p className="mc-src">
-                  The token quantity that 2 SOL would buy cannot be known before launch, so no estimate is shown.
+                  The token quantity that {SOLANA_LAUNCH.proposedDevPurchaseSol} SOL would buy cannot be known before launch, so no estimate is shown.
                   Creator fees are governed by Pump.fun's current rules and are not assumed here.
                 </p>
               </div>

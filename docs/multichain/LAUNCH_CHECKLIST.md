@@ -6,7 +6,12 @@ by the owner, outside this application.
 ## Phase 0 — before launch
 
 - [ ] Confirm the X1 edition is untouched: supply 404,404, mint `4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2`.
-- [ ] Decide the Solana supply. The site currently shows 1,000,000,000 as **proposed**.
+- [x] Solana supply decided at 1,000,000,000. It stays **proposed** on the site until the mint is verified.
+- [x] Launch decisions recorded: Mayhem Mode off, proposed 1 SOL developer purchase, creator rewards
+      proposed at 100% to eligible holders (more than $20 of 404, subject to Pump.fun rules).
+      See `OWNER_LAUNCH_CONFIG.md`.
+- [ ] Re-read the holder rewards section on `/Launch` and `/` and confirm the proposed wording is what
+      you want published. It carries six disclosures and no yield, income or projection claim.
 - [ ] Write the official launch announcement text. Do not set a launch date unless it is firm.
 - [ ] Confirm the anti-scam wording and the community channels that will mirror the announcement.
 
@@ -51,9 +56,12 @@ by the owner, outside this application.
 
 ## Phase 5 — still out of scope
 
-- [ ] Solana wallet authentication and wallet linking: the server refuses to enable them until the
-      feature is implemented and separately qualified.
+- [x] Solana wallet authentication and wallet linking are implemented and live. Login is independent
+      of the `auth_enabled` flag, which is refused by the admin endpoint and is not a login switch.
+      See the authentication table in `OWNER_LAUNCH_CONFIG.md`.
 - [ ] Solana rewards, RP conversion to Solana tokens, treasury actions, buybacks: all off.
+- [ ] Holder rewards stay labelled **proposed** until the mint is verified and you approve the
+      confirmed configuration. Changing the label is a code edit in `src/lib/launchConfig.js`.
 - [ ] Bridging: does not exist and must not be implied anywhere in copy.
 
 ## Emergency suspension

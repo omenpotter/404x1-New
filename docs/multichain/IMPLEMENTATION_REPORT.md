@@ -113,7 +113,7 @@ publication, flag-only activation refusal, sitemap entries.
 
 No wallet was generated. No token was created, minted or burned. No purchase was made. No
 transaction was signed or broadcast. No private key or seed phrase was requested, handled or
-stored. The proposed 2 SOL developer purchase is described as planning information only and was
+stored. The proposed 1 SOL developer purchase is described as planning information only and was
 not executed. Creator fees are not assumed anywhere.
 
 ## J. Backup and rollback

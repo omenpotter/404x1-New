@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import MultichainHero from '@/components/home/MultichainHero';
 import NetworkCards from '@/components/home/NetworkCards';
+import HolderRewards from '@/components/launch/HolderRewards';
 import X1Terminal from '@/components/markets/X1Terminal';
 import PhilosophySection from '@/components/home/PhilosophySection';
 import CommunitySection from '@/components/home/CommunitySection';
@@ -15,6 +16,7 @@ export default function Home() {
       <div className="ds-page hm-page">
         <MultichainHero />
         <NetworkCards />
+        <HolderRewards compact />
         <X1Terminal />
         <PhilosophySection />
         <CommunitySection />

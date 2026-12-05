@@ -35,10 +35,14 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'You are muted and cannot start conversations' }, { status: 403 });
         }
 
-        // Check if conversation already exists between these two players
-        const allConvs = await base44.asServiceRole.entities.Conversation.list(null, 500);
-        const existing = allConvs.filter(c =>
-            c.participant_ids && c.participant_ids.includes(from_player_id) && c.participant_ids.includes(to_player_id)
+        // Check if conversation already exists between these two players.
+        // The query is scoped to this player's threads, so a busy community can no longer push
+        // an existing conversation past a page limit and produce a duplicate.
+        const mine = await base44.asServiceRole.entities.Conversation.filter(
+            { participant_ids: from_player_id }, null, 200
+        );
+        const existing = (mine || []).filter(c =>
+            c.participant_ids && c.participant_ids.includes(to_player_id)
         );
 
         if (existing.length > 0) {

@@ -167,7 +167,7 @@ the lifecycle. Pausing suspends everything in one save.
 6. **Bonding-curve progress**: accept that no progress figure exists until a Pump.fun data source is
    approved (paid or unofficial).
 7. **Full holder count**: requires a paid indexer; top accounts are shown instead.
-8. **Proposed 2 SOL developer purchase**: planning information only, not executed, not authorised.
+8. **Proposed 1 SOL developer purchase**: planning information only, not executed, not authorised.
 
 ## 10. Readiness
 
