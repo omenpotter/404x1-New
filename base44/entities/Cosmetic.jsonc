@@ -21,21 +21,27 @@
     "tier": {
       "type": "string",
       "enum": [
-        "standard",
-        "premium",
-        "legendary"
+        "common",
+        "uncommon",
+        "rare",
+        "epic",
+        "legendary",
+        "mythic"
       ],
       "enumColors": [
         "gray",
+        "green",
+        "blue",
         "purple",
-        "yellow"
+        "yellow",
+        "pink"
       ],
-      "default": "standard",
-      "description": "Presentation tier. Purely visual; it never changes what the item does."
+      "default": "common",
+      "description": "Rarity band. Determines the approved price range for the item. Purely presentation plus pricing; it never changes what the item does."
     },
     "price_rp": {
       "type": "number",
-      "description": "Proposed one-time price in RP. Purchases stay blocked until COSMETICS_PRICING_APPROVED is true."
+      "description": "One-time price in RP, set by the owner-approved pricing policy and enforced within the rarity band."
     },
     "description": {
       "type": "string",

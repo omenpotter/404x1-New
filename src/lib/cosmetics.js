@@ -7,13 +7,16 @@ export const CATEGORY_LABEL = { frame: 'Profile frame', color: 'Username colour'
 export const CATEGORY_ORDER = ['frame', 'color'];
 
 const TIER_STYLE = {
-  standard: { label: 'STANDARD', color: '#82998b' },
-  premium: { label: 'PREMIUM', color: '#a974ff' },
-  legendary: { label: 'LEGENDARY', color: '#ffb020' }
+  common: { label: 'COMMON', color: '#82998b' },
+  uncommon: { label: 'UNCOMMON', color: '#3ddc84' },
+  rare: { label: 'RARE', color: '#4fa8ff' },
+  epic: { label: 'EPIC', color: '#a974ff' },
+  legendary: { label: 'LEGENDARY', color: '#ffb020' },
+  mythic: { label: 'MYTHIC', color: '#ff5cd6' }
 };
 
 export function tierStyle(tier) {
-  return TIER_STYLE[tier] || TIER_STYLE.standard;
+  return TIER_STYLE[tier] || TIER_STYLE.common;
 }
 
 export function formatRp(value) {

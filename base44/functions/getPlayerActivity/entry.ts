@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { normalizeImageUrl } from '../../shared/images.ts';
+// Resolves permanent cosmetics and timed perks into the appearance the profile renders.
 import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
 
 Deno.serve(async (req) => {

@@ -1,0 +1,24 @@
+// BACKUP COPY — base44/shared/cosmetics.ts as it stood before the owner-approved repricing.
+// Restore with: cp docs/multichain/backup/cosmetics-ts-pre-pricing.txt base44/shared/cosmetics.ts
+// (or restore the single constant COSMETICS_PRICING_APPROVED to false to close purchases).
+//
+// Permanent cosmetic rules. Pure functions only: no Deno, no SDK, no I/O, so the exact
+// logic the backend enforces is the logic the tests exercise.
+//
+// Ownership model
+//   Player.cosmetic_slugs   authoritative set of owned slugs (atomic claim target)
+//   CosmeticOwnership       purchase/grant ledger: price paid, date, who granted it
+//   Player.equipped_frame   slug of the equipped frame (one slot)
+//   Player.equipped_color   slug of the equipped colour (one slot)
+//
+// Ownership is chain-agnostic and never expires. Timed RP perks keep their own fields
+// (username_color, profile_frame and their _expires_at) and are untouched.
+
+export const COSMETICS_PRICING_APPROVED = false;
+
+export const PRICE_PENDING_MESSAGE =
+  'Cosmetic pricing is awaiting owner approval. No RP has been charged and nothing can be bought yet.';
+
+export const CATEGORIES = ['frame', 'color'];
+
+export const TIERS = ['standard', 'premium', 'legendary'];

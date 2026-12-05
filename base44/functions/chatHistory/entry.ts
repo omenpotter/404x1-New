@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { normalizeImageUrl } from '../../shared/images.ts';
+// Resolves permanent cosmetics and timed perks into one display colour and glow per message.
 import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
 
 // Public chat history. Reads stay open (the Message entity is world-readable by design),

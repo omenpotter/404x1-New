@@ -1,0 +1,20 @@
+{
+  "note": "Recoverable snapshot of the permanent cosmetic catalogue taken immediately before the owner-approved repricing. Restore by writing these tier and price_rp values back onto the matching slug.",
+  "captured_at": "2026-12-05T17:30:00Z",
+  "git_commit_at_capture": "6f1b57a",
+  "gate_at_capture": false,
+  "items": [
+    { "id": "6b1415deaf382570e23cc4d4", "slug": "green_glow", "name": "Signal Green", "category": "frame", "tier": "standard", "price_rp": 400, "preview_glow": "0 0 8px #00ff88", "active": true, "sort_order": 10 },
+    { "id": "6b1415deaf382570e23cc4d5", "slug": "cyan_pulse", "name": "Ice Cyan", "category": "frame", "tier": "standard", "price_rp": 500, "preview_glow": "0 0 8px #4fe3ff", "active": true, "sort_order": 20 },
+    { "id": "6b1415deaf382570e23cc4d6", "slug": "purple_flame", "name": "Violet Flame", "category": "frame", "tier": "standard", "price_rp": 600, "preview_glow": "0 0 8px #a974ff", "active": true, "sort_order": 30 },
+    { "id": "6b1415deaf382570e23cc4d7", "slug": "amber_watch", "name": "Amber Watch", "category": "frame", "tier": "premium", "price_rp": 800, "preview_glow": "0 0 10px #ffb020", "active": true, "sort_order": 40 },
+    { "id": "6b1415deaf382570e23cc4d8", "slug": "bloodline", "name": "Bloodline", "category": "frame", "tier": "premium", "price_rp": 900, "preview_glow": "0 0 10px #ff4560", "active": true, "sort_order": 50 },
+    { "id": "6b1415deaf382570e23cc4d9", "slug": "ghost_protocol", "name": "Ghost Protocol", "category": "frame", "tier": "legendary", "price_rp": 1500, "preview_glow": "0 0 14px #e8fff1", "active": true, "sort_order": 60 },
+    { "id": "6b1415deaf382570e23cc4da", "slug": "signal_green_text", "name": "Signal Green Text", "category": "color", "tier": "standard", "price_rp": 300, "preview_color": "#00ff88", "active": true, "sort_order": 110 },
+    { "id": "6b1415deaf382570e23cc4db", "slug": "matrix_teal", "name": "Matrix Teal", "category": "color", "tier": "standard", "price_rp": 350, "preview_color": "#5fffff", "active": true, "sort_order": 120 },
+    { "id": "6b1415deaf382570e23cc4dc", "slug": "blood_red", "name": "Blood Red", "category": "color", "tier": "standard", "price_rp": 400, "preview_color": "#ff4560", "active": true, "sort_order": 130 },
+    { "id": "6b1415deaf382570e23cc4dd", "slug": "solana_violet", "name": "Solana Violet", "category": "color", "tier": "premium", "price_rp": 600, "preview_color": "#9945ff", "active": true, "sort_order": 140 },
+    { "id": "6b1415deaf382570e23cc4de", "slug": "solana_cyan", "name": "Solana Cyan", "category": "color", "tier": "premium", "price_rp": 600, "preview_color": "#14f195", "active": true, "sort_order": 150 },
+    { "id": "6b1415deaf382570e23cc4df", "slug": "null_white", "name": "Null White", "category": "color", "tier": "legendary", "price_rp": 1200, "preview_color": "#e8fff1", "active": true, "sort_order": 160 }
+  ]
+}

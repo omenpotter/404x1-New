@@ -13,20 +13,63 @@
 /**
  * Owner approval gate for the cosmetic price list.
  *
- * The prices in the catalogue are PROPOSED. Until the owner approves them this stays false,
- * the purchase endpoint refuses every buy with `pricing_not_approved`, and the UI labels each
- * price as pending. Flipping this single constant is the whole activation step; nothing else
- * in the purchase path changes. Grants stay available either way, so equip and unequip can be
- * qualified without charging anyone.
+ * The owner approved the permanent pricing framework on 2026-12-05 and delegated per-item
+ * pricing inside the approved rarity bands, so this is open and the catalogue prices are the
+ * approved ones. Setting it back to false closes purchases again with no other change: the
+ * endpoint then refuses every buy with `pricing_not_approved` and the UI labels each price as
+ * pending. Grants stay available either way, so ownership can always be audited or corrected.
  */
-export const COSMETICS_PRICING_APPROVED = false;
+export const COSMETICS_PRICING_APPROVED = true;
 
 export const PRICE_PENDING_MESSAGE =
-  'Cosmetic pricing is awaiting owner approval. No RP has been charged and nothing can be bought yet.';
+  'Cosmetic purchases are temporarily closed. No RP has been charged.';
 
 export const CATEGORIES = ['frame', 'color'];
 
-export const TIERS = ['standard', 'premium', 'legendary'];
+export const TIERS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+
+/** Approved rarity bands, ascending. A price must sit inside its own band. */
+export const PRICE_BANDS = {
+  common: { min: 1200, max: 2000 },
+  uncommon: { min: 2000, max: 3000 },
+  rare: { min: 3000, max: 5000 },
+  epic: { min: 5000, max: 8000 },
+  legendary: { min: 8000, max: 12000 },
+  mythic: { min: 12000, max: 20000 }
+};
+
+/**
+ * Rental equivalence used to set and to sanity-check prices. A permanent item is compared
+ * with the timed perk it replaces: 4 to 12 weeks of rent is the comparable band, and items
+ * above that band are the collectible ceiling rather than a rental alternative.
+ */
+export const RENTAL_WEEK_RP = { color: 500, frame: 300 };
+export const RENTAL_COMPARABLE_WEEKS = { min: 4, max: 12 };
+
+/**
+ * Floor for a permanent item, expressed as the cheapest permanent entry point. Colours start
+ * at four weeks of the timed colour, frames at four weeks of the timed frame.
+ */
+export const PERMANENT_FLOOR_RP = { color: 2000, frame: 1200 };
+
+/** Null when the price fits its rarity band, otherwise the reason it does not. */
+export function priceBandProblem(tier, price) {
+  const band = PRICE_BANDS[tier];
+  const value = Number(price);
+  if (!band) return 'invalid tier';
+  if (!Number.isInteger(value) || value <= 0) return 'invalid price';
+  if (value < band.min || value > band.max) {
+    return `price ${value} outside ${tier} band ${band.min}-${band.max}`;
+  }
+  return null;
+}
+
+/** Weeks of the equivalent timed rental a permanent item costs. Used for pricing review. */
+export function rentalWeeks(category, price) {
+  const weekly = RENTAL_WEEK_RP[category];
+  if (!weekly) return null;
+  return Number(price) / weekly;
+}
 
 /** One slot per category. */
 const SLOT_FIELD = { frame: 'equipped_frame', color: 'equipped_color' };
@@ -201,6 +244,10 @@ export function auditCatalogue(items = []) {
     if (c.category === 'color' && !isValidHex(c.preview_color)) problems.push(`${c.slug}: invalid preview_color`);
     if (c.category === 'frame' && !c.preview_glow) problems.push(`${c.slug}: missing preview_glow`);
     if (c.tier && !TIERS.includes(c.tier)) problems.push(`${c.slug}: invalid tier`);
+    const band = priceBandProblem(c.tier, c.price_rp);
+    if (band) problems.push(`${c.slug}: ${band}`);
+    const floor = PERMANENT_FLOOR_RP[c.category];
+    if (floor && Number(c.price_rp) < floor) problems.push(`${c.slug}: below permanent floor ${floor}`);
   }
   return problems;
 }
