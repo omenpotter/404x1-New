@@ -21,7 +21,10 @@ describe('no cross solver soundness', () => {
   }, 120000);
 
   it('reports a puzzle with a known second cover as multiple', () => {
-    const verdict = proveUnique(campaignPuzzle('beginner', 30), 400000);
+    // Hand-built fixture, independent of the campaign: a 3x3 board with a single pair has two
+    // Hamiltonian routes between the same endpoints, so the solver must find both.
+    const puzzle = { id: 'two-covers', size: 3, seed: 0, pairs: [{ id: 0, a: [0, 0], b: [2, 2] }], solution: [] };
+    const verdict = proveUnique(puzzle, 400000);
     expect(verdict.status).toBe('multiple');
     expect(verdict.count).toBeGreaterThanOrEqual(2);
   });

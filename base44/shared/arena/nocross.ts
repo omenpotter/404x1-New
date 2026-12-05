@@ -7,7 +7,7 @@
 
 import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
-import { CAMPAIGN, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampaign.ts';
+import { CAMPAIGN_CUTS, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampaign.ts';
 
 export type Pt = [number, number];
 export type Pair = { id: number; a: Pt; b: Pt };
@@ -716,13 +716,12 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   if (cached) return cached;
   const size = NOCROSS_SIZES[difficulty] || 6;
   const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
-  const record = CAMPAIGN[difficulty] ? CAMPAIGN[difficulty][index] : undefined;
+  const cuts = CAMPAIGN_CUTS[difficulty] ? CAMPAIGN_CUTS[difficulty][index] : undefined;
   let puzzle: Puzzle;
-  if (record) {
-    const [hex, saltText] = String(record).split('.');
-    const salt = Number(saltText || 0) || 0;
-    const cover = coverFor(difficulty, level, salt);
-    const mask = decodeMask(hex, boundaryCount(cover));
+  if (typeof cuts === 'number') {
+    const cover = coverFor(difficulty, level);
+    const order = cutOrder(cover, baseSeed(difficulty, level));
+    const mask = validCuts(cover, order, cuts);
     puzzle = puzzleFromSegments(size, segmentsFromMask(cover, mask), `${difficulty}-${level}`);
   } else {
     puzzle = legacyCampaignPuzzle(difficulty, level);

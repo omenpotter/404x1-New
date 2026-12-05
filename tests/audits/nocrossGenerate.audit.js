@@ -16,7 +16,6 @@ import {
   refineToUnique,
   coverPuzzle,
   validCuts,
-  encodeMask,
   signatureOf,
   validatePaths
 } from '../../base44/shared/arena/nocross.ts';
@@ -150,26 +149,29 @@ describe('No Cross campaign generation', () => {
       return;
     }
     const families = NOCROSS_DIFFICULTIES.map((d) => `  ${d}: '${state.family[d] || 'rects'}'`).join(',\n');
+    // Only the cut count is published: the mask itself is rebuilt deterministically from the cover,
+    // the seed and that count, which keeps the shipped content at a few kilobytes.
     const levels = NOCROSS_DIFFICULTIES.map((difficulty) => {
-      const rows = state.levels[difficulty]
+      const numbers = state.levels[difficulty]
         .slice()
         .sort((a, b) => a.level - b.level)
-        .map((row) => `'${row.mask}${row.salt ? `.${row.salt}` : ''}'`);
+        .map((row) => String(row.cuts));
       const lines = [];
-      for (let i = 0; i < rows.length; i += 10) lines.push('    ' + rows.slice(i, i + 10).join(', '));
+      for (let i = 0; i < numbers.length; i += 10) lines.push('    ' + numbers.slice(i, i + 10).join(', '));
       return `  ${difficulty}: [\n${lines.join(',\n')}\n  ]`;
     }).join(',\n');
     fs.writeFileSync(
       MODULE,
       `// 404 NO CROSS: precomputed campaign content. Generated and verified offline.\n` +
         `//\n` +
-        `// Every level below was proven by the exact solver to have exactly one full-grid solution, was\n` +
-        `// checked to be solvable and distinct from every other level, and is reproduced at runtime from\n` +
-        `// its cover family plus a hex cut mask. Do not hand-edit: regenerate with\n` +
-        `// NOCROSS_PHASE=generate npm run audit:nocross and re-run the campaign audit.\n` +
+        `// Each entry is the number of legal cuts applied, in the family's deterministic cut order, to the\n` +
+        `// base cover for that level. Generation only recorded a level after the exact solver proved it has\n` +
+        `// exactly one full-grid solution, after the cover validated, and after its layout was checked to be\n` +
+        `// distinct from every earlier level. Regenerate with NOCROSS_PHASE=generate npm run audit:nocross\n` +
+        `// and re-run the campaign audit afterwards; the runtime itself never runs the solver.\n` +
         `export const CAMPAIGN_VERSION = 2;\n\n` +
         `export const CAMPAIGN_FAMILY: Record<string, string> = {\n${families}\n};\n\n` +
-        `export const CAMPAIGN: Record<string, string[]> = {\n${levels}\n};\n`
+        `export const CAMPAIGN_CUTS: Record<string, number[]> = {\n${levels}\n};\n`
     );
     console.log('generate: module written');
     expect(complete).toBe(true);

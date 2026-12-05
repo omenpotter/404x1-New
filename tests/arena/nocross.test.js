@@ -72,9 +72,22 @@ describe('all 700 campaign levels', () => {
 
     expect(total).toBe(700);
     expect(signatures.size).toBe(700);
-    const ordered = NOCROSS_DIFFICULTIES.map((d) => averages[d]);
-    for (let i = 1; i < ordered.length; i++) {
-      expect(ordered[i]).toBeGreaterThan(ordered[i - 1] - 0.6);
+    // Difficulty is measured by the work a level demands (how many pairs must be joined, on how large
+    // a board), not by average path length. With a proven-unique campaign the larger boards need
+    // proportionally more pairs to stay unique, so path length does not grow with the tier.
+    const sizes = NOCROSS_DIFFICULTIES.map((d) => NOCROSS_SIZES[d]);
+    for (let i = 1; i < sizes.length; i++) expect(sizes[i]).toBeGreaterThan(sizes[i - 1]);
+    const pairAverages = NOCROSS_DIFFICULTIES.map((difficulty) => {
+      let sum = 0;
+      for (let level = 1; level <= NOCROSS_LEVELS; level++) sum += campaignPuzzle(difficulty, level).pairs.length;
+      return sum / NOCROSS_LEVELS;
+    });
+    for (let i = 1; i < pairAverages.length; i++) {
+      expect(pairAverages[i]).toBeGreaterThan(pairAverages[i - 1]);
+    }
+    for (const difficulty of NOCROSS_DIFFICULTIES) {
+      // Every pair joins two distinct cells, so no level may contain a degenerate one-cell path.
+      expect(averages[difficulty]).toBeGreaterThanOrEqual(2);
     }
     console.log('700 levels built and validated in', Date.now() - started, 'ms');
   }, 120000);

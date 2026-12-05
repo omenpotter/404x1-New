@@ -1,16 +1,14 @@
-// 404 NO CROSS: precomputed campaign content.
+// 404 NO CROSS: precomputed campaign content. Generated and verified offline.
 //
-// Generated offline and verified level by level: every record below was proven to have exactly one
-// full-grid solution before it was written here. A record is a hex cut mask over the deterministic
-// base cover for that level (see baseCover / segmentsFromMask in nocross.ts), so the runtime never
-// runs the solver and a level is still served in about a millisecond.
-//
-// The optional `.salt` suffix selects a different base cover for that level when the natural one
-// could not produce a puzzle distinct from the levels before it.
+// Each entry is the number of legal cuts applied, in the family's deterministic cut order, to the
+// base cover for that level. Generation only recorded a level after the exact solver proved it has
+// exactly one full-grid solution, after the cover validated, and after its layout was checked to be
+// distinct from every earlier level. Regenerate with NOCROSS_PHASE=generate npm run audit:nocross
+// and re-run the campaign audit afterwards; the runtime itself never runs the solver.
 export const CAMPAIGN_VERSION = 2;
 
 export const CAMPAIGN_FAMILY: Record<string, string> = {
-  beginner: 'rects',
+  beginner: 'grow',
   easy: 'rects',
   medium: 'rects',
   hard: 'rects',
@@ -19,12 +17,89 @@ export const CAMPAIGN_FAMILY: Record<string, string> = {
   impossible: 'rects'
 };
 
-export const CAMPAIGN: Record<string, string[]> = {
-  beginner: [],
-  easy: [],
-  medium: [],
-  hard: [],
-  expert: [],
-  legendary: [],
-  impossible: []
+export const CAMPAIGN_CUTS: Record<string, number[]> = {
+  beginner: [
+    2, 2, 6, 7, 4, 9, 5, 5, 6, 8,
+    6, 5, 9, 2, 6, 6, 5, 8, 10, 4,
+    3, 9, 8, 7, 4, 6, 7, 6, 6, 2,
+    5, 6, 8, 7, 7, 4, 2, 4, 6, 9,
+    8, 6, 6, 7, 2, 7, 5, 10, 3, 6,
+    3, 3, 8, 8, 6, 4, 6, 9, 2, 10,
+    5, 3, 9, 7, 9, 7, 5, 5, 7, 10,
+    4, 1, 2, 3, 6, 4, 8, 8, 6, 7,
+    8, 9, 3, 2, 6, 4, 8, 3, 10, 5,
+    4, 6, 2, 3, 5, 8, 7, 5, 1, 9
+  ],
+  easy: [
+    3, 3, 3, 1, 4, 5, 3, 3, 4, 2,
+    2, 5, 3, 3, 3, 4, 4, 5, 5, 5,
+    4, 4, 5, 3, 3, 6, 5, 3, 3, 2,
+    4, 5, 1, 2, 5, 3, 3, 4, 3, 3,
+    3, 2, 4, 4, 3, 4, 3, 4, 4, 5,
+    4, 1, 4, 4, 5, 4, 3, 4, 4, 3,
+    5, 4, 4, 3, 3, 2, 4, 4, 5, 2,
+    3, 2, 2, 3, 2, 5, 3, 1, 5, 5,
+    4, 4, 3, 4, 4, 3, 3, 4, 1, 2,
+    4, 3, 3, 4, 3, 4, 5, 5, 3, 3
+  ],
+  medium: [
+    11, 9, 9, 7, 11, 4, 3, 7, 6, 7,
+    5, 8, 10, 8, 9, 7, 8, 7, 7, 7,
+    11, 8, 6, 6, 5, 9, 7, 6, 7, 7,
+    7, 10, 11, 3, 5, 7, 8, 8, 9, 8,
+    9, 7, 3, 4, 7, 7, 5, 8, 4, 5,
+    7, 9, 9, 8, 7, 9, 5, 9, 9, 7,
+    6, 5, 7, 7, 6, 6, 10, 6, 8, 3,
+    9, 8, 8, 8, 4, 9, 10, 6, 7, 8,
+    5, 4, 8, 3, 5, 11, 7, 9, 5, 9,
+    5, 8, 6, 6, 4, 8, 6, 10, 10, 5
+  ],
+  hard: [
+    12, 13, 15, 15, 17, 15, 14, 11, 12, 10,
+    13, 15, 10, 14, 16, 15, 12, 9, 10, 15,
+    16, 14, 8, 5, 9, 16, 14, 14, 13, 14,
+    12, 14, 15, 9, 12, 11, 14, 14, 10, 10,
+    9, 11, 12, 14, 10, 13, 16, 3, 11, 15,
+    11, 13, 9, 13, 8, 14, 10, 11, 12, 12,
+    13, 8, 12, 13, 9, 12, 11, 16, 8, 11,
+    10, 14, 16, 10, 13, 14, 9, 9, 15, 10,
+    14, 10, 7, 11, 10, 8, 11, 10, 12, 14,
+    14, 9, 13, 11, 11, 11, 14, 15, 15, 15
+  ],
+  expert: [
+    20, 18, 18, 18, 12, 11, 14, 13, 15, 23,
+    16, 14, 14, 19, 22, 16, 11, 9, 16, 17,
+    21, 16, 16, 21, 23, 15, 23, 19, 21, 22,
+    20, 22, 15, 11, 18, 17, 20, 20, 19, 13,
+    12, 15, 20, 20, 17, 20, 18, 16, 19, 15,
+    18, 21, 21, 21, 12, 19, 19, 18, 23, 16,
+    15, 20, 18, 17, 19, 18, 23, 13, 17, 17,
+    21, 19, 16, 18, 20, 19, 15, 22, 20, 17,
+    16, 15, 13, 14, 14, 13, 10, 15, 21, 20,
+    20, 20, 14, 19, 21, 12, 20, 16, 17, 18
+  ],
+  legendary: [
+    30, 22, 27, 21, 30, 22, 26, 30, 23, 18,
+    28, 26, 27, 26, 25, 24, 24, 16, 22, 29,
+    24, 21, 23, 14, 22, 26, 23, 21, 29, 23,
+    25, 28, 27, 24, 25, 26, 22, 19, 21, 26,
+    29, 23, 24, 19, 27, 25, 26, 28, 22, 27,
+    29, 29, 25, 17, 30, 17, 18, 26, 26, 18,
+    28, 19, 16, 24, 26, 17, 23, 25, 21, 25,
+    20, 29, 21, 32, 21, 20, 18, 19, 21, 30,
+    26, 29, 23, 26, 26, 28, 21, 19, 25, 21,
+    24, 24, 24, 29, 27, 19, 16, 22, 30, 29
+  ],
+  impossible: [
+    41, 44, 50, 47, 41, 46, 46, 46, 45, 44,
+    42, 37, 47, 31, 36, 47, 47, 38, 45, 50,
+    35, 42, 50, 46, 50, 49, 50, 39, 42, 47,
+    42, 47, 46, 40, 37, 39, 39, 42, 34, 43,
+    45, 40, 42, 51, 46, 46, 41, 46, 49, 42,
+    47, 44, 40, 45, 48, 46, 43, 33, 39, 43,
+    27, 47, 47, 37, 50, 42, 51, 41, 38, 38,
+    44, 49, 44, 41, 38, 41, 46, 44, 44, 46,
+    43, 46, 44, 44, 46, 36, 47, 43, 35, 39,
+    30, 45, 29, 44, 40, 44, 49, 45, 44, 43
+  ]
 };
