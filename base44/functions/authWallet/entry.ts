@@ -1,44 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import nacl from 'npm:tweetnacl@1.0.3';
-import bs58 from 'npm:bs58@4.0.1';
-import { ethers } from 'npm:ethers@6.13.4';
 import { issueSession } from '../../shared/session.ts';
+import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
 
 // Signatures are valid for 30 minutes — gives users time to pick a username.
 const MAX_AGE_MS = 30 * 60 * 1000;
 
-function isEvmAddress(addr: string): boolean {
-    return /^0x[a-fA-F0-9]{40}$/.test(addr);
-}
-
-function hexToBytes(hex: string): Uint8Array {
-    const clean = hex.startsWith('0x') ? hex.slice(2) : hex;
-    const bytes = new Uint8Array(clean.length / 2);
-    for (let i = 0; i < bytes.length; i++) {
-        bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
-    }
-    return bytes;
-}
-
-// Verify the wallet-owned signature for `message` matches `address`.
-// Solana signatures arrive hex-encoded; EVM signatures are 0x-prefixed hex strings.
-function verifySignature(address: string, message: string, signature: string): boolean {
-    try {
-        if (isEvmAddress(address)) {
-            const recovered = ethers.verifyMessage(message, signature);
-            return recovered.toLowerCase() === address.toLowerCase();
-        }
-        // Solana
-        const msgBytes = new TextEncoder().encode(message);
-        const sigBytes = hexToBytes(signature);
-        const pubBytes = bs58.decode(address);
-        return nacl.sign.detached.verify(msgBytes, sigBytes, pubBytes);
-    } catch (e) {
-        return false;
-    }
-}
+// Signature verification lives in base44/shared/walletSignature.ts and is shared with
+// the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
 
 // Is `key` already claimed by someone other than this wallet?
 // Rows written before username_key existed carry no key, so they are compared by their

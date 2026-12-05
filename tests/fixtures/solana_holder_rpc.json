@@ -1,0 +1,35 @@
+{
+  "note": "Isolated fixtures for the holder read: largest token accounts, their owners, and one owner's token accounts.",
+  "largest": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": { "slot": 1 },
+      "value": [
+        { "address": "ACC_A1", "amount": "600000000000", "decimals": 6, "uiAmount": 600000, "uiAmountString": "600000" },
+        { "address": "ACC_A2", "amount": "300000000000", "decimals": 6, "uiAmount": 300000, "uiAmountString": "300000" },
+        { "address": "ACC_B1", "amount": "100000000000", "decimals": 6, "uiAmount": 100000, "uiAmountString": "100000" }
+      ]
+    }
+  },
+  "multiple": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": { "slot": 1 },
+      "value": [
+        { "data": { "parsed": { "info": { "owner": "WALLET_A" } } } },
+        { "data": { "parsed": { "info": { "owner": "WALLET_A" } } } },
+        { "data": { "parsed": { "info": { "owner": "WALLET_B" } } } }
+      ]
+    }
+  },
+  "byOwner": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": { "slot": 1 },
+      "value": [
+        { "account": { "data": { "parsed": { "info": { "tokenAmount": { "uiAmount": 1000 } } } } } },
+        { "account": { "data": { "parsed": { "info": { "tokenAmount": { "uiAmount": 500 } } } } } }
+      ]
+    }
+  }
+}

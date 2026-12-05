@@ -1,0 +1,14 @@
+{
+  "note": "Isolated fixture shaped like the GeckoTerminal OHLCV response. Two usable rows, one malformed row that must be dropped.",
+  "data": {
+    "id": "solana_pool_ohlcv",
+    "type": "ohlcv_request_response",
+    "attributes": {
+      "ohlcv_list": [
+        [1764932400, 0.00042, 0.00051, 0.00039, 0.00048, 12400],
+        [1764936000, 0.00048, 0.00055, 0.00045, 0.00052, 9800],
+        ["not-a-timestamp", 1, 2, 0.5, 1.2, 5]
+      ]
+    }
+  }
+}

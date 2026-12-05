@@ -70,28 +70,97 @@ export function parseMintAccount(body: any): MintInfo {
 /** Read the mint account itself. This is the authoritative decimals/supply check. */
 export async function fetchMintInfo(mint: string): Promise<MintInfo> {
   if (!isValidMint(mint)) return { valid: false, error: 'Mint address is not a valid base58 public key' };
+  const res = await rpcCall('getAccountInfo', [mint, { encoding: 'jsonParsed', commitment: 'confirmed' }]);
+  if (!res.ok) return { valid: false, error: res.error };
+  const parsed = parseMintAccount(res.body);
+  return { ...parsed, endpoint: res.endpoint };
+}
+
+export type RpcResult = { ok: boolean; body?: any; endpoint?: string; error?: string };
+
+/** One JSON-RPC read with endpoint failover. The first healthy answer wins, so a 403 from
+ *  one provider can never be mistaken for a fact about the chain. */
+export async function rpcCall(method: string, params: any[]): Promise<RpcResult> {
   let lastError = 'No Solana RPC endpoint responded';
   for (const endpoint of rpcEndpoints()) {
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jsonrpc: '2.0', id: 1, method: 'getAccountInfo',
-          params: [mint, { encoding: 'jsonParsed', commitment: 'confirmed' }],
-        }),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
         signal: AbortSignal.timeout(9000),
       });
       if (!res.ok) { lastError = `Solana RPC returned ${res.status}`; continue; }
-      const parsed = parseMintAccount(await res.json());
-      // A healthy endpoint saying "not found" is authoritative: do not shop for a better answer.
-      if (parsed.valid || parsed.error === 'Mint account not found on Solana') return { ...parsed, endpoint };
-      lastError = parsed.error || lastError;
+      return { ok: true, body: await res.json(), endpoint };
     } catch (e) {
       lastError = `Solana RPC unreachable: ${(e as Error).message}`;
     }
   }
-  return { valid: false, error: lastError };
+  return { ok: false, error: lastError };
+}
+
+export type HolderRow = { address: string; amount: number; pct: number };
+
+/** Pure: largest token accounts plus their owners → per-wallet totals, largest first. */
+export function summarizeHolders(largest: any, owners: Record<string, string>, supplyUi: number): HolderRow[] {
+  const accounts = Array.isArray(largest) ? largest : [];
+  const byOwner = new Map<string, number>();
+  for (const a of accounts) {
+    const ui = Number(a?.uiAmount);
+    const amount = Number.isFinite(ui) ? ui : Number(a?.amount) / 10 ** Number(a?.decimals ?? 0);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const owner = owners[String(a?.address || '')] || String(a?.address || '');
+    byOwner.set(owner, (byOwner.get(owner) || 0) + amount);
+  }
+  const held = [...byOwner.values()].reduce((x, y) => x + y, 0);
+  const total = Number.isFinite(supplyUi) && supplyUi > 0 ? supplyUi : held;
+  return [...byOwner.entries()]
+    .map(([address, amount]) => ({ address, amount, pct: total > 0 ? (amount / total) * 100 : 0 }))
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 20);
+}
+
+/** Pure: `getMultipleAccounts` values → token-account address to owning wallet. */
+export function ownersFromAccounts(largest: any, multiple: any): Record<string, string> {
+  const accounts = Array.isArray(largest) ? largest : [];
+  const values = multiple?.result?.value;
+  const out: Record<string, string> = {};
+  if (!Array.isArray(values)) return out;
+  accounts.forEach((a: any, i: number) => {
+    const owner = values[i]?.data?.parsed?.info?.owner;
+    if (owner) out[String(a?.address || '')] = String(owner);
+  });
+  return out;
+}
+
+/** Pure: total token balance held by one owner across all of its token accounts. */
+export function ownerBalance(body: any): number {
+  const list = body?.result?.value;
+  if (!Array.isArray(list)) return 0;
+  return list.reduce((sum: number, row: any) => {
+    const ui = Number(row?.account?.data?.parsed?.info?.tokenAmount?.uiAmount);
+    return sum + (Number.isFinite(ui) ? ui : 0);
+  }, 0);
+}
+
+/** Top holders: largest token accounts, resolved to wallets where the RPC allows it. */
+export async function fetchTopHolders(mint: string, supplyUi: number): Promise<{ ok: boolean; holders: HolderRow[]; endpoint?: string; error?: string }> {
+  if (!isValidMint(mint)) return { ok: false, holders: [], error: 'Invalid mint' };
+  const largest = await rpcCall('getTokenLargestAccounts', [mint]);
+  if (!largest.ok) return { ok: false, holders: [], error: largest.error };
+  const accounts = largest.body?.result?.value;
+  if (!Array.isArray(accounts) || !accounts.length) return { ok: true, holders: [], endpoint: largest.endpoint };
+  const multiple = await rpcCall('getMultipleAccounts', [accounts.map((a: any) => a.address), { encoding: 'jsonParsed' }]);
+  const owners = multiple.ok ? ownersFromAccounts(accounts, multiple.body) : {};
+  return { ok: true, holders: summarizeHolders(accounts, owners, supplyUi), endpoint: largest.endpoint };
+}
+
+/** How much of the mint one wallet holds. Used for creator holdings, never estimated. */
+export async function fetchOwnerBalance(mint: string, owner: string): Promise<{ ok: boolean; balance: number | null; endpoint?: string; error?: string }> {
+  if (!isValidMint(mint) || !isValidMint(owner)) return { ok: false, balance: null, error: 'Invalid mint or wallet' };
+  const res = await rpcCall('getTokenAccountsByOwner', [owner, { mint }, { encoding: 'jsonParsed' }]);
+  if (!res.ok) return { ok: false, balance: null, error: res.error };
+  return { ok: true, balance: ownerBalance(res.body), endpoint: res.endpoint };
 }
 
 export type DexPair = {

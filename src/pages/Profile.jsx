@@ -4,6 +4,7 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getSessionToken } from '@/lib/auth';
 import { safeImageSrc } from '@/lib/images';
+import LinkedWallets from '@/components/wallet/LinkedWallets';
 
 const ROLE_COLORS = { member: '#82998b', trusted: '#4fe3ff', moderator: '#ffb020', admin: '#ff4560', superuser: '#a974ff' };
 const ROLE_ORDER = ['member', 'trusted', 'moderator', 'admin', 'superuser'];
@@ -305,7 +306,7 @@ export default function Profile() {
 
         {/* Tabs */}
         <div className="tabs">
-          {['overview','badges','activity','messages',...(isOwnProfile ? ['economy'] : [])].map(t => (
+          {['overview','badges','activity','messages',...(isOwnProfile ? ['economy','wallets'] : [])].map(t => (
             <button key={t} className={`tab-btn${tab===t?' active':''}`} onClick={() => setTab(t)}>
               {t.toUpperCase()}
             </button>
@@ -565,6 +566,14 @@ export default function Profile() {
               </div>
 
             </div>
+          </div>
+        )}
+
+        {/* WALLETS */}
+        {tab === 'wallets' && isOwnProfile && (
+          <div className="section-card">
+            <div className="section-title">LINKED WALLETS</div>
+            <LinkedWallets />
           </div>
         )}
       </div>

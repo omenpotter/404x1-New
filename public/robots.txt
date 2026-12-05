@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /AdminMultichain
 Disallow: /ModPanel
 Disallow: /ModerationLogs
 Disallow: /OAuthConsent

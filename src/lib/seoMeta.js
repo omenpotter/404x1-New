@@ -8,6 +8,9 @@ export const SITE_ORIGIN = 'https://404x1.xyz';
 export const SITE_NAME = '404X1';
 export const ORG_ID = 'https://x1nexus.xyz/#arkbs-labs';
 export const TOKEN_MINT = '4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2';
+/** Owner-approved social share card (1200 × 630). Absolute https URL, required by crawlers. */
+export const OG_IMAGE = 'https://media.base44.com/images/public/6988b1920d2dc3e06784fc73/933bb791044e94a3854a841f0acafdf6_generated_image.png';
+export const OG_IMAGE_ALT = '404 — SYSTEM NOT FOUND. Two chains, one identity. 404x1.xyz';
 
 /** Indexable public pages. */
 export const PAGES = {
@@ -104,6 +107,15 @@ export function applyMeta(meta) {
   metaTag('name', 'robots', meta.robots);
   metaTag('property', 'og:title', meta.title);
   metaTag('name', 'twitter:title', meta.title);
+  metaTag('property', 'og:type', 'website');
+  metaTag('property', 'og:site_name', SITE_NAME);
+  metaTag('property', 'og:image', OG_IMAGE);
+  metaTag('property', 'og:image:width', '1200');
+  metaTag('property', 'og:image:height', '630');
+  metaTag('property', 'og:image:alt', OG_IMAGE_ALT);
+  metaTag('name', 'twitter:card', 'summary_large_image');
+  metaTag('name', 'twitter:image', OG_IMAGE);
+  metaTag('name', 'twitter:image:alt', OG_IMAGE_ALT);
   if (meta.description) {
     metaTag('name', 'description', meta.description);
     metaTag('property', 'og:description', meta.description);

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /AdminMultichain
+Disallow: /ModPanel
+Disallow: /ModerationLogs
+Disallow: /OAuthConsent
+
+Sitemap: https://404x1.xyz/sitemap.xml

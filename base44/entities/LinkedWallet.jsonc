@@ -1,0 +1,88 @@
+{
+  "name": "LinkedWallet",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Player who owns this link. Set by the server from the session, never by the caller."
+    },
+    "wallet_address": {
+      "type": "string",
+      "description": "Additional wallet address. Uniqueness across players is enforced by the linking endpoint before a challenge is issued and again when the signature is accepted."
+    },
+    "chain": {
+      "type": "string",
+      "enum": [
+        "solana",
+        "x1",
+        "evm"
+      ],
+      "description": "Declared chain family of the linked wallet."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Optional short label chosen by the player."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "verified"
+      ],
+      "default": "pending",
+      "description": "A link only becomes verified after a valid signature over the server-issued challenge."
+    },
+    "nonce": {
+      "type": "string",
+      "description": "Single-use nonce embedded in the challenge message. Cleared once verified."
+    },
+    "message": {
+      "type": "string",
+      "description": "Exact challenge text the wallet signed. Kept for audit and replay checks."
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Challenge expiry. An expired challenge can never be completed."
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the signature was accepted."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
+    }
+  },
+  "required": [
+    "player_id",
+    "wallet_address",
+    "chain",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
