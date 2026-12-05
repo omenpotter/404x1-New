@@ -4,6 +4,7 @@ import { audio, trackFor } from '@/arena/audio';
 import { arenaHint, arenaStart, arenaSubmit } from '@/arena/api';
 import { MODE_LABEL, NOCROSS_DIFFICULTIES, NOCROSS_SIZES, rememberPlay } from '@/arena/catalog';
 import { loadProgress, saveProgress } from '@/arena/settings';
+import ArenaNotice from '@/components/arena/ArenaNotice';
 import '@/styles/arena.css';
 
 const COLORS = ['#00ff88', '#a974ff', '#4fe3ff', '#ffb020', '#ff4560', '#5fffff', '#ff8ad8', '#8affc0', '#c9a2ff', '#ffd166', '#7aa2ff', '#ff9f7a', '#9dff70', '#d0d0ff'];
@@ -499,7 +500,7 @@ export default function NoCrossGame() {
         </div>
       )}
 
-      {error && <p className="hint" style={{ color: '#ff8fa0', marginTop: 10 }}>{error}</p>}
+      <ArenaNotice error={error} style={{ marginTop: 10 }} />
 
       <p className="hint" style={{ marginTop: 12 }}>
         Drag from a node to its twin. Paths may not cross or share a cell, and every cell must be covered.

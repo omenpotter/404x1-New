@@ -5,6 +5,7 @@ import { arenaStart, arenaSubmit } from '@/arena/api';
 import { DIFFICULTIES, MERGE_MODES, MERGE_PRESETS, MODE_LABEL, rememberPlay } from '@/arena/catalog';
 import { mulberry32, tileStyle } from '@/arena/logic/merge';
 import { canMove, maxValue, planMove, spawnIntoTiles } from '@/arena/logic/mergeTiles';
+import ArenaNotice from '@/components/arena/ArenaNotice';
 import '@/styles/arena.css';
 
 export default function MergeGame() {
@@ -246,7 +247,7 @@ export default function MergeGame() {
               {result.personal_best ? ' · personal best' : ''}
             </p>
           )}
-          {error && <p className="hint" style={{ color: '#ff8fa0' }}>{error}</p>}
+          <ArenaNotice error={error} />
           <div className="overlay-actions" style={{ justifyContent: 'flex-start' }}>
             <button type="button" className="abtn abtn-primary" onClick={start}>PLAY AGAIN</button>
             <Link to="/Arena" className="abtn">ARENA</Link>

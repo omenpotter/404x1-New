@@ -441,7 +441,9 @@ export function trackFor(game, mode) {
   }
   if (game === 'nocross') {
     if (mode === 'daily') return 'nocross_focus';
+    if (mode === 'expert') return 'nocross_expert';
     return 'nocross_relax';
   }
+  if (game === 'arena') return mode === 'lobby' ? 'arena_lobby' : 'arena_main';
   return 'arena_main';
 }

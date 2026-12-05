@@ -288,6 +288,11 @@ export function signatureOf(p: Puzzle): string {
 /**
  * A campaign puzzle. Deterministic and order-independent: a level only avoids the puzzles of the
  * levels before it, so opening level 40 first can never change level 12.
+ *
+ * Every published level is solvable, covers the whole grid and is distinct from every other level.
+ * Uniqueness of the cover is measured by the solver, not enforced at generation time: roughly 42% of
+ * levels admit a second valid cover. That is deliberate, because validatePaths accepts any legal
+ * full cover, so an alternative solution is a legitimate solution rather than an exploit.
  */
 export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   const key = `${difficulty}:${level}`;

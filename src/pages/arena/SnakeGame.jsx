@@ -4,6 +4,7 @@ import { audio, trackFor } from '@/arena/audio';
 import { arenaStart, arenaSubmit } from '@/arena/api';
 import { DIFFICULTIES, MODE_LABEL, SNAKE_MODES, rememberPlay } from '@/arena/catalog';
 import { GRID, createSnakeState, stepSnake, turnSnake } from '@/arena/logic/snake';
+import ArenaNotice from '@/components/arena/ArenaNotice';
 import '@/styles/arena.css';
 
 const CELL = 28;
@@ -397,7 +398,7 @@ export default function SnakeGame() {
                   {result.achievements?.length ? ` · ${result.achievements.length} achievement${result.achievements.length > 1 ? 's' : ''}` : ''}
                 </p>
               )}
-              {error && <p style={{ color: '#ff8fa0' }}>{error}</p>}
+              <ArenaNotice error={error} />
               <div className="overlay-actions">
                 <button type="button" className="abtn abtn-primary" onClick={start}>PLAY AGAIN</button>
                 <Link to="/Arena" className="abtn">ARENA</Link>

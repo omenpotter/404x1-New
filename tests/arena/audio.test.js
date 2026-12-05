@@ -50,6 +50,21 @@ describe('original soundtrack catalogue', () => {
   });
 });
 
+describe('every track is reachable', () => {
+  it('plays all fourteen tracks somewhere in the Arena', () => {
+    const modes = {
+      snake: ['classic', 'endless', 'survival', 'maze'],
+      merge: ['mini', 'classic', 'advanced', 'master', 'endless'],
+      duel: ['classic', 'advanced', 'master', 'sequence_mini', 'sequence_classic', 'sequence_master', 'sequence_legendary'],
+      nocross: ['campaign', 'daily', 'endless', 'expert'],
+      arena: ['home', 'lobby']
+    };
+    const reached = new Set();
+    for (const [game, list] of Object.entries(modes)) for (const m of list) reached.add(trackFor(game, m));
+    for (const id of TRACK_IDS) expect(reached.has(id), `${id} is never played`).toBe(true);
+  });
+});
+
 describe('audio settings', () => {
   it('defaults to audible but not maximum levels', () => {
     expect(DEFAULT_SETTINGS.music).toBeGreaterThan(0);

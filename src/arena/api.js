@@ -2,6 +2,9 @@
 import { FUNCTIONS_BASE } from '@/lib/api';
 import { getSessionToken } from '@/lib/auth';
 
+/** Shown instead of a raw 401 so the player is told what to do next. */
+export const AUTH_REQUIRED = 'Connect your wallet to play 404 ARENA.';
+
 async function call(fn, body = {}) {
   const res = await fetch(FUNCTIONS_BASE + fn, {
     method: 'POST',
@@ -11,7 +14,7 @@ async function call(fn, body = {}) {
   let json = null;
   try { json = await res.json(); } catch { json = null; }
   if (!res.ok) {
-    const err = new Error(json?.error || `Request failed (${res.status})`);
+    const err = new Error(res.status === 401 ? AUTH_REQUIRED : json?.error || `Request failed (${res.status})`);
     err.status = res.status;
     err.payload = json;
     throw err;

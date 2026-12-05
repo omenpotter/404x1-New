@@ -4,6 +4,7 @@ import { audio, trackFor } from '@/arena/audio';
 import { arenaMatch, arenaStart, arenaSubmit } from '@/arena/api';
 import { DIFFICULTIES, DUEL_MODES, DUEL_PRESETS, MODE_LABEL, rememberPlay } from '@/arena/catalog';
 import { SYMBOLS, aiMove, newBoard, sequencesOnBoard, winsFor } from '@/arena/logic/duel';
+import ArenaNotice from '@/components/arena/ArenaNotice';
 import '@/styles/arena.css';
 
 const OPPONENTS = [
@@ -380,7 +381,7 @@ export default function DuelGame() {
               ))}
             </div>
           )}
-          {error && <p className="hint" style={{ color: '#ff8fa0' }}>{error}</p>}
+          <ArenaNotice error={error} />
         </div>
       )}
 
@@ -440,7 +441,7 @@ export default function DuelGame() {
           </h3>
           {opponent !== 'online' && result && <p className="hint">Verified · score {result.score} · rank #{result.rank}</p>}
           {opponent !== 'online' && !result && !error && <p className="hint">Verifying match…</p>}
-          {error && <p className="hint" style={{ color: '#ff8fa0' }}>{error}</p>}
+          <ArenaNotice error={error} />
           <div className="overlay-actions" style={{ justifyContent: 'flex-start' }}>
             {opponent === 'online' && match?.status === 'finished' && (
               <button type="button" className="abtn abtn-primary" onClick={() => onlineAction('rematch', { match_id: match.id })}>REMATCH</button>
