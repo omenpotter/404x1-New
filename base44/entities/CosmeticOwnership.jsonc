@@ -1,0 +1,83 @@
+{
+  "name": "CosmeticOwnership",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner. Always set by the server from the session, never from the request body."
+    },
+    "cosmetic_slug": {
+      "type": "string",
+      "description": "Cosmetic this row records."
+    },
+    "price_paid": {
+      "type": "number",
+      "description": "RP actually debited. Zero for an administrative grant."
+    },
+    "acquired_via": {
+      "type": "string",
+      "enum": [
+        "purchase",
+        "grant"
+      ],
+      "enumColors": [
+        "green",
+        "blue"
+      ],
+      "default": "purchase",
+      "description": "How the player obtained it. Grants are recorded so staff actions stay auditable."
+    },
+    "acquired_network": {
+      "type": "string",
+      "description": "Network selected when it was acquired. Informational only: ownership is chain-agnostic and never expires."
+    },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was obtained."
+    },
+    "granted_by": {
+      "type": "string",
+      "description": "Username of the operator who granted it, for grants only."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional free-text note about this record (up to 1000 characters)."
+    }
+  },
+  "required": [
+    "player_id",
+    "cosmetic_slug",
+    "acquired_via"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.player_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -12,6 +12,8 @@ import Contact from '@/pages/Contact';
 import Markets from '@/pages/Markets';
 import Launch from '@/pages/Launch';
 import AdminMultichain from '@/pages/AdminMultichain';
+import Inventory from '@/pages/Inventory';
+import AdminCosmetics from '@/pages/AdminCosmetics';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -86,6 +88,16 @@ const AuthenticatedApp = () => {
       <Route path="/AdminMultichain" element={
         <LayoutWrapper currentPageName="AdminMultichain">
           <AdminMultichain />
+        </LayoutWrapper>
+      } />
+      <Route path="/Inventory" element={
+        <LayoutWrapper currentPageName="Inventory">
+          <Inventory />
+        </LayoutWrapper>
+      } />
+      <Route path="/AdminCosmetics" element={
+        <LayoutWrapper currentPageName="AdminCosmetics">
+          <AdminCosmetics />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

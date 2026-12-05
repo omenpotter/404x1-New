@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { normalizeImageUrl } from '../../shared/images.ts';
+import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
 
 // Public chat history. Reads stay open (the Message entity is world-readable by design),
 // but the caller is identified from the session token when one is sent, the reply never
@@ -68,15 +69,18 @@ Deno.serve(async (req) => {
         const msgIds = new Set(paged.map(m => m.id));
         const playerIds = [...new Set(paged.map(m => m.player_id).filter(Boolean))];
 
-        const [reactions, players, pinnedList] = await Promise.all([
+        const [reactions, players, pinnedList, cosmeticRows] = await Promise.all([
             msgIds.size
                 ? base44.asServiceRole.entities.Reaction.filter({ message_id: { $in: [...msgIds] } }, null, 1000)
                 : Promise.resolve([]),
             playerIds.length
                 ? base44.asServiceRole.entities.Player.filter({ id: { $in: playerIds } }, null, MAX_PLAYERS)
                 : Promise.resolve([]),
-            base44.asServiceRole.entities.Message.filter({ is_pinned: true, is_deleted: false }, null, 1)
+            base44.asServiceRole.entities.Message.filter({ is_pinned: true, is_deleted: false }, null, 1),
+            base44.asServiceRole.entities.Cosmetic.list('sort_order', 200).catch(() => [])
         ]);
+
+        const cosmetics = (cosmeticRows || []).map(publicCosmetic).filter(Boolean);
 
         const playerMap: Record<string, any> = {};
         for (const p of players || []) playerMap[p.id] = p;
@@ -96,6 +100,9 @@ Deno.serve(async (req) => {
             // out of the response rather than embedded, so an old message keeps its text
             // while no reader's browser is sent to a third-party host.
             const image = normalizeImageUrl(msg.image_url);
+            // Permanent cosmetics are resolved here: the client renders one colour and one glow
+            // and never needs to know which slot won.
+            const appearance = appearancePublic(pl, cosmetics);
             return {
                 ...pick(msg),
                 image_url: image,
@@ -108,7 +115,9 @@ Deno.serve(async (req) => {
                     username_color: pl.username_color || null,
                     username_color_expires_at: pl.username_color_expires_at || null,
                     profile_frame: pl.profile_frame || null,
-                    profile_frame_expires_at: pl.profile_frame_expires_at || null
+                    profile_frame_expires_at: pl.profile_frame_expires_at || null,
+                    display_color: appearance.color,
+                    display_glow: appearance.glow
                     // wallet_address intentionally omitted for privacy
                 },
                 reactions: Object.values(rxMap),

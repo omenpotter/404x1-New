@@ -1,5 +1,6 @@
 import GateScreen from '@/components/GateScreen';
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import { getSessionToken } from '@/lib/auth';
@@ -151,6 +152,10 @@ export default function Profile() {
   const displayUser = (viewId && viewedPlayer) ? viewedPlayer : user;
   const role = displayUser?.user_role || 'member';
   const roleColor = ROLE_COLORS[role] || '#82998b';
+  // Resolved server-side: an active timed perk wins its slot, otherwise the equipped permanent
+  // cosmetic shows. A cosmetic slug is never trusted from the client, only rendered.
+  const appearance = stats?.appearance || {};
+  const heroColor = appearance.color || roleColor;
   // Prefer fresh stats data over potentially stale localStorage user
   const rp = (isOwnProfile ? (stats?.reputation_points ?? displayUser?.reputation_points) : displayUser?.reputation_points) || 0;
   const RP_THRESHOLD = 10000;
@@ -258,11 +263,11 @@ export default function Profile() {
         {/* Hero */}
         <div className="profile-hero">
           <div style={{ display:'flex', gap:'20px', alignItems:'flex-start', flexWrap:'wrap' }}>
-            <div className="profile-avatar" style={{ color:roleColor, borderColor:roleColor, background:roleColor+'11' }}>
+            <div className="profile-avatar" style={{ color:roleColor, borderColor:roleColor, background:roleColor+'11', boxShadow: appearance.glow || undefined }}>
               {(displayUser?.username || 'U')[0].toUpperCase()}
             </div>
             <div style={{ flex:1 }}>
-              <div className="profile-username" style={{ color:roleColor }}>
+              <div className="profile-username" style={{ color:heroColor }}>
                 {displayUser?.username || 'Unknown'}
               </div>
               <div className="role-badge" style={{ color:roleColor, borderColor:roleColor+'66' }}>
@@ -483,6 +488,14 @@ export default function Profile() {
         {tab === 'economy' && isOwnProfile && (
           <div className="section-card">
             <div className="section-title">RP ECONOMY — SPEND RP ON PERKS</div>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:'10px', flexWrap:'wrap', background:'#0d1510', border:'1px solid #1d2b22', padding:'12px', marginBottom:'14px' }}>
+              <div style={{ fontSize:'11px', color:'#82998b', lineHeight:1.6, flex:'1 1 260px' }}>
+                Permanent cosmetics live in your inventory: bought once with RP, kept forever, on both networks.
+                {appearance.color_source === 'permanent' || appearance.glow_source === 'permanent' ? ' A permanent cosmetic is showing now.' : ''}
+                {appearance.timed?.color || appearance.timed?.frame ? ' A timed perk is active and will show until it expires.' : ''}
+              </div>
+              <Link to={createPageUrl('Inventory')} style={{ padding:'8px 14px', border:'1px solid #00ff88', color:'#00ff88', fontSize:'11px', textDecoration:'none', whiteSpace:'nowrap', letterSpacing:'1px' }}>MY INVENTORY →</Link>
+            </div>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:'12px' }}>
 
               {/* Highlight Message */}

@@ -103,12 +103,14 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Messages', page: 'Messages', label: 'DMs' },
     { name: 'Docs', page: 'Docs', label: 'DOCS' },
     { name: 'Profile', page: 'Profile', label: 'PROFILE' },
+    { name: 'Inventory', page: 'Inventory', label: 'INVENTORY' },
     ...(isMod ? [
       { name: 'ModPanel', page: 'ModPanel', label: 'MOD' },
       { name: 'ModerationLogs', page: 'ModerationLogs', label: 'LOGS' },
     ] : []),
     ...(isAdmin ? [
       { name: 'AdminMultichain', page: 'AdminMultichain', label: 'MULTICHAIN' },
+      { name: 'AdminCosmetics', page: 'AdminCosmetics', label: 'COSMETICS' },
     ] : []),
   ];
 

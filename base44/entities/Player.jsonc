@@ -4,13 +4,11 @@
   "properties": {
     "wallet_address": {
       "type": "string",
-      "description": "Unique wallet address for Web3 authentication",
-      "unique": true
+      "description": "Unique wallet address for Web3 authentication"
     },
     "username": {
       "type": "string",
-      "description": "Unique username (3-16 characters)",
-      "unique": true
+      "description": "Unique username (3-16 characters)"
     },
     "username_key": {
       "type": "string",
@@ -170,7 +168,7 @@
     },
     "username_color": {
       "type": "string",
-      "description": "Custom username color hex code"
+      "description": "Custom username color hex code (timed perk)"
     },
     "username_color_expires_at": {
       "type": "string",
@@ -179,12 +177,33 @@
     },
     "profile_frame": {
       "type": "string",
-      "description": "Profile frame style name"
+      "description": "Profile frame style name (timed perk)"
     },
     "profile_frame_expires_at": {
       "type": "string",
       "format": "date-time",
       "description": "When the paid frame expires"
+    },
+    "cosmetic_slugs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Permanent cosmetics this player owns. Written only by the server, and only with an atomic conditional write, so a purchase can never be claimed twice or granted without paying."
+    },
+    "equipped_frame": {
+      "type": "string",
+      "description": "Slug of the equipped permanent frame. One frame slot per player."
+    },
+    "equipped_color": {
+      "type": "string",
+      "description": "Slug of the equipped permanent username colour. One colour slot per player."
+    },
+    "appearance_updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last equip, unequip or cosmetic purchase. Lets staff explain an appearance change."
     },
     "session_token": {
       "type": "string",

@@ -47,6 +47,8 @@ export const PAGES = {
 /** Real pages kept out of search: user-generated, personal, moderation or sign-in flows. */
 export const NOINDEX = {
   AdminMultichain: 'Multichain Control',
+  AdminCosmetics: 'Cosmetics Control',
+  Inventory: 'My Inventory',
   Chat: 'Global Chat',
   Leaderboard: 'Leaderboard',
   Messages: 'Messages',

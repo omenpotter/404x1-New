@@ -1,0 +1,88 @@
+{
+  "name": "Cosmetic",
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string",
+      "description": "Stable identifier used everywhere (equipped_frame, equipped_color, ownership rows). Never renamed once issued. Uniqueness is enforced by the admin endpoint, which refuses a duplicate slug."
+    },
+    "name": {
+      "type": "string",
+      "description": "Public display name, e.g. Signal Green."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "frame",
+        "color"
+      ],
+      "description": "Which appearance slot this cosmetic occupies. One cosmetic per slot per player."
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "premium",
+        "legendary"
+      ],
+      "enumColors": [
+        "gray",
+        "purple",
+        "yellow"
+      ],
+      "default": "standard",
+      "description": "Presentation tier. Purely visual; it never changes what the item does."
+    },
+    "price_rp": {
+      "type": "number",
+      "description": "Proposed one-time price in RP. Purchases stay blocked until COSMETICS_PRICING_APPROVED is true."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "One line shown under the name in My Inventory."
+    },
+    "preview_color": {
+      "type": "string",
+      "description": "Hex colour applied to the username for category 'color'. Six-digit hex only."
+    },
+    "preview_glow": {
+      "type": "string",
+      "description": "CSS box-shadow applied to the avatar for category 'frame', e.g. 0 0 8px #00ff88."
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Inactive cosmetics stay owned by whoever bought them but cannot be bought or equipped."
+    },
+    "sort_order": {
+      "type": "number",
+      "default": 0,
+      "description": "Display order inside a category."
+    }
+  },
+  "required": [
+    "slug",
+    "name",
+    "category",
+    "price_rp"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

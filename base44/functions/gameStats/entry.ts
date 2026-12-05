@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { getSessionPlayer } from '../../shared/session.ts';
+import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
 
 Deno.serve(async (req) => {
     try {
@@ -43,6 +44,9 @@ Deno.serve(async (req) => {
         // Use Player.high_score (written by gameSubmit)
         const highScore = player.high_score || 0;
 
+        const cosmeticRows = await base44.asServiceRole.entities.Cosmetic.list('sort_order', 200).catch(() => []);
+        const appearance = appearancePublic(player, (cosmeticRows || []).map(publicCosmetic).filter(Boolean));
+
         return Response.json({
             success: true,
             stats: {
@@ -51,6 +55,7 @@ Deno.serve(async (req) => {
                 games_played: player.games_played,
                 reputation_points: player.reputation_points,
                 user_role: player.user_role,
+                appearance,
                 average_score: avgScore,
                 high_score: highScore,
                 best_level: player.best_level || 1,

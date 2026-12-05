@@ -68,7 +68,7 @@ in, hide the thread on one side and confirm the other side still sees it.
 | Insufficient balance | Refused | Explicit check before and inside the write |
 | RP history | Recorded | `RpSpend` and `RpConversion` rows written on each action |
 | Cosmetics persist | Survive reload and login | Stored on `Player` (`username_color`, `profile_frame`, `highlight_expires_at`) with expiry |
-| Equip and unequip owned cosmetics | — | **Not implemented, and not a defect.** The app has timed RP perks, not an inventory. There is nothing to equip or unequip; a repeat purchase replaces or extends the effect. Reported rather than rebuilt. |
+| Equip and unequip owned cosmetics | Implemented in the following cycle: permanent catalogue, permanent ownership, equip and unequip, with timed perks preserved underneath. See `COSMETICS_COMPLETION_REPORT.md`. Browser qualification of the interface is still open. |
 
 Prices, rates, eligibility and conversion rules were not touched.
 

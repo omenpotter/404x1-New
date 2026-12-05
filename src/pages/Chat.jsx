@@ -534,11 +534,16 @@ export default function Chat() {
             const playerRole = msg.player?.user_role || 'member';
             const roleColor  = ROLE_COLORS[playerRole] || '#82998b';
             const now = Date.now();
-            const usernameColor = (msg.player?.username_color && msg.player?.username_color_expires_at && new Date(msg.player.username_color_expires_at).getTime() > now)
-              ? msg.player.username_color : roleColor;
+            // The server resolves an active timed perk and an equipped permanent cosmetic into a
+            // single colour and glow. The fallbacks below only cover messages fetched before that
+            // resolution existed, so a stale cached payload still renders.
             const FRAME_GLOW = { green_glow: '0 0 6px #00ff88', cyan_pulse: '0 0 6px #4fe3ff', purple_flame: '0 0 6px #a974ff' };
-            const frameGlow = (msg.player?.profile_frame && msg.player?.profile_frame_expires_at && new Date(msg.player.profile_frame_expires_at).getTime() > now)
+            const timedColor = (msg.player?.username_color && msg.player?.username_color_expires_at && new Date(msg.player.username_color_expires_at).getTime() > now)
+              ? msg.player.username_color : null;
+            const usernameColor = msg.player?.display_color || timedColor || roleColor;
+            const timedGlow = (msg.player?.profile_frame && msg.player?.profile_frame_expires_at && new Date(msg.player.profile_frame_expires_at).getTime() > now)
               ? FRAME_GLOW[msg.player.profile_frame] : undefined;
+            const frameGlow = msg.player?.display_glow || timedGlow || undefined;
             const username   = msg.player?.chat_username || msg.username || 'Unknown';
             const content    = msg.content || msg.message;
             const isDeleted  = msg.is_deleted;
