@@ -1,0 +1,78 @@
+# Cloud browser qualification workflow
+
+Base44's GitHub sync cannot create files under `.github/workflows/`, so this file is kept here as the
+exact workflow to add. Copy it to `.github/workflows/arena-qualification.yml` in the
+`omenpotter/404x1-New` repository (GitHub's web editor works from a phone), then run it from
+**Actions → 404 ARENA qualification → Run workflow**.
+
+Nothing in it needs a local machine: the runner installs Playwright, starts the app, drives Chromium,
+Firefox and WebKit, and uploads screenshots, videos and `report.json` as a downloadable artifact.
+
+No secrets are used, and no published deployment is touched: the harness runs against a dev server
+started on the runner.
+
+```yaml
+name: 404 ARENA qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base URL to test. Leave empty to start the app on the runner.
+        required: false
+        default: ''
+
+jobs:
+  tests:
+    name: Automated suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Unit and regression suite
+        run: npm test
+      - name: No Cross campaign audit
+        run: npx vitest run --config vitest.audit.config.js tests/audits/nocrossCampaign.audit.js tests/audits/nocrossGameplay.audit.js
+
+  browsers:
+    name: Browser qualification
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Install browsers and system dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Start the app
+        if: inputs.base == ''
+        run: |
+          nohup npm run dev -- --port 5173 --strictPort > dev-server.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:5173 > /dev/null; then echo "app ready"; break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5173 > /dev/null || { cat dev-server.log; exit 1; }
+      - name: Run qualification harness
+        env:
+          BASE: ${{ inputs.base != '' && inputs.base || 'http://localhost:5173' }}
+        run: npm run qualify:local
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-qualification-evidence
+          path: |
+            docs/multichain/evidence/local/**
+            dev-server.log
+          if-no-files-found: warn
+          retention-days: 30
+```

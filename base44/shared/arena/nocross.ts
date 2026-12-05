@@ -11,7 +11,16 @@ import { CAMPAIGN_CUTS, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampa
 
 export type Pt = [number, number];
 export type Pair = { id: number; a: Pt; b: Pt };
-export type Puzzle = { id: string; size: number; pairs: Pair[]; solution: Pt[][]; seed: number };
+/** `blocked` cells are not part of the board: no path may enter them and they need no cover. */
+export type Puzzle = { id: string; size: number; pairs: Pair[]; solution: Pt[][]; seed: number; blocked?: Pt[] };
+
+export function wallGrid(p: Puzzle): Uint8Array {
+  const wall = new Uint8Array(p.size * p.size);
+  for (const [r, c] of p.blocked || []) {
+    if (r >= 0 && c >= 0 && r < p.size && c < p.size) wall[r * p.size + c] = 1;
+  }
+  return wall;
+}
 
 type Rect = { r0: number; c0: number; r1: number; c1: number };
 
@@ -145,6 +154,7 @@ export function puzzlePublic(p: Puzzle) {
   return {
     id: p.id,
     size: p.size,
+    blocked: (p.blocked || []).map((cell) => [cell[0], cell[1]]),
     pairs: p.pairs.map((pair) => ({ id: pair.id, a: pair.a, b: pair.b }))
   };
 }
@@ -167,6 +177,7 @@ export type SolveResult = { count: number; budgetHit: boolean; nodes: number };
 export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): SolveResult {
   const { size, pairs } = puzzle;
   const n = size * size;
+  const wall = wallGrid(puzzle);
   // Pair ids reach 140+ on a 12x12 board once the campaign cuts are applied, so 16 bits are needed.
   const owner = new Int16Array(n).fill(-1);
   const endpoint = new Int16Array(n).fill(-1);
@@ -175,10 +186,12 @@ export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): Solv
     const r = Math.floor(i / size);
     const c = i % size;
     const list: number[] = [];
-    if (r > 0) list.push(i - size);
-    if (r < size - 1) list.push(i + size);
-    if (c > 0) list.push(i - 1);
-    if (c < size - 1) list.push(i + 1);
+    if (!wall[i]) {
+      if (r > 0 && !wall[i - size]) list.push(i - size);
+      if (r < size - 1 && !wall[i + size]) list.push(i + size);
+      if (c > 0 && !wall[i - 1]) list.push(i - 1);
+      if (c < size - 1 && !wall[i + 1]) list.push(i + 1);
+    }
     adj[i] = list;
   }
   const ends = new Map<number, [number, number]>();
@@ -237,7 +250,7 @@ export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): Solv
   /** Necessary conditions on the uncovered area. Cheap, and the main source of pruning. */
   const consistent = (): boolean => {
     for (let i = 0; i < n; i++) {
-      if (owner[i] !== -1) continue;
+      if (wall[i] || owner[i] !== -1) continue;
       const deg = freeDeg(i);
       if (endpoint[i] !== -1) {
         if (deg < 1) return false;
@@ -247,7 +260,7 @@ export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): Solv
     const stack: number[] = [];
     let next = 0;
     for (let i = 0; i < n; i++) {
-      if (owner[i] !== -1 || region[i] !== -1) continue;
+      if (wall[i] || owner[i] !== -1 || region[i] !== -1) continue;
       let regionEnds = 0;
       region[i] = next;
       stack.push(i);
@@ -286,7 +299,7 @@ export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): Solv
     }
     const open = remaining();
     if (open.length === 0) {
-      for (let i = 0; i < n; i++) if (owner[i] === -1) return;
+      for (let i = 0; i < n; i++) if (!wall[i] && owner[i] === -1) return;
       count += 1;
       return;
     }
@@ -350,6 +363,8 @@ export type PathCheck = { valid: boolean; reason?: string; covered: number; cell
 export function validatePaths(puzzle: Puzzle, paths: Pt[][]): PathCheck {
   const { size, pairs } = puzzle;
   const cells = size * size;
+  const wall = wallGrid(puzzle);
+  const target = cells - (puzzle.blocked || []).length;
   if (!Array.isArray(paths) || paths.length !== pairs.length) {
     return { valid: false, reason: 'wrong_pair_count', covered: 0, cells };
   }
@@ -369,6 +384,7 @@ export function validatePaths(puzzle: Puzzle, paths: Pt[][]): PathCheck {
         return { valid: false, reason: 'out_of_bounds', covered: used.size, cells };
       }
       const flat = r * size + c;
+      if (wall[flat]) return { valid: false, reason: 'blocked_cell', covered: used.size, cells };
       if (used.has(flat)) return { valid: false, reason: 'path_crossing', covered: used.size, cells };
       used.add(flat);
       if (j > 0) {
@@ -379,7 +395,7 @@ export function validatePaths(puzzle: Puzzle, paths: Pt[][]): PathCheck {
       }
     }
   }
-  if (used.size !== cells) return { valid: false, reason: 'incomplete_coverage', covered: used.size, cells };
+  if (used.size !== target) return { valid: false, reason: 'incomplete_coverage', covered: used.size, cells };
   return { valid: true, covered: used.size, cells };
 }
 
@@ -479,13 +495,19 @@ export function validCuts(cover: Cover, order: number[], count: number): boolean
   return mask;
 }
 
-export function puzzleFromSegments(size: number, segments: Pt[][], id: string, seed = 0): Puzzle {
+export function puzzleFromSegments(
+  size: number,
+  segments: Pt[][],
+  id: string,
+  seed = 0,
+  blocked: Pt[] = []
+): Puzzle {
   const pairs: Pair[] = segments.map((segment, i) => ({
     id: i,
     a: segment[0],
     b: segment[segment.length - 1]
   }));
-  return { id, size, pairs, solution: segments, seed };
+  return { id, size, pairs, solution: segments, seed, blocked };
 }
 
 /** Hex bit packing, so a whole campaign level costs about thirty characters of content. */
@@ -555,10 +577,11 @@ export function growCover(size: number, seed: number): Cover {
   return baseCover(size, seed);
 }
 
-function growOnce(size: number, seed: number): Cover {
+function growOnce(size: number, seed: number, blocked: Pt[] = []): Cover {
   const rng = mulberry32(seed ^ 0x9e3779b9);
   const n = size * size;
   const free = new Uint8Array(n).fill(1);
+  for (const [r, c] of blocked) if (r >= 0 && c >= 0 && r < size && c < size) free[r * size + c] = 0;
   const visited = new Int32Array(n).fill(-1);
   const stack = new Int32Array(n);
   const adj = new Int32Array(n * 4).fill(-1);
@@ -772,4 +795,124 @@ export function endlessPuzzle(difficulty: string, seed: number): Puzzle {
 export function complexity(p: Puzzle): number {
   const total = p.solution.reduce((sum, path) => sum + path.length, 0);
   return total / Math.max(1, p.solution.length);
+}
+
+/** Playable cells must stay in one piece: a wall that splits the board can never be covered. */
+function connectedPlayable(size: number, wall: Uint8Array): boolean {
+  const n = size * size;
+  let start = -1;
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    if (wall[i]) continue;
+    total += 1;
+    if (start === -1) start = i;
+  }
+  if (start === -1) return false;
+  const seen = new Uint8Array(n);
+  const stack = [start];
+  seen[start] = 1;
+  let count = 0;
+  while (stack.length) {
+    const cell = stack.pop() as number;
+    count += 1;
+    const r = Math.floor(cell / size);
+    const c = cell % size;
+    for (const nb of [
+      r > 0 ? cell - size : -1,
+      r < size - 1 ? cell + size : -1,
+      c > 0 ? cell - 1 : -1,
+      c < size - 1 ? cell + 1 : -1
+    ]) {
+      if (nb < 0 || wall[nb] || seen[nb]) continue;
+      seen[nb] = 1;
+      stack.push(nb);
+    }
+  }
+  return count === total;
+}
+
+/**
+ * Blocked cells for a board, at the given density. A wall is only kept when the playable cells stay
+ * connected, so a wall can lengthen routes but can never make a board unsolvable.
+ */
+export function wallCells(size: number, seed: number, density: number): Pt[] {
+  const n = size * size;
+  const rng = mulberry32(seed ^ 0x51ed270b);
+  const wall = new Uint8Array(n);
+  const target = Math.max(0, Math.min(Math.floor(n * 0.28), Math.round(n * density)));
+  let placed = 0;
+  for (let guard = 0; guard < n * 6 && placed < target; guard++) {
+    const cell = Math.floor(rng() * n);
+    if (wall[cell]) continue;
+    wall[cell] = 1;
+    if (connectedPlayable(size, wall)) placed += 1;
+    else wall[cell] = 0;
+  }
+  const out: Pt[] = [];
+  for (let i = 0; i < n; i++) if (wall[i]) out.push([Math.floor(i / size), i % size]);
+  return out;
+}
+
+/**
+ * Fold away single-cell paths by appending them to a neighbouring path end. Growth occasionally
+ * strands one cell, and a single cell is not a legal pair; merging keeps the cover long and legal
+ * instead of discarding an otherwise good board.
+ */
+function repairCover(paths: Pt[][]): Pt[][] | null {
+  const out = paths.filter((path) => path.length > 0).map((path) => path.slice());
+  for (let guard = 0; guard < out.length * 4; guard++) {
+    const small = out.findIndex((path) => path.length === 1);
+    if (small === -1) return out.every((path) => path.length >= 2) ? out : null;
+    const [r, c] = out[small][0];
+    const neighbours: Pt[] = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+    let merged = false;
+    for (let i = 0; i < out.length && !merged; i++) {
+      if (i === small) continue;
+      const path = out[i];
+      const head = path[0];
+      const tail = path[path.length - 1];
+      for (const [nr, nc] of neighbours) {
+        if (nr === tail[0] && nc === tail[1]) {
+          path.push([r, c]);
+          merged = true;
+          break;
+        }
+        if (nr === head[0] && nc === head[1]) {
+          path.unshift([r, c]);
+          merged = true;
+          break;
+        }
+      }
+    }
+    if (!merged) return null;
+    out.splice(small, 1);
+  }
+  return out.every((path) => path.length >= 2) ? out : null;
+}
+
+/** Grow a cover over the playable cells only, so paths bend around walls instead of running straight. */
+export function growCoverOn(size: number, seed: number, blocked: Pt[]): Cover {
+  for (let attempt = 0; attempt < 14; attempt++) {
+    const cover = growOnce(size, (seed + attempt * 2654435761) >>> 0, blocked);
+    const paths = repairCover(cover.paths);
+    if (paths) return { size, paths };
+  }
+  return { size, paths: [] };
+}
+
+/** Puzzle for a walled cover with `cuts` legal boundaries cut, in the given order. */
+export function walledPuzzle(cover: Cover, order: number[], cuts: number, id: string, blocked: Pt[]): Puzzle {
+  const mask = validCuts(cover, order, cuts);
+  return puzzleFromSegments(cover.size, segmentsFromMask(cover, mask), id, 0, blocked);
+}
+
+/** A walled candidate for a tier: blocked cells plus the cover grown around them. */
+export function walledCandidate(
+  size: number,
+  seed: number,
+  density: number
+): { cover: Cover; blocked: Pt[]; order: number[] } {
+  const blocked = wallCells(size, seed, density);
+  const cover = growCoverOn(size, seed, blocked);
+  return { cover, blocked, order: cover.paths.length ? cutOrder(cover, seed) : [] };
 }

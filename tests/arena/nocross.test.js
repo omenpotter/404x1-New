@@ -40,7 +40,7 @@ describe('no cross generation', () => {
   it('never exposes the solution through the public shape', () => {
     const p = campaignPuzzle('beginner', 1);
     const pub = puzzlePublic(p);
-    expect(Object.keys(pub).sort()).toEqual(['id', 'pairs', 'size']);
+    expect(Object.keys(pub).sort()).toEqual(['blocked', 'id', 'pairs', 'size']);
     expect(JSON.stringify(pub).includes('solution')).toBe(false);
   });
 });
