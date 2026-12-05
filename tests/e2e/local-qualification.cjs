@@ -184,7 +184,7 @@ async function qualify(browser, viewport, engine, target) {
 
   if (target.game) {
     row.modes = await exerciseModes(page, engine, viewport, target);
-    row.gameplay = await exerciseGameplay(page, engine, viewport, target);
+    row.gameplay = await playRun(page, engine, viewport, target.slug);
     if (viewport.touch && target.slug === 'snake') {
       // Touch input: a swipe must be accepted by the canvas without a page error.
       const before = pageErrors.length;
@@ -210,24 +210,21 @@ async function qualify(browser, viewport, engine, target) {
   return row;
 }
 
-async function exerciseModesSafely(page, engine, viewport, target) {
-  try {
-    return await exerciseModes(page, engine, viewport, target);
-  } catch (err) {
-    return [{ label: 'mode sweep failed', error: String(err).slice(0, 120) }];
-  }
-}
-
-async function multiplayerSmoke(playwright, engine) {
+async function multiplayerSmoke(browser, engine) {
+  let session = 0;
   const make = async () => {
-    const context = await playwright.newContext({ viewport: { width: 1280, height: 800 } });
+    session += 1;
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(String(err).slice(0, 200)));
     await page.goto(`${BASE}/Arena/Duel`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
     const online = await page.locator('text=/online|matchmak|invite|room/i').count().catch(() => 0);
-    await page.screenshot({ path: path.join(SHOTS, `multiplayer-${engine}-${context === null ? 'a' : 'b'}.png`) }).catch(() => {});
+    await page
+      .screenshot({ path: path.join(SHOTS, `multiplayer-${engine}-session-${session}.png`) })
+      .catch(() => {});
+    await context.close().catch(() => {});
     return { online, errors };
   };
   const first = await make();
@@ -267,16 +264,6 @@ async function main() {
         for (const target of PAGES) {
           try {
             const row = await qualify(browser, viewport, engine, target);
-            if (target.game) {
-              const context = await browser.newContext({
-                viewport: { width: viewport.width, height: viewport.height },
-                hasTouch: viewport.touch
-              });
-              const page = await context.newPage();
-              await page.goto(`${BASE}${target.path}`, { waitUntil: 'domcontentloaded' }).catch(() => {});
-              row.modes = await exerciseModesSafely(page, engine, viewport, target);
-              await context.close();
-            }
             report.rows.push(row);
             const modeCount = Array.isArray(row.modes) ? row.modes.length : 0;
             console.log(
@@ -290,7 +277,7 @@ async function main() {
           }
         }
       }
-      report.multiplayer.push({ engine, ...(await multiplayerSmoke(playwright, engine).catch((err) => ({ error: String(err).slice(0, 200) }))) });
+      report.multiplayer.push({ engine, ...(await multiplayerSmoke(browser, engine).catch((err) => ({ error: String(err).slice(0, 200) }))) });
     } finally {
       await browser.close();
     }

@@ -1,0 +1,91 @@
+{
+ "generatedAt": "2026-12-05T19:14:02.953Z",
+ "sample": 10,
+ "budget": 200000,
+ "tiers": {
+  "beginner": {
+   "size": 5,
+   "pairs": 6.6,
+   "avgPath": 4.033730158730159,
+   "maxPath": 14,
+   "adjacentPct": 58.57936507936506,
+   "nearPct": 14.246031746031743,
+   "bendPct": 44.850247791424266,
+   "crowding": 4.442460317460317,
+   "nodes": 50.2,
+   "unique": true
+  },
+  "easy": {
+   "size": 6,
+   "pairs": 13.6,
+   "avgPath": 2.656483516483517,
+   "maxPath": 8,
+   "adjacentPct": 60.58241758241759,
+   "nearPct": 30.545787545787544,
+   "bendPct": 32.58333333333333,
+   "crowding": 5.829816849816849,
+   "nodes": 52.2,
+   "unique": true
+  },
+  "medium": {
+   "size": 7,
+   "pairs": 18.5,
+   "avgPath": 2.6868842840166365,
+   "maxPath": 10,
+   "adjacentPct": 63.77488116458706,
+   "nearPct": 22.297534165181226,
+   "bendPct": 26.693815987933636,
+   "crowding": 6.225046048722519,
+   "nodes": 103.8,
+   "unique": true
+  },
+  "hard": {
+   "size": 8,
+   "pairs": 24.4,
+   "avgPath": 2.640144319448667,
+   "maxPath": 7,
+   "adjacentPct": 63.13455819542776,
+   "nearPct": 24.852450448102623,
+   "bendPct": 27.98953823953824,
+   "crowding": 6.633494034950556,
+   "nodes": 123.7,
+   "unique": true
+  },
+  "expert": {
+   "size": 9,
+   "pairs": 30.9,
+   "avgPath": 2.6460309511204625,
+   "maxPath": 11,
+   "adjacentPct": 68.27555555744394,
+   "nearPct": 20.121267016261452,
+   "bendPct": 29.458466535310116,
+   "crowding": 7.110622791132836,
+   "nodes": 173,
+   "unique": true
+  },
+  "legendary": {
+   "size": 10,
+   "pairs": 40.3,
+   "avgPath": 2.495423175475735,
+   "maxPath": 9,
+   "adjacentPct": 70.54895642553141,
+   "nearPct": 22.228842407022984,
+   "bendPct": 17.23566017316017,
+   "crowding": 7.442836995246097,
+   "nodes": 377.5,
+   "unique": true
+  },
+  "impossible": {
+   "size": 12,
+   "pairs": 53.6,
+   "avgPath": 2.729514497989149,
+   "maxPath": 11,
+   "adjacentPct": 62.10729801926949,
+   "nearPct": 25.296263650577693,
+   "bendPct": 14.128371406870496,
+   "crowding": 7.264159837823662,
+   "nodes": 23415.7,
+   "unique": true
+  }
+ }
+}

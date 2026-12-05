@@ -81,13 +81,12 @@ function average(rows, key) {
 describe('No Cross gameplay metrics', () => {
   it('measures every tier and reports what a unique level demands', () => {
     const tiers = {};
-    const all = [];
     for (const difficulty of NOCROSS_DIFFICULTIES) {
       const rows = [];
       for (let level = 1; level <= 100; level += 100 / SAMPLE) {
         rows.push(gameplayMetrics(campaignPuzzle(difficulty, level)));
       }
-      const summary = {
+      tiers[difficulty] = {
         size: rows[0].size,
         pairs: average(rows, 'pairs'),
         avgPath: average(rows, 'avgPath'),
@@ -99,8 +98,6 @@ describe('No Cross gameplay metrics', () => {
         nodes: average(rows, 'nodes'),
         unique: rows.every((row) => row.status === 'unique')
       };
-      tiers[difficulty] = summary;
-      all.push(summary);
     }
 
     fs.mkdirSync(path.dirname(REPORT), { recursive: true });
@@ -109,27 +106,25 @@ describe('No Cross gameplay metrics', () => {
       JSON.stringify({ generatedAt: new Date().toISOString(), sample: SAMPLE, budget: BUDGET, tiers }, null, 1)
     );
 
-    const header = 'tier         size pairs path(avg/max) adjacent  near  bend  crowd  nodes  unique';
+    const pad = (value, width) => String(value).padStart(width);
+    const header = 'tier         size pairs path(avg/max) adjacent   near   bend  crowd  nodes  unique';
     const lines = NOCROSS_DIFFICULTIES.map((difficulty) => {
       const t = tiers[difficulty];
-      const pad = (value, width) => String(value).padStart(width);
       return (
         `${difficulty.padEnd(12)} ${pad(t.size, 4)} ${pad(t.pairs.toFixed(1), 5)} ` +
         `${pad(t.avgPath.toFixed(2), 5)}/${pad(t.maxPath, 4)}  ${pad(t.adjacentPct.toFixed(0) + '%', 6)} ` +
-        `${pad(t.nearPct.toFixed(0) + '%', 5)} ${pad(t.bendPct.toFixed(0) + '%', 5)} ` +
+        `${pad(t.nearPct.toFixed(0) + '%', 7)} ${pad(t.bendPct.toFixed(0) + '%', 6)} ` +
         `${pad(t.crowding.toFixed(2), 6)} ${pad(t.nodes, 6)}  ${t.unique}`
       );
     });
     console.log('NOCROSS GAMEPLAY\n' + header + '\n' + lines.join('\n'));
 
-    for (const difficulty of NOCROSS_DIFFICULTIES) {
-      all.push({ difficulty, ...tiers[difficulty] });
-      expect(tiers[difficulty].unique).toBe(true);
-    }
+    const ordered = NOCROSS_DIFFICULTIES.map((difficulty) => ({ difficulty, ...tiers[difficulty] }));
+    for (const tier of ordered) expect(tier.unique).toBe(true);
     // Difficulty must rise by board size and by the number of connections demanded.
-    for (let i = 1; i < all.length; i++) {
-      expect(all[i].size).toBeGreaterThan(all[i - 1].size);
-      expect(all[i].pairs).toBeGreaterThan(all[i - 1].pairs);
+    for (let i = 1; i < ordered.length; i++) {
+      expect(ordered[i].size).toBeGreaterThan(ordered[i - 1].size);
+      expect(ordered[i].pairs).toBeGreaterThan(ordered[i - 1].pairs);
     }
   });
 });
