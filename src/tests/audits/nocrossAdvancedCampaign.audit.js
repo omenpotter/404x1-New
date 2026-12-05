@@ -26,10 +26,13 @@ import {
 import { hash32, NOCROSS_DIFFICULTIES, NOCROSS_SIZES } from '../../base44/shared/arena/rules.ts';
 
 const STATE = path.resolve('docs/multichain/evidence/nocross-advanced-state.json');
-const MODULE = path.resolve('base44/shared/arena/nocrossAdvanced.ts');
-const BUDGET = Number(process.env.NOCROSS_PROOF_BUDGET || 80000);
-const DEADLINE_MS = Number(process.env.NOCROSS_DEADLINE_MS || 240000);
-const MAX_ATTEMPTS = Number(process.env.NOCROSS_ATTEMPTS || 6);
+const MODULE = path.resolve('base44/shared/arena/nocrossCampaign.ts');
+// Environment read through globalThis: the script only ever runs under Node, and no bare Node
+// identifier is referenced, so the file lints clean in the app's browser-oriented config.
+const env = globalThis.process?.env || {};
+const BUDGET = Number(env.NOCROSS_PROOF_BUDGET || 80000);
+const DEADLINE_MS = Number(env.NOCROSS_DEADLINE_MS || 240000);
+const MAX_ATTEMPTS = Number(env.NOCROSS_ATTEMPTS || 6);
 
 const DENSITY = {
   beginner: 0.1,
@@ -116,7 +119,7 @@ function attemptLevel(difficulty, level, attempt) {
   const density = Math.max(0.06, Math.min(0.26, DENSITY[difficulty] + SWEEP[attempt % SWEEP.length]));
   // The round is part of the seed, so a refinement pass explores fresh candidates instead of
   // retrying the ones already rejected. Stored seeds are explicit, so earlier levels stay valid.
-  const round = Number(process.env.NOCROSS_ROUND || 0);
+  const round = Number(env.NOCROSS_ROUND || 0);
   const seed = hash32(`404arena:nocross:adv:v3:${round}:${difficulty}:${level}:${attempt}`);
   const blocked = wallCells(size, seed, density);
   const cover = growCoverOn(size, seed, blocked);
@@ -133,7 +136,7 @@ function attemptLevel(difficulty, level, attempt) {
 function generate() {
   const state = load();
   const started = Date.now();
-  const refineMode = process.env.NOCROSS_REFINE === '1';
+  const refineMode = env.NOCROSS_REFINE === '1';
   let accepted = 0;
   let rejected = 0;
 
@@ -174,7 +177,10 @@ function generate() {
 
 /** Write the content module from the state. Levels still missing fall back to the v2 campaign. */
 function emit(state) {
-  const density = NOCROSS_DIFFICULTIES.map((d) => `  ${d}: ${Math.round(DENSITY[d] * 100)}`).join(',\n');
+  // The content lives in nocrossCampaign.ts, the module the arena functions already bundle: a
+  // separately generated module is not picked up by the function bundler, so it cannot be used.
+  const existing = fs.existsSync(MODULE) ? fs.readFileSync(MODULE, 'utf8') : '';
+  const family = existing.match(/export const CAMPAIGN_FAMILY[\s\S]*?\n\};/);
   const tiers = NOCROSS_DIFFICULTIES.map((difficulty) => {
     const rows = state.levels[difficulty].slice().sort((a, b) => a.level - b.level);
     const entries = rows.map(
@@ -182,16 +188,17 @@ function emit(state) {
     );
     return `  ${difficulty}: [\n${entries.join(',\n')}\n  ]`;
   }).join(',\n');
+  const total = NOCROSS_DIFFICULTIES.reduce((sum, d) => sum + state.levels[d].length, 0);
   fs.writeFileSync(
     MODULE,
-    `// 404 NO CROSS: advanced campaign content. Generated offline, proven level by level.\n` +
+    `// 404 NO CROSS: campaign content. Generated offline, proven level by level.\n` +
       `//\n` +
-      `// Each entry is [seed, wall density percent, cuts]. The board, its walls and its cover are all\n` +
-      `// derived deterministically from those three numbers, so the puzzle a player sees is exactly the\n` +
-      `// one the exact solver proved unique. Regenerate with NOCROSS_PHASE=generate npm run audit:nocross;\n` +
-      `// the runtime never runs the solver.\n` +
-      `export const ADVANCED_VERSION = 3;\n\n` +
-      `export const ADVANCED_DENSITY: Record<string, number> = {\n${density}\n};\n\n` +
+      `// ADVANCED_CAMPAIGN entries are [seed, wall density percent, cuts]. The board, its walls and its\n` +
+      `// cover are all derived deterministically from those numbers, so the puzzle a player sees is\n` +
+      `// exactly the one the exact solver proved unique. ${total} levels proven. Regenerate with\n` +
+      `// NOCROSS_PHASE=generate npm run audit:nocross; the runtime never runs the solver.\n` +
+      `export const CAMPAIGN_VERSION = 3;\n\n` +
+      `${family ? family[0] : 'export const CAMPAIGN_FAMILY: Record<string, string> = {};'}\n\n` +
       `export const ADVANCED_CAMPAIGN: Record<string, number[][]> = {\n${tiers}\n};\n`
   );
 }

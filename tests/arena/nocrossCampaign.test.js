@@ -41,7 +41,8 @@ describe('published campaign', () => {
         }
         const check = validatePaths(puzzle, puzzle.solution);
         expect(check.valid, `${difficulty}-${level}: ${check.reason}`).toBe(true);
-        expect(check.covered).toBe(puzzle.size * puzzle.size);
+        // Blocked cells are not playable, so a full cover covers the playable cells only.
+        expect(check.covered).toBe(puzzle.size * puzzle.size - (puzzle.blocked || []).length);
       }
     }
   });

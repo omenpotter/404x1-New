@@ -1,0 +1,158 @@
+# 404 ARENA — consolidated cloud qualification workflow.
+#
+# DESTINATION: .github/workflows/arena-qualification.yml
+# (copy this whole file there; the filename must be exactly arena-qualification.yml)
+#
+# One manual workflow, five operations. No paid runners: ubuntu-latest only, every job capped.
+# Campaign generation is resumable: the verified state file is restored from cache at the start of a
+# run and saved back at the end, so a run that hits its time limit continues from the last accepted
+# level instead of starting again.
+
+name: 404 ARENA Qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: What to run
+        type: choice
+        required: true
+        default: regression
+        options:
+          - generate
+          - validate
+          - regression
+          - browser
+          - full
+      refine_rounds:
+        description: Refinement rounds for campaign generation (0 = only fill missing levels)
+        type: string
+        required: false
+        default: "2"
+      proof_budget:
+        description: Exact-solver node budget per level proof
+        type: string
+        required: false
+        default: "80000"
+
+concurrency:
+  group: arena-qualification
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: ${{ inputs.operation == 'generate' || inputs.operation == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Restore campaign state
+        uses: actions/cache/restore@v4
+        with:
+          path: docs/multichain/evidence/nocross-advanced-state.json
+          key: nocross-state-${{ github.run_id }}
+          restore-keys: |
+            nocross-state-
+      - run: npm ci
+      - name: Generate levels (resumable)
+        env:
+          NOCROSS_PROOF_BUDGET: ${{ inputs.proof_budget }}
+          NOCROSS_DEADLINE_MS: "2100000"
+          NOCROSS_ATTEMPTS: "10"
+        run: |
+          npm run audit:nocross || true
+          for round in $(seq 1 "${{ inputs.refine_rounds }}"); do
+            echo "refinement round $round"
+            NOCROSS_REFINE=1 NOCROSS_ROUND="$round" npm run audit:nocross || true
+          done
+          node -e "const s=require('./docs/multichain/evidence/nocross-advanced-state.json');const t=Object.entries(s.levels).map(([k,v])=>k+'='+v.length);console.log('levels:',t.join(' '))"
+      - name: Save campaign state
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: docs/multichain/evidence/nocross-advanced-state.json
+          key: nocross-state-${{ github.run_id }}
+      - name: Upload campaign evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaign-state
+          path: |
+            docs/multichain/evidence/nocross-advanced-state.json
+            base44/shared/arena/nocrossCampaign.ts
+          retention-days: 30
+
+  validate:
+    if: ${{ inputs.operation == 'validate' || inputs.operation == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Campaign uniqueness audit
+        run: npx vitest run --config vitest.audit.config.js tests/audits/nocrossCampaign.audit.js
+      - name: Gameplay metrics audit
+        run: npx vitest run --config vitest.audit.config.js tests/audits/nocrossGameplay.audit.js
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-evidence
+          path: docs/multichain/evidence/
+          retention-days: 30
+
+  regression:
+    if: ${{ inputs.operation == 'regression' || inputs.operation == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Full test suite
+        run: npx vitest run --reporter=verbose
+
+  browser:
+    if: ${{ inputs.operation == 'browser' || inputs.operation == 'full' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Start the app
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5173 &
+          npx wait-on http://127.0.0.1:5173 --timeout 120000
+      - name: Browser qualification
+        env:
+          QUALIFY_BASE_URL: http://127.0.0.1:5173
+        run: npm run qualify:local
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: |
+            docs/multichain/evidence/
+            test-results/
+          retention-days: 30

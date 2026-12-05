@@ -88,6 +88,7 @@ export default function NoCrossGame() {
     }
 
     const allPaths = pathsRef.current;
+    const occupancy = new Map();
     for (const pair of p.pairs) {
       const path = allPaths[pair.id];
       if (!path) continue;

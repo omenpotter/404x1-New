@@ -60,7 +60,8 @@ describe('all 700 campaign levels', () => {
         expect(p.id).toBe(`${difficulty}-${level}`);
         const check = validatePaths(p, p.solution);
         expect(check.valid, `${difficulty} ${level} solvable`).toBe(true);
-        expect(check.covered).toBe(p.size * p.size);
+        // Blocked cells are not playable, so a full cover covers the playable cells only.
+        expect(check.covered).toBe(p.size * p.size - (p.blocked || []).length);
         const sig = `${p.size}|${p.pairs.map((x) => `${x.a.join(',')}-${x.b.join(',')}`).sort().join(';')}`;
         expect(signatures.has(sig), `${difficulty} ${level} duplicate`).toBe(false);
         signatures.add(sig);

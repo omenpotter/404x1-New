@@ -40,7 +40,7 @@ describe('No Cross campaign qualification', () => {
           id: `${difficulty}-${level}`,
           size: puzzle.size,
           pairs: puzzle.pairs.length,
-          solvable: check.valid && check.covered === puzzle.size * puzzle.size,
+          solvable: check.valid && check.covered === puzzle.size * puzzle.size - (puzzle.blocked || []).length,
           duplicateOf,
           status,
           solutionsSeen: solved.count,

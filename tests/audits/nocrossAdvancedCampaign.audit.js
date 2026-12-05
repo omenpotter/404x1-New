@@ -26,7 +26,7 @@ import {
 import { hash32, NOCROSS_DIFFICULTIES, NOCROSS_SIZES } from '../../base44/shared/arena/rules.ts';
 
 const STATE = path.resolve('docs/multichain/evidence/nocross-advanced-state.json');
-const MODULE = path.resolve('base44/shared/arena/nocrossAdvanced.ts');
+const MODULE = path.resolve('base44/shared/arena/nocrossCampaign.ts');
 const BUDGET = Number(process.env.NOCROSS_PROOF_BUDGET || 80000);
 const DEADLINE_MS = Number(process.env.NOCROSS_DEADLINE_MS || 240000);
 const MAX_ATTEMPTS = Number(process.env.NOCROSS_ATTEMPTS || 6);
@@ -174,7 +174,10 @@ function generate() {
 
 /** Write the content module from the state. Levels still missing fall back to the v2 campaign. */
 function emit(state) {
-  const density = NOCROSS_DIFFICULTIES.map((d) => `  ${d}: ${Math.round(DENSITY[d] * 100)}`).join(',\n');
+  // The content lives in nocrossCampaign.ts, the module the arena functions already bundle: a
+  // separately generated module is not picked up by the function bundler, so it cannot be used.
+  const existing = fs.existsSync(MODULE) ? fs.readFileSync(MODULE, 'utf8') : '';
+  const family = existing.match(/export const CAMPAIGN_FAMILY[\s\S]*?\n\};/);
   const tiers = NOCROSS_DIFFICULTIES.map((difficulty) => {
     const rows = state.levels[difficulty].slice().sort((a, b) => a.level - b.level);
     const entries = rows.map(
@@ -182,16 +185,17 @@ function emit(state) {
     );
     return `  ${difficulty}: [\n${entries.join(',\n')}\n  ]`;
   }).join(',\n');
+  const total = NOCROSS_DIFFICULTIES.reduce((sum, d) => sum + state.levels[d].length, 0);
   fs.writeFileSync(
     MODULE,
-    `// 404 NO CROSS: advanced campaign content. Generated offline, proven level by level.\n` +
+    `// 404 NO CROSS: campaign content. Generated offline, proven level by level.\n` +
       `//\n` +
-      `// Each entry is [seed, wall density percent, cuts]. The board, its walls and its cover are all\n` +
-      `// derived deterministically from those three numbers, so the puzzle a player sees is exactly the\n` +
-      `// one the exact solver proved unique. Regenerate with NOCROSS_PHASE=generate npm run audit:nocross;\n` +
-      `// the runtime never runs the solver.\n` +
-      `export const ADVANCED_VERSION = 3;\n\n` +
-      `export const ADVANCED_DENSITY: Record<string, number> = {\n${density}\n};\n\n` +
+      `// ADVANCED_CAMPAIGN entries are [seed, wall density percent, cuts]. The board, its walls and its\n` +
+      `// cover are all derived deterministically from those numbers, so the puzzle a player sees is\n` +
+      `// exactly the one the exact solver proved unique. ${total} levels proven. Regenerate with\n` +
+      `// NOCROSS_PHASE=generate npm run audit:nocross; the runtime never runs the solver.\n` +
+      `export const CAMPAIGN_VERSION = 3;\n\n` +
+      `${family ? family[0] : 'export const CAMPAIGN_FAMILY: Record<string, string> = {};'}\n\n` +
       `export const ADVANCED_CAMPAIGN: Record<string, number[][]> = {\n${tiers}\n};\n`
   );
 }

@@ -7,8 +7,16 @@
 
 import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
-import { CAMPAIGN_CUTS, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampaign.ts';
-import { ADVANCED_CAMPAIGN } from './nocrossAdvanced.ts';
+import * as CAMPAIGN from './nocrossCampaign.ts';
+
+// The campaign module ships in two shapes: the v2 cut table, and the advanced (Option C) table with
+// walls. Both are read through a namespace import, so a bundle carrying one shape and not the other
+// still loads. Whichever table is present decides which campaign is served, and a missing table can
+// never break the arena functions.
+const ADVANCED_CAMPAIGN: Record<string, number[][]> | undefined = (CAMPAIGN as any).ADVANCED_CAMPAIGN;
+const CAMPAIGN_CUTS: Record<string, number[]> | undefined = (CAMPAIGN as any).CAMPAIGN_CUTS;
+const CAMPAIGN_FAMILY: Record<string, string> = (CAMPAIGN as any).CAMPAIGN_FAMILY || {};
+const CAMPAIGN_VERSION: number = (CAMPAIGN as any).CAMPAIGN_VERSION || 2;
 
 export type Pt = [number, number];
 export type Pair = { id: number; a: Pt; b: Pt };
@@ -743,8 +751,8 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   if (cached) return cached;
   const size = NOCROSS_SIZES[difficulty] || 6;
   const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
-  const advanced = ADVANCED_CAMPAIGN[difficulty] ? ADVANCED_CAMPAIGN[difficulty][index] : undefined;
-  const cuts = CAMPAIGN_CUTS[difficulty] ? CAMPAIGN_CUTS[difficulty][index] : undefined;
+  const advanced = ADVANCED_CAMPAIGN?.[difficulty]?.[index];
+  const cuts = CAMPAIGN_CUTS?.[difficulty]?.[index];
   let puzzle: Puzzle;
   if (Array.isArray(advanced)) {
     // Advanced content: walls and cover rebuilt from the stored seed, exactly as proven offline.
