@@ -1,0 +1,706 @@
+{
+ "generatedAt": "2026-12-05T17:49:56.325Z",
+ "budget": 120000,
+ "rows": [
+  {
+   "size": 5,
+   "basePairs": 9,
+   "boundaries": 16,
+   "maxCuts": 3,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 9,
+     "status": "multiple",
+     "nodes": 53,
+     "ms": 1
+    },
+    "1": {
+     "cuts": 3,
+     "pairs": 12,
+     "status": "unique",
+     "nodes": 25,
+     "ms": 1
+    },
+    "0.25": {
+     "cuts": 1,
+     "pairs": 10,
+     "status": "multiple",
+     "nodes": 59,
+     "ms": 1
+    },
+    "0.5": {
+     "cuts": 2,
+     "pairs": 11,
+     "status": "multiple",
+     "nodes": 31,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 2,
+     "pairs": 11,
+     "status": "multiple",
+     "nodes": 31,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 3,
+    "pairs": 12,
+    "solves": 4,
+    "status": "unique",
+    "ms": 1
+   }
+  },
+  {
+   "size": 5,
+   "basePairs": 9,
+   "boundaries": 16,
+   "maxCuts": 2,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 9,
+     "status": "unique",
+     "nodes": 34,
+     "ms": 0
+    },
+    "1": {
+     "cuts": 2,
+     "pairs": 11,
+     "status": "unique",
+     "nodes": 28,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 1,
+     "pairs": 10,
+     "status": "unique",
+     "nodes": 29,
+     "ms": 0
+    },
+    "0.5": {
+     "cuts": 1,
+     "pairs": 10,
+     "status": "unique",
+     "nodes": 29,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 2,
+     "pairs": 11,
+     "status": "unique",
+     "nodes": 28,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 0,
+    "pairs": 9,
+    "solves": 1,
+    "status": "unique",
+    "ms": 0
+   }
+  },
+  {
+   "size": 6,
+   "basePairs": 10,
+   "boundaries": 26,
+   "maxCuts": 6,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 10,
+     "status": "multiple",
+     "nodes": 110,
+     "ms": 1
+    },
+    "1": {
+     "cuts": 6,
+     "pairs": 16,
+     "status": "unique",
+     "nodes": 38,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 2,
+     "pairs": 12,
+     "status": "unique",
+     "nodes": 47,
+     "ms": 1
+    },
+    "0.5": {
+     "cuts": 3,
+     "pairs": 13,
+     "status": "unique",
+     "nodes": 38,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 5,
+     "pairs": 15,
+     "status": "unique",
+     "nodes": 38,
+     "ms": 0
+    }
+   },
+   "refine": {
+    "cuts": 2,
+    "pairs": 12,
+    "solves": 3,
+    "status": "unique",
+    "ms": 1
+   }
+  },
+  {
+   "size": 6,
+   "basePairs": 10,
+   "boundaries": 26,
+   "maxCuts": 7,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 10,
+     "status": "multiple",
+     "nodes": 85,
+     "ms": 0
+    },
+    "1": {
+     "cuts": 7,
+     "pairs": 17,
+     "status": "unique",
+     "nodes": 36,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 2,
+     "pairs": 12,
+     "status": "multiple",
+     "nodes": 56,
+     "ms": 0
+    },
+    "0.5": {
+     "cuts": 4,
+     "pairs": 14,
+     "status": "multiple",
+     "nodes": 58,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 5,
+     "pairs": 15,
+     "status": "multiple",
+     "nodes": 56,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 6,
+    "pairs": 16,
+    "solves": 7,
+    "status": "unique",
+    "ms": 1
+   }
+  },
+  {
+   "size": 7,
+   "basePairs": 11,
+   "boundaries": 38,
+   "maxCuts": 11,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 11,
+     "status": "multiple",
+     "nodes": 154,
+     "ms": 0
+    },
+    "1": {
+     "cuts": 11,
+     "pairs": 22,
+     "status": "unique",
+     "nodes": 51,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 3,
+     "pairs": 14,
+     "status": "multiple",
+     "nodes": 119,
+     "ms": 1
+    },
+    "0.5": {
+     "cuts": 6,
+     "pairs": 17,
+     "status": "multiple",
+     "nodes": 61,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 8,
+     "pairs": 19,
+     "status": "unique",
+     "nodes": 71,
+     "ms": 0
+    }
+   },
+   "refine": {
+    "cuts": 8,
+    "pairs": 19,
+    "solves": 9,
+    "status": "unique",
+    "ms": 2
+   }
+  },
+  {
+   "size": 7,
+   "basePairs": 11,
+   "boundaries": 38,
+   "maxCuts": 10,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 11,
+     "status": "multiple",
+     "nodes": 2581,
+     "ms": 2
+    },
+    "1": {
+     "cuts": 10,
+     "pairs": 21,
+     "status": "unique",
+     "nodes": 65,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 3,
+     "pairs": 14,
+     "status": "multiple",
+     "nodes": 803,
+     "ms": 1
+    },
+    "0.5": {
+     "cuts": 5,
+     "pairs": 16,
+     "status": "multiple",
+     "nodes": 235,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 8,
+     "pairs": 19,
+     "status": "unique",
+     "nodes": 64,
+     "ms": 0
+    }
+   },
+   "refine": {
+    "cuts": 7,
+    "pairs": 18,
+    "solves": 8,
+    "status": "unique",
+    "ms": 7
+   }
+  },
+  {
+   "size": 8,
+   "basePairs": 12,
+   "boundaries": 52,
+   "maxCuts": 16,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 12,
+     "status": "multiple",
+     "nodes": 6732,
+     "ms": 6
+    },
+    "1": {
+     "cuts": 16,
+     "pairs": 28,
+     "status": "unique",
+     "nodes": 70,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 4,
+     "pairs": 16,
+     "status": "multiple",
+     "nodes": 1091,
+     "ms": 1
+    },
+    "0.5": {
+     "cuts": 8,
+     "pairs": 20,
+     "status": "unique",
+     "nodes": 163,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 12,
+     "pairs": 24,
+     "status": "unique",
+     "nodes": 88,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 8,
+    "pairs": 20,
+    "solves": 9,
+    "status": "unique",
+    "ms": 13
+   }
+  },
+  {
+   "size": 8,
+   "basePairs": 12,
+   "boundaries": 52,
+   "maxCuts": 14,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 12,
+     "status": "multiple",
+     "nodes": 740,
+     "ms": 1
+    },
+    "1": {
+     "cuts": 14,
+     "pairs": 26,
+     "status": "unique",
+     "nodes": 92,
+     "ms": 1
+    },
+    "0.25": {
+     "cuts": 4,
+     "pairs": 16,
+     "status": "multiple",
+     "nodes": 171,
+     "ms": 0
+    },
+    "0.5": {
+     "cuts": 7,
+     "pairs": 19,
+     "status": "multiple",
+     "nodes": 134,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 11,
+     "pairs": 23,
+     "status": "unique",
+     "nodes": 89,
+     "ms": 0
+    }
+   },
+   "refine": {
+    "cuts": 9,
+    "pairs": 21,
+    "solves": 10,
+    "status": "unique",
+    "ms": 2
+   }
+  },
+  {
+   "size": 9,
+   "basePairs": 13,
+   "boundaries": 68,
+   "maxCuts": 24,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 13,
+     "status": "multiple",
+     "nodes": 44307,
+     "ms": 18
+    },
+    "1": {
+     "cuts": 24,
+     "pairs": 37,
+     "status": "unique",
+     "nodes": 83,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 6,
+     "pairs": 19,
+     "status": "multiple",
+     "nodes": 1787,
+     "ms": 2
+    },
+    "0.5": {
+     "cuts": 12,
+     "pairs": 25,
+     "status": "multiple",
+     "nodes": 218,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 18,
+     "pairs": 31,
+     "status": "multiple",
+     "nodes": 190,
+     "ms": 0
+    }
+   },
+   "refine": {
+    "cuts": 23,
+    "pairs": 36,
+    "solves": 24,
+    "status": "unique",
+    "ms": 97
+   }
+  },
+  {
+   "size": 9,
+   "basePairs": 13,
+   "boundaries": 68,
+   "maxCuts": 24,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 13,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 33
+    },
+    "1": {
+     "cuts": 24,
+     "pairs": 37,
+     "status": "unique",
+     "nodes": 85,
+     "ms": 1
+    },
+    "0.25": {
+     "cuts": 6,
+     "pairs": 19,
+     "status": "multiple",
+     "nodes": 31715,
+     "ms": 24
+    },
+    "0.5": {
+     "cuts": 12,
+     "pairs": 25,
+     "status": "multiple",
+     "nodes": 237,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 18,
+     "pairs": 31,
+     "status": "multiple",
+     "nodes": 441,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 21,
+    "pairs": 34,
+    "solves": 22,
+    "status": "unique",
+    "ms": 402
+   }
+  },
+  {
+   "size": 10,
+   "basePairs": 14,
+   "boundaries": 86,
+   "maxCuts": 31,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 14,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 20
+    },
+    "1": {
+     "cuts": 31,
+     "pairs": 45,
+     "status": "unique",
+     "nodes": 108,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 8,
+     "pairs": 22,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 32
+    },
+    "0.5": {
+     "cuts": 16,
+     "pairs": 30,
+     "status": "multiple",
+     "nodes": 3624,
+     "ms": 2
+    },
+    "0.75": {
+     "cuts": 23,
+     "pairs": 37,
+     "status": "multiple",
+     "nodes": 268,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 28,
+    "pairs": 42,
+    "solves": 29,
+    "status": "unique",
+    "ms": 632
+   }
+  },
+  {
+   "size": 10,
+   "basePairs": 14,
+   "boundaries": 86,
+   "maxCuts": 32,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 14,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 31
+    },
+    "1": {
+     "cuts": 32,
+     "pairs": 46,
+     "status": "unique",
+     "nodes": 106,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 8,
+     "pairs": 22,
+     "status": "multiple",
+     "nodes": 36090,
+     "ms": 20
+    },
+    "0.5": {
+     "cuts": 16,
+     "pairs": 30,
+     "status": "multiple",
+     "nodes": 419,
+     "ms": 0
+    },
+    "0.75": {
+     "cuts": 24,
+     "pairs": 38,
+     "status": "multiple",
+     "nodes": 243,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 30,
+    "pairs": 44,
+    "solves": 31,
+    "status": "unique",
+    "ms": 480
+   }
+  },
+  {
+   "size": 12,
+   "basePairs": 14,
+   "boundaries": 130,
+   "maxCuts": 52,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 14,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 85
+    },
+    "1": {
+     "cuts": 52,
+     "pairs": 66,
+     "status": "unique",
+     "nodes": 155,
+     "ms": 1
+    },
+    "0.25": {
+     "cuts": 13,
+     "pairs": 27,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 122
+    },
+    "0.5": {
+     "cuts": 26,
+     "pairs": 40,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 184
+    },
+    "0.75": {
+     "cuts": 39,
+     "pairs": 53,
+     "status": "multiple",
+     "nodes": 345,
+     "ms": 1
+    }
+   },
+   "refine": {
+    "cuts": 42,
+    "pairs": 56,
+    "solves": 43,
+    "status": "unique",
+    "ms": 5047
+   }
+  },
+  {
+   "size": 12,
+   "basePairs": 14,
+   "boundaries": 130,
+   "maxCuts": 50,
+   "densities": {
+    "0": {
+     "cuts": 0,
+     "pairs": 14,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 132
+    },
+    "1": {
+     "cuts": 50,
+     "pairs": 64,
+     "status": "unique",
+     "nodes": 154,
+     "ms": 0
+    },
+    "0.25": {
+     "cuts": 13,
+     "pairs": 27,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 54
+    },
+    "0.5": {
+     "cuts": 25,
+     "pairs": 39,
+     "status": "unknown",
+     "nodes": 120001,
+     "ms": 76
+    },
+    "0.75": {
+     "cuts": 38,
+     "pairs": 52,
+     "status": "multiple",
+     "nodes": 2677,
+     "ms": 3
+    }
+   },
+   "refine": {
+    "cuts": 47,
+    "pairs": 61,
+    "solves": 48,
+    "status": "unique",
+    "ms": 2504
+   }
+  }
+ ]
+}

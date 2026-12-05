@@ -84,5 +84,11 @@ describe('No Cross campaign qualification', () => {
     expect(totals.levels).toBe(700);
     expect(totals.solvable).toBe(700);
     expect(totals.distinct).toBe(700);
+    // The published campaign must be uniquely solvable at every level. A search that ran out of
+    // budget is not proof, so it fails here just like a proven second solution would.
+    expect(totals.unique).toBe(700);
+    expect(totals.multiple).toBe(0);
+    expect(totals.unproven).toBe(0);
+    expect(totals.none).toBe(0);
   }, 3600000);
 });

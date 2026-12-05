@@ -7,6 +7,7 @@
 
 import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
+import { CAMPAIGN, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampaign.ts';
 
 export type Pt = [number, number];
 export type Pair = { id: number; a: Pt; b: Pt };
@@ -166,8 +167,9 @@ export type SolveResult = { count: number; budgetHit: boolean; nodes: number };
 export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): SolveResult {
   const { size, pairs } = puzzle;
   const n = size * size;
-  const owner = new Int8Array(n).fill(-1);
-  const endpoint = new Int8Array(n).fill(-1);
+  // Pair ids reach 140+ on a 12x12 board once the campaign cuts are applied, so 16 bits are needed.
+  const owner = new Int16Array(n).fill(-1);
+  const endpoint = new Int16Array(n).fill(-1);
   const adj: number[][] = new Array(n);
   for (let i = 0; i < n; i++) {
     const r = Math.floor(i / size);
@@ -391,14 +393,322 @@ export function signatureOf(p: Puzzle): string {
   return `${p.size}|${p.pairs.map((x) => `${x.a.join(',')}-${x.b.join(',')}`).sort().join(';')}`;
 }
 
+export type Cover = { size: number; paths: Pt[][] };
+
+/** Base cover for a level, before any cut. Deterministic from the difficulty, level and salt. */
+export function baseSeed(difficulty: string, level: number, salt = 0): number {
+  return hash32(`404arena:nocross:v${CAMPAIGN_VERSION}:${difficulty}:${level}:${salt}`);
+}
+
+/** Pairs in the base cover. Fewer, longer paths on bigger boards; cuts add the rest. */
+export function basePairCount(size: number): number {
+  return Math.min(14, Math.max(4, size + 4));
+}
+
+export function baseCover(size: number, seed: number): Cover {
+  const { solution } = buildCover(size, seed, basePairCount(size));
+  return { size, paths: solution };
+}
+
+export function boundaryCount(cover: Cover): number {
+  let n = 0;
+  for (const path of cover.paths) n += Math.max(0, path.length - 1);
+  return n;
+}
+
 /**
- * A campaign puzzle. Deterministic and order-independent: a level only avoids the puzzles of the
- * levels before it, so opening level 40 first can never change level 12.
+ * Cut a cover at the marked boundaries. Each boundary splits one path in two, which is exactly the
+ * refinement the generator applies: a puzzle with more pairs constrains the solver more, and the
+ * fully cut cover (every path a single domino) always has exactly one solution.
+ */
+export function segmentsFromMask(cover: Cover, mask: boolean[]): Pt[][] {
+  const out: Pt[][] = [];
+  let b = 0;
+  for (const path of cover.paths) {
+    let start = 0;
+    for (let i = 0; i < path.length - 1; i++, b++) {
+      // A cut that would leave a single-cell segment on either side is not a legal pair, so it is
+      // ignored. That also makes the mask robust: a bad mask can never produce a degenerate puzzle.
+      if (mask[b] && i + 1 - start >= 2 && path.length - 1 - i >= 2) {
+        out.push(path.slice(start, i + 1));
+        start = i + 1;
+      }
+    }
+    out.push(path.slice(start));
+  }
+  return out.filter((segment) => segment.length > 0);
+}
+
+/** Per-boundary position inside its own path, needed to keep cuts non-adjacent. */
+function boundaryPositions(cover: Cover): { path: number[]; position: number[]; length: number[] } {
+  const path: number[] = [];
+  const position: number[] = [];
+  const length: number[] = [];
+  let b = 0;
+  cover.paths.forEach((cells, index) => {
+    for (let i = 0; i < cells.length - 1; i++, b++) {
+      path[b] = index;
+      position[b] = i;
+      length[b] = cells.length;
+    }
+  });
+  return { path, position, length };
+}
+
+/**
+ * Turn a cut order into a legal mask: a cut is only accepted when it leaves at least two cells on
+ * each side of the previous cut in the same path, so every pair always has two distinct endpoints.
+ */
+export function validCuts(cover: Cover, order: number[], count: number): boolean[] {
+  const total = boundaryCount(cover);
+  const mask = new Array(total).fill(false);
+  const { path, position, length } = boundaryPositions(cover);
+  let placed = 0;
+  for (const boundary of order) {
+    if (placed >= count) break;
+    // Both sides of every cut keep at least two cells, so the first and last boundary of a path are
+    // never cut and no two cuts are adjacent.
+    if (position[boundary] === 0 || position[boundary] === length[boundary] - 2) continue;
+    const previous = boundary - 1;
+    const next = boundary + 1;
+    if (mask[previous] && path[previous] === path[boundary]) continue;
+    if (next < total && mask[next] && path[next] === path[boundary]) continue;
+    mask[boundary] = true;
+    placed += 1;
+  }
+  return mask;
+}
+
+export function puzzleFromSegments(size: number, segments: Pt[][], id: string, seed = 0): Puzzle {
+  const pairs: Pair[] = segments.map((segment, i) => ({
+    id: i,
+    a: segment[0],
+    b: segment[segment.length - 1]
+  }));
+  return { id, size, pairs, solution: segments, seed };
+}
+
+/** Hex bit packing, so a whole campaign level costs about thirty characters of content. */
+export function encodeMask(mask: boolean[]): string {
+  let text = '';
+  for (let i = 0; i < mask.length; i += 4) {
+    let nibble = 0;
+    for (let j = 0; j < 4; j++) nibble = (nibble << 1) | (mask[i + j] ? 1 : 0);
+    text += nibble.toString(16);
+  }
+  return text;
+}
+
+export function decodeMask(text: string, length: number): boolean[] {
+  const out: boolean[] = [];
+  for (const char of text) {
+    const value = parseInt(char, 16);
+    if (Number.isNaN(value)) continue;
+    for (let j = 3; j >= 0; j--) out.push(((value >> j) & 1) === 1);
+  }
+  while (out.length < length) out.push(false);
+  return out.slice(0, length);
+}
+
+/**
+ * Order in which boundaries are cut. Boundaries that touch another path come first: those are the
+ * places where two paths run alongside each other and the solver can swap them, which is the main
+ * source of second solutions. Ties are broken by a seeded hash so levels differ.
+ */
+export function cutOrder(cover: Cover, seed = 0): number[] {
+  const { size, paths } = cover;
+  const pathOf = new Int16Array(size * size).fill(-1);
+  paths.forEach((path, index) => {
+    for (const [r, c] of path) pathOf[r * size + c] = index;
+  });
+  const scored: Array<{ boundary: number; score: number; tie: number }> = [];
+  let boundary = 0;
+  for (const path of paths) {
+    for (let i = 0; i < path.length - 1; i++, boundary++) {
+      let score = 0;
+      for (const [r, c] of [path[i], path[i + 1]]) {
+        for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+          if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+          const other = pathOf[nr * size + nc];
+          if (other !== -1 && other !== pathOf[r * size + c]) score += 1;
+        }
+      }
+      scored.push({ boundary, score, tie: hash32(`cut:${seed}:${boundary}`) });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || a.tie - b.tie);
+  return scored.map((item) => item.boundary);
+}
+
+/**
+ * A second cover family: grow paths cell by cell from random starts, refusing any step that would
+ * cut the remaining free cells apart. The result interlocks far more than rectangles do, so it needs
+ * fewer cuts (and therefore keeps longer paths) before the solver proves uniqueness.
+ */
+export function growCover(size: number, seed: number): Cover {
+  // A single-cell path is not a legal pair, so a cover containing one is rejected and regrown from
+  // the next deterministic seed. After a few tries the rectangle family is used instead.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const cover = growOnce(size, (seed + attempt * 2654435761) >>> 0);
+    if (cover.paths.every((path) => path.length >= 2)) return cover;
+  }
+  return baseCover(size, seed);
+}
+
+function growOnce(size: number, seed: number): Cover {
+  const rng = mulberry32(seed ^ 0x9e3779b9);
+  const n = size * size;
+  const free = new Uint8Array(n).fill(1);
+  const visited = new Int32Array(n).fill(-1);
+  const stack = new Int32Array(n);
+  const adj = new Int32Array(n * 4).fill(-1);
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / size);
+    const c = i % size;
+    let k = 0;
+    if (r > 0) adj[i * 4 + k++] = i - size;
+    if (r < size - 1) adj[i * 4 + k++] = i + size;
+    if (c > 0) adj[i * 4 + k++] = i - 1;
+    if (c < size - 1) adj[i * 4 + k++] = i + 1;
+  }
+  const neighbours = (cell: number) => {
+    const out: number[] = [];
+    for (let k = 0; k < 4; k++) {
+      const value = adj[cell * 4 + k];
+      if (value !== -1) out.push(value);
+    }
+    return out;
+  };
+  let stamp = 0;
+  const connected = () => {
+    stamp += 1;
+    let start = -1;
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+      if (free[i]) {
+        total += 1;
+        if (start === -1) start = i;
+      }
+    }
+    if (total === 0) return true;
+    let top = 0;
+    stack[top++] = start;
+    visited[start] = stamp;
+    let seen = 0;
+    while (top > 0) {
+      const cell = stack[--top];
+      seen += 1;
+      for (const nb of neighbours(cell)) {
+        if (free[nb] && visited[nb] !== stamp) {
+          visited[nb] = stamp;
+          stack[top++] = nb;
+        }
+      }
+    }
+    return seen === total;
+  };
+
+  const paths: Pt[][] = [];
+  for (let guard = 0; guard < n; guard++) {
+    let start = -1;
+    for (let attempt = 0; attempt < n && start === -1; attempt++) {
+      const candidate = Math.floor(rng() * n);
+      if (free[candidate]) start = candidate;
+    }
+    if (start === -1) {
+      for (let i = 0; i < n; i++) if (free[i]) { start = i; break; }
+    }
+    if (start === -1) break;
+    free[start] = 0;
+    const path: Pt[] = [[Math.floor(start / size), start % size]];
+    let current = start;
+    for (;;) {
+      const options = neighbours(current).filter((cell) => free[cell]);
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      let next = -1;
+      for (const option of options) {
+        free[option] = 0;
+        if (connected()) {
+          next = option;
+          break;
+        }
+        free[option] = 1;
+      }
+      if (next === -1) break;
+      path.push([Math.floor(next / size), next % size]);
+      current = next;
+    }
+    paths.push(path);
+  }
+  return { size, paths };
+}
+
+/** Build the puzzle for a cover with `cuts` legal boundaries cut, in the given order. */
+export function coverPuzzle(cover: Cover, order: number[], cuts: number, id: string): Puzzle {
+  const mask = validCuts(cover, order, cuts);
+  return puzzleFromSegments(cover.size, segmentsFromMask(cover, mask), id);
+}
+
+/** Maximum number of cuts that keep every pair at two distinct cells. */
+export function maxLegalCuts(cover: Cover, order: number[]): number {
+  const mask = validCuts(cover, order, boundaryCount(cover));
+  return mask.reduce((count, bit) => count + (bit ? 1 : 0), 0);
+}
+
+/**
+ * Fewest legal cuts that make the puzzle provably unique, by exponential probing then bisection.
+ * Every returned value is verified unique: a search cut short by the node budget counts as a
+ * failure, never as proof.
+ */
+export function refineToUnique(
+  cover: Cover,
+  order: number[],
+  budget = 150000,
+  id = 'refine'
+): { cuts: number; status: UniqueVerdict['status'] } {
+  const max = maxLegalCuts(cover, order);
+  const status = (cuts: number) => proveUnique(coverPuzzle(cover, order, cuts, id), budget).status;
+  if (status(0) === 'unique') return { cuts: 0, status: 'unique' };
+  let lastFail = 0;
+  let high = -1;
+  for (let probe = 1; probe <= max; probe = Math.min(max, probe * 2)) {
+    if (status(probe) === 'unique') {
+      high = probe;
+      break;
+    }
+    lastFail = probe;
+    if (probe === max) break;
+  }
+  if (high === -1) return { cuts: max, status: status(max) };
+  let low = lastFail;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (status(mid) === 'unique') high = mid;
+    else low = mid;
+  }
+  return { cuts: high, status: 'unique' };
+}
+
+/** The cover family a difficulty was generated with. Deterministic from the published content. */
+export function coverFor(difficulty: string, level: number, salt = 0): Cover {
+  const size = NOCROSS_SIZES[difficulty] || 6;
+  const seed = baseSeed(difficulty, level, salt);
+  const family = CAMPAIGN_FAMILY[difficulty] || 'rects';
+  return family === 'grow' ? growCover(size, seed) : baseCover(size, seed);
+}
+
+/**
+ * A campaign puzzle.
  *
- * Every published level is solvable, covers the whole grid and is distinct from every other level.
- * Uniqueness of the cover is measured by the solver, not enforced at generation time: roughly 42% of
- * levels admit a second valid cover. That is deliberate, because validatePaths accepts any legal
- * full cover, so an alternative solution is a legitimate solution rather than an exploit.
+ * Levels are precomputed offline and every published level was proven to have exactly one solution
+ * before it entered the table (docs/multichain/ARENA_LOCAL_BROWSER_FINAL_QUALIFICATION.md). The
+ * runtime never runs the solver: a record is just a cut mask over the deterministic base cover.
+ *
+ * Levels outside the precomputed range fall back to the earlier generative path, so an old saved
+ * session still opens instead of breaking.
  */
 export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   const key = `${difficulty}:${level}`;
@@ -406,17 +716,33 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   if (cached) return cached;
   const size = NOCROSS_SIZES[difficulty] || 6;
   const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
-  // Early levels in a band are split into more, shorter paths; later levels use longer paths.
-  const maxPairs = Math.min(14, size + 4);
-  const minPairs = Math.max(4, size - 1);
-  const step = Math.max(1, Math.floor(100 / Math.max(1, maxPairs - minPairs + 1)));
-  const pairCount = Math.max(minPairs, maxPairs - Math.floor(index / step));
+  const record = CAMPAIGN[difficulty] ? CAMPAIGN[difficulty][index] : undefined;
+  let puzzle: Puzzle;
+  if (record) {
+    const [hex, saltText] = String(record).split('.');
+    const salt = Number(saltText || 0) || 0;
+    const cover = coverFor(difficulty, level, salt);
+    const mask = decodeMask(hex, boundaryCount(cover));
+    puzzle = puzzleFromSegments(size, segmentsFromMask(cover, mask), `${difficulty}-${level}`);
+  } else {
+    puzzle = legacyCampaignPuzzle(difficulty, level);
+  }
+  cache.set(key, puzzle);
+  return puzzle;
+}
+
+/** Pre-table behaviour, kept only as a fallback for levels outside the published campaign. */
+export function legacyCampaignPuzzle(difficulty: string, level: number): Puzzle {
+  const key = `legacy:${difficulty}:${level}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const size = NOCROSS_SIZES[difficulty] || 6;
   const used = new Set<string>();
-  for (let l = 1; l < level; l++) used.add(signatureOf(campaignPuzzle(difficulty, l)));
+  for (let l = 1; l < level; l++) used.add(signatureOf(legacyCampaignPuzzle(difficulty, l)));
   let chosen: Puzzle | null = null;
   for (let attempt = 0; attempt < 200; attempt++) {
     const seed = hash32(`404arena:nocross:${difficulty}:${level}:${attempt}`);
-    const candidate = generatePuzzle(size, seed, `${difficulty}-${level}`, pairCount);
+    const candidate = generatePuzzle(size, seed, `${difficulty}-${level}`);
     if (!chosen) chosen = candidate;
     if (!used.has(signatureOf(candidate))) {
       chosen = candidate;
