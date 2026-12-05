@@ -167,6 +167,15 @@ export default function NoCrossGame() {
         ctx.fill();
         ctx.stroke();
         ctx.restore();
+        // Pair number drawn on every endpoint: identification never depends on colour or shape
+        // alone, which matters once the palette repeats past the sixth pair.
+        ctx.save();
+        ctx.fillStyle = connected ? '#04120c' : '#c9e8d7';
+        ctx.font = `600 ${Math.max(9, Math.round(cell * 0.3))}px "JetBrains Mono Variable", ui-monospace, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), x, y + 0.5);
+        ctx.restore();
       }
     });
 

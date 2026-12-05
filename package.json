@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:live": "node scripts/live-verify.mjs",
     "test:e2e": "node tests/e2e/chart.e2e.cjs",
-    "test:e2e:live": "MODE=live node tests/e2e/chart.e2e.cjs"
+    "test:e2e:live": "MODE=live node tests/e2e/chart.e2e.cjs",
+    "audit:nocross": "vitest run --config vitest.audit.config.js",
+    "qualify:local": "node tests/e2e/local-qualification.cjs"
   },
   "overrides": {
     "@babel/core": "^7.29.13",

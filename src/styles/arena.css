@@ -569,3 +569,37 @@
   line-height: 1.45;
 }
 .arena-notice .abtn { color: var(--green); border-color: rgba(0, 255, 136, 0.45); }
+
+/* Owner soundtrack review. One card per composition, each playable on its own. */
+.snd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.snd-intro {
+  max-width: 72ch;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #9db8aa;
+}
+.snd-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.snd-track { padding: 14px 16px; border: 1px solid rgba(0, 255, 136, 0.16); background: rgba(0, 20, 12, 0.35); }
+.snd-head { display: flex; align-items: flex-start; gap: 12px; }
+.snd-num { padding-top: 3px; font-size: 12px; letter-spacing: 0.1em; color: var(--green); }
+.snd-title { flex: 1; min-width: 0; }
+.snd-title h3 { margin: 0; font-size: 16px; letter-spacing: 0.06em; color: #e8fff1; }
+.snd-title p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: #8fa79a; }
+.snd-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 18px; margin: 12px 0 0; }
+.snd-meta div { display: flex; flex-direction: column; gap: 2px; }
+.snd-meta dt { font-size: 10px; letter-spacing: 0.12em; color: #5f7a6c; }
+.snd-meta dd { margin: 0; font-size: 12px; line-height: 1.4; color: #c9e8d7; }
+.snd-note {
+  max-width: 72ch;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-left: 2px solid rgba(0, 255, 136, 0.4);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #8fa79a;
+}
+@media (max-width: 640px) {
+  .snd-head { flex-wrap: wrap; }
+  .snd-title { flex-basis: 100%; }
+}

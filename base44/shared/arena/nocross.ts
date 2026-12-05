@@ -118,10 +118,26 @@ export function generatePuzzle(size: number, seed: number, id: string, pairCount
   return best as Puzzle;
 }
 
+export type UniqueVerdict = SolveResult & { status: 'unique' | 'multiple' | 'none' | 'unknown' };
+
+/**
+ * Prove how many solutions a puzzle has. A search cut short by the node budget returns `unknown`:
+ * an unfinished search is never evidence of uniqueness, and treating it as such is exactly the
+ * mistake this function exists to prevent.
+ */
+export function proveUnique(p: Puzzle, budget = 2000000): UniqueVerdict {
+  const r = countSolutions(p, 2, budget);
+  let status: UniqueVerdict['status'];
+  if (r.count >= 2) status = 'multiple';
+  else if (r.budgetHit) status = 'unknown';
+  else status = r.count === 1 ? 'unique' : 'none';
+  return { ...r, status };
+}
+
 /** Solver qualification. Used by the campaign audit and by tests, never on a level request. */
 export function qualifyPuzzle(p: Puzzle, budget = 80000): SolveResult & { unique: boolean } {
-  const r = countSolutions(p, 2, budget);
-  return { ...r, unique: r.count === 1 };
+  const r = proveUnique(p, budget);
+  return { count: r.count, nodes: r.nodes, budgetHit: r.budgetHit, unique: r.status === 'unique' };
 }
 
 export function puzzlePublic(p: Puzzle) {
@@ -135,67 +151,158 @@ export function puzzlePublic(p: Puzzle) {
 export type SolveResult = { count: number; budgetHit: boolean; nodes: number };
 
 /**
- * Count solutions up to `limit`. Pruning: an empty cell with fewer than two free neighbours can
- * never be covered by a path, so the branch is abandoned.
+ * Count solutions up to `limit`, exactly. Three prunings keep this tractable on 12x12 boards:
+ *
+ * 1. Every uncovered non-endpoint cell needs two free neighbours (one to enter, one to leave).
+ * 2. Every region of uncovered cells must contain at least one, and an even number of, pair ends:
+ *    a region with none can never be covered, and a region with an odd number strands one end.
+ * 3. The next pair to route is the most constrained one, not a fixed order, so dead branches are
+ *    reached in a few nodes instead of after a full sweep of the board.
+ *
+ * The result distinguishes the three cases the campaign audit needs: 0 (no solution), 1 (unique)
+ * and `limit` (more than one). `budgetHit` means the search was cut short, and a cut-short search
+ * proves nothing about uniqueness — callers must treat it as unknown, never as unique.
  */
 export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): SolveResult {
   const { size, pairs } = puzzle;
   const n = size * size;
   const owner = new Int8Array(n).fill(-1);
   const endpoint = new Int8Array(n).fill(-1);
+  const adj: number[][] = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / size);
+    const c = i % size;
+    const list: number[] = [];
+    if (r > 0) list.push(i - size);
+    if (r < size - 1) list.push(i + size);
+    if (c > 0) list.push(i - 1);
+    if (c < size - 1) list.push(i + 1);
+    adj[i] = list;
+  }
+  const ends = new Map<number, [number, number]>();
   for (const p of pairs) {
-    endpoint[p.a[0] * size + p.a[1]] = p.id;
-    endpoint[p.b[0] * size + p.b[1]] = p.id;
+    const a = p.a[0] * size + p.a[1];
+    const b = p.b[0] * size + p.b[1];
+    endpoint[a] = p.id;
+    endpoint[b] = p.id;
+    ends.set(p.id, [a, b]);
   }
 
-  const order = [...pairs].sort((a, b) => {
-    const da = Math.abs(a.a[0] - a.b[0]) + Math.abs(a.a[1] - a.b[1]);
-    const db = Math.abs(b.a[0] - b.b[0]) + Math.abs(b.a[1] - b.b[1]);
-    return da - db;
-  });
+  const done = new Set<number>();
+  const mark = new Int32Array(n).fill(-1);
+  let stamp = 0;
+  const freeDeg = (i: number) => {
+    let d = 0;
+    for (const nb of adj[i]) if (owner[nb] === -1) d++;
+    return d;
+  };
+
+  /** Can the path head still reach its other end through uncovered cells? */
+  const reachable = (from: number, to: number): boolean => {
+    stamp += 1;
+    const queue: number[] = [from];
+    mark[from] = stamp;
+    for (let qi = 0; qi < queue.length; qi++) {
+      const cell = queue[qi];
+      for (const nb of adj[cell]) {
+        if (mark[nb] === stamp) continue;
+        if (nb === to) return true;
+        if (owner[nb] !== -1) continue;
+        mark[nb] = stamp;
+        queue.push(nb);
+      }
+    }
+    return false;
+  };
+
+  /**
+   * Covering `cell` must not leave a neighbour with no way out. Only one free neighbour is required
+   * here, because a neighbour of the head may still be the next cell of this same path; the stricter
+   * two-neighbour rule is applied once the path is complete.
+   */
+  const seals = (cell: number): boolean => {
+    for (const nb of adj[cell]) {
+      if (owner[nb] !== -1 || endpoint[nb] !== -1) continue;
+      if (freeDeg(nb) < 1) return true;
+    }
+    return false;
+  };
 
   let nodes = 0;
   let count = 0;
   let budgetHit = false;
 
-  const freeFor = (i: number, pid: number) => owner[i] === -1 && (endpoint[i] === -1 || endpoint[i] === pid);
-
-  const deadEnd = () => {
+  /** Necessary conditions on the uncovered area. Cheap, and the main source of pruning. */
+  const consistent = (): boolean => {
     for (let i = 0; i < n; i++) {
-      if (owner[i] !== -1 || endpoint[i] !== -1) continue;
-      const r = Math.floor(i / size);
-      const c = i % size;
-      let deg = 0;
-      if (r > 0 && owner[i - size] === -1) deg++;
-      if (r < size - 1 && owner[i + size] === -1) deg++;
-      if (c > 0 && owner[i - 1] === -1) deg++;
-      if (c < size - 1 && owner[i + 1] === -1) deg++;
-      if (deg < 2) return true;
+      if (owner[i] !== -1) continue;
+      const deg = freeDeg(i);
+      if (endpoint[i] !== -1) {
+        if (deg < 1) return false;
+      } else if (deg < 2) return false;
     }
-    return false;
+    const region = new Int32Array(n).fill(-1);
+    const stack: number[] = [];
+    let next = 0;
+    for (let i = 0; i < n; i++) {
+      if (owner[i] !== -1 || region[i] !== -1) continue;
+      let regionEnds = 0;
+      region[i] = next;
+      stack.push(i);
+      while (stack.length) {
+        const cell = stack.pop() as number;
+        if (endpoint[cell] !== -1) regionEnds += 1;
+        for (const nb of adj[cell]) {
+          if (owner[nb] === -1 && region[nb] === -1) {
+            region[nb] = next;
+            stack.push(nb);
+          }
+        }
+      }
+      if (regionEnds === 0 || regionEnds % 2 === 1) return false;
+      next += 1;
+    }
+    // A pair whose ends sit in different regions can never be joined.
+    for (const [id, [a, b]] of ends) {
+      if (done.has(id)) continue;
+      if (region[a] === -1 || region[a] !== region[b]) return false;
+    }
+    return true;
   };
 
-  const place = (path: number[], pid: number, value: number) => {
-    for (const cell of path) owner[cell] = value;
+  const remaining = (): number[] => {
+    const open: number[] = [];
+    for (const p of pairs) if (!done.has(p.id)) open.push(p.id);
+    return open;
   };
 
-  const step = (pairIndex: number) => {
-    if (budgetHit) return;
+  const search = () => {
+    if (budgetHit || count >= limit) return;
     if (nodes > budget) {
       budgetHit = true;
       return;
     }
-    if (pairIndex >= order.length) {
+    const open = remaining();
+    if (open.length === 0) {
       for (let i = 0; i < n; i++) if (owner[i] === -1) return;
       count += 1;
       return;
     }
-    const pair = order[pairIndex];
-    const start = pair.a[0] * size + pair.a[1];
-    const goal = pair.b[0] * size + pair.b[1];
-    const path: number[] = [];
-    const seen = new Set<number>();
 
+    // Most constrained pair first: fewest free neighbours around its two ends.
+    let pid = open[0];
+    let bestScore = Infinity;
+    for (const id of open) {
+      const [a, b] = ends.get(id) as [number, number];
+      const score = Math.min(freeDeg(a), freeDeg(b)) * 16 + Math.abs(a - b);
+      if (score < bestScore) {
+        bestScore = score;
+        pid = id;
+      }
+    }
+    const [start, goal] = ends.get(pid) as [number, number];
+
+    const path: number[] = [];
     const walk = (cell: number) => {
       if (budgetHit || count >= limit) return;
       nodes += 1;
@@ -203,36 +310,35 @@ export function countSolutions(puzzle: Puzzle, limit = 2, budget = 150000): Solv
         budgetHit = true;
         return;
       }
+      owner[cell] = pid;
       path.push(cell);
-      seen.add(cell);
+      if (seals(cell) || (cell !== goal && !reachable(cell, goal))) {
+        path.pop();
+        owner[cell] = -1;
+        return;
+      }
       if (cell === goal) {
-        place(path, pair.id, pair.id);
-        if (!deadEnd()) step(pairIndex + 1);
-        place(path, pair.id, -1);
+        if (path.length >= 2) {
+          done.add(pid);
+          if (consistent()) search();
+          done.delete(pid);
+        }
       } else {
-        const r = Math.floor(cell / size);
-        const c = cell % size;
-        const neighbours = [
-          r > 0 ? cell - size : -1,
-          r < size - 1 ? cell + size : -1,
-          c > 0 ? cell - 1 : -1,
-          c < size - 1 ? cell + 1 : -1
-        ];
-        for (const nb of neighbours) {
-          if (nb < 0 || seen.has(nb)) continue;
-          if (!freeFor(nb, pair.id)) continue;
+        for (const nb of adj[cell]) {
+          if (owner[nb] !== -1) continue;
+          if (endpoint[nb] !== -1 && endpoint[nb] !== pid) continue;
           walk(nb);
           if (budgetHit || count >= limit) break;
         }
       }
       path.pop();
-      seen.delete(cell);
+      owner[cell] = -1;
     };
 
     walk(start);
   };
 
-  step(0);
+  if (consistent()) search();
   return { count, budgetHit, nodes };
 }
 

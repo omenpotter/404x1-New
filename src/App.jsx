@@ -19,6 +19,7 @@ import SnakeGame from '@/pages/arena/SnakeGame';
 import MergeGame from '@/pages/arena/MergeGame';
 import DuelGame from '@/pages/arena/DuelGame';
 import NoCrossGame from '@/pages/arena/NoCrossGame';
+import Soundtrack from '@/pages/arena/Soundtrack';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -128,6 +129,11 @@ const AuthenticatedApp = () => {
       <Route path="/Arena/NoCross" element={
         <LayoutWrapper currentPageName="Arena">
           <NoCrossGame />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/Soundtrack" element={
+        <LayoutWrapper currentPageName="Arena">
+          <Soundtrack />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

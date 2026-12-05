@@ -67,6 +67,7 @@ export default function Arena() {
           ) : (
             <button type="button" className="abtn abtn-primary" onClick={connect}>CONNECT TO PLAY</button>
           )}
+          <Link to="/Arena/Soundtrack" className="abtn" onClick={() => audio.sfx('ui_click')}>SOUNDTRACK</Link>
         </div>
         <div className="arena-hero-meta">
           <span>RUNS <b>{profile?.totals?.runs ?? 0}</b></span>
