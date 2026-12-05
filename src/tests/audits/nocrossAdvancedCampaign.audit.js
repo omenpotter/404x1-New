@@ -33,6 +33,8 @@ const env = globalThis.process?.env || {};
 const BUDGET = Number(env.NOCROSS_PROOF_BUDGET || 80000);
 const DEADLINE_MS = Number(env.NOCROSS_DEADLINE_MS || 240000);
 const MAX_ATTEMPTS = Number(env.NOCROSS_ATTEMPTS || 6);
+/** Optional tier focus, e.g. NOCROSS_TIERS=expert,legendary,impossible. */
+const ONLY = (env.NOCROSS_TIERS || '').split(',').filter(Boolean);
 
 const DENSITY = {
   beginner: 0.1,
@@ -141,6 +143,7 @@ function generate() {
   let rejected = 0;
 
   for (const difficulty of NOCROSS_DIFFICULTIES) {
+    if (ONLY.length && !ONLY.includes(difficulty)) continue;
     for (let level = 1; level <= 100; level++) {
       const existing = state.levels[difficulty].find((row) => row.level === level);
       // Refine mode revisits only the levels that missed their target; otherwise finished work is

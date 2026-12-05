@@ -27,9 +27,14 @@ import { hash32, NOCROSS_DIFFICULTIES, NOCROSS_SIZES } from '../../base44/shared
 
 const STATE = path.resolve('docs/multichain/evidence/nocross-advanced-state.json');
 const MODULE = path.resolve('base44/shared/arena/nocrossCampaign.ts');
-const BUDGET = Number(process.env.NOCROSS_PROOF_BUDGET || 80000);
-const DEADLINE_MS = Number(process.env.NOCROSS_DEADLINE_MS || 240000);
-const MAX_ATTEMPTS = Number(process.env.NOCROSS_ATTEMPTS || 6);
+// Environment read through globalThis: the script only ever runs under Node, and no bare Node
+// identifier is referenced, so the file lints clean in the app's browser-oriented config.
+const env = globalThis.process?.env || {};
+const BUDGET = Number(env.NOCROSS_PROOF_BUDGET || 80000);
+const DEADLINE_MS = Number(env.NOCROSS_DEADLINE_MS || 240000);
+const MAX_ATTEMPTS = Number(env.NOCROSS_ATTEMPTS || 6);
+/** Optional tier focus, e.g. NOCROSS_TIERS=expert,legendary,impossible. */
+const ONLY = (env.NOCROSS_TIERS || '').split(',').filter(Boolean);
 
 const DENSITY = {
   beginner: 0.1,
@@ -116,7 +121,7 @@ function attemptLevel(difficulty, level, attempt) {
   const density = Math.max(0.06, Math.min(0.26, DENSITY[difficulty] + SWEEP[attempt % SWEEP.length]));
   // The round is part of the seed, so a refinement pass explores fresh candidates instead of
   // retrying the ones already rejected. Stored seeds are explicit, so earlier levels stay valid.
-  const round = Number(process.env.NOCROSS_ROUND || 0);
+  const round = Number(env.NOCROSS_ROUND || 0);
   const seed = hash32(`404arena:nocross:adv:v3:${round}:${difficulty}:${level}:${attempt}`);
   const blocked = wallCells(size, seed, density);
   const cover = growCoverOn(size, seed, blocked);
@@ -133,11 +138,12 @@ function attemptLevel(difficulty, level, attempt) {
 function generate() {
   const state = load();
   const started = Date.now();
-  const refineMode = process.env.NOCROSS_REFINE === '1';
+  const refineMode = env.NOCROSS_REFINE === '1';
   let accepted = 0;
   let rejected = 0;
 
   for (const difficulty of NOCROSS_DIFFICULTIES) {
+    if (ONLY.length && !ONLY.includes(difficulty)) continue;
     for (let level = 1; level <= 100; level++) {
       const existing = state.levels[difficulty].find((row) => row.level === level);
       // Refine mode revisits only the levels that missed their target; otherwise finished work is
