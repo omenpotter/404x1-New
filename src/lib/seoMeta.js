@@ -30,9 +30,9 @@ export const PAGES = {
     title: '404X1 Docs — Token, Reputation Points and Roles',
     description: 'How 404X1 works: the 404 ERROR token contract, wallet sign-in, earning and losing reputation points, role tiers, chat rules and the arcade game.',
   },
-  Game: {
-    title: '404X1 Arcade Game',
-    description: 'Play the 404X1 arcade game in your browser. Scores feed the community leaderboard and reputation points for signed-in players.',
+  Arena: {
+    title: '404 ARENA — Four Games, One Identity',
+    description: '404 ARENA: 404 SNAKE, 404 MERGE, 404 and 404 NO CROSS. Server-verified scores, leaderboards, daily challenges and online multiplayer. Game over not found.',
   },
   About: {
     title: 'About 404X1 — the 404 ERROR token hub on X1',
@@ -63,6 +63,9 @@ const CANONICAL = Object.fromEntries([...Object.keys(PAGES), ...Object.keys(NOIN
 /** @returns {{ title: string, description?: string, canonical: string, robots: string, page?: string }} */
 export function metaFor(pathname, known = true) {
   const key = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (key.startsWith('arena/')) {
+    return { title: `404 ARENA | ${SITE_NAME}`, canonical: `${SITE_ORIGIN}/Arena`, robots: 'noindex, follow', page: 'Arena' };
+  }
   const page = key === '' ? 'Home' : CANONICAL[key];
   if (!known || !page) return { title: `Page Not Found | ${SITE_NAME}`, canonical: '', robots: 'noindex, nofollow' };
   const canonical = `${SITE_ORIGIN}${page === 'Home' ? '/' : `/${page}`}`;

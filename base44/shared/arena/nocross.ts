@@ -33,26 +33,37 @@ function serpentine(rect: Rect): Pt[] {
 function splitRects(size: number, k: number, rng: () => number): Rect[] {
   let rects: Rect[] = [{ r0: 0, c0: 0, r1: size - 1, c1: size - 1 }];
   let guard = 0;
-  while (rects.length < k && guard < 200) {
+  while (rects.length < k && guard < 400) {
     guard += 1;
-    rects.sort((a, b) => rectArea(b) - rectArea(a));
-    const rect = rects.shift() as Rect;
-    const height = rect.r1 - rect.r0 + 1;
-    const width = rect.c1 - rect.c0 + 1;
-    const vertical = height >= width;
-    const span = vertical ? height : width;
-    if (span < 2) {
-      rects.push(rect);
-      break;
+    const parts = (r: Rect) => {
+      const h = r.r1 - r.r0 + 1;
+      const w = r.c1 - r.c0 + 1;
+      const vertical = h >= w;
+      const span = vertical ? h : w;
+      const other = vertical ? w : h;
+      const minPart = Math.max(1, Math.ceil(2 / other));
+      return { vertical, span, minPart, ok: h * w >= 4 && span >= minPart * 2 };
+    };
+    const splittable = rects.filter((r) => parts(r).ok);
+    if (!splittable.length) break;
+    // Weight the choice toward larger rectangles so the board stays balanced, but never always the
+    // same one: that is what keeps the puzzle space wide enough for 700 distinct levels.
+    const weighted: Rect[] = [];
+    for (const r of splittable) {
+      const copies = Math.min(6, Math.max(1, Math.round(rectArea(r) / 6)));
+      for (let i = 0; i < copies; i++) weighted.push(r);
     }
-    const cut = 1 + Math.floor(rng() * (span - 1));
-    if (vertical) {
-      rects.push({ ...rect, r1: rect.r0 + cut - 1 });
-      rects.push({ ...rect, r0: rect.r0 + cut });
-    } else {
-      rects.push({ ...rect, c1: rect.c0 + cut - 1 });
-      rects.push({ ...rect, c0: rect.c0 + cut });
-    }
+    const rect = weighted[Math.floor(rng() * weighted.length)];
+    const { vertical, span, minPart } = parts(rect);
+    const cut = minPart + Math.floor(rng() * (span - minPart * 2 + 1));
+    const index = rects.indexOf(rect);
+    const left = vertical
+      ? { ...rect, r1: rect.r0 + cut - 1 }
+      : { ...rect, c1: rect.c0 + cut - 1 };
+    const right = vertical
+      ? { ...rect, r0: rect.r0 + cut }
+      : { ...rect, c0: rect.c0 + cut };
+    rects.splice(index, 1, left, right);
   }
   return rects;
 }
@@ -270,6 +281,14 @@ const cache = new Map<string, Puzzle>();
  * A campaign puzzle. Levels are qualified: the first seed that yields exactly one solution is
  * published, so a level is never served unless the solver proved it unique.
  */
+export function signatureOf(p: Puzzle): string {
+  return `${p.size}|${p.pairs.map((x) => `${x.a.join(',')}-${x.b.join(',')}`).sort().join(';')}`;
+}
+
+/**
+ * A campaign puzzle. Deterministic and order-independent: a level only avoids the puzzles of the
+ * levels before it, so opening level 40 first can never change level 12.
+ */
 export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   const key = `${difficulty}:${level}`;
   const cached = cache.get(key);
@@ -277,11 +296,24 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   const size = NOCROSS_SIZES[difficulty] || 6;
   const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
   // Early levels in a band are split into more, shorter paths; later levels use longer paths.
-  const pairCount = Math.max(4, Math.min(14, Math.round(size * 1.15) - Math.floor(index / 25)));
-  const base = hash32(`404arena:nocross:${difficulty}:${level}`);
-  const puzzle = generatePuzzle(size, base, `${difficulty}-${level}`, pairCount);
-  cache.set(key, puzzle);
-  return puzzle;
+  const maxPairs = Math.min(14, size + 4);
+  const minPairs = Math.max(4, size - 1);
+  const step = Math.max(1, Math.floor(100 / Math.max(1, maxPairs - minPairs + 1)));
+  const pairCount = Math.max(minPairs, maxPairs - Math.floor(index / step));
+  const used = new Set<string>();
+  for (let l = 1; l < level; l++) used.add(signatureOf(campaignPuzzle(difficulty, l)));
+  let chosen: Puzzle | null = null;
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const seed = hash32(`404arena:nocross:${difficulty}:${level}:${attempt}`);
+    const candidate = generatePuzzle(size, seed, `${difficulty}-${level}`, pairCount);
+    if (!chosen) chosen = candidate;
+    if (!used.has(signatureOf(candidate))) {
+      chosen = candidate;
+      break;
+    }
+  }
+  cache.set(key, chosen as Puzzle);
+  return chosen as Puzzle;
 }
 
 export function dailyPuzzle(day: string): Puzzle {

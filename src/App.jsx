@@ -14,6 +14,11 @@ import Launch from '@/pages/Launch';
 import AdminMultichain from '@/pages/AdminMultichain';
 import Inventory from '@/pages/Inventory';
 import AdminCosmetics from '@/pages/AdminCosmetics';
+import Arena from '@/pages/Arena';
+import SnakeGame from '@/pages/arena/SnakeGame';
+import MergeGame from '@/pages/arena/MergeGame';
+import DuelGame from '@/pages/arena/DuelGame';
+import NoCrossGame from '@/pages/arena/NoCrossGame';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -98,6 +103,31 @@ const AuthenticatedApp = () => {
       <Route path="/AdminCosmetics" element={
         <LayoutWrapper currentPageName="AdminCosmetics">
           <AdminCosmetics />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena" element={
+        <LayoutWrapper currentPageName="Arena">
+          <Arena />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/Snake" element={
+        <LayoutWrapper currentPageName="Arena">
+          <SnakeGame />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/Merge" element={
+        <LayoutWrapper currentPageName="Arena">
+          <MergeGame />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/Duel" element={
+        <LayoutWrapper currentPageName="Arena">
+          <DuelGame />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/NoCross" element={
+        <LayoutWrapper currentPageName="Arena">
+          <NoCrossGame />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

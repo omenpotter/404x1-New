@@ -97,7 +97,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Home', page: 'Home', label: 'HOME' },
     { name: 'Markets', page: 'Markets', label: 'MARKETS' },
     { name: 'Launch', page: 'Launch', label: 'LAUNCH' },
-    { name: 'Game', page: 'Game', label: 'GAMES' },
+    { name: 'Arena', page: 'Arena', label: 'ARENA' },
     { name: 'Leaderboard', page: 'Leaderboard', label: 'RANKS' },
     { name: 'Chat', page: 'Chat', label: 'CHAT' },
     { name: 'Messages', page: 'Messages', label: 'DMs' },

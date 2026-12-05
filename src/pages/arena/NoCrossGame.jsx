@@ -211,9 +211,9 @@ export default function NoCrossGame() {
   };
 
   const isOccupied = (cell, exceptPair) => {
-    for (const [key, pid] of Object.entries(pathsRef.current)) {
-      if (Number(pid) === exceptPair) continue;
-      if (pid.some(([r, c]) => r === cell[0] && c === cell[1])) return true;
+    for (const [key, path] of Object.entries(pathsRef.current)) {
+      if (Number(key) === exceptPair) continue;
+      if (Array.isArray(path) && path.some(([r, c]) => r === cell[0] && c === cell[1])) return true;
     }
     return false;
   };
