@@ -30,6 +30,8 @@ export const arenaProfile = (username) => call('arenaProfile', username ? { user
 
 export const arenaDaily = () => call('arenaDaily', {});
 
+export const arenaHint = (token, opts = {}) => call('arenaHint', { token, ...opts });
+
 export const arenaMatch = (action, data = {}) => call('arenaMatch', { action, ...data });
 
 export const arenaAdmin = (action, data = {}) => call('arenaAdmin', { action, ...data });

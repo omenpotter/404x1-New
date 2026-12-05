@@ -383,9 +383,11 @@ export default function NoCrossGame() {
   };
 
   const hint = async () => {
-    if (!runRef.current) return;
+    if (!runRef.current || !puzzle) return;
+    const unsolved = puzzle.pairs.filter((pair) => !pathsRef.current[pair.id]);
+    if (!unsolved.length) return;
     try {
-      const res = await arenaHint(runRef.current.token, {});
+      const res = await arenaHint(runRef.current.token, { pair_id: unsolved[0].id });
       if (!res.path) return;
       pathsRef.current = { ...pathsRef.current, [res.pair_id]: res.path };
       orderRef.current = [...orderRef.current, res.pair_id];
