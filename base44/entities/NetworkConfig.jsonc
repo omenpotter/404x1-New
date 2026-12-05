@@ -1,0 +1,171 @@
+{
+  "name": "NetworkConfig",
+  "type": "object",
+  "properties": {
+    "network": {
+      "type": "string",
+      "enum": [
+        "x1",
+        "solana"
+      ],
+      "description": "Registry key of the chain this record configures. One record per chain."
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Public network label, e.g. X1 SVM."
+    },
+    "edition": {
+      "type": "string",
+      "description": "Edition name, e.g. Genesis Edition or Solana Edition."
+    },
+    "mint_address": {
+      "type": "string",
+      "description": "Official token mint for this chain. Empty until the owner supplies a verified Solana mint."
+    },
+    "decimals": {
+      "type": "number",
+      "description": "Token decimals read from chain during verification."
+    },
+    "supply": {
+      "type": "number",
+      "description": "Total supply. For Solana this stays the proposed figure until a launch is verified on chain."
+    },
+    "supply_note": {
+      "type": "string",
+      "description": "Short public explanation of how the supply figure was established."
+    },
+    "launch_status": {
+      "type": "string",
+      "enum": [
+        "live",
+        "prelaunch",
+        "scheduled",
+        "pending_verification",
+        "bonding_curve",
+        "graduation_pending",
+        "pumpswap_live",
+        "data_unavailable",
+        "paused"
+      ],
+      "default": "prelaunch",
+      "description": "Lifecycle state shown publicly on the launch centre."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "verified",
+        "failed"
+      ],
+      "default": "unverified",
+      "description": "Whether the configured mint was confirmed on chain."
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last successful on-chain verification."
+    },
+    "last_checked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last verification attempt, successful or not."
+    },
+    "launch_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Owner-confirmed launch time. A countdown is only shown when this is set."
+    },
+    "explorer_url": {
+      "type": "string",
+      "description": "Block explorer base URL for this network."
+    },
+    "trading_url": {
+      "type": "string",
+      "description": "Verified official trading destination. Only published when the mint is verified and trading links are enabled."
+    },
+    "venue": {
+      "type": "string",
+      "description": "Primary trading venue label."
+    },
+    "announcement": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Official launch announcement text shown in the launch centre."
+    },
+    "creator_wallet": {
+      "type": "string",
+      "description": "Creator wallet approved by the owner for public display. Never a private key."
+    },
+    "markets_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Server-enforced switch for market data on this network."
+    },
+    "trading_links_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Server-enforced switch for publishing trading links."
+    },
+    "auth_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Server-enforced switch for wallet authentication on this network."
+    },
+    "rewards_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Server-enforced switch for token rewards on this network."
+    },
+    "treasury_actions_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reserved. Never enabled without explicit owner approval."
+    },
+    "bridge_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reserved. No bridge exists between editions."
+    },
+    "automated_trading_enabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reserved. The platform never trades automatically."
+    },
+    "prelaunch_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the pre-launch launch centre is publicly visible."
+    },
+    "updated_by": {
+      "type": "string",
+      "description": "Username of the highest-authority operator who last changed this record."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Internal note about the last configuration change (up to 1000 characters)."
+    }
+  },
+  "required": [
+    "network",
+    "display_name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

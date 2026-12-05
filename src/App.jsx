@@ -9,6 +9,9 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import About from '@/pages/About';
 import Contact from '@/pages/Contact';
+import Markets from '@/pages/Markets';
+import Launch from '@/pages/Launch';
+import AdminMultichain from '@/pages/AdminMultichain';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -68,6 +71,21 @@ const AuthenticatedApp = () => {
       <Route path="/Contact" element={
         <LayoutWrapper currentPageName="Contact">
           <Contact />
+        </LayoutWrapper>
+      } />
+      <Route path="/Markets" element={
+        <LayoutWrapper currentPageName="Markets">
+          <Markets />
+        </LayoutWrapper>
+      } />
+      <Route path="/Launch" element={
+        <LayoutWrapper currentPageName="Launch">
+          <Launch />
+        </LayoutWrapper>
+      } />
+      <Route path="/AdminMultichain" element={
+        <LayoutWrapper currentPageName="AdminMultichain">
+          <AdminMultichain />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

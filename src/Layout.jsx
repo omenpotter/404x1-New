@@ -5,6 +5,8 @@ import WalletModal from '@/components/WalletModal';
 import { getSessionToken } from '@/lib/auth';
 import BrandMark from '@/components/BrandMark';
 import MatrixRain from '@/components/MatrixRain';
+import NetworkSelector from '@/components/NetworkSelector';
+import { NetworkProvider } from '@/lib/NetworkContext';
 import { useNetworkStatus } from '@/lib/xchart/useNetworkStatus';
 import { FUNCTIONS_BASE } from '@/lib/api';
 import usePageMeta from '@/lib/seoMeta';
@@ -89,17 +91,24 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const isMod = user && ['moderator', 'admin', 'superuser'].includes(user.user_role);
+  const isAdmin = user && ['admin', 'superuser'].includes(user.user_role);
 
   const navLinks = [
     { name: 'Home', page: 'Home', label: 'HOME' },
-    { name: 'Chat', page: 'Chat', label: 'CHAT' },
+    { name: 'Markets', page: 'Markets', label: 'MARKETS' },
+    { name: 'Launch', page: 'Launch', label: 'LAUNCH' },
+    { name: 'Game', page: 'Game', label: 'GAMES' },
     { name: 'Leaderboard', page: 'Leaderboard', label: 'RANKS' },
+    { name: 'Chat', page: 'Chat', label: 'CHAT' },
     { name: 'Messages', page: 'Messages', label: 'DMs' },
-    { name: 'Profile', page: 'Profile', label: 'PROFILE' },
     { name: 'Docs', page: 'Docs', label: 'DOCS' },
+    { name: 'Profile', page: 'Profile', label: 'PROFILE' },
     ...(isMod ? [
       { name: 'ModPanel', page: 'ModPanel', label: 'MOD' },
       { name: 'ModerationLogs', page: 'ModerationLogs', label: 'LOGS' },
+    ] : []),
+    ...(isAdmin ? [
+      { name: 'AdminMultichain', page: 'AdminMultichain', label: 'MULTICHAIN' },
     ] : []),
   ];
 
@@ -113,6 +122,7 @@ export default function Layout({ children, currentPageName }) {
   }, []);
 
   return (
+    <NetworkProvider>
     <div className="ds-shell">
       <a href="#main" className="skip-link">Skip to content</a>
       <div className="ds-atmos" aria-hidden="true">
@@ -135,6 +145,7 @@ export default function Layout({ children, currentPageName }) {
         </nav>
 
         <div className="ds-nav-right">
+          <NetworkSelector />
           <span className="ds-net" data-state={net.state} role="status" aria-live="polite" title={net.state === 'ok' ? 'X1 mainnet RPC reachable' : net.state === 'down' ? 'X1 RPC unreachable' : 'Checking X1 RPC'}>
             <span className="dot" aria-hidden="true" />
             <span className="label">{net.state === 'down' ? 'X1 RPC OFFLINE' : 'X1 MAINNET'}</span>
@@ -153,6 +164,9 @@ export default function Layout({ children, currentPageName }) {
       </header>
 
       <div id="ds-drawer" className={`ds-drawer${menuOpen ? ' open' : ''}`} aria-hidden={!menuOpen}>
+        <div className="mc-switch-drawer" style={{ padding: '10px 0' }}>
+          <NetworkSelector variant="drawer" />
+        </div>
         {navLinks.map(l => (
           <Link key={l.page} to={createPageUrl(l.page)} tabIndex={menuOpen ? 0 : -1} aria-current={currentPageName === l.page ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
             <span>{l.label}</span>{l.page === 'Messages' && unread > 0 && <span className="ds-badge-dot">{unread}</span>}
@@ -170,5 +184,6 @@ export default function Layout({ children, currentPageName }) {
       {/* Global wallet modal — works on all pages */}
       <WalletModal />
     </div>
+    </NetworkProvider>
   );
 }

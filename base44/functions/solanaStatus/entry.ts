@@ -1,0 +1,74 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { fetchDexPairs, fetchMintInfo, isValidMint, lifecycleFromPairs, publicConfigRow } from '../../shared/solana.ts';
+
+// Read-only Solana market status. The mint is taken from stored configuration only,
+// never from the caller, so this endpoint cannot be pointed at an arbitrary token.
+// Every flag is enforced here rather than in the UI.
+
+type CacheEntry = { at: number; body: any };
+const cache = new Map<string, CacheEntry>();
+const TTL_MS = 45_000;
+
+export default async function (req: Request): Promise<Response> {
+  try {
+    const base44 = createClientFromRequest(req);
+    const rows = await base44.asServiceRole.entities.NetworkConfig.filter({ network: 'solana' }, '-created_date', 5);
+    const row = (rows || [])[0];
+    const config = publicConfigRow(row);
+
+    if (!config) {
+      return Response.json({ ok: true, available: false, reason: 'not_configured', status: 'prelaunch' });
+    }
+    if (config.markets_enabled !== true) {
+      return Response.json({ ok: true, available: false, reason: 'markets_disabled', status: config.launch_status || 'prelaunch' });
+    }
+    const mint = config.mint_address;
+    if (!isValidMint(mint) || config.verification_status !== 'verified') {
+      return Response.json({ ok: true, available: false, reason: 'mint_unverified', status: config.launch_status || 'prelaunch' });
+    }
+
+    const hit = cache.get(mint);
+    if (hit && Date.now() - hit.at < TTL_MS) {
+      return Response.json({ ...hit.body, cached: true });
+    }
+
+    const [mintInfo, dex] = await Promise.allSettled([fetchMintInfo(mint), fetchDexPairs(mint)]);
+    const info = mintInfo.status === 'fulfilled' ? mintInfo.value : { valid: false, error: 'RPC check failed' };
+    const pairs = dex.status === 'fulfilled' ? dex.value.pairs : [];
+    const top = pairs[0] || null;
+
+    const body = {
+      ok: true,
+      available: Boolean(info.valid && top),
+      reason: info.valid ? (top ? null : 'no_verified_pair') : 'mint_check_failed',
+      status: lifecycleFromPairs(pairs) || config.launch_status || 'pending_verification',
+      network: 'solana',
+      mint,
+      token: info.valid
+        ? { decimals: info.decimals, supply: info.supply, mint_authority: info.mintAuthority, freeze_authority: info.freezeAuthority }
+        : null,
+      market: top
+        ? {
+            venue: top.dexId,
+            pair: top.pairAddress,
+            price_usd: top.priceUsd,
+            market_cap: top.marketCap,
+            fdv: top.fdv,
+            liquidity_usd: top.liquidityUsd,
+            volume_24h: top.volume24h,
+            change_24h: top.change24h,
+            symbol: top.baseSymbol,
+            name: top.baseName,
+          }
+        : null,
+      pairs: pairs.slice(0, 5).map(p => ({ dex: p.dexId, pair: p.pairAddress, url: p.url, liquidity_usd: p.liquidityUsd })),
+      trading_url: config.trading_links_enabled === true ? config.trading_url || '' : '',
+      source: 'DexScreener public API + Solana RPC',
+      fetched_at: new Date().toISOString(),
+    };
+    cache.set(mint, { at: Date.now(), body });
+    return Response.json(body);
+  } catch (error) {
+    return Response.json({ ok: false, available: false, reason: 'provider_error', error: (error as Error).message }, { status: 500 });
+  }
+}

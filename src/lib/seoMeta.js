@@ -12,8 +12,16 @@ export const TOKEN_MINT = '4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2';
 /** Indexable public pages. */
 export const PAGES = {
   Home: {
-    title: '404X1 — 404 ERROR Token on X1 Mainnet',
-    description: '404 ERROR is an experimental Token-2022 meme token on X1 mainnet. Contract address, live 404/XNT price from on-chain swaps, holders, chat and arcade.',
+    title: '404 — SYSTEM NOT FOUND | Official X1 & Solana Community',
+    description: '404 — SYSTEM NOT FOUND. The original 404 token on X1 and its Solana expansion: official contract addresses, live on-chain markets, chat, games and rewards.',
+  },
+  Markets: {
+    title: '404 Markets — X1 and Solana Market Terminal',
+    description: 'X1 and Solana market data in one terminal: 404/XNT price from on-chain X1 swaps, charts, holders and liquidity. Solana figures appear once verified.',
+  },
+  Launch: {
+    title: '404 Solana Launch Centre — Pump.fun Expansion',
+    description: 'The official 404 Solana launch centre: proposed supply, Pump.fun lifecycle, verified mint status and anti-scam guidance. Pre-launch until verified.',
   },
   Docs: {
     title: '404X1 Docs — Token, Reputation Points and Roles',
@@ -35,6 +43,7 @@ export const PAGES = {
 
 /** Real pages kept out of search: user-generated, personal, moderation or sign-in flows. */
 export const NOINDEX = {
+  AdminMultichain: 'Multichain Control',
   Chat: 'Global Chat',
   Leaderboard: 'Leaderboard',
   Messages: 'Messages',

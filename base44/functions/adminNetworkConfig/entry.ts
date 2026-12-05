@@ -1,0 +1,149 @@
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { getSessionPlayer } from '../../shared/session.ts';
+import {
+  fetchDexPairs, fetchMintInfo, isApprovedTradingUrl, isValidMint, lifecycleFromPairs,
+} from '../../shared/solana.ts';
+
+// Owner-level multichain configuration. Sensitive by design:
+//  - official mint addresses and trading links require the highest authority and explicit confirmation;
+//  - every accepted change writes an audit record;
+//  - treasury, bridge and automated-trading switches can never be turned on here.
+
+const LIVE_STATES = ['bonding_curve', 'graduation_pending', 'pumpswap_live'];
+const ALLOWED_STATUS = ['prelaunch', 'scheduled', 'pending_verification', 'bonding_curve', 'graduation_pending', 'pumpswap_live', 'data_unavailable', 'paused'];
+const EDITABLE = [
+  'display_name', 'edition', 'mint_address', 'decimals', 'supply', 'supply_note', 'launch_status',
+  'launch_at', 'explorer_url', 'trading_url', 'venue', 'announcement', 'creator_wallet',
+  'markets_enabled', 'trading_links_enabled', 'auth_enabled', 'rewards_enabled', 'prelaunch_enabled', 'description',
+];
+
+export default async function (req: Request): Promise<Response> {
+  try {
+    const base44 = createClientFromRequest(req);
+    const body = await req.json().catch(() => ({}));
+
+    const caller = await getSessionPlayer(base44, body?.session_token);
+    let operator: any = caller && ['admin', 'superuser'].includes(caller.user_role) ? caller : null;
+    let isPlatform = false;
+    if (!operator) {
+      const platformUser = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));
+      if (platformUser?.role === 'admin') {
+        operator = { id: platformUser.id, username: platformUser.full_name || 'platform admin', user_role: 'admin' };
+        isPlatform = true;
+      }
+    }
+    if (!operator) return Response.json({ error: 'Forbidden: owner-level access required' }, { status: 403 });
+
+    const network = body.network === 'solana' ? 'solana' : 'x1';
+    const action = String(body.action || 'read');
+    const rows = await base44.asServiceRole.entities.NetworkConfig.filter({ network }, '-created_date', 5);
+    const existing = (rows || [])[0] || null;
+
+    if (action === 'read') {
+      const all = await base44.asServiceRole.entities.NetworkConfig.list('-created_date', 20);
+      return Response.json({ ok: true, operator: { username: operator.username, role: operator.user_role, platform: isPlatform }, rows: all || [] });
+    }
+
+    if (action === 'verify') {
+      const mint = String(body.mint_address || existing?.mint_address || '').trim();
+      if (!isValidMint(mint)) return Response.json({ ok: false, error: 'That is not a valid base58 mint address' }, { status: 400 });
+      const [info, dex] = await Promise.allSettled([fetchMintInfo(mint), fetchDexPairs(mint)]);
+      const mintInfo: any = info.status === 'fulfilled' ? info.value : { valid: false, error: 'RPC check failed' };
+      const pairs = dex.status === 'fulfilled' ? dex.value.pairs : [];
+      const top = pairs[0] || null;
+      return Response.json({
+        ok: true,
+        report: {
+          mint,
+          mint_valid: mintInfo.valid === true,
+          error: mintInfo.error || null,
+          decimals: mintInfo.decimals ?? null,
+          supply: mintInfo.supply ?? null,
+          mint_authority: mintInfo.mintAuthority ?? null,
+          freeze_authority: mintInfo.freezeAuthority ?? null,
+          name: top?.baseName || null,
+          symbol: top?.baseSymbol || null,
+          pairs: pairs.slice(0, 5).map(p => ({ dex: p.dexId, pair: p.pairAddress, url: p.url, liquidity_usd: p.liquidityUsd })),
+          pumpfun_detected: pairs.some(p => p.dexId === 'pumpfun'),
+          pumpswap_detected: pairs.some(p => p.dexId === 'pumpswap'),
+          suggested_status: lifecycleFromPairs(pairs),
+          checked_at: new Date().toISOString(),
+        },
+      });
+    }
+
+    if (action !== 'save') return Response.json({ error: 'Unknown action' }, { status: 400 });
+
+    const incoming = body.patch && typeof body.patch === 'object' ? body.patch : {};
+    const patch: Record<string, any> = {};
+    for (const k of EDITABLE) if (incoming[k] !== undefined) patch[k] = incoming[k];
+    if (!Object.keys(patch).length) return Response.json({ error: 'Nothing to save' }, { status: 400 });
+
+    const previousMint = existing?.mint_address || '';
+    const nextMint = patch.mint_address !== undefined ? String(patch.mint_address || '').trim() : previousMint;
+    const mintChanged = nextMint !== previousMint;
+
+    if (patch.mint_address !== undefined && nextMint && !isValidMint(nextMint)) {
+      return Response.json({ error: 'Mint address failed format validation' }, { status: 400 });
+    }
+    if (mintChanged) {
+      const highest = operator.user_role === 'superuser' || isPlatform;
+      if (!highest) return Response.json({ error: 'Only the highest-authority operator can change an official mint address' }, { status: 403 });
+      if (body.confirm !== true) return Response.json({ error: 'Mint changes require explicit confirmation' }, { status: 400 });
+      patch.verification_status = 'unverified';
+      patch.verified_at = null;
+      // A new mint always starts unverified, so its markets and links fall away with it.
+      patch.markets_enabled = false;
+      patch.trading_links_enabled = false;
+      if (nextMint) patch.launch_status = 'pending_verification';
+    }
+
+    if (patch.trading_url) {
+      if (!isApprovedTradingUrl(patch.trading_url, network, nextMint)) {
+        return Response.json({ error: 'Trading link must be https on an approved venue host and contain the official mint' }, { status: 400 });
+      }
+      if (body.confirm !== true && patch.trading_url !== (existing?.trading_url || '')) {
+        return Response.json({ error: 'Trading link changes require explicit confirmation' }, { status: 400 });
+      }
+    }
+
+    const nextStatus = patch.launch_status !== undefined ? patch.launch_status : existing?.launch_status;
+    if (patch.launch_status !== undefined && !ALLOWED_STATUS.includes(patch.launch_status)) {
+      return Response.json({ error: 'Unknown lifecycle state' }, { status: 400 });
+    }
+    if (LIVE_STATES.includes(nextStatus)) {
+      if (!isValidMint(nextMint) || existing?.verification_status !== 'verified') {
+        return Response.json({ error: 'A live lifecycle state needs a verified on-chain mint first' }, { status: 400 });
+      }
+    }
+
+    // Reserved switches are structurally off: no path through this endpoint turns them on.
+    patch.treasury_actions_enabled = false;
+    patch.bridge_enabled = false;
+    patch.automated_trading_enabled = false;
+    patch.updated_by = operator.username;
+
+    const saved = existing
+      ? await base44.asServiceRole.entities.NetworkConfig.update(existing.id, patch)
+      : await base44.asServiceRole.entities.NetworkConfig.create({ network, display_name: patch.display_name || network, ...patch });
+
+    try {
+      await base44.asServiceRole.entities.ModerationLog.create({
+        moderator_id: String(operator.id || 'system'),
+        moderator_username: String(operator.username || 'operator'),
+        moderator_role: String(operator.user_role || 'admin'),
+        target_player_id: `network:${network}`,
+        target_username: `${network} network configuration`,
+        action_type: 'network_config_change',
+        reason: `Multichain config updated: ${Object.keys(patch).join(', ')}${mintChanged ? ' (official mint changed)' : ''}`,
+        escalated: mintChanged,
+        escalated_to: mintChanged ? 'superuser' : undefined,
+        escalation_reason: mintChanged ? 'Official mint address was replaced; review required.' : undefined,
+      });
+    } catch { /* the audit record must never block a saved configuration, but it is attempted every time */ }
+
+    return Response.json({ ok: true, saved, mint_changed: mintChanged });
+  } catch (error) {
+    return Response.json({ error: (error as Error).message }, { status: 500 });
+  }
+}

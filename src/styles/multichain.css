@@ -1,0 +1,111 @@
+/* ==========================================================================
+   404 MULTICHAIN — network selector, dual network cards, launch centre,
+   market terminal tabs and the owner control centre.
+   Tokens come from design-system.css. Nothing here animates without purpose
+   and every transition is disabled under prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  --sol-violet: #a974ff;
+  --sol-cyan: #4fe3ff;
+  --sol-a14: rgba(169, 116, 255, .14);
+}
+
+/* ---- network switch ---- */
+.mc-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: rgba(8, 13, 10, .72); }
+.mc-switch-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--text-dim); font: 700 11px/1 var(--font-display); letter-spacing: .12em; cursor: pointer; transition: background .2s, color .2s; }
+.mc-switch-btn:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
+.mc-switch-btn.on { color: var(--bg-0); }
+.mc-switch-btn.tone-matrix.on { background: var(--green); }
+.mc-switch-btn.tone-violet.on { background: linear-gradient(135deg, var(--sol-violet), var(--sol-cyan)); color: #0a0714; }
+.mc-switch-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .8; }
+.mc-switch-btn.on .mc-switch-dot { background: currentColor; opacity: 1; }
+.mc-switch-drawer { display: flex; width: 100%; justify-content: center; }
+
+/* ---- dual network cards ---- */
+.mc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 8px 0 28px; }
+.mc-card { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px; border: 1px solid var(--border); border-radius: var(--r-lg); background: linear-gradient(160deg, rgba(13, 21, 16, .92), rgba(5, 8, 6, .96)); overflow: hidden; }
+.mc-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--green); opacity: .55; }
+.mc-card.tone-violet::before { background: linear-gradient(90deg, var(--sol-violet), var(--sol-cyan)); }
+.mc-card.tone-violet { background: linear-gradient(160deg, rgba(22, 14, 34, .92), rgba(6, 5, 10, .96)); border-color: #2b2140; }
+.mc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.mc-card-kicker { font: 600 10px/1 var(--font-mono); letter-spacing: .22em; color: var(--text-faint); text-transform: uppercase; }
+.mc-card-name { margin: 8px 0 0; font: 700 24px/1.1 var(--font-display); letter-spacing: .02em; }
+.mc-card-edition { margin-top: 4px; font: 500 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--green); text-transform: uppercase; }
+.mc-card.tone-violet .mc-card-edition { color: var(--sol-cyan); }
+.mc-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--border); border-radius: 999px; font: 700 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.mc-badge.ok { color: var(--green); border-color: rgba(0, 255, 136, .38); background: var(--green-a08); }
+.mc-badge.warn { color: var(--amber); border-color: rgba(255, 176, 32, .38); background: rgba(255, 176, 32, .1); }
+.mc-badge.bad { color: var(--red); border-color: rgba(255, 69, 96, .38); background: var(--red-a14); }
+.mc-badge.dim { color: var(--text-dim); }
+.mc-badge.violet { color: var(--sol-cyan); border-color: rgba(79, 227, 255, .34); background: rgba(79, 227, 255, .08); }
+.mc-card-facts { display: grid; gap: 8px; margin: 0; }
+.mc-card-facts div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px dashed rgba(45, 64, 52, .6); }
+.mc-card-facts dt { font: 500 11px/1.2 var(--font-mono); letter-spacing: .1em; color: var(--text-faint); text-transform: uppercase; }
+.mc-card-facts dd { margin: 0; font: 600 13px/1.2 var(--font-mono); color: var(--text); text-align: right; }
+.mc-card-mint { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--r-sm); background: rgba(0, 0, 0, .35); }
+.mc-card-mint code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1.4 var(--font-mono); color: var(--text-dim); }
+.mc-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.mc-card-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-faint); }
+
+/* ---- shared blocks ---- */
+.mc-section { margin: 0 0 32px; }
+.mc-secthead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 14px; margin-bottom: 14px; }
+.mc-secthead h2 { margin: 0; }
+.mc-src { font: 500 11px/1.4 var(--font-mono); color: var(--text-faint); }
+.mc-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.mc-panel { padding: 20px; border: 1px solid var(--border); border-radius: var(--r-lg); background: rgba(8, 13, 10, .72); }
+.mc-panel h3 { margin: 0 0 10px; font: 700 15px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.mc-panel p { margin: 0 0 10px; font-size: 13px; line-height: 1.65; color: var(--text-dim); }
+.mc-panel p:last-child { margin-bottom: 0; }
+.mc-kv { display: grid; gap: 0; margin: 0; }
+.mc-kv div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid rgba(29, 43, 34, .8); }
+.mc-kv div:last-child { border-bottom: 0; }
+.mc-kv dt { font: 500 11px/1.4 var(--font-mono); letter-spacing: .1em; color: var(--text-faint); text-transform: uppercase; }
+.mc-kv dd { margin: 0; font: 600 13px/1.4 var(--font-mono); color: var(--text); text-align: right; word-break: break-all; }
+.mc-note { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid rgba(255, 176, 32, .3); border-left-width: 3px; border-radius: var(--r-sm); background: rgba(255, 176, 32, .07); font-size: 12.5px; line-height: 1.6; color: #f4dcae; }
+.mc-note.bad { border-color: rgba(255, 69, 96, .34); background: var(--red-a14); color: #ffc4cd; }
+.mc-empty { padding: 18px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); font-size: 13px; color: var(--text-dim); text-align: center; }
+.mc-inline-link { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- lifecycle ---- */
+.mc-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.mc-step { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 999px; font: 600 10.5px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-faint); }
+.mc-step i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+.mc-step.done { color: var(--text-dim); border-color: var(--border-strong); }
+.mc-step.on { color: var(--bg-0); background: var(--green); border-color: var(--green); box-shadow: 0 0 18px -4px rgba(0, 255, 136, .6); }
+.mc-step.on i { opacity: 1; }
+
+/* ---- market tabs ---- */
+.mc-tabs { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: rgba(8, 13, 10, .7); }
+.mc-tab { min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-dim); font: 700 11px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.mc-tab[aria-selected="true"] { color: var(--bg-0); background: var(--green); }
+.mc-tab[aria-selected="true"].sol { background: linear-gradient(135deg, var(--sol-violet), var(--sol-cyan)); color: #0a0714; }
+
+/* ---- owner control centre ---- */
+.mc-admin { display: grid; gap: 16px; }
+.mc-field { display: grid; gap: 6px; }
+.mc-field > span { font: 600 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-faint); }
+.mc-field input, .mc-field select, .mc-field textarea { width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--r-sm); background: rgba(0, 0, 0, .4); color: var(--text); font: 500 12.5px/1.5 var(--font-mono); }
+.mc-field textarea { min-height: 84px; resize: vertical; }
+.mc-field input:focus, .mc-field select:focus, .mc-field textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+.mc-field small { font-size: 11.5px; color: var(--text-faint); line-height: 1.5; }
+.mc-check { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; line-height: 1.5; color: var(--text-dim); }
+.mc-check input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--green); }
+.mc-report { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: rgba(0, 0, 0, .35); font: 500 12px/1.6 var(--font-mono); }
+.mc-report .ok { color: var(--green); }
+.mc-report .bad { color: var(--red); }
+.mc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 640px) {
+  .mc-card { padding: 18px; }
+  .mc-card-name { font-size: 21px; }
+  .mc-card-facts div { flex-direction: column; gap: 4px; }
+  .mc-card-facts dd { text-align: left; }
+  .mc-switch-nav { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-switch-btn, .mc-card, .mc-step, .mc-tab { transition: none; }
+  .mc-step.on { box-shadow: none; }
+}
