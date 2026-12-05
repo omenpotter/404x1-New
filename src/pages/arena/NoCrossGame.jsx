@@ -65,8 +65,29 @@ export default function NoCrossGame() {
       ctx.stroke();
     }
 
+    // Blocked cells: not playable, no path may enter them, no cover required.
+    for (const [r, c] of p.blocked || []) {
+      const x = c * cell;
+      const y = r * cell;
+      ctx.save();
+      ctx.fillStyle = '#0a100c';
+      ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+      ctx.strokeStyle = 'rgba(0,255,136,0.18)';
+      ctx.lineWidth = Math.max(1, cell * 0.045);
+      ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+      ctx.strokeStyle = 'rgba(0,255,136,0.10)';
+      ctx.beginPath();
+      ctx.moveTo(x + cell * 0.24, y + cell * 0.76);
+      ctx.lineTo(x + cell * 0.76, y + cell * 0.24);
+      ctx.moveTo(x + cell * 0.24, y + cell * 0.44);
+      ctx.lineTo(x + cell * 0.44, y + cell * 0.24);
+      ctx.moveTo(x + cell * 0.56, y + cell * 0.76);
+      ctx.lineTo(x + cell * 0.76, y + cell * 0.56);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     const allPaths = pathsRef.current;
-    const occupancy = new Map();
     for (const pair of p.pairs) {
       const path = allPaths[pair.id];
       if (!path) continue;
@@ -180,7 +201,7 @@ export default function NoCrossGame() {
     });
 
     // Completion shimmer.
-    if (Object.keys(allPaths).length === p.pairs.length && occupancy.size === S * S) {
+    if (Object.keys(allPaths).length === p.pairs.length && occupancy.size === S * S - (p.blocked || []).length) {
       ctx.save();
       ctx.globalAlpha = 0.12 + Math.sin(t * 3) * 0.05;
       ctx.fillStyle = '#00ff88';
@@ -248,7 +269,8 @@ export default function NoCrossGame() {
       if (!okA && !okB) return false;
       for (const [r, c] of path) covered.add(`${r},${c}`);
     }
-    return covered.size === puzzle.size * puzzle.size;
+    // Blocked cells are not playable, so completion is measured against playable cells only.
+    return covered.size === puzzle.size * puzzle.size - (puzzle.blocked || []).length;
   }, [puzzle]);
 
   const submitIfComplete = useCallback(async (currentPaths) => {
@@ -299,6 +321,8 @@ export default function NoCrossGame() {
     if (!drag || !puzzle) return;
     const cell = cellFromEvent(e);
     if (!cell) return;
+    // A drag can never enter a blocked cell: the rule is enforced here as well as on the server.
+    if ((puzzle.blocked || []).some(([r, c]) => r === cell[0] && c === cell[1])) return;
     const last = drag.path[drag.path.length - 1];
     if (last[0] === cell[0] && last[1] === cell[1]) return;
 

@@ -8,6 +8,7 @@
 import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
 import { CAMPAIGN_CUTS, CAMPAIGN_FAMILY, CAMPAIGN_VERSION } from './nocrossCampaign.ts';
+import { ADVANCED_CAMPAIGN } from './nocrossAdvanced.ts';
 
 export type Pt = [number, number];
 export type Pair = { id: number; a: Pt; b: Pt };
@@ -406,7 +407,10 @@ const cache = new Map<string, Puzzle>();
  * published, so a level is never served unless the solver proved it unique.
  */
 export function signatureOf(p: Puzzle): string {
-  return `${p.size}|${p.pairs.map((x) => `${x.a.join(',')}-${x.b.join(',')}`).sort().join(';')}`;
+  // Walls are part of a layout: two boards with the same pairs but different blocked cells are
+  // different puzzles, and the campaign audit must see them as such.
+  const walls = (p.blocked || []).map(([r, c]) => `${r},${c}`).sort().join(';');
+  return `${p.size}|${walls}|${p.pairs.map((x) => `${x.a.join(',')}-${x.b.join(',')}`).sort().join(';')}`;
 }
 
 export type Cover = { size: number; paths: Pt[][] };
@@ -739,9 +743,16 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   if (cached) return cached;
   const size = NOCROSS_SIZES[difficulty] || 6;
   const index = Math.min(99, Math.max(0, Math.floor(level) - 1));
+  const advanced = ADVANCED_CAMPAIGN[difficulty] ? ADVANCED_CAMPAIGN[difficulty][index] : undefined;
   const cuts = CAMPAIGN_CUTS[difficulty] ? CAMPAIGN_CUTS[difficulty][index] : undefined;
   let puzzle: Puzzle;
-  if (typeof cuts === 'number') {
+  if (Array.isArray(advanced)) {
+    // Advanced content: walls and cover rebuilt from the stored seed, exactly as proven offline.
+    const [seed, densityPercent, wallCuts] = advanced;
+    const blocked = wallCells(size, seed, densityPercent / 100);
+    const cover = growCoverOn(size, seed, blocked);
+    puzzle = walledPuzzle(cover, cutOrder(cover, seed), wallCuts, `${difficulty}-${level}`, blocked);
+  } else if (typeof cuts === 'number') {
     const cover = coverFor(difficulty, level);
     const order = cutOrder(cover, baseSeed(difficulty, level));
     const mask = validCuts(cover, order, cuts);
