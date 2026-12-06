@@ -3,9 +3,11 @@ import { issueSession } from '../../shared/session.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
+import { isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
 
-// Signatures are valid for 30 minutes — gives users time to pick a username.
-const MAX_AGE_MS = 30 * 60 * 1000;
+// Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
+// (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
+const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
 
 // Signature verification lives in base44/shared/walletSignature.ts and is shared with
 // the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
@@ -61,8 +63,8 @@ Deno.serve(async (req) => {
         if (!tsMatch) {
             return new Response(JSON.stringify({ success: false, error: 'Invalid message format' }), { status: 200, headers });
         }
-        const msgTime = new Date(tsMatch[1]).getTime();
-        if (isNaN(msgTime) || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
+        const msgTime = messageTime(String(message));
+        if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
         }
 
@@ -84,24 +86,42 @@ Deno.serve(async (req) => {
 
         // O(1) indexed lookup
         const existingPlayers = await base44.asServiceRole.entities.Player.filter({ wallet_address }, null, 1);
-        const existing = existingPlayers.length > 0 ? existingPlayers[0] : null;
+        let existing = existingPlayers.length > 0 ? existingPlayers[0] : null;
+
+        // A wallet the owner verified and linked to an account signs in to THAT account. Without this a linked
+        // Phantom/Solflare/Backpack wallet would register a second, separate identity for the same person.
+        if (!existing) {
+            const linked = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address, status: 'verified' }, null, 1);
+            if (linked && linked.length > 0) {
+                const owner = await base44.asServiceRole.entities.Player.filter({ id: linked[0].player_id }, null, 1);
+                if (owner && owner.length > 0) existing = owner[0];
+            }
+        }
+
+        if (existing && !isFresh(String(message), Date.now(), true)) {
+            return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
+        }
 
         if (existing) {
+            if (nonceSeen(existing.last_auth_nonce, nonce)) {
+                return new Response(JSON.stringify({ success: false, error: 'This signature has already been used — connect again' }), { status: 200, headers });
+            }
             // A signature is single-use, and that has to be settled by the write, not by the
             // read above: two requests replaying the same signature both read the old nonce,
             // so only a conditional update can decide which one proceeds. The `$exists:false`
             // branch keeps accounts that have never logged in since nonces were introduced
             // able to authenticate.
+            // Compare-and-set on the exact previous history string: of two simultaneous replays only one write matches.
+            const previous = typeof existing.last_auth_nonce === 'string' ? existing.last_auth_nonce : null;
             const nonceClaim = await base44.asServiceRole.entities.Player.updateMany(
                 {
                     id: existing.id,
-                    $or: [
-                        { last_auth_nonce: { $exists: false } },
-                        { last_auth_nonce: { $ne: nonce } }
-                    ]
+                    $or: previous === null || previous === ''
+                        ? [{ last_auth_nonce: { $exists: false } }, { last_auth_nonce: '' }, { last_auth_nonce: null }]
+                        : [{ last_auth_nonce: previous }]
                 },
                 { $set: {
-                    last_auth_nonce: nonce,
+                    last_auth_nonce: recordNonce(previous, nonce),
                     last_auth_nonce_at: new Date().toISOString(),
                     last_seen: new Date().toISOString()
                 } }

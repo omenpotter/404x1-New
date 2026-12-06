@@ -55,6 +55,11 @@ export default async function (req: Request): Promise<Response> {
       if (mine.filter((r: any) => r.status === 'verified').length >= MAX_WALLETS) {
         return Response.json({ error: `You can link at most ${MAX_WALLETS} wallets` }, { status: 400 });
       }
+      // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
+      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
+        return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
+      }
       // A wallet belongs to one player only. Checked here and again on link.
       const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
@@ -110,6 +115,11 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'Signature does not match that wallet' }, { status: 400 });
       }
 
+      // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
+      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
+        return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
+      }
       const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
         return Response.json({ error: 'That wallet is already linked to another account' }, { status: 409 });
