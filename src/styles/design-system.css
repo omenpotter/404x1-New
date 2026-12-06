@@ -89,6 +89,15 @@ a { color: inherit; }
 .ds-drawer.open { transform: none; opacity: 1; visibility: visible; }
 .ds-drawer a, .ds-drawer button.row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 6px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text-dim); text-decoration: none; font: 600 15px var(--font-display); letter-spacing: .1em; cursor: pointer; text-align: left; }
 .ds-drawer a[aria-current="page"] { color: var(--green); }
+/* Between the burger breakpoint and ~1400px the signed-in header (links + network pills + user chip + logout) is wider than the
+   viewport in engines with wider text metrics (WebKit/Linux): tighten link spacing and let the link group shrink. */
+@media (max-width: 1400px) {
+  .ds-nav { gap: 12px; }
+  .ds-links { min-width: 0; flex-shrink: 1; }
+  .ds-link { padding: 8px 9px; letter-spacing: .06em; }
+  .ds-nav-right { gap: 8px; }
+}
+@media (max-width: 1240px) { .ds-link { padding: 8px 7px; font-size: 12px; } }
 @media (max-width: 1120px) { .ds-links, .ds-nav-right .ds-user, .ds-nav-right .ds-btn.desktop-only { display: none; } .ds-burger { display: inline-flex; } .ds-brand { margin-right: auto; } }
 @media (min-width: 1121px) and (max-width: 1320px) { .ds-net .label { display: none; } .ds-link { padding: 8px 9px; } }
 @media (max-width: 420px) { .ds-net .label { display: none; } .ds-brand-word { font-size: 17px; } }

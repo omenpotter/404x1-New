@@ -224,6 +224,18 @@ export default function DuelGame() {
     }).catch(() => {});
   }, [opponent]);
 
+  // While in the lobby (or looking at a finished match), keep an eye out for a match that started for us: an accepted
+  // invitation, or the rematch the opponent pressed. The server decides; this only asks "do I have a live match?".
+  useEffect(() => {
+    if (opponent !== 'online' || (match && match.status !== 'finished' && match.status !== 'abandoned')) return undefined;
+    const t = setInterval(() => {
+      arenaMatch('mine').then((res) => {
+        if (res.match && res.match.status === 'active' && (!match || res.match.id !== match.id)) { setMatch(res.match); setPhase('playing'); }
+      }).catch(() => {});
+    }, 3000);
+    return () => clearInterval(t);
+  }, [opponent, match?.id, match?.status]);
+
   const onlineAction = async (action, data = {}) => {
     setOnlineBusy(true);
     setError(null);
@@ -375,7 +387,7 @@ export default function DuelGame() {
           <div className="overlay-actions" style={{ justifyContent: 'flex-start', marginBottom: 12 }}>
             <button type="button" className="abtn abtn-primary" disabled={onlineBusy} onClick={() => onlineAction('quick', { mode })}>QUICK MATCH</button>
             <button type="button" className="abtn" disabled={onlineBusy} onClick={() => onlineAction('create', { mode, visibility: 'private', rated: false })}>PRIVATE ROOM</button>
-            <button type="button" className="abtn" disabled={onlineBusy} onClick={() => onlineAction('create', { mode, visibility: 'public', rated: true })}>RANKED ROOM</button>
+            <button type="button" className="abtn" disabled={onlineBusy} onClick={() => onlineAction('quick', { mode, rated: true })}>RANKED MATCH</button>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
             <input

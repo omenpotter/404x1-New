@@ -28,6 +28,7 @@ export async function load(name) {
       'npm:tweetnacl@1.0.3': 'tweetnacl', 'npm:bs58@4.0.1': 'bs58',
       'npm:ethers@6.13.4': path.join(ROOT, 'tests/stubs/ethers.js')
     },
+    banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
     nodePaths: [path.join(ROOT, 'node_modules')]
   });
   const file = path.join(OUT, `${name}.mjs`);

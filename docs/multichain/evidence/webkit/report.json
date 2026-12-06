@@ -1,0 +1,67 @@
+{
+ "engine": "WebKitGTK (real WebKit)",
+ "checks": [
+  {
+   "name": "WebKit engine launched",
+   "pass": true,
+   "detail": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/6"
+  },
+  {
+   "name": "Arena landing renders with the four games",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Arena landing: no horizontal overflow",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "Snake: start run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Snake: the server verified the WebKit-played run",
+   "pass": true,
+   "detail": "['Verified \u00b7 rank #1 \u00b7 new personal best \u00b7 1 achievement']"
+  },
+  {
+   "name": "Merge: moves change the score in WebKit",
+   "pass": true,
+   "detail": "0 -> 188"
+  },
+  {
+   "name": "Merge: no horizontal overflow",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "Signature: a move is placed and the computer replies in WebKit",
+   "pass": true,
+   "detail": "['0', '4']"
+  },
+  {
+   "name": "No Cross: board canvas renders with a server-issued puzzle",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "No Cross: no horizontal overflow",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "Soundtrack: 14 tracks listed with the approved titles",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Web Audio API available in this WebKit",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "pass": 12,
+ "fail": 0
+}

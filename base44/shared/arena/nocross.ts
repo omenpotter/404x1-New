@@ -845,21 +845,31 @@ export function uniquePuzzle(size: number, key: string, id: string, attempts = 1
   return null;
 }
 
+/**
+ * Safe fallback when no proof is reached inside the generation budget: a campaign level of the same tier, chosen
+ * deterministically from the key. Campaign levels are proved unique by two solvers offline, so a player is never
+ * served an unproven puzzle. Only the id differs, so the server derives the identical puzzle again at submission.
+ */
+function provenFallback(tier: string, key: string, id: string): Puzzle {
+  const level = 1 + (hash32(`404arena:nocross:fallback:${key}`) % 100);
+  return { ...campaignPuzzle(tier, level), id };
+}
+
 export function dailyPuzzle(day: string): Puzzle {
   const key = `daily:${day}`;
   const cached = cache.get(key);
   if (cached) return cached;
-  const base = hash32(`404arena:nocross:daily:${day}`);
-  const puzzle = uniquePuzzle(7, key, `daily-${day}`) || generatePuzzle(7, base, `daily-${day}`, 7);
+  const puzzle = uniquePuzzle(7, key, `daily-${day}`) || provenFallback('medium', key, `daily-${day}`);
   cache.set(key, puzzle);
   return puzzle;
 }
 
 export function endlessPuzzle(difficulty: string, seed: number): Puzzle {
   const size = NOCROSS_SIZES[difficulty] || 7;
-  const pairCount = Math.max(4, Math.min(14, Math.round(size * 1.1)));
   const id = `endless-${difficulty}-${seed}`;
-  return uniquePuzzle(size, `endless:${difficulty}:${seed >>> 0}`, id) || generatePuzzle(size, seed >>> 0, id, pairCount);
+  const tier = NOCROSS_SIZES[difficulty] ? difficulty : 'medium';
+  void size;
+  return uniquePuzzle(NOCROSS_SIZES[tier], `endless:${difficulty}:${seed >>> 0}`, id) || provenFallback(tier, `endless:${difficulty}:${seed >>> 0}`, id);
 }
 
 /** Average path length, the difficulty signal used by the campaign ordering. */

@@ -278,3 +278,18 @@ describe('REGRESSION: ratings and history do not depend on a global match window
     expect(h.body.matches.length).toBe(1);
   });
 });
+
+describe('ranked quick match', () => {
+  it('rated seekers pair only with rated seekers; unrated with unrated; the result of a ranked pairing moves ratings', async () => {
+    const s = makeStore();
+    const r1 = await E.createOrQuick(at(s, A, T0), 'quick', { mode: 'classic', rated: true });
+    expect(r1.body.action).toBe('created');
+    const u = await E.createOrQuick(at(s, C, T0 + 1), 'quick', { mode: 'classic' });          // unrated seeker must not join a ranked room
+    expect(u.body.action).toBe('created');
+    const r2 = await E.createOrQuick(at(s, B, T0 + 2), 'quick', { mode: 'classic', rated: true });
+    expect(r2.body.action).toBe('joined'); expect(r2.body.match.rated).toBe(true);
+    await E.surrender(at(s, B, T0 + 5000), { match_id: r2.body.match.id });
+    expect((await E.ratingFor(s, 'pa')) + (await E.ratingFor(s, 'pb'))).toBe(2000);
+    expect(await E.ratingFor(s, 'pa')).not.toBe(1000);
+  });
+});

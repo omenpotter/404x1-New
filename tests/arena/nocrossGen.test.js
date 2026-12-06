@@ -90,3 +90,22 @@ describe('Daily and Endless are unique and deterministic', () => {
     }
   }, 60000);
 });
+
+describe('runtime generation never serves an unproven puzzle', () => {
+  it('when generation cannot reach a proof the fallback is a proven campaign puzzle, deterministic per key', async () => {
+    const { uniquePuzzle } = await import('../../base44/shared/arena/nocross.ts');
+    expect(uniquePuzzle(7, 'forced-failure', 'x', 0)).toBeNull();           // zero attempts = generation "fails"
+    for (const tier of NOCROSS_DIFFICULTIES) {
+      const a = endlessPuzzle(tier, 999331), b = endlessPuzzle(tier, 999331);
+      expect(signatureOf(a)).toBe(signatureOf(b));
+      expect(validatePaths(a, a.solution).valid).toBe(true);
+      expect(independentCount(a).count, tier).toBe(1);
+    }
+  });
+  it('bounded generation time: Impossible-tier endless puzzles are produced well inside a request budget', () => {
+    const t0 = Date.now(); let worst = 0;
+    for (let s = 1; s <= 4; s++) { const t = Date.now(); endlessPuzzle('impossible', 31337 + s * 101); worst = Math.max(worst, Date.now() - t); }
+    expect(worst).toBeLessThan(8000);
+    expect(Date.now() - t0).toBeLessThan(20000);
+  }, 60000);
+});

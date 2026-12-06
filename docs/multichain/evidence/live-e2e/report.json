@@ -1,0 +1,55 @@
+{
+ "generatedAt": "2026-12-06T13:13:38.504Z",
+ "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
+ "checks": [
+  {
+   "name": "Private room: code join starts an active match for both browsers",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Countdown is shown with a mm:ss value from the server",
+   "pass": true,
+   "detail": "YOUR TURN · 0:44"
+  },
+  {
+   "name": "Turn enforcement: the waiting player's board is not clickable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Victory and defeat: the winner sees VICTORY FOUND, the loser sees DEFEAT (decided by the server)",
+   "pass": true,
+   "detail": "VICTORY FOUND / DEFEAT"
+  },
+  {
+   "name": "Rematch: exactly one new active match, seats swapped, the other player is joined automatically",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Reconnection: after a page reload the live match resumes with its clock",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Timeout: the server ends the match when the player on turn runs out of time; both screens show the result and the reason",
+   "pass": true,
+   "detail": "VICTORY FOUND / DEFEAT"
+  },
+  {
+   "name": "Timeout recorded once with a reason on the server",
+   "pass": true,
+   "detail": "[[\"arenamatch_3\",\"finished\",\"complete\",null],[\"arenamatch_4\",\"finished\",\"timeout\",null]] | A:Skip to content 404X1 HOME MARKETS LAUNCH ARENA RANKS CHAT DMs DOCS PROFILE INVENTORY X1 SOL qa_alice 1,000 RP LOGOUT 404  VICTORY FOUND. OPPONENT NOT FOUND.  YOU 0 THEM 0 ARENA CLASSIC ADVANCED MASTE | B:Skip to content 404X1 HOME MARKETS LAUNCH ARENA RANKS CHAT DMs DOCS PROFILE INVENTORY X1 SOL qa_bob 1,000 RP LOGOUT 404  VICTORY FOUND. OPPONENT NOT FOUND.  YOU 0 THEM 0 ARENA CLASSIC ADVANCED MASTER "
+  },
+  {
+   "name": "multiplayer pages: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "totals": {
+  "pass": 9,
+  "fail": 0
+ }
+}

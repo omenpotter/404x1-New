@@ -9,7 +9,8 @@ import { independentCount } from './independentSolver.js';
 const OUT = path.resolve('docs/multichain/evidence/nocross-daily-endless-audit.json');
 function measure(p) {
   const valid = validatePaths(p, p.solution);
-  const repo = proveUnique(p, 2000000).status;
+  let repo = proveUnique(p, 2000000).status;
+  if (repo === 'unknown') repo = proveUnique(p, 60000000).status; // a long proof is acceptable offline
   const indep = independentCount(p);
   const adj = p.pairs.filter((x) => Math.abs(x.a[0] - x.b[0]) + Math.abs(x.a[1] - x.b[1]) === 1).length;
   return { id: p.id, size: p.size, pairs: p.pairs.length, solvable: valid.valid && valid.covered === p.size * p.size - (p.blocked || []).length, repo, independent: indep.aborted ? 'unproven' : indep.count === 1 ? 'unique' : indep.count === 0 ? 'none' : 'multiple', adjacentPct: +(adj / p.pairs.length * 100).toFixed(1) };
