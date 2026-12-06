@@ -92,10 +92,10 @@ export function hasMoves(grid, size) {
 }
 
 export const TILE_STYLE = {
-  2: { bg: '#0e1a14', fg: '#8fb3a2', edge: '#1d2b22' },
-  4: { bg: '#122019', fg: '#b6d8c7', edge: '#254033' },
-  8: { bg: '#0f2a1d', fg: '#7dffb8', edge: '#1d6b45' },
-  16: { bg: '#103324', fg: '#5bffa8', edge: '#22865a' },
+  2: { bg: '#14251c', fg: '#b4d6c4', edge: '#2e5442' },
+  4: { bg: '#183226', fg: '#d2eee0', edge: '#3a6b52' },
+  8: { bg: '#0f3322', fg: '#8dffc4', edge: '#25804f' },
+  16: { bg: '#0f3d2a', fg: '#6bffb4', edge: '#2a9e68' },
   32: { bg: '#0d3a26', fg: '#3dff9c', edge: '#27a06b' },
   64: { bg: '#0a4230', fg: '#00ff88', edge: '#2bbd7d' },
   128: { bg: '#103f4a', fg: '#4fe3ff', edge: '#227f92' },

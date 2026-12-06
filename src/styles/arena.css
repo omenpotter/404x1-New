@@ -366,7 +366,7 @@
 .game-overlay-card .big { font-family: var(--font-display); font-size: 48px; color: var(--green); line-height: 1; margin: 8px 0; }
 .overlay-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; flex-wrap: wrap; background: rgba(5, 9, 7, 0.82); }
 .seg button {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -421,6 +421,7 @@
   background: #060a08;
   border: 1px solid var(--border);
   touch-action: none;
+  container-type: inline-size;
   width: min(560px, 100%, max(280px, calc(100svh - 270px)));
   aspect-ratio: 1;
   user-select: none;
@@ -451,6 +452,7 @@
   border-radius: var(--r-md);
   background: #060a08;
   border: 1px solid var(--border);
+  container-type: inline-size;
   width: min(620px, 100%, max(280px, calc(100svh - 300px)));
   aspect-ratio: 1;
   user-select: none;
@@ -473,6 +475,8 @@
 }
 .duel-cell:hover:not(:disabled) { background: #10201a; border-color: var(--green-a28); }
 .duel-cell:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+/* Glyphs scale with the board: about half a cell, so a 3x3 board reads from across the room and a 12x12 stays legible. */
+.duel-cell { font-size: max(12px, calc(52cqw / var(--n, 3))); line-height: 1; }
 .duel-cell.s4 { color: #00ff88; text-shadow: 0 0 14px rgba(0, 255, 136, 0.6); }
 .duel-cell.s0 { color: #a974ff; text-shadow: 0 0 14px rgba(169, 116, 255, 0.6); }
 .duel-cell.win { background: rgba(0, 255, 136, 0.18); border-color: var(--green); animation: winPulse 0.9s ease-in-out infinite alternate; }

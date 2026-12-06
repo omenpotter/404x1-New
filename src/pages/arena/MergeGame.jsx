@@ -206,8 +206,9 @@ export default function MergeGame() {
                   background: style.bg,
                   color: style.fg,
                   border: `1px solid ${style.edge}`,
-                  boxShadow: t.v >= 256 ? `0 0 18px -4px ${style.edge}` : 'none',
-                  fontSize: `clamp(13px, ${font * 100}%, 40px)`
+                  boxShadow: t.v >= 64 ? `0 0 18px -4px ${style.edge}` : 'none',
+                  // Relative to the board (container query units), not the parent's text size: numerals fill the tile.
+                  fontSize: `max(14px, ${((font * 100) / size).toFixed(2)}cqw)`
                 }}
               >
                 {t.v}
