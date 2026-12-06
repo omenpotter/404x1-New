@@ -24,7 +24,7 @@ export async function load(name) {
   const res = buildSync({
     entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm', target: 'node20', logLevel: 'silent',
     alias: {
-      'npm:@base44/sdk@0.8.60': path.join(ROOT, 'tests/harness/fakeSdk.js'),
+      ...Object.fromEntries(['0.8.60', '0.8.6', '0.8.20', '0.8.25'].map((v) => [`npm:@base44/sdk@${v}`, path.join(ROOT, 'tests/harness/fakeSdk.js')])),
       'npm:tweetnacl@1.0.3': 'tweetnacl', 'npm:bs58@4.0.1': 'bs58',
       'npm:ethers@6.13.4': path.join(ROOT, 'tests/stubs/ethers.js')
     },

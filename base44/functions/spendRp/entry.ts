@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
+import { LEGACY_FRAME_GLOW } from '../../shared/cosmetics.ts';
 
 const ACTION_COSTS = {
   highlight_message: { base: 25, per_week: false },
@@ -45,8 +46,13 @@ Deno.serve(async (req) => {
         return Response.json({ error: 'Valid hex color required (e.g. #FF00AA)' }, { status: 400, headers });
       }
     }
-    if (action === 'profile_frame' && !frame) {
-      return Response.json({ error: 'frame field is required' }, { status: 400, headers });
+    if (action === 'profile_frame') {
+      if (!frame || typeof frame !== 'string') return Response.json({ error: 'frame field is required' }, { status: 400, headers });
+      // Only a real frame can be bought: the legacy frames or an active catalogue frame. An arbitrary string used to be
+      // accepted, charged for and stored.
+      const frames = await base44.asServiceRole.entities.Cosmetic.filter({ category: 'frame' }, null, 200).catch(() => []);
+      const known = new Set<string>([...Object.keys(LEGACY_FRAME_GLOW), ...(frames || []).filter((c: any) => c.active !== false).map((c: any) => c.slug)]);
+      if (!known.has(frame)) return Response.json({ error: 'Unknown profile frame' }, { status: 400, headers });
     }
 
     const spendableRp = (player.reputation_points || 0) - (player.locked_rp || 0);
