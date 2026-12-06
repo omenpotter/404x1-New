@@ -447,10 +447,10 @@ export default function SnakeGame() {
       </div>
 
       <div className="dpad" aria-hidden={phase !== 'playing'}>
-        <button type="button" className="up" onClick={() => turn('U')} aria-label="Up">▲</button>
-        <button type="button" className="left" onClick={() => turn('L')} aria-label="Left">◀</button>
-        <button type="button" className="right" onClick={() => turn('R')} aria-label="Right">▶</button>
-        <button type="button" className="down" onClick={() => turn('D')} aria-label="Down">▼</button>
+        <button type="button" className="up" tabIndex={phase === 'playing' ? 0 : -1} onClick={() => turn('U')} aria-label="Up">▲</button>
+        <button type="button" className="left" tabIndex={phase === 'playing' ? 0 : -1} onClick={() => turn('L')} aria-label="Left">◀</button>
+        <button type="button" className="right" tabIndex={phase === 'playing' ? 0 : -1} onClick={() => turn('R')} aria-label="Right">▶</button>
+        <button type="button" className="down" tabIndex={phase === 'playing' ? 0 : -1} onClick={() => turn('D')} aria-label="Down">▼</button>
       </div>
 
       <p className="hint" style={{ textAlign: 'center', marginTop: 10 }}>

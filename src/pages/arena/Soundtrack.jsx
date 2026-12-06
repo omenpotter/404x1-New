@@ -26,7 +26,7 @@ export default function Soundtrack() {
     <div className="arena-shell snd-shell">
       <section className="arena-section">
         <div className="arena-section-head">
-          <h2>SOUNDTRACK // {SOUNDTRACK_COUNT} COMPOSITIONS</h2>
+          <h2 role="heading" aria-level={1}>SOUNDTRACK // {SOUNDTRACK_COUNT} COMPOSITIONS</h2>
           <div className="snd-actions">
             {playing && <button type="button" className="abtn abtn-sm" onClick={stop}>STOP</button>}
             <Link to="/Arena" className="abtn abtn-sm">BACK TO ARENA</Link>

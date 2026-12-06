@@ -519,7 +519,7 @@ export default function NoCrossGame() {
       {mode === 'campaign' && (
         <div className="apanel" style={{ marginTop: 14 }}>
           <div className="apanel-head">
-            <h3>{difficulty.toUpperCase()} · {done.size}/100 COMPLETE</h3>
+            <h3 role="heading" aria-level={2}>{difficulty.toUpperCase()} · {done.size}/100 COMPLETE</h3>
             <span className="hint">{NOCROSS_SIZES[difficulty]}×{NOCROSS_SIZES[difficulty]}</span>
           </div>
           <div className="nc-levels">

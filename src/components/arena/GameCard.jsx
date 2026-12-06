@@ -89,7 +89,7 @@ const ART = {
 
 export default function GameCard({ game, label, tagline, to, meta, tag }) {
   return (
-    <Link to={to} className="acard" aria-label={`Play ${label}`}>
+    <Link to={to} className="acard">
       <div className="acard-art">
         {tag && <span className="acard-tag">{tag}</span>}
         {ART[game]}

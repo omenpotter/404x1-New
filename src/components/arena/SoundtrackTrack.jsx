@@ -8,7 +8,7 @@ export default function SoundtrackTrack({ track, playing, onPlay, onStop }) {
       <div className="snd-head">
         <span className="snd-num" aria-hidden="true">{track.index}</span>
         <div className="snd-title">
-          <h3>{track.name}</h3>
+          <h3 role="heading" aria-level={2}>{track.name}</h3>
           {track.workingTitle && <p className="snd-working">Working title: {track.workingTitle}</p>}
           <p>{track.style}</p>
         </div>

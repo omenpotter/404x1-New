@@ -407,7 +407,7 @@ export default function DuelGame() {
         <div
           className="duel-board"
           style={{ gridTemplateColumns: `repeat(${opponent === 'online' ? match?.board_size || size : size}, 1fr)` }}
-          role="grid"
+          role="group"
           aria-label="404 board"
         >
           {(opponent === 'online' ? match?.board || [] : cells).map((cell, i) => {

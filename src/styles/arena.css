@@ -253,7 +253,7 @@
   color: var(--text-faint);
   cursor: pointer;
 }
-.tab[aria-selected='true'] { color: #04120c; background: var(--green); border-color: transparent; font-weight: 700; }
+.tab[aria-pressed='true'] { color: #04120c; background: var(--green); border-color: transparent; font-weight: 700; }
 .tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
 .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
@@ -601,7 +601,7 @@
 .snd-title p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.5; color: #8fa79a; }
 .snd-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 18px; margin: 12px 0 0; }
 .snd-meta div { display: flex; flex-direction: column; gap: 2px; }
-.snd-meta dt { font-size: 10px; letter-spacing: 0.12em; color: #5f7a6c; }
+.snd-meta dt { font-size: 10px; letter-spacing: 0.12em; color: var(--text-dim); }
 .snd-meta dd { margin: 0; font-size: 12px; line-height: 1.4; color: #c9e8d7; }
 .snd-note {
   max-width: 72ch;
@@ -623,5 +623,8 @@
   .abtn, .abtn-sm { min-height: 44px; }
   .nc-level, .tab { min-height: 44px; }
   .ds-brand { min-height: 44px; display: inline-flex; align-items: center; }
+  .mc-switch-btn { min-height: 44px; }
   .snd-track .abtn { min-height: 44px; }
 }
+
+.snd-working { margin: 2px 0 0; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-dim); }
