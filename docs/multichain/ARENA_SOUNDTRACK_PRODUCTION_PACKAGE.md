@@ -45,3 +45,15 @@ Mapping to current engine IDs: 1 arena_main, 2 arena_lobby, 3 snake_classic, 4 s
 Any generation service, composer or licence is a **paid decision that has not been taken**. Rough options for the owner:
 AI music generation subscription (low), commissioned composer per track (mid), library licence (low–mid). Verify licence terms
 allow looped game use and commercial distribution before accepting any asset.
+
+## Integration (implemented, verified with a synthetic test tone only)
+The app is ready to receive the files; **no professional recording has been supplied or is claimed.**
+- Manifest: `src/arena/soundtrackManifest.js` (14 entries, approved titles, file names `NN-title.ogg|.m4a`, tempo, key, loop cut points, optional SHA-256, `supplied` flag).
+- Files go in `public/audio/` (same origin only; names restricted to `[a-z0-9-]`; 16 MB cap per file; hash checked before decoding).
+- Playback: the procedural track starts at once, the recording is fetched and decoded in the background, then crossfaded in (1.4 s equal-power) and looped sample-accurately with `loopStart/loopEnd`. Any failure (404, wrong hash, undecodable) leaves the procedural track playing.
+- Unchanged and verified on the recording voice: Master / Music / SFX volume, Mute, ducking under stingers (-6 dB), pause (-12 dB), hidden-tab suspend, track-change crossfade, first-gesture start (mobile autoplay compliance).
+- Tooling: `npm run audio:validate` (add `-- --hash` to print SHA-256 values). Tests: `tests/arena/soundtrackManifest.test.js`, `tests/e2e/audio-asset-qualification.cjs`.
+- `/Arena/Soundtrack` shows each track's source (RECORDING or PROCEDURAL FALLBACK) so the owner can see exactly what is playing.
+
+### Additional delivery requirements
+Provide both `.ogg` (Opus or Vorbis, ~192 kbps VBR) and `.m4a` (AAC-LC 192 kbps) of each loop, 48 kHz stereo, -16 LUFS integrated, true peak <= -1 dBTP, loop point on a bar line with the reverb tail wrapped. Loop cut points (seconds) go in `loop.start` / `loop.end`.

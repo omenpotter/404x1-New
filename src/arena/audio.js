@@ -5,6 +5,8 @@
 // Nothing is downloaded, nothing is licensed from anyone else, and every loop is seamless because
 // the scheduler never stops.
 
+import { MANIFEST_BY_ID, MAX_ASSET_BYTES, assetUrls } from '@/arena/soundtrackManifest';
+
 const A4 = 440;
 
 /** Seconds a track change takes to cross from the old bus to the new one. */
@@ -116,6 +118,7 @@ class ArenaAudio {
     this.trackBus = null;
     this.paused = false;
     this.hiddenSuspended = false;
+    this.assets = new Map(); // trackId -> Promise<AudioBuffer | null>
   }
 
   init() {
@@ -299,13 +302,87 @@ class ArenaAudio {
     bus.gain.setValueAtTime(0, now);
     bus.gain.setValueCurveAtTime(fadeIn, now, CROSSFADE_S);
     bus.connect(this.duckBus);
-    const voice = { id: trackId, track, bus, step: 0, nextTime: now + 0.08, timer: null };
+    const voice = { id: trackId, track, bus, step: 0, nextTime: now + 0.08, timer: null, source: null };
     voice.timer = setInterval(() => this.schedule(voice), 25);
     this.voice = voice;
     this.current = trackId;
     this.track = track;
     this.trackBus = bus;
     this.timer = voice.timer;
+    // A supplied recording replaces the synthesised voice as soon as it is decoded; until then (or if it never
+    // loads) the procedural composition keeps playing, so there is never silence and never an error for the player.
+    const entry = MANIFEST_BY_ID[trackId];
+    if (entry && entry.supplied) {
+      this.loadAsset(trackId).then((buffer) => {
+        if (buffer && this.voice === voice) this.swapToRecording(voice, entry, buffer);
+      });
+    }
+  }
+
+  /** Fetch, size-check, optionally hash-check and decode a recording. Resolves null on any problem (fallback plays). */
+  loadAsset(trackId) {
+    if (this.assets.has(trackId)) return this.assets.get(trackId);
+    const entry = MANIFEST_BY_ID[trackId];
+    const job = (async () => {
+      if (!entry || !entry.supplied || !this.ctx) return null;
+      for (const { ext, url } of assetUrls(entry)) {
+        try {
+          const res = await fetch(url, { credentials: 'omit', cache: 'force-cache' });
+          if (!res.ok) continue;
+          const declared = Number(res.headers.get('content-length') || 0);
+          if (declared > MAX_ASSET_BYTES) continue;
+          const bytes = await res.arrayBuffer();
+          if (bytes.byteLength === 0 || bytes.byteLength > MAX_ASSET_BYTES) continue;
+          const expected = entry.sha256 && entry.sha256[ext];
+          if (expected) {
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+            if (hex !== expected) continue; // a file that does not match the manifest is never decoded
+          }
+          return await this.ctx.decodeAudioData(bytes);
+        } catch { /* try the next format */ }
+      }
+      return null;
+    })();
+    this.assets.set(trackId, job);
+    return job;
+  }
+
+  /** Crossfade from the synthesised voice to the decoded recording on its own bus, looping sample-accurately. */
+  swapToRecording(oldVoice, entry, buffer) {
+    if (!this.ctx || this.voice !== oldVoice) return;
+    const now = this.ctx.currentTime;
+    const bus = this.ctx.createGain();
+    bus.gain.setValueAtTime(0, now);
+    bus.gain.setValueCurveAtTime(this.fadeCurve(0, 1), now, CROSSFADE_S);
+    bus.connect(this.duckBus);
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = Math.min(entry.loop.start || 0, buffer.duration);
+    source.loopEnd = entry.loop.end && entry.loop.end <= buffer.duration ? entry.loop.end : buffer.duration;
+    source.connect(bus);
+    source.start(now + 0.02);
+    const voice = { id: oldVoice.id, track: oldVoice.track, bus, timer: null, source };
+    this.voice = voice;
+    this.trackBus = null;
+    this.timer = null;
+    this.retire(oldVoice, CROSSFADE_S);
+  }
+
+  /** Fade a voice out and tear it down afterwards. */
+  retire(voice, fadeS) {
+    if (!this.ctx) { if (voice.timer) clearInterval(voice.timer); return; }
+    const now = this.ctx.currentTime;
+    const startGain = Math.max(0.0001, voice.bus.gain.value);
+    voice.bus.gain.cancelScheduledValues(now);
+    voice.bus.gain.setValueAtTime(startGain, now);
+    voice.bus.gain.setValueCurveAtTime(this.fadeCurve(startGain, 0), now, fadeS);
+    setTimeout(() => {
+      if (voice.timer) clearInterval(voice.timer);
+      try { if (voice.source) voice.source.stop(); } catch { /* already stopped */ }
+      try { voice.bus.disconnect(); } catch { /* already gone */ }
+    }, (fadeS + 0.3) * 1000);
   }
 
   /** Equal-power curve between two gains (sin/cos law), so the blend does not sag in the middle. */
@@ -325,25 +402,12 @@ class ArenaAudio {
     this.timer = null;
     this.current = null;
     this.trackBus = null;
-    if (!voice || !this.ctx) {
-      if (voice) clearInterval(voice.timer);
-      return;
-    }
-    const now = this.ctx.currentTime;
-    const startGain = Math.max(0.0001, voice.bus.gain.value);
-    voice.bus.gain.cancelScheduledValues(now);
-    voice.bus.gain.setValueAtTime(startGain, now);
-    voice.bus.gain.setValueCurveAtTime(this.fadeCurve(startGain, 0), now, fadeS);
-    // Notes already queued and the pad tail finish inside the fade; then the voice is torn down.
-    setTimeout(() => {
-      clearInterval(voice.timer);
-      try { voice.bus.disconnect(); } catch { /* already gone */ }
-    }, (fadeS + 0.3) * 1000);
+    if (voice) this.retire(voice, fadeS);
   }
 
   schedule(voice) {
     const ctx = this.ctx;
-    if (!ctx || !voice) return;
+    if (!ctx || !voice || voice.source) return;
     const t = voice.track;
     const stepDur = 60 / t.bpm / 4;
     this.trackBus = voice.bus;

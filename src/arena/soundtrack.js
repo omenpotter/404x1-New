@@ -4,6 +4,7 @@
 // (chords, bassline, arpeggio, pad, percussion). Nothing is sampled, streamed or licensed, so the
 // loop length is derived from the tempo rather than stored.
 import { LOOP_BARS, TRACKS, trackFor } from '@/arena/audio';
+import { MANIFEST_BY_ID } from '@/arena/soundtrackManifest';
 import { DUEL_MODES, GAME_LABEL, MERGE_MODES, MODE_LABEL, SNAKE_MODES } from '@/arena/catalog';
 
 const STYLE = {
@@ -62,6 +63,7 @@ export const SOUNDTRACK = Object.entries(TRACKS)
   id,
   index: String(track.number).padStart(2, '0'),
   workingTitle: track.workingTitle,
+  source: MANIFEST_BY_ID[id]?.supplied ? 'RECORDING' : 'PROCEDURAL FALLBACK',
   name: track.name,
   bpm: track.bpm,
   seconds: loopSeconds(track),

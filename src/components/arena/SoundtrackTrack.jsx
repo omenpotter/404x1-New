@@ -25,6 +25,7 @@ export default function SoundtrackTrack({ track, playing, onPlay, onStop }) {
       <dl className="snd-meta">
         <div><dt>TEMPO</dt><dd>{track.bpm} BPM</dd></div>
         <div><dt>LOOP</dt><dd>{formatDuration(track.seconds)} · {LOOP_BARS} bars</dd></div>
+        <div><dt>SOURCE</dt><dd>{track.source}</dd></div>
         <div><dt>VOICES</dt><dd>{track.voices}</dd></div>
         <div><dt>PLAYS IN</dt><dd>{track.uses.length ? track.uses.join(' · ') : 'Not mapped to a mode'}</dd></div>
       </dl>
