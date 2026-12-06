@@ -20,10 +20,10 @@ const AdminMultichain = lazy(() => import('@/pages/AdminMultichain'));
 import Inventory from '@/pages/Inventory';
 const AdminCosmetics = lazy(() => import('@/pages/AdminCosmetics'));
 import Arena from '@/pages/Arena';
-const SnakeGame = lazy(() => import('@/pages/arena/SnakeGame'));
-const MergeGame = lazy(() => import('@/pages/arena/MergeGame'));
-const DuelGame = lazy(() => import('@/pages/arena/DuelGame'));
-const NoCrossGame = lazy(() => import('@/pages/arena/NoCrossGame'));
+import SnakeGame from '@/pages/arena/SnakeGame';
+import MergeGame from '@/pages/arena/MergeGame';
+import DuelGame from '@/pages/arena/DuelGame';
+import NoCrossGame from '@/pages/arena/NoCrossGame';
 const Soundtrack = lazy(() => import('@/pages/arena/Soundtrack'));
 
 const { Pages, Layout, mainPage } = pagesConfig;

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T14:02:10.641Z",
+ "generatedAt": "2026-12-06T16:42:56.925Z",
  "mode": "real Chromium, real client engine, stubbed server, server-rule validation",
  "checks": [
   {
@@ -128,7 +128,7 @@
    "detail": ""
   },
   {
-   "name": "nocross-endless-medium: served 7x7 puzzle with 6 pairs and 6 blocked cells is proved unique by the independent solver",
+   "name": "nocross-endless-medium: served 7x7 puzzle with 8 pairs and 6 blocked cells is proved unique by the independent solver",
    "pass": true,
    "detail": "solutions=1"
   },
@@ -145,7 +145,7 @@
   {
    "name": "nocross-endless-medium: first connection registers",
    "pass": true,
-   "detail": "1/6"
+   "detail": "1/8"
   },
   {
    "name": "nocross-endless-medium: a path cannot be drawn over an occupied cell (count unchanged)",
@@ -193,7 +193,7 @@
    "detail": ""
   },
   {
-   "name": "nocross-endless-hard: served 8x8 puzzle with 12 pairs and 8 blocked cells is proved unique by the independent solver",
+   "name": "nocross-endless-hard: served 8x8 puzzle with 9 pairs and 8 blocked cells is proved unique by the independent solver",
    "pass": true,
    "detail": "solutions=1"
   },
@@ -210,7 +210,7 @@
   {
    "name": "nocross-endless-hard: first connection registers",
    "pass": true,
-   "detail": "1/12"
+   "detail": "1/9"
   },
   {
    "name": "nocross-endless-hard: a path cannot be drawn over an occupied cell (count unchanged)",
@@ -323,7 +323,7 @@
    "detail": ""
   },
   {
-   "name": "nocross-endless-legendary: served 10x10 puzzle with 18 pairs and 16 blocked cells is proved unique by the independent solver",
+   "name": "nocross-endless-legendary: served 10x10 puzzle with 14 pairs and 12 blocked cells is proved unique by the independent solver",
    "pass": true,
    "detail": "solutions=1"
   },
@@ -340,7 +340,7 @@
   {
    "name": "nocross-endless-legendary: first connection registers",
    "pass": true,
-   "detail": "1/18"
+   "detail": "1/14"
   },
   {
    "name": "nocross-endless-legendary: a path cannot be drawn over an occupied cell (count unchanged)",
@@ -388,7 +388,7 @@
    "detail": ""
   },
   {
-   "name": "nocross-endless-impossible: served 12x12 puzzle with 20 pairs and 29 blocked cells is proved unique by the independent solver",
+   "name": "nocross-endless-impossible: served 12x12 puzzle with 24 pairs and 23 blocked cells is proved unique by the independent solver",
    "pass": true,
    "detail": "solutions=1"
   },
@@ -405,7 +405,7 @@
   {
    "name": "nocross-endless-impossible: first connection registers",
    "pass": true,
-   "detail": "1/20"
+   "detail": "1/24"
   },
   {
    "name": "nocross-endless-impossible: a path cannot be drawn over an occupied cell (count unchanged)",

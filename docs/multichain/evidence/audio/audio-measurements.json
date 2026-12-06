@@ -7,9 +7,9 @@
    "name": "SYSTEM AWAKENING",
    "bpm": 96,
    "loopSeconds": 20,
-   "rmsDb": -30.3,
+   "rmsDb": -30,
    "peakDb": -11.4,
-   "quietestWindowDb": -57.1,
+   "quietestWindowDb": -58.4,
    "clipped": false
   },
   {
@@ -17,9 +17,9 @@
    "name": "ENTER THE MATRIX",
    "bpm": 82,
    "loopSeconds": 23.4,
-   "rmsDb": -29.7,
-   "peakDb": -15,
-   "quietestWindowDb": -54,
+   "rmsDb": -29.5,
+   "peakDb": -15.1,
+   "quietestWindowDb": -54.4,
    "clipped": false
   },
   {
@@ -28,8 +28,8 @@
    "bpm": 128,
    "loopSeconds": 15,
    "rmsDb": -28.2,
-   "peakDb": -10.4,
-   "quietestWindowDb": -47.5,
+   "peakDb": -9.8,
+   "quietestWindowDb": -48,
    "clipped": false
   },
   {
@@ -37,9 +37,9 @@
    "name": "CRITICAL VELOCITY",
    "bpm": 150,
    "loopSeconds": 12.8,
-   "rmsDb": -27.9,
-   "peakDb": -10.5,
-   "quietestWindowDb": -46,
+   "rmsDb": -27.7,
+   "peakDb": -10.3,
+   "quietestWindowDb": -48.6,
    "clipped": false
   },
   {
@@ -47,9 +47,9 @@
    "name": "LABYRINTH PROTOCOL",
    "bpm": 116,
    "loopSeconds": 16.6,
-   "rmsDb": -29.8,
+   "rmsDb": -29.9,
    "peakDb": -11.9,
-   "quietestWindowDb": -47.7,
+   "quietestWindowDb": -53.2,
    "clipped": false
   },
   {
@@ -57,9 +57,9 @@
    "name": "INFINITE NUMBERS",
    "bpm": 74,
    "loopSeconds": 25.9,
-   "rmsDb": -29.8,
+   "rmsDb": -29.5,
    "peakDb": -17.1,
-   "quietestWindowDb": -53.6,
+   "quietestWindowDb": -54.4,
    "clipped": false
   },
   {
@@ -67,9 +67,9 @@
    "name": "QUANTUM FUSION",
    "bpm": 88,
    "loopSeconds": 21.8,
-   "rmsDb": -29,
-   "peakDb": -9.5,
-   "quietestWindowDb": -51.4,
+   "rmsDb": -29.3,
+   "peakDb": -13.9,
+   "quietestWindowDb": -52,
    "clipped": false
   },
   {
@@ -77,9 +77,9 @@
    "name": "BEYOND INFINITY",
    "bpm": 92,
    "loopSeconds": 20.9,
-   "rmsDb": -30.3,
-   "peakDb": -12,
-   "quietestWindowDb": -47.3,
+   "rmsDb": -30.1,
+   "peakDb": -11.9,
+   "quietestWindowDb": -48,
    "clipped": false
   },
   {
@@ -87,9 +87,9 @@
    "name": "ZERO FOUR ZERO",
    "bpm": 100,
    "loopSeconds": 19.2,
-   "rmsDb": -29.9,
-   "peakDb": -12.5,
-   "quietestWindowDb": -46.9,
+   "rmsDb": -30.5,
+   "peakDb": -12.7,
+   "quietestWindowDb": -48.4,
    "clipped": false
   },
   {
@@ -97,9 +97,9 @@
    "name": "STRATEGIC WARFARE",
    "bpm": 108,
    "loopSeconds": 17.8,
-   "rmsDb": -30.9,
+   "rmsDb": -31.1,
    "peakDb": -14.3,
-   "quietestWindowDb": -49.1,
+   "quietestWindowDb": -50.2,
    "clipped": false
   },
   {
@@ -107,9 +107,9 @@
    "name": "FINAL MOVE",
    "bpm": 124,
    "loopSeconds": 15.5,
-   "rmsDb": -27.9,
-   "peakDb": -11.1,
-   "quietestWindowDb": -51.7,
+   "rmsDb": -27.7,
+   "peakDb": -10.7,
+   "quietestWindowDb": -52.8,
    "clipped": false
   },
   {
@@ -118,8 +118,8 @@
    "bpm": 80,
    "loopSeconds": 24,
    "rmsDb": -30.7,
-   "peakDb": -14.6,
-   "quietestWindowDb": -54.9,
+   "peakDb": -14.8,
+   "quietestWindowDb": -52.8,
    "clipped": false
   },
   {
@@ -127,9 +127,9 @@
    "name": "FRACTURED PATHWAYS",
    "bpm": 86,
    "loopSeconds": 22.3,
-   "rmsDb": -29,
-   "peakDb": -12,
-   "quietestWindowDb": -44.7,
+   "rmsDb": -29.9,
+   "peakDb": -12.5,
+   "quietestWindowDb": -44.4,
    "clipped": false
   },
   {
@@ -138,8 +138,8 @@
    "bpm": 70,
    "loopSeconds": 27.4,
    "rmsDb": -29.8,
-   "peakDb": -16.2,
-   "quietestWindowDb": -49.4,
+   "peakDb": -16.4,
+   "quietestWindowDb": -50.5,
    "clipped": false
   }
  ],
@@ -155,51 +155,51 @@
    "min": 0
   },
   "unmuted": {
-   "rms": 0.0389,
-   "peak": 0.273,
-   "min": 0.004
+   "rms": 0.0371,
+   "peak": 0.282,
+   "min": 0.0035
   },
   "musicScaling": {
-   "music025Db": -34,
-   "music050Db": -28.5,
+   "music025Db": -33.8,
+   "music050Db": -28.3,
    "differenceDb": 5.5
   },
   "ducking": {
-   "beforeDb": -27.6,
+   "beforeDb": -26.9,
    "duringDb": -33.9,
-   "afterDb": -29.7,
-   "dipDb": -6.3
+   "afterDb": -29.9,
+   "dipDb": -7
   },
   "pause": {
-   "pausedDb": -40.2,
-   "resumedDb": -28.2
+   "pausedDb": -40.5,
+   "resumedDb": -28.3
   },
   "crossfade": {
-   "minRmsDb": -54.7,
-   "maxPeakDb": -10.6,
-   "samples": 138,
-   "longestQuietMs": 90
+   "minRmsDb": -54.5,
+   "maxPeakDb": -10.9,
+   "samples": 139,
+   "longestQuietMs": 60
   }
  },
  "sfx": [
   {
    "name": "ui_hover",
-   "peakDb": -29.1,
+   "peakDb": -24.3,
    "audible": true
   },
   {
    "name": "ui_click",
-   "peakDb": -21.5,
+   "peakDb": -20.8,
    "audible": true
   },
   {
    "name": "ui_back",
-   "peakDb": -22.2,
+   "peakDb": -22.3,
    "audible": true
   },
   {
    "name": "start",
-   "peakDb": -18.5,
+   "peakDb": -18.6,
    "audible": true
   },
   {
@@ -214,7 +214,7 @@
   },
   {
    "name": "merge_big",
-   "peakDb": -15.2,
+   "peakDb": -15.1,
    "audible": true
   },
   {
@@ -269,12 +269,12 @@
   },
   {
    "name": "place",
-   "peakDb": -21.5,
+   "peakDb": -21.9,
    "audible": true
   },
   {
    "name": "sequence",
-   "peakDb": -17.1,
+   "peakDb": -16.9,
    "audible": true
   }
  ],

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T14:01:19.058Z",
+ "generatedAt": "2026-12-06T16:49:13.409Z",
  "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
  "checks": [
   {
@@ -20,7 +20,7 @@
   {
    "name": "No Cross: submitted run is stored and verified",
    "pass": true,
-   "detail": "[[\"campaign\",false,\"open\"],[\"campaign\",true,\"submitted\"]]"
+   "detail": "[[\"campaign\",true,\"submitted\"]]"
   },
   {
    "name": "Daily challenge: real server-issued daily puzzle completes and verifies",
@@ -30,7 +30,7 @@
   {
    "name": "Leaderboard lists the verified run",
    "pass": true,
-   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":517,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-06T14:01:36.650Z\"}]"
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":517,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-06T16:49:26.079Z\"}]"
   },
   {
    "name": "single-player pages: no page errors",

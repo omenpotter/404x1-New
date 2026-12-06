@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T13:51:38.138Z",
+ "generatedAt": "2026-12-06T16:39:39.306Z",
  "mode": "real Chromium, real client engine, stubbed server, server rules replay",
  "checks": [
   {
@@ -50,7 +50,7 @@
   {
    "name": "duel-advanced-medium: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=0,0 moves=16"
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,0 moves=18"
   },
   {
    "name": "duel-advanced-medium: PLAY AGAIN gives a clean board and a new server run",
@@ -70,7 +70,7 @@
   {
    "name": "duel-master-easy: match reaches a result screen",
    "pass": true,
-   "detail": "VICTORY FOUND"
+   "detail": "DEFEAT"
   },
   {
    "name": "duel-master-easy: result submitted for server verification",
@@ -80,7 +80,7 @@
   {
    "name": "duel-master-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=VICTORY FOUND server=VICTORY FOUND scores=0,0 moves=17"
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,0 moves=24"
   },
   {
    "name": "duel-master-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -140,7 +140,7 @@
   {
    "name": "duel-sequence_classic-medium: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=5,21 moves=49"
+   "detail": "ui=DEFEAT server=DEFEAT scores=3,29 moves=49"
   },
   {
    "name": "duel-sequence_classic-medium: PLAY AGAIN gives a clean board and a new server run",
@@ -170,7 +170,7 @@
   {
    "name": "duel-sequence_master-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=2,20 moves=81"
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,20 moves=81"
   },
   {
    "name": "duel-sequence_master-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -200,7 +200,7 @@
   {
    "name": "duel-sequence_legendary-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=1,34 moves=144"
+   "detail": "ui=DEFEAT server=DEFEAT scores=5,45 moves=144"
   },
   {
    "name": "duel-sequence_legendary-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -220,7 +220,7 @@
   {
    "name": "duel-classic-easy: match reaches a result screen",
    "pass": true,
-   "detail": "VICTORY FOUND"
+   "detail": "DRAW"
   },
   {
    "name": "duel-classic-easy: result submitted for server verification",
@@ -230,7 +230,7 @@
   {
    "name": "duel-classic-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=VICTORY FOUND server=VICTORY FOUND scores=0,0 moves=7"
+   "detail": "ui=DRAW server=DRAW scores=0,0 moves=9"
   },
   {
    "name": "duel-classic-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -332,20 +332,20 @@
     0,
     0
    ],
-   "moves": 16,
+   "moves": 18,
    "sequences": 0
   },
   {
    "tag": "duel-master-easy",
    "mode": "master",
    "level": "easy",
-   "ui": "VICTORY FOUND",
-   "server": "VICTORY FOUND",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
    "scores": [
     0,
     0
    ],
-   "moves": 17,
+   "moves": 24,
    "sequences": 0
   },
   {
@@ -368,11 +368,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    5,
-    21
+    3,
+    29
    ],
    "moves": 49,
-   "sequences": 26
+   "sequences": 32
   },
   {
    "tag": "duel-sequence_master-easy",
@@ -381,11 +381,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    2,
+    0,
     20
    ],
    "moves": 81,
-   "sequences": 22
+   "sequences": 20
   },
   {
    "tag": "duel-sequence_legendary-easy",
@@ -394,23 +394,23 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    1,
-    34
+    5,
+    45
    ],
    "moves": 144,
-   "sequences": 35
+   "sequences": 50
   },
   {
    "tag": "duel-classic-easy",
    "mode": "classic",
    "level": "easy",
-   "ui": "VICTORY FOUND",
-   "server": "VICTORY FOUND",
+   "ui": "DRAW",
+   "server": "DRAW",
    "scores": [
     0,
     0
    ],
-   "moves": 7,
+   "moves": 9,
    "sequences": 0
   },
   {
