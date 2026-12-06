@@ -55,8 +55,8 @@ const ADJ_TARGET = {
   medium: 20,
   hard: 20,
   expert: 10,
-  legendary: 12,
-  impossible: 15
+  legendary: 10,
+  impossible: 10
 };
 
 function distance(a, b) {
@@ -146,16 +146,16 @@ function generate() {
     if (ONLY.length && !ONLY.includes(difficulty)) continue;
     for (let level = 1; level <= 100; level++) {
       const existing = state.levels[difficulty].find((row) => row.level === level);
-      // Refine mode revisits only the levels that missed their target; otherwise finished work is
-      // never repeated, which is what makes the pipeline resumable.
-      if (existing && (!refineMode || existing.met)) continue;
-      if (existing) state.levels[difficulty] = state.levels[difficulty].filter((row) => row.level !== level);
+      const target = ADJ_TARGET[difficulty];
+      // Refine mode revisits only the levels that miss the CURRENT target (re-evaluated from the stored
+      // measurement, so tightening a target is honoured); otherwise finished work is never repeated,
+      // which is what makes the pipeline resumable.
+      if (existing && (!refineMode || existing.adjacentPct <= target)) continue;
       if (Date.now() - started > DEADLINE_MS) {
         save(state);
         console.log(`NOCROSS GEN deadline reached: accepted=${accepted} rejected=${rejected}`);
         return state;
       }
-      const target = ADJ_TARGET[difficulty];
       let best = null;
       let done = false;
       for (let attempt = 0; attempt < MAX_ATTEMPTS && !done; attempt++) {
@@ -164,10 +164,15 @@ function generate() {
           rejected += 1;
           continue;
         }
-        if (!best || candidate.adjacentPct < best.adjacentPct) best = candidate;
+        // Lower adjacency wins; longer average paths break ties (less trivial connections).
+        if (!best || candidate.adjacentPct < best.adjacentPct || (candidate.adjacentPct === best.adjacentPct && candidate.avgPath > best.avgPath)) best = candidate;
         if (candidate.adjacentPct <= target) done = true;
       }
+      // A refinement may only improve a level. A failed or worse search keeps the proven level that
+      // is already published, so the campaign array can never lose or regress an entry.
       if (!best) continue;
+      if (existing && !(best.adjacentPct < existing.adjacentPct)) continue;
+      if (existing) state.levels[difficulty] = state.levels[difficulty].filter((row) => row.level !== level);
       state.levels[difficulty].push({ level, ...best, target, met: best.adjacentPct <= target });
       accepted += 1;
       save(state);

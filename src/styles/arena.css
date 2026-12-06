@@ -616,3 +616,12 @@
   .snd-head { flex-wrap: wrap; }
   .snd-title { flex-basis: 100%; }
 }
+
+/* Touch devices: every control is at least 44 px tall (the platform minimum for a reliable tap). */
+@media (pointer: coarse) {
+  .seg button { min-height: 44px; padding-inline: 14px; }
+  .abtn, .abtn-sm { min-height: 44px; }
+  .nc-level, .tab { min-height: 44px; }
+  .ds-brand { min-height: 44px; display: inline-flex; align-items: center; }
+  .snd-track .abtn { min-height: 44px; }
+}

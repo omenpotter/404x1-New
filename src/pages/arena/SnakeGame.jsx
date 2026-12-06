@@ -275,6 +275,9 @@ export default function SnakeGame() {
     return () => window.removeEventListener('keydown', onKey);
   }, [turn, phase, start]);
 
+  // Pause lowers the music under the overlay; resuming brings it back.
+  useEffect(() => { audio.setPaused(phase === 'paused'); }, [phase]);
+
   useEffect(() => {
     const onHide = () => {
       if (phase === 'playing') {
