@@ -7,7 +7,7 @@
 | Milestone | Head | Result |
 |---|---|---|
 | Independent qualification | `ed95d9f` | 369 tests, tsc 0, lint 0/0, 700 levels strict, 53+61+90 gameplay checks, axe 0 |
-| Multi-agent framework + live qualification (this one) | see `HANDOVER.md` | 468 tests, isolated real-handler backend harness, WebKit engine run, server turn clock, in-browser demo build |
+| Multi-agent framework + live qualification | `22d3771` (+ docs commit) | 468 tests (67 real-handler backend, 30 engine), isolated live e2e 22, WebKit 12, server turn clock, in-browser demo build, header fix |
 
 ## Verified now (see the final report for evidence paths)
 - `npm test` 468 passed · `tsc` 0 · `eslint` 0 errors / 0 warnings · `npm run build` ok · `npm audit` 0.
