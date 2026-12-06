@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T05:47:48.255Z",
+ "generatedAt": "2026-12-06T16:30:46.732Z",
  "budget": 60000,
  "rows": [
   {
@@ -206,11 +206,11 @@
    "difficulty": "expert",
    "family": "published",
    "density": 0,
-   "pairs": 17,
-   "blocked": 21,
-   "avgPath": 3.5294117647058822,
-   "maxPath": 7,
-   "adjacentPct": 17.647058823529413,
+   "pairs": 9,
+   "blocked": 18,
+   "avgPath": 7,
+   "maxPath": 9,
+   "adjacentPct": 0,
    "status": "unique"
   },
   {
@@ -256,11 +256,11 @@
    "difficulty": "legendary",
    "family": "published",
    "density": 0,
-   "pairs": 20,
-   "blocked": 24,
-   "avgPath": 3.8,
-   "maxPath": 9,
-   "adjacentPct": 30,
+   "pairs": 16,
+   "blocked": 14,
+   "avgPath": 5.375,
+   "maxPath": 7,
+   "adjacentPct": 0,
    "status": "unique"
   },
   {
@@ -306,11 +306,11 @@
    "difficulty": "impossible",
    "family": "published",
    "density": 0,
-   "pairs": 35,
+   "pairs": 19,
    "blocked": 32,
-   "avgPath": 3.2,
+   "avgPath": 5.894736842105263,
    "maxPath": 9,
-   "adjacentPct": 40,
+   "adjacentPct": 0,
    "status": "unique"
   },
   {

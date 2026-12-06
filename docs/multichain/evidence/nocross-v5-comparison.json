@@ -1,0 +1,267 @@
+{
+ "generatedAt": "2026-12-06T16:29:20.721Z",
+ "tiers": {
+  "legendary": {
+   "size": 10,
+   "candidates": 100,
+   "missing": 0,
+   "verifiedUniqueBothSolversAndDistinct": 100,
+   "failedVerification": [],
+   "qualified": {
+    "avgPath": {
+     "mean": 5.88,
+     "min": 3.52,
+     "max": 8.2
+    },
+    "pairs": {
+     "mean": 14.19,
+     "min": 10,
+     "max": 22
+    },
+    "adjacentPct": {
+     "mean": 1.68,
+     "min": 0,
+     "max": 9.52
+    },
+    "nearPct": {
+     "mean": 34.31,
+     "min": 7.14,
+     "max": 85.71
+    },
+    "blocked": {
+     "mean": 18.98,
+     "min": 10,
+     "max": 26
+    },
+    "longestPath": {
+     "mean": 10.23,
+     "min": 6,
+     "max": 31
+    },
+    "solverNodesMedian": 612,
+    "solverNodesMean": 3800
+   },
+   "candidate": {
+    "avgPath": {
+     "mean": 8.35,
+     "min": 5.5,
+     "max": 16
+    },
+    "pairs": {
+     "mean": 10.36,
+     "min": 5,
+     "max": 16
+    },
+    "adjacentPct": {
+     "mean": 0.92,
+     "min": 0,
+     "max": 9.09
+    },
+    "nearPct": {
+     "mean": 25.01,
+     "min": 0,
+     "max": 60
+    },
+    "blocked": {
+     "mean": 16.24,
+     "min": 12,
+     "max": 20
+    },
+    "longestPath": {
+     "mean": 15.15,
+     "min": 9,
+     "max": 23
+    },
+    "solverNodesMedian": 7958,
+    "solverNodesMean": 89763
+   },
+   "progressionByDecile": [
+    {
+     "levels": "1-10",
+     "qualified": 5.86,
+     "candidate": 7.82
+    },
+    {
+     "levels": "11-20",
+     "qualified": 6.12,
+     "candidate": 8.2
+    },
+    {
+     "levels": "21-30",
+     "qualified": 5.59,
+     "candidate": 7.75
+    },
+    {
+     "levels": "31-40",
+     "qualified": 5.76,
+     "candidate": 7.58
+    },
+    {
+     "levels": "41-50",
+     "qualified": 6.03,
+     "candidate": 7.9
+    },
+    {
+     "levels": "51-60",
+     "qualified": 5.08,
+     "candidate": 8.22
+    },
+    {
+     "levels": "61-70",
+     "qualified": 5.78,
+     "candidate": 8.76
+    },
+    {
+     "levels": "71-80",
+     "qualified": 6.05,
+     "candidate": 8.78
+    },
+    {
+     "levels": "81-90",
+     "qualified": 6.04,
+     "candidate": 8.88
+    },
+    {
+     "levels": "91-100",
+     "qualified": 6.53,
+     "candidate": 9.61
+    }
+   ],
+   "generation": {
+    "acceptedLevels": 100,
+    "levelsNeedingRetryRound": 2
+   }
+  },
+  "impossible": {
+   "size": 12,
+   "candidates": 100,
+   "missing": 0,
+   "verifiedUniqueBothSolversAndDistinct": 100,
+   "failedVerification": [],
+   "qualified": {
+    "avgPath": {
+     "mean": 6.18,
+     "min": 4.46,
+     "max": 7.87
+    },
+    "pairs": {
+     "mean": 19.08,
+     "min": 15,
+     "max": 24
+    },
+    "adjacentPct": {
+     "mean": 1.21,
+     "min": 0,
+     "max": 9.52
+    },
+    "nearPct": {
+     "mean": 30.02,
+     "min": 10.53,
+     "max": 62.5
+    },
+    "blocked": {
+     "mean": 27.41,
+     "min": 14,
+     "max": 37
+    },
+    "longestPath": {
+     "mean": 9.74,
+     "min": 7,
+     "max": 18
+    },
+    "solverNodesMedian": 1404,
+    "solverNodesMean": 13286
+   },
+   "candidate": {
+    "avgPath": {
+     "mean": 8.66,
+     "min": 5.75,
+     "max": 12.78
+    },
+    "pairs": {
+     "mean": 13.75,
+     "min": 9,
+     "max": 20
+    },
+    "adjacentPct": {
+     "mean": 2.55,
+     "min": 0,
+     "max": 9.09
+    },
+    "nearPct": {
+     "mean": 26.67,
+     "min": 0,
+     "max": 53.33
+    },
+    "blocked": {
+     "mean": 26.96,
+     "min": 17,
+     "max": 29
+    },
+    "longestPath": {
+     "mean": 16.84,
+     "min": 10,
+     "max": 25
+    },
+    "solverNodesMedian": 34456,
+    "solverNodesMean": 264221
+   },
+   "progressionByDecile": [
+    {
+     "levels": "1-10",
+     "qualified": 6.16,
+     "candidate": 7.8
+    },
+    {
+     "levels": "11-20",
+     "qualified": 6.01,
+     "candidate": 8.09
+    },
+    {
+     "levels": "21-30",
+     "qualified": 6.7,
+     "candidate": 8.76
+    },
+    {
+     "levels": "31-40",
+     "qualified": 6.31,
+     "candidate": 8.15
+    },
+    {
+     "levels": "41-50",
+     "qualified": 6.07,
+     "candidate": 8.42
+    },
+    {
+     "levels": "51-60",
+     "qualified": 6.11,
+     "candidate": 9.03
+    },
+    {
+     "levels": "61-70",
+     "qualified": 6.16,
+     "candidate": 9.37
+    },
+    {
+     "levels": "71-80",
+     "qualified": 6.1,
+     "candidate": 9.13
+    },
+    {
+     "levels": "81-90",
+     "qualified": 6.05,
+     "candidate": 9.51
+    },
+    {
+     "levels": "91-100",
+     "qualified": 6.2,
+     "candidate": 8.39
+    }
+   ],
+   "generation": {
+    "acceptedLevels": 100,
+    "levelsNeedingRetryRound": 5
+   }
+  }
+ }
+}

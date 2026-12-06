@@ -94,7 +94,9 @@ Deno.serve(async (req) => {
 
     const updatedPlayer = await base44.asServiceRole.entities.Player.get(player.id);
 
-    await base44.asServiceRole.entities.RpSpend.create({
+    // The debit above already happened; the ledger row is the audit trail. A transient failure here
+    // must not leave a charge without a record, so retry before giving up (and log if it still fails).
+    const ledgerRow = {
       player_id: player.id,
       player_username: player.username,
       action,
@@ -102,7 +104,19 @@ Deno.serve(async (req) => {
       burned_rp: burnedRp,
       duration_weeks: weeks,
       expires_at: expiresAt
-    });
+    };
+    let ledgerWritten = false;
+    for (let attempt = 0; attempt < 3 && !ledgerWritten; attempt++) {
+      try {
+        // A create that succeeded but threw (timeout) must not be written twice: look for it before retrying.
+        if (attempt > 0) {
+          const prior = await base44.asServiceRole.entities.RpSpend.filter({ player_id: player.id, action, cost, expires_at: expiresAt ?? null }, '-created_date', 1).catch(() => []);
+          if ((prior || []).some((r: any) => Date.now() - Date.parse(r.created_date || 0) < 120000)) { ledgerWritten = true; break; }
+        }
+        await base44.asServiceRole.entities.RpSpend.create(ledgerRow); ledgerWritten = true;
+      }
+      catch (e) { if (attempt === 2) console.error('RpSpend ledger write failed after debit', player.id, action, cost, (e as Error)?.message); }
+    }
 
     return Response.json({
       success: true,

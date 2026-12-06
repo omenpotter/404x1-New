@@ -9,6 +9,7 @@ import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
 import * as CAMPAIGN from './nocrossCampaign.ts';
 import { CAMPAIGN_V4 } from './nocrossCampaignV4.ts';
+import { CANDIDATE_V5 } from './nocrossCandidateV5.ts';
 import { generateCandidate, shapeOf } from './nocrossGen.ts';
 
 // The campaign module ships in two shapes: the v2 cut table, and the advanced (Option C) table with
@@ -784,6 +785,27 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   } else {
     puzzle = legacyCampaignPuzzle(difficulty, level);
   }
+  cache.set(key, puzzle);
+  return puzzle;
+}
+
+/**
+ * EXPERIMENTAL long-path candidate for a Legendary/Impossible level, or null when none exists.
+ * Never used by the qualified campaign; callers must gate it (private preview only).
+ */
+export function candidatePuzzle(difficulty: string, level: number): Puzzle | null {
+  const entry = CANDIDATE_V5[difficulty]?.[Math.floor(level)];
+  if (!entry) return null;
+  const key = `candidate:${difficulty}:${level}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const size = NOCROSS_SIZES[difficulty] || 6;
+  const pt = (id: number): Pt => [Math.floor(id / size), id % size];
+  const solution = entry[1].map((path) => path.map(pt));
+  const puzzle: Puzzle = {
+    id: `${difficulty}-${level}`, size, seed: 0, blocked: entry[0].map(pt),
+    pairs: solution.map((path, id) => ({ id, a: path[0], b: path[path.length - 1] })), solution
+  };
   cache.set(key, puzzle);
   return puzzle;
 }

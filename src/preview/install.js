@@ -125,6 +125,7 @@ function banner() {
 
 export async function installDemoBackend() {
   env.LAUNCH_DATE = '2026-01-01';
+  env.NOCROSS_CANDIDATE_PREVIEW = '1'; // private preview only: serve the experimental long-path levels on request
   installNetwork();
   CATALOGUE.forEach(([slug, name, category, tier, price_rp, color], i) => seed('Cosmetic', { slug, name, category, tier, price_rp, active: true, sort_order: i, preview_color: color, preview_glow: category === 'frame' ? GLOW[slug] : null, description: '' }));
   const me = await demoPlayer('demo_player');

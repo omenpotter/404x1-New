@@ -5,7 +5,7 @@ import { MERGE_PRESETS, DUEL_PRESETS, NOCROSS_SIZES, RUN_TTL_MS, scoreCeiling } 
 import { replayMerge } from '../../shared/arena/merge.ts';
 import { replayDuel } from '../../shared/arena/duel.ts';
 import { replaySnake } from '../../shared/arena/snake.ts';
-import { campaignPuzzle, dailyPuzzle, endlessPuzzle, validatePaths } from '../../shared/arena/nocross.ts';
+import { campaignPuzzle, candidatePuzzle, dailyPuzzle, endlessPuzzle, validatePaths } from '../../shared/arena/nocross.ts';
 import { ACHIEVEMENT_DEFS, addRun, dailyStreak, emptyStats, newlyEarned } from '../../shared/arena/achievements.ts';
 import { dayKey } from '../../shared/arena/rules.ts';
 
@@ -108,8 +108,15 @@ Deno.serve(async (req) => {
     } else if (run.game === 'nocross') {
       let puzzle = null;
       if (run.mode === 'campaign') {
-        const lvl = Math.min(100, Math.max(1, Math.floor(Number(payload?.level) || 1)));
-        puzzle = campaignPuzzle(run.difficulty, lvl);
+        // The level and variant were fixed server-side when the run started; the payload cannot pick another puzzle.
+        let storedLevel = 0;
+        try { storedLevel = Number(JSON.parse(run.metrics_json || '{}').level) || 0; } catch { storedLevel = 0; }
+        const lvl = Math.min(100, Math.max(1, Math.floor(storedLevel || Number(payload?.level) || 1)));
+        // The variant was fixed server-side when the run started (never read from the payload).
+        let variant = '';
+        try { variant = JSON.parse(run.metrics_json || '{}').variant || ''; } catch { variant = ''; }
+        const candidate = variant === 'candidate' && Deno.env.get('NOCROSS_CANDIDATE_PREVIEW') === '1' ? candidatePuzzle(run.difficulty, lvl) : null;
+        puzzle = candidate || campaignPuzzle(run.difficulty, lvl);
         secondary = lvl;
       } else if (run.mode === 'daily') {
         puzzle = dailyPuzzle(run.daily_date || dayKey());

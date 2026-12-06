@@ -20,7 +20,7 @@ const secrets = new WeakMap(); // key material lives only here, in memory
 /** Load a function handler by name. */
 export async function load(name) {
   if (cache.has(name)) return cache.get(name);
-  const entry = path.join(ROOT, 'base44/functions', name, 'entry.ts');
+  const entry = name.includes('/') ? path.join(ROOT, name, 'entry.ts') : path.join(ROOT, 'base44/functions', name, 'entry.ts');
   const res = buildSync({
     entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm', target: 'node20', logLevel: 'silent',
     alias: {
@@ -31,7 +31,7 @@ export async function load(name) {
     banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
     nodePaths: [path.join(ROOT, 'node_modules')]
   });
-  const file = path.join(OUT, `${name}.mjs`);
+  const file = path.join(OUT, `${name.replace(/\W/g, '_')}.mjs`);
   fs.writeFileSync(file, res.outputFiles[0].text);
   let handler;
   globalThis.Deno = { serve: (fn) => { handler = fn; }, env: { get: (k) => (globalThis.__env || {})[k] } };

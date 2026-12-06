@@ -17,6 +17,9 @@ function shapeFor(pairIndex) {
 export default function NoCrossGame() {
   const [mode, setMode] = useState('campaign');
   const [difficulty, setDifficulty] = useState('beginner');
+  // Private preview only: experimental long-path Legendary/Impossible levels (the preview server must also enable them).
+  const [candidate, setCandidate] = useState(false);
+  const candidateAvailable = import.meta.env.VITE_PREVIEW_DEMO === 'true' && mode === 'campaign' && (difficulty === 'legendary' || difficulty === 'impossible');
   const [level, setLevel] = useState(1);
   const [puzzle, setPuzzle] = useState(null);
   const [paths, setPaths] = useState({});
@@ -370,7 +373,7 @@ export default function NoCrossGame() {
     setHints(0);
     submittedRef.current = false;
     try {
-      const extra = mode === 'campaign' ? { level: lvl } : {};
+      const extra = mode === 'campaign' ? { level: lvl, ...(candidate && (difficulty === 'legendary' || difficulty === 'impossible') ? { variant: 'candidate' } : {}) } : {};
       const res = await arenaStart('nocross', mode, mode === 'daily' ? 'medium' : difficulty, extra);
       runRef.current = res;
       setPuzzle(res.puzzle);
@@ -383,7 +386,7 @@ export default function NoCrossGame() {
       setError(e.message);
       setPhase('idle');
     }
-  }, [mode, difficulty, level]);
+  }, [mode, difficulty, level, candidate]);
 
   useEffect(() => {
     if (mode === 'campaign' && phase === 'idle' && !puzzle) {
@@ -467,6 +470,11 @@ export default function NoCrossGame() {
                 <button key={d} type="button" aria-pressed={difficulty === d} onClick={() => { setDifficulty(d); setPuzzle(null); setPhase('idle'); }}>{d.toUpperCase()}</button>
               ))}
             </div>
+          )}
+          {candidateAvailable && (
+            <button type="button" className="abtn abtn-sm" aria-pressed={candidate} onClick={() => { setCandidate((v) => !v); setPuzzle(null); setPhase('idle'); }}>
+              {candidate ? 'LONG-PATH CANDIDATES: ON' : 'LONG-PATH CANDIDATES: OFF'} (EXPERIMENTAL)
+            </button>
           )}
         </div>
         <div className="group">

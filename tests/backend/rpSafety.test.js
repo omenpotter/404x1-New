@@ -72,3 +72,20 @@ describe('gaming RP is disabled: no Arena pathway can award, spend or convert RP
     expect(JSON.stringify(db.dump('PlayerAchievement'))).not.toMatch(/rp_awarded":[1-9]/);
   });
 });
+
+describe('reward tooling stays inert', () => {
+  it('admin can list and simulate rewards, can store a validated table, but cannot enable; no RP moves', async () => {
+    const p = await newPlayer('qa_admin'); await Player().update(p.id, { user_role: 'admin', reputation_points: 777 });
+    const inv = await call('arenaAdmin', { session_token: p.token, action: 'reward_inventory' });
+    expect(inv.json.enabled).toBe(false); expect(inv.json.events.length).toBeGreaterThan(40);
+    const sim = await call('arenaAdmin', { session_token: p.token, action: 'reward_simulate', event_key: 'run:snake:classic', policy: { amounts: { 'run:snake:classic': 7 } }, run: { verified: true, flagged: false, duration_ms: 9000 } });
+    expect(sim.json.awarded).toBe(0); expect(sim.json.rewards_enabled).toBe(false);
+    expect((await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: { amounts: { bogus: 1 } } })).status).toBe(400);
+    expect((await call('arenaAdmin', { session_token: p.token, action: 'update_policy', enabled: true })).status).toBe(409);
+    const ok = await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: { amounts: { 'run:snake:classic': 7 } } });
+    expect(ok.json.rewards_enabled).toBe(false); expect(ok.json.policy.enabled).toBe(false);
+    expect(db.dump('Player').find((x) => x.id === p.id).reputation_points).toBe(777);
+    // reset: no amounts remain configured
+    await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: {} });
+  });
+});

@@ -18,7 +18,7 @@
 
 ## 3. The 14 tracks
 ### 01. System Awakening
-- **File:** `01-system-awakening.ogg` + `01-system-awakening.m4a` · **Used in:** Arena landing · **Tempo:** 96 BPM · **Key:** A minor · **Genre:** Dark synthwave
+- **File:** `01-system-awakening.ogg` + `01-system-awakening.m4a` · **Used in:** Arena landing · **Tempo:** 96 BPM · **Key:** A minor · **Genre:** Dark synthwave · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** sub bass, analogue pads, pulse kit, plucked minor-pentatonic riff
 - **Mood / brief:** A system booting: slow cinematic build that settles into a confident forward-leaning groove.
 - **Suno style prompt:** `dark synthwave, 96 bpm, A minor, sub bass, analogue pads, pulsing kick, plucked minor pentatonic lead, slow cinematic build, instrumental, loopable`
@@ -26,7 +26,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 02. Enter the Matrix
-- **File:** `02-enter-the-matrix.ogg` + `02-enter-the-matrix.m4a` · **Used in:** Arena lobby · **Tempo:** 82 BPM · **Key:** D minor · **Genre:** Ambient electronica
+- **File:** `02-enter-the-matrix.ogg` + `02-enter-the-matrix.m4a` · **Used in:** Arena lobby · **Tempo:** 82 BPM · **Key:** D minor · **Genre:** Ambient electronica · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** wide pads, swung arpeggio, very light percussion
 - **Mood / brief:** A waiting room: spacious, calm, unassertive; must sit under menu clicks.
 - **Suno style prompt:** `ambient electronica, 82 bpm, D minor, wide evolving pads, soft swung arpeggio, minimal percussion, spacious reverb, calm, instrumental, loopable`
@@ -34,7 +34,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 03. Digital Serpent
-- **File:** `03-digital-serpent.ogg` + `03-digital-serpent.m4a` · **Used in:** Snake classic and endless · **Tempo:** 128 BPM · **Key:** E minor · **Genre:** Techno / EBM
+- **File:** `03-digital-serpent.ogg` + `03-digital-serpent.m4a` · **Used in:** Snake classic and endless · **Tempo:** 128 BPM · **Key:** E minor · **Genre:** Techno / EBM · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** four-on-the-floor kick, sixteenth-note arpeggio, acid bass
 - **Mood / brief:** Steady mechanical drive that never breaks the pulse; hypnotic.
 - **Suno style prompt:** `driving techno EBM, 128 bpm, E minor, four on the floor kick, sixteenth note arpeggio, acid bass line, hypnotic, steady pulse, no breakdown, instrumental, loopable`
@@ -42,7 +42,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 04. Critical Velocity
-- **File:** `04-critical-velocity.ogg` + `04-critical-velocity.m4a` · **Used in:** Snake survival · **Tempo:** 150 BPM · **Key:** F phrygian · **Genre:** Hard techno
+- **File:** `04-critical-velocity.ogg` + `04-critical-velocity.m4a` · **Used in:** Snake survival · **Tempo:** 150 BPM · **Key:** F phrygian · **Genre:** Hard techno · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** tight kit, chromatic stabs, driving bass
 - **Mood / brief:** Urgent and relentless, pressure rising; the fastest track in the set.
 - **Suno style prompt:** `hard techno, 150 bpm, F phrygian, tight punchy drums, chromatic synth stabs, driving rolling bass, urgent, relentless, dark, instrumental, loopable`
@@ -50,7 +50,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 05. Labyrinth Protocol
-- **File:** `05-labyrinth-protocol.ogg` + `05-labyrinth-protocol.m4a` · **Used in:** Snake maze · **Tempo:** 116 BPM · **Key:** G dorian · **Genre:** Dark electro
+- **File:** `05-labyrinth-protocol.ogg` + `05-labyrinth-protocol.m4a` · **Used in:** Snake maze · **Tempo:** 116 BPM · **Key:** G dorian · **Genre:** Dark electro · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** open arpeggio, wide reverb, pulse kit
 - **Mood / brief:** Winding corridors: tense but not frantic, always slightly unsettled.
 - **Suno style prompt:** `dark electro, 116 bpm, G dorian, open wide arpeggio, deep reverb, pulse kit, winding tense atmosphere, instrumental, loopable`
@@ -58,7 +58,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 06. Infinite Numbers
-- **File:** `06-infinite-numbers.ogg` + `06-infinite-numbers.m4a` · **Used in:** Merge mini and classic · **Tempo:** 74 BPM · **Key:** C major 7 · **Genre:** Lo-fi ambient
+- **File:** `06-infinite-numbers.ogg` + `06-infinite-numbers.m4a` · **Used in:** Merge mini and classic · **Tempo:** 74 BPM · **Key:** C major 7 · **Genre:** Lo-fi ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** seventh-chord pads, plucked arpeggios, soft glitch textures, no drums
 - **Mood / brief:** Slow, considered arithmetic; warm and unhurried.
 - **Suno style prompt:** `lo-fi ambient, 74 bpm, C major seventh chords, soft pads, plucked arpeggios, gentle glitch textures, no drums, calm, instrumental, loopable`
@@ -66,7 +66,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 07. Quantum Fusion
-- **File:** `07-quantum-fusion.ogg` + `07-quantum-fusion.m4a` · **Used in:** Merge advanced and master · **Tempo:** 88 BPM · **Key:** F minor · **Genre:** Downtempo IDM
+- **File:** `07-quantum-fusion.ogg` + `07-quantum-fusion.m4a` · **Used in:** Merge advanced and master · **Tempo:** 88 BPM · **Key:** F minor · **Genre:** Downtempo IDM · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** jazz-leaning 7th chords, soft kit, climbing arpeggio, shimmer
 - **Mood / brief:** Particles combining: rising shimmer, intricate but gentle.
 - **Suno style prompt:** `downtempo IDM, 88 bpm, F minor, jazzy seventh chords, soft kit, climbing arpeggio, shimmering textures, intricate, instrumental, loopable`
@@ -74,7 +74,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 08. Beyond Infinity
-- **File:** `08-beyond-infinity.ogg` + `08-beyond-infinity.m4a` · **Used in:** Merge endless · **Tempo:** 92 BPM · **Key:** A minor · **Genre:** Melodic house
+- **File:** `08-beyond-infinity.ogg` + `08-beyond-infinity.m4a` · **Used in:** Merge endless · **Tempo:** 92 BPM · **Key:** A minor · **Genre:** Melodic house · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** pulse kit, rising arpeggio, evolving layers
 - **Mood / brief:** Feels like it could run forever; gradual evolution, no climax.
 - **Suno style prompt:** `melodic house, 92 bpm, A minor, pulse kick, rising arpeggio, slowly evolving layers, endless hypnotic progression, instrumental, loopable`
@@ -82,7 +82,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 09. Zero Four Zero
-- **File:** `09-zero-four-zero.ogg` + `09-zero-four-zero.m4a` · **Used in:** 404 Signature classic and advanced · **Tempo:** 100 BPM · **Key:** D dorian · **Genre:** Midtempo electro-funk
+- **File:** `09-zero-four-zero.ogg` + `09-zero-four-zero.m4a` · **Used in:** 404 Signature classic and advanced · **Tempo:** 100 BPM · **Key:** D dorian · **Genre:** Midtempo electro-funk · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** simple bass movement, clear backbeat, short synth hooks
 - **Mood / brief:** Confident duel groove with playful menace.
 - **Suno style prompt:** `midtempo electro funk, 100 bpm, D dorian, groovy bass, crisp backbeat, short synth hooks, confident playful menace, instrumental, loopable`
@@ -90,7 +90,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 10. Strategic Warfare
-- **File:** `10-strategic-warfare.ogg` + `10-strategic-warfare.m4a` · **Used in:** 404 Signature sequence modes · **Tempo:** 108 BPM · **Key:** G phrygian · **Genre:** Dark electronica tension cue
+- **File:** `10-strategic-warfare.ogg` + `10-strategic-warfare.m4a` · **Used in:** 404 Signature sequence modes · **Tempo:** 108 BPM · **Key:** G phrygian · **Genre:** Dark electronica tension cue · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** soft kit, unresolved chords, low drones
 - **Mood / brief:** Two moves ahead: patient, uneasy, never resolves.
 - **Suno style prompt:** `dark electronica tension, 108 bpm, G phrygian, soft kit, unresolved minor chords, low drones, patient uneasy, instrumental, loopable`
@@ -98,7 +98,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 11. Final Move
-- **File:** `11-final-move.ogg` + `11-final-move.m4a` · **Used in:** 404 Signature master · **Tempo:** 124 BPM · **Key:** C dorian · **Genre:** Driving electro
+- **File:** `11-final-move.ogg` + `11-final-move.m4a` · **Used in:** 404 Signature master · **Tempo:** 124 BPM · **Key:** C dorian · **Genre:** Driving electro · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** dense arpeggio, driving kit, bass, highest energy
 - **Mood / brief:** Match point: everything on the line; the most intense track in the duel set.
 - **Suno style prompt:** `driving electro, 124 bpm, C dorian, dense arpeggio, powerful kick, pumping bass, high energy, match point tension, instrumental, loopable`
@@ -106,7 +106,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 12. Neural Connections
-- **File:** `12-neural-connections.ogg` + `12-neural-connections.m4a` · **Used in:** No Cross daily · **Tempo:** 80 BPM · **Key:** B dorian · **Genre:** Minimal ambient techno
+- **File:** `12-neural-connections.ogg` + `12-neural-connections.m4a` · **Used in:** No Cross daily · **Tempo:** 80 BPM · **Key:** B dorian · **Genre:** Minimal ambient techno · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** five-note figure, gentle bed, soft kick
 - **Mood / brief:** Thinking music that disappears behind concentration.
 - **Suno style prompt:** `minimal ambient techno, 80 bpm, B dorian, repeating five note figure, soft kick, gentle pads, focused, non-distracting, instrumental, loopable`
@@ -114,7 +114,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 13. Fractured Pathways
-- **File:** `13-fractured-pathways.ogg` + `13-fractured-pathways.m4a` · **Used in:** No Cross impossible · **Tempo:** 86 BPM · **Key:** C# harmonic minor · **Genre:** Dark ambient
+- **File:** `13-fractured-pathways.ogg` + `13-fractured-pathways.m4a` · **Used in:** No Cross impossible · **Tempo:** 86 BPM · **Key:** C# harmonic minor · **Genre:** Dark ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** dissonant intervals, pulse kit, glassy textures
 - **Mood / brief:** Unsettled and branching; the hardest puzzles.
 - **Suno style prompt:** `dark ambient electronica, 86 bpm, C sharp harmonic minor, dissonant intervals, pulse kit, glassy fractured textures, unsettled, instrumental, loopable`
@@ -122,7 +122,7 @@
 - **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
 
 ### 14. Perfect Harmony
-- **File:** `14-perfect-harmony.ogg` + `14-perfect-harmony.m4a` · **Used in:** No Cross campaign and endless · **Tempo:** 70 BPM · **Key:** E major pentatonic · **Genre:** Warm ambient
+- **File:** `14-perfect-harmony.ogg` + `14-perfect-harmony.m4a` · **Used in:** No Cross campaign and endless · **Tempo:** 70 BPM · **Key:** E major pentatonic · **Genre:** Warm ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
 - **Instrumentation:** heavy warm pad, swung arpeggio, no drums
 - **Mood / brief:** Resolution and calm; the quietest track on the platform.
 - **Suno style prompt:** `warm ambient, 70 bpm, E major pentatonic, lush warm pads, gentle swung arpeggio, no drums, resolved and peaceful, instrumental, loopable`
