@@ -1,0 +1,4 @@
+# ARKBS Labs framework: Codex project settings. Model IDs are deliberately not set here (see docs/ai-framework/MODEL_ROUTING.md).
+[agents]
+max_threads = 2   # default concurrency: two specialists
+max_depth = 1     # no recursive delegation
