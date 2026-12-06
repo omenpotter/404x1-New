@@ -503,7 +503,11 @@ export default function NoCrossGame() {
                   {mode === 'campaign' && level < 100 && (
                     <button type="button" className="abtn abtn-primary" onClick={() => { const next = level + 1; setLevel(next); start(next); }}>NEXT LEVEL</button>
                   )}
-                  <button type="button" className="abtn" onClick={() => start(level)}>REPLAY</button>
+                  {mode === 'endless' && (
+                    // Endless never repeats a board: every start is a new generated puzzle, so the action is named for what it does.
+                    <button type="button" className="abtn abtn-primary" onClick={() => start(level)}>NEXT PUZZLE</button>
+                  )}
+                  {mode !== 'endless' && <button type="button" className="abtn" onClick={() => start(level)}>REPLAY</button>}
                   <Link to="/Arena" className="abtn abtn-ghost">ARENA</Link>
                 </div>
               </div>
