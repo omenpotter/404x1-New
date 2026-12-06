@@ -195,7 +195,7 @@ export default function DuelGame() {
     try {
       const res = await arenaMatch('state', { match_id: id });
       setMatch(res.match);
-      if (res.match.status === 'finished' && phase !== 'over') {
+      if ((res.match.status === 'finished' || res.match.status === 'abandoned') && phase !== 'over') {
         setPhase('over');
         if (res.match.winner_index === res.match.seat) audio.sfx('win');
         else if (res.match.winner_index === -2) audio.sfx('draw');
@@ -218,6 +218,10 @@ export default function DuelGame() {
   useEffect(() => {
     if (opponent !== 'online') return;
     arenaMatch('pending').then((res) => setInvites(res.invites || [])).catch(() => {});
+    // Reconnect: pick up an unfinished match after a reload or a dropped connection. The server clock kept running.
+    arenaMatch('mine').then((res) => {
+      if (res.match) { setMatch(res.match); setPhase('playing'); }
+    }).catch(() => {});
   }, [opponent]);
 
   const onlineAction = async (action, data = {}) => {
@@ -236,6 +240,12 @@ export default function DuelGame() {
       }
       return res;
     } catch (e) {
+      // A refused move (stale, conflict, timeout) carries the server's current match: show the truth, not our guess.
+      const fresh = e && e.payload && e.payload.match;
+      if (fresh) {
+        setMatch(fresh);
+        if (fresh.status === 'finished' || fresh.status === 'abandoned') setPhase('over');
+      }
       setError(e.message);
       return null;
     } finally {
@@ -243,11 +253,33 @@ export default function DuelGame() {
     }
   };
 
+  // Turn clock. The server reports `seconds_left` with every state; the display counts down from that on this device's
+  // monotonic timer. No wall-clock time is read from or sent by the client, so changing the device clock changes nothing.
+  const [clockLeft, setClockLeft] = useState(null);
+  const clockBase = useRef({ left: null, at: 0 });
+  useEffect(() => {
+    if (opponent !== 'online' || !match || match.status !== 'active' || match.seconds_left == null) { setClockLeft(null); clockBase.current = { left: null, at: 0 }; return undefined; }
+    clockBase.current = { left: match.seconds_left, at: performance.now() };
+    setClockLeft(match.seconds_left);
+    const t = setInterval(() => {
+      const { left, at } = clockBase.current;
+      if (left == null) return;
+      setClockLeft(Math.max(0, Math.ceil(left - (performance.now() - at) / 1000)));
+    }, 250);
+    return () => clearInterval(t);
+  }, [opponent, match?.id, match?.status, match?.seconds_left, match?.moves_count, match?.turn_index]);
+  const clockText = clockLeft == null ? '' : `${Math.floor(clockLeft / 60)}:${String(clockLeft % 60).padStart(2, '0')}`;
+  const endedNote = !match ? '' : match.ended_reason === 'timeout'
+    ? (match.winner_index === match.seat ? 'Your opponent ran out of time.' : 'Your turn timer expired.')
+    : match.ended_reason === 'surrender' || match.ended_reason === 'left'
+      ? (match.winner_index === match.seat ? 'Your opponent left the match.' : 'You left the match.')
+      : '';
+
   const onlineMove = async (index, sym) => {
     if (!match || match.status !== 'active' || !match.your_turn) return;
     if (match.board?.[index]) return;
     audio.sfx('place');
-    await onlineAction('move', { match_id: match.id, i: index, s: sym });
+    await onlineAction('move', { match_id: match.id, i: index, s: sym, expected_moves: match.moves_count });
   };
 
   // ---- rendering ---------------------------------------------------------
@@ -395,7 +427,13 @@ export default function DuelGame() {
           <div className="group">
             {match.room_code && <span className="hint">CODE {match.room_code}</span>}
             {match.status === 'waiting' && <span className="hint">Waiting for an opponent…</span>}
-            {match.status === 'active' && <span className="hint">{match.your_turn ? 'Your turn' : 'Their turn'}</span>}
+            {match.status === 'active' && (
+              <span className={`duel-clock${clockLeft != null && clockLeft <= 10 ? ' low' : ''}${match.your_turn ? ' mine' : ''}`} role="timer" aria-label={`${match.your_turn ? 'Your' : 'Opponent'} turn, ${clockText} left`}>
+                {match.your_turn ? 'YOUR TURN' : 'THEIR TURN'} · {clockText || '…'}
+              </span>
+            )}
+            {/* One polite announcement as the clock gets short, instead of reading every second. */}
+            <span className="sr-only" aria-live="polite">{match.status === 'active' && match.your_turn && clockLeft != null && clockLeft <= 10 && clockLeft > 0 ? `${clockLeft} seconds left` : ''}</span>
             {match.status === 'active' && <button type="button" className="abtn abtn-sm abtn-danger" onClick={() => onlineAction('surrender', { match_id: match.id })}>SURRENDER</button>}
             {match.status === 'finished' && <button type="button" className="abtn abtn-sm" onClick={() => onlineAction('rematch', { match_id: match.id })}>REMATCH</button>}
             <button type="button" className="abtn abtn-sm abtn-ghost" onClick={() => { setMatch(null); setPhase('idle'); }}>LEAVE</button>
@@ -439,6 +477,7 @@ export default function DuelGame() {
               ? (match?.winner_index === -2 ? 'DRAW' : match?.winner_index === onlineSeat ? 'VICTORY FOUND' : 'DEFEAT')
               : (winner === -2 ? 'DRAW' : winner === 0 ? 'VICTORY FOUND' : winner === 1 ? 'DEFEAT' : 'MATCH ENDED')}
           </h3>
+          {opponent === 'online' && endedNote && <p className="hint">{endedNote}</p>}
           {opponent !== 'online' && result && <p className="hint">Verified · score {result.score} · rank #{result.rank}</p>}
           {opponent !== 'online' && !result && !error && <p className="hint">Verifying match…</p>}
           <ArenaNotice error={error} />

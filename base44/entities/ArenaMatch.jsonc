@@ -143,6 +143,20 @@
       "type": "string",
       "format": "date-time"
     },
+    "turn_seconds": {
+      "type": "number",
+      "description": "Seconds allowed per decision. Rated matches always use the mode default."
+    },
+    "turn_deadline_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Server-computed deadline for the seat on turn. Enforced from the server clock only; null once the match is over."
+    },
+    "ended_reason": {
+      "type": ["string", "null"],
+      "enum": ["complete", "surrender", "left", "timeout", "expired", "cancelled", null],
+      "description": "Why the match ended."
+    },
     "expires_at": {
       "type": "string",
       "format": "date-time",

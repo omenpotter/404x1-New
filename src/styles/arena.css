@@ -632,3 +632,10 @@
 }
 
 .snd-working { margin: 2px 0 0; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-dim); }
+
+/* Online turn clock */
+.duel-clock { font-family: var(--font-mono); font-size: 12px; letter-spacing: 1.2px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; color: var(--text-dim); background: rgba(5, 9, 7, 0.82); font-variant-numeric: tabular-nums; }
+.duel-clock.mine { color: var(--green); border-color: var(--green-a28); }
+.duel-clock.low { color: #ff8fa0; border-color: rgba(255, 69, 96, 0.6); animation: clockPulse 1s ease-in-out infinite; }
+@keyframes clockPulse { 50% { box-shadow: 0 0 12px rgba(255, 69, 96, 0.45); } }
+@media (prefers-reduced-motion: reduce) { .duel-clock.low { animation: none; } }
