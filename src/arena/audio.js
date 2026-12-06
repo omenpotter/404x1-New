@@ -123,7 +123,7 @@ class ArenaAudio {
       if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       return this.ctx;
     }
-    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const Ctx = window.AudioContext || window['webkitAudioContext'];
     if (!Ctx) return null;
     const ctx = new Ctx();
     this.ctx = ctx;

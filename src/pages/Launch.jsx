@@ -163,7 +163,7 @@ export default function Launch() {
               <h2 id="mc-sol-market" className="ds-h2">Market and graduation</h2>
               <span className="mc-src">Only verified, on-chain confirmed information is shown</span>
             </div>
-            <SolanaTerminal config={config} />
+            <SolanaTerminal />
             {tradeUrl && (
               <p style={{ marginTop: 12 }}>
                 <a className="ds-btn solid" href={tradeUrl} target="_blank" rel="noopener noreferrer">Official trading page ↗</a>

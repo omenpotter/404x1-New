@@ -5,6 +5,21 @@ import { getSessionToken } from '@/lib/auth';
 /** Shown instead of a raw 401 so the player is told what to do next. */
 export const AUTH_REQUIRED = 'Connect your wallet to play 404 ARENA.';
 
+/** An API failure that carries the HTTP status and the parsed body for callers that branch on them. */
+export class ApiError extends Error {
+  /**
+   * @param {string} message
+   * @param {number} status
+   * @param {unknown} payload
+   */
+  constructor(message, status, payload) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.payload = payload;
+  }
+}
+
 async function call(fn, body = {}) {
   const res = await fetch(FUNCTIONS_BASE + fn, {
     method: 'POST',
@@ -14,10 +29,7 @@ async function call(fn, body = {}) {
   let json = null;
   try { json = await res.json(); } catch { json = null; }
   if (!res.ok) {
-    const err = new Error(res.status === 401 ? AUTH_REQUIRED : json?.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.payload = json;
-    throw err;
+    throw new ApiError(res.status === 401 ? AUTH_REQUIRED : json?.error || `Request failed (${res.status})`, res.status, json);
   }
   return json;
 }
