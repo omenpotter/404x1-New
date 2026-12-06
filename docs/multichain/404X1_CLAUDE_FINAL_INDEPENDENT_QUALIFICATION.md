@@ -1,124 +1,140 @@
-# 404x1 — Claude Final Independent Qualification
+# 404x1 — Claude Final Independent Qualification (closure pass)
 
-Branch `claude/sweet-rubin-3ssemn` (from `main` @ `c1ab188`). **NOT PUBLISHED — AWAITING OWNER APPROVAL.**
-Statuses: PASS · FAIL · BLOCKED · OWNER ACCEPTANCE REQUIRED. Nothing below is inferred from earlier reports.
+Branch `claude/sweet-rubin-3ssemn` · baseline `main` @ `c1ab188` (untouched) · head `e41d22c` · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
+Statuses: **PASS** executed and verified · **FAIL** executed, unsuccessful · **BLOCKED** genuinely unavailable · **OWNER** subjective acceptance / reserved decision.
+**No 9.5/10 or 10/10 certification is claimed.** Section 14 states what separates this build from that standard.
 
-## 1. Verdict
-Real defects were found and fixed, but **the 9.5/10 target is not certified**. The remaining gaps are stated plainly: live multiplayer,
-Firefox/WebKit, live-backend gameplay, 237 campaign levels under strict target, and studio-quality music. No 10/10 or 9.5/10 rating is claimed.
-
-## 2. Baseline and recovery checkpoint
-| Item | Result |
+## 1. Final results at a glance
+| Check | Result |
 |---|---|
-| Remote `main` | PASS — `c1ab188`, matches expected |
-| Recovery | tag `recovery-c1ab188-pre-qualification` (local, `git push origin recovery-c1ab188-pre-qualification` to publish it); backup tgz already in `docs/multichain/backup/` |
-| 274 tests | PASS (274/274 at baseline; 275/275 after my regression test) |
-| `npm audit` | PASS — 0 vulnerabilities. Resolved: ws 8.23.1, cross-spawn 7.1.2, minimatch 3.1.5 / 11.0.10; `jspdf` and `dompurify` absent from tree |
-| Build / lint | PASS — build exit 0; ESLint 0 errors **and 0 warnings** (baseline had 7 warnings; fixed) |
-| `tsc -p jsconfig.json` | FAIL (pre-existing, 17 lines of type errors in JSX prop types, e.g. `Inventory.jsx`, game `ArenaNotice` `style` prop). Not a runtime defect; not in `npm run build`. Not fixed. |
-| Report files | Base44 reports live in `src/docs/multichain/` (not `docs/multichain/` as the brief assumed) |
-| Live DB (read-only) | PASS — 12 cosmetics sum **42,400 RP** (colours 22,000 / frames 20,400); X1 live+verified; Solana `prelaunch`/`unverified`, empty mint, markets/trading/auth/rewards/treasury all off; `ArenaRewardPolicy.enabled=false`, no amounts |
-| User data | Untouched. No writes of any kind to the database. |
+| Automated tests | **PASS 369 / 369** (35 files) — started at 274 |
+| TypeScript (`tsc -p jsconfig.json`) | **PASS 0 errors** (was 17) |
+| ESLint, errors and warnings | **PASS 0 / 0** (was 7 warnings) |
+| Production build | **PASS** exit 0 |
+| `npm audit` | **PASS 0 vulnerabilities** |
+| Campaign, repo solver | **PASS** 700 solvable · 700 distinct · 700 unique · 0 multiple · 0 unproven |
+| Campaign, independent solver (separate algorithm) | **PASS** 700 valid covers · 700 unique · 0 multiple/none/unproven |
+| Strict difficulty targets | **PASS 700 / 700** (was 463) |
+| Daily Challenge, 40 days sampled | **PASS** 40/40 solvable and unique under both solvers (was 0/40 unique) |
+| Endless, 7 tiers × 8 seeds | **PASS 55/56** unique under both solvers; 1 unique under the independent solver, repo solver exceeded its budget |
+| Chromium gameplay harness | **PASS 53/53** (Snake 4 modes, Merge 5 modes, No Cross campaign 7 tiers) |
+| Signature (Duel) harness | **PASS 61/61**: all 7 modes played to a result, every result agreed with the server replay |
+| No Cross Daily + Endless harness | **PASS 90/90** (Daily + 6 Endless tiers) |
+| Responsive layouts | **PASS 24/24**: 0 horizontal overflow, 0 tap targets < 44 px (was 27 px tabs) |
+| axe-core, 12 pages | **PASS 0 violations** (was 10, 6 serious/critical) — automated only |
+| Audio engine measurements | **PASS** (see §9) · asset-integration path **PASS 10/10** (synthetic test tone) |
+| Gaming RP | **PASS** — no Arena path awards RP; live policy `enabled=false`, no amounts |
+| Firefox / WebKit | **BLOCKED** — browser CDN refused by the sandbox proxy |
+| Screen-reader testing | **BLOCKED / NOT DONE** — no assistive technology available |
+| Live backend + two-player multiplayer + community/admin regression | **BLOCKED** — needs authorisation (§11) |
+| Professional music | **BLOCKED** — owner must supply assets; app is ready (§10) |
 
-## 3. Defect register
-| # | Defect | Root cause | Fix | Status |
+## 2. Recovery and rollback
+Tags: `recovery-c1ab188-pre-qualification` (baseline), `checkpoint-claude-qual-1` (start of this pass, `f6e2af1`). Push them with `git push origin <tag>` if you want them remote.
+Rollback: delete the branch; or `git checkout f6e2af1` (previous pass) / `c1ab188` (Base44 baseline). Campaign only: `git checkout c1ab188 -- base44/shared/arena/nocrossCampaign.ts base44/shared/arena/nocross.ts` and delete `nocrossCampaignV4.ts` + `nocrossGen.ts`.
+`main` and the Base44 workspace were not modified. No database writes were made.
+
+## 3. Defects corrected in this pass
+| # | Defect | Fix |
+|---|---|---|
+| 1 | 17 TypeScript errors (untyped errors, form types, missing optional props, dead `config` prop) | `ApiError` class, `NetworkForm` typedef, JSDoc optional props; no `any`, no excludes |
+| 2 | **BEGINNER and NORMAL computer levels played at EXPERT strength** (UI labels not mapped to engine levels) | `normaliseLevel()`; BEGINNER added; tested |
+| 3 | **Computer skipped an immediate win / failed to block** at HARD and EXPERT (shared node counter biased scores; budget exhaustion returned 0) | depth-aware scoring, per-search budgets, iterative deepening, last-complete-depth rule |
+| 4 | **Computer never took its extra turn** after completing a sequence | effect now depends on the board |
+| 5 | Sequence AI re-scanned the whole board per candidate | incremental evaluation; 12×12 responsive |
+| 6 | **Daily and Endless puzzles had multiple solutions (0 of 96 unique)** | long-path-first generator with solver proof, deterministic, 95 of 96 proven by both solvers |
+| 7 | Endless had no "next puzzle" action (only "REPLAY", which generates a new board) | NEXT PUZZLE |
+| 8 | Generator solver compared colours, not routes (false "unique"); caught by the other two solvers before anything shipped | compares `prev` route arrays |
+| 9 | Snake Maze 37 fps; all Snake modes 43–48 fps | static layer + glow sprites + throttled background rain (§8) |
+| 10 | Merge numerals ~13 px on 130 px tiles (font size was a % of the parent), weak low-value colours | container-query sizing, brighter ramp, glow from 64; Signature glyphs scale with board |
+| 11 | Accessibility: `aria-selected` on plain buttons, `role=grid` without rows, aria-hidden focusables, heading order, no h1 on two pages, 58 contrast failures, label/name mismatch | all fixed; 0 axe violations |
+| 12 | Leaderboard tabs 27 px, network selector 30 px | ≥ 44 px on touch devices |
+| 13 | **Sign-in replay**: only the last nonce was remembered, so an older captured signature could be replayed within 30 min after a newer login | last 8 nonces + compare-and-set; 5-min window for returning accounts (30 only for a new wallet choosing a username) |
+| 14 | A wallet linked to an account could not sign in to it (it registered a second identity); a wallet could be linked while being another account's sign-in wallet | linked wallets resolve to their account; cross-account linking refused |
+| 15 | Report claimed 237 deficient levels under a looser target set | restored approved thresholds (earlier pass) |
+All earlier defect fixes (adjacent-endpoint drag, Snake resume, viewport-fit boards, audio crossfade/ducking/routing, lint) remain and are covered by tests.
+
+## 4. The 19 gameplay modes (real Chromium; client engines real, server stubbed)
+Snake **Classic, Endless, Survival, Maze** PASS (start, steer, pause, Space-resume, collision end + submit, Endless wraps).
+Merge **Mini, Classic, Advanced, Master, Endless** PASS (start, keyboard play changes score, ≥ 58 fps).
+Signature **Classic, Advanced, Master, Sequence Mini, Sequence Classic, Sequence Master, Sequence Legendary** PASS: each played to a result against the computer; the submitted move list was replayed with the **server rules module** and agreed with the screen; PLAY AGAIN gives a clean board and a new run; surrender submits.
+No Cross **Campaign** (all 7 tiers solved by real pointer drags), **Daily**, **Endless** (6 tiers incl. Impossible 12×12) PASS: puzzle proved unique, illegal drags refused (blocked cell, occupied cell), undo, restart, hint (server call, assisted flag), completion, server-rule validation of submitted paths, NEXT PUZZLE.
+Rules coverage in the unit suite (all 7 Signature presets × 4 directions, draws, full-board sequence outcomes, extra turns, unique sequence scoring, extension counts as a new sequence).
+**Not covered:** Signature turn timers (none exist in local play; online turn-timeout handling is absent from `arenaMatch` — see §14); scoring/leaderboards/achievements/saved progress against the live server.
+
+## 5. Computer opponent differences (reproducible, `tests/audits/duelAi.audit.js`, seeded)
+Win-in-one and forced-block scenarios (5×5, 4 to win): BEGINNER/EASY miss most, MEDIUM ≈ 87% block, HARD and EXPERT 100%. Seeded full games: HARD beats EASY > 70%, EXPERT beats EASY > 70%, EXPERT not weaker than MEDIUM; 3×3 HARD and EXPERT play to a draw (perfect play). Think time: HARD ≈ 90 ms, EXPERT ≈ 1.1 s per move on this VM.
+
+## 6. New No Cross generation architecture (`base44/shared/arena/nocrossGen.ts`)
+1. **Long-path-first cover**: Warnsdorff-style growth gives near-Hamiltonian paths.
+2. **Counterexample-guided repair**: a route-aware solver finds a second cover; the cells where it differs locate the ambiguity; one cut is placed where it kills that alternative while both pieces stay ≥ 3 cells with non-adjacent endpoints. Repeat until proved unique.
+3. Strategic walls (scatter / barrier segments / mixed) that never disconnect the board or leave a dead-end cell.
+4. **Multi-objective acceptance** per level: unique under **three** solvers (generator, `proveUnique`, independent), meets the strict target, average path ≥ the level it replaces, distinct from all 700. A failed search never touches an existing level.
+5. Checkpointed/resumable (`nocross-gen4-state.json`); levels stored explicitly in `nocrossCampaignV4.ts` (stable IDs `tier-level`).
+**Result**: 237 deficient levels replaced; 463 → **700/700** strict.
+| Tier | avg adjacent pairs | avg pairs | avg path (cells) | median proof effort (nodes) |
 |---|---|---|---|---|
-| D1 | **No Cross: a pair whose endpoints sit side by side could not be connected by dragging** (levels with a direct 2-cell solution were unwinnable). 100% of Easy–Impossible tiers were affected on L1 samples | `onPointerMove`: `if (drag.path.length < 2) return;` before accepting the partner endpoint | removed guard (`NoCrossGame.jsx`); regression test `tests/arena/nocrossAdjacent.test.js`; real-pointer e2e on all 7 tiers | FIXED, PASS |
-| D2 | Snake: Space/Escape pauses but never resumes | handler only acted when `phase === 'playing'` | handle `paused` too | FIXED, PASS |
-| D3 | Boards taller than the viewport on a 1280×800 desktop; dragging selected page text | fixed widths; no `user-select` | height-aware sizing + `user-select:none` on boards | FIXED |
-| D4 | Tap targets 27–29 px | no coarse-pointer rule | ≥44 px under `(pointer: coarse)`; 12 of 24 page/viewport combos now have none <32 px except the logo; Arena landing tabs still 27 px (not fixed) | PARTIAL |
-| D5 | Music volume 0 still audible (reverb bypassed the music bus) | wet send wired to master | routed through duck/music bus; measured silent | FIXED, PASS |
-| D6 | No crossfade, no ducking (`duckUntil` dead code), no pause/hide handling | not implemented | per-track buses, equal-power crossfade with overlapping voices, `duck()`, `setPaused()`, tab-hidden suspend | FIXED, PASS (measured) |
-| D7 | Loops were 4 bars (8–14 s), identical every repeat | design | 8-bar form, B-half variation, fill into loop point (13–27 s) | IMPROVED — still synthetic |
-| D8 | Music quiet (≈ -36 dBFS RMS), SFX quieter than music peaks | gain staging | music bus ×1.3, SFX ×1.6; peaks ≤ -9.5 dBFS | FIXED |
-| D9 | Soundtrack titles differed from approved catalogue | working titles | the 14 approved titles applied (working titles kept on the page); mapping to screens is a proposal | FIXED, OWNER ACCEPTANCE |
-| D10 | Campaign generator **silently loosened targets** (Legendary 12%, Impossible 15%) and in refine mode could **delete a level row** on a failed search, shifting every later campaign index | script logic | targets restored to <10% (Expert+), refine only ever replaces with a strictly better proven level | FIXED |
-| D11 | 7 lint warnings | unused vars/directive | removed | FIXED |
+| Beginner | 24.1% | 5.0 | 4.9 | 23 |
+| Easy | 17.6% | 6.8 | 4.8 | 31 |
+| Medium | 8.2% (was 13.8) | 8.0 | 5.3 | 58 |
+| Hard | 10.8% (was 14.6) | 10.8 | 5.0 | 76 |
+| Expert | 5.0% (was 7.6) | 12.9 | 5.0 | 118 |
+| Legendary | 1.7% (was 11.3) | 14.2 | 5.9 | 804 |
+| Impossible | 1.2% (was 16.8) | 19.1 | 6.2 | 3,763 |
+Search effort rises monotonically across tiers (≈ 160× from Beginner to Impossible median), the evidence for genuine difficulty progression. **Honest limits:** average path length rose from ≈ 4 to 5–6 cells, not to double digits; the new Legendary/Impossible levels have fewer pairs than before, which a human may find easier to route even though the proof is harder. The long-path samples reached 7–8 cells at 12×12 in prototype runs, so a further pass that weights path length harder is feasible. Gameplay enjoyment of the new levels is **OWNER**.
 
-## 4. Campaign (700 levels)
-| Measurement | Result |
+## 7. Evidence environment
+Intel Xeon 2.1 GHz, 4 cores, 16 GB, Linux, Chromium 1243 headless, **CPU canvas raster (no GPU)**, Vite dev server (unminified). Treat the numbers as a low-end floor, not a desktop-GPU measurement.
+
+## 8. Performance (`tests/e2e/perf-qualification.cjs`, `soak-qualification.cjs`)
+| Page / mode | before → after |
 |---|---|
-| Repo audit (`audit:nocross`) | PASS — 700 solvable, 700 distinct, 700 unique, 0 multiple, 0 unproven |
-| **Independent solver** (`tests/audits/nocrossIndependent.audit.js`, head-extension DFS, shares no code with the production solver; first draft was unsound and was rewritten — see commit) | PASS — 700 valid covers, 700 unique, 0 multiple/none/unproven, 700 distinct |
-| Stable IDs / tiers | PASS — 7 tiers × 100, `tier-level` IDs unchanged |
+| Snake classic | 47.8 → **56.4 fps** (p95 33.3 ms, 3/375 frames > 33 ms) |
+| Snake endless | 45.2 → **57.6** |
+| Snake survival | 47.2 → **53.8** |
+| Snake maze | 43.1 → **51.4** |
+| Merge / Signature / No Cross / Arena landing | 55–58 → **58–60** |
+| No Cross 12×12 while dragging | 50.7 → **57.5** |
+Input latency (key → next frame) p50 8–11 ms, p95 17–22 ms. Page load 1.1–2.2 s on the dev server with external RPC blocked. **60-second soak** (100 s earlier run): 56–59 fps, JS heap 16.0 → 16.3–16.5 MB after forced GC (+0.2–0.5 MB), 0 page errors.
+Cause: per-segment `shadowBlur` + gradients and a rebuilt background/grid/walls every frame, plus the full-viewport rain repaint. Fix: pre-rendered static layer, cached glow sprites, rain at ~30 fps (its columns move < 1.5 px per repaint). **Not met:** a locked 60 fps in Snake modes on this hardware (Maze 51 fps mean). Device-GPU and real-phone measurements were not possible.
 
-Strict directive targets (<20% adjacent pairs Medium+, <10% Expert+; measured per level, `nocross-independent-metrics.json`):
+## 9. Audio
+Measured (Chromium AudioContext, `audio-qualification.cjs`): Music 0 and Mute silent; slider step 0.5→0.25 = exactly 6.0 dB; ducking −6 dB with recovery; pause −12 dB with restore; crossfade longest near-silent gap 60 ms; 14 tracks peak ≤ −9.5 dBFS, no clipping; all 19 SFX audible. Loops are 13–27 s (8 bars).
+**Music quality remains oscillator synthesis — FAIL against the studio-quality requirement. Not claimed otherwise.**
 
-| Tier | meet target (before → after) | avg adjacency | avg path (cells) |
-|---|---|---|---|
-| Beginner/Easy | 100 / 100 | 24.1% / 17.6% | 4.9 / 4.8 |
-| Medium | 65 → 72 | 13.8% | 4.6 |
-| Hard | 81 → 81 | 14.6% | 4.6 |
-| Expert | 35 → 79 | 16.9% → **7.6%** | 4.5 |
-| Legendary | 9 → 26 | 22.3% → 11.3% | 4.4 |
-| Impossible | 0 → 5 | 28.5% → 16.8% | 4.1 |
-| **Total** | **390 → 463 of 700** | | |
+## 10. Professional soundtrack integration (ready; no recording supplied)
+Manifest `src/arena/soundtrackManifest.js` (14 approved titles, file names, tempo, key, loop cut points, SHA-256, `supplied=false` for all). Loader: same-origin `/audio/` only, name allow-list, 16 MB cap, hash verified before decoding, background fetch, crossfade from the procedural voice, sample-accurate loop, graceful fallback on 404/bad hash/decode error. Preserved and measured on the recording voice: volume controls, mute, ducking, pause, hidden-tab suspend, crossfade, first-gesture start. `npm run audio:validate`. `/Arena/Soundtrack` shows RECORDING or PROCEDURAL FALLBACK per track. Verified with a **synthetic test tone** only (10/10). Production brief: `ARENA_SOUNDTRACK_PRODUCTION_PACKAGE.md`. Nothing purchased.
 
-Base44's "453" is not reproducible: it counted against its own looser targets. **237 levels remain below target** (Hard 19, Medium 28, Expert 21,
-Legendary 74, Impossible 95). Reproducible evidence: `evidence/nocross-advanced-state.json`, eight 13-minute refinement rounds with fresh seeds,
-40 attempts/level, per-round gain shrinking (+9, +8, +4, +9 …). Average path length stays ≈ 4 cells even on 12×12 boards: the wall-cover-and-cut generator
-produces unique puzzles by making many short paths. **FAIL on "longer meaningful paths"**; reaching the targets likely needs a different constructive method
-(e.g. long-path-first Hamiltonian-style carving). Not claimed solved; strongest proven alternative today is the 463-level state. OWNER DECISION.
+## 11. Accessibility and mobile
+**Automated (axe-core 4, WCAG 2.0/2.1/2.2 A+AA + best-practice) on Home, Arena, Snake, Merge, Signature, No Cross, Soundtrack, Leaderboard, Inventory, Markets, Launch, Docs: 0 violations.** Scripted: every tab stop on the six game/arena pages has a visible focus indicator; reduced-motion hides the rain and leaves 0 infinite animations; reflow at 320 and 640 CSS px: no horizontal scroll; tap targets ≥ 44 px on touch devices at tablet, portrait, landscape and small phone; No Cross endpoints are numbered and shaped (colour-independent), Merge tiles numeric, Signature symbols are text.
+**Not done:** screen-reader testing (NVDA/VoiceOver/TalkBack unavailable), real-device touch gestures, manual contrast review beyond axe, 200 %-zoom visual review. Automated checks are not assistive-technology qualification.
+Firefox/WebKit: `cdn.playwright.dev` returns 403 from the egress proxy; no alternative engine is installable here. **BLOCKED.**
 
-## 5. Browser qualification (real Chromium 1243 headless, Linux)
-| Item | Status |
-|---|---|
-| Chromium desktop/tablet/mobile portrait/landscape/small phone | PASS (render, no horizontal overflow on any of 24 page×viewport combos; no page errors) |
-| Firefox, WebKit | **BLOCKED** — `cdn.playwright.dev` refused by the egress proxy; not installed |
-| Gameplay harness (`tests/e2e/gameplay-qualification.cjs`) | **53/53 PASS** with a **stubbed server** (a real wallet session is needed to start runs; no wallet created) |
-| Snake Classic/Endless/Survival/Maze | PASS: start, steer, 58–61 fps (Maze 37 fps), pause, Space-resume, collision end + submit, Endless wraps instead of dying |
-| Merge Mini/Classic/Advanced/Master/Endless | PASS: start, keyboard moves change score, ~58–61 fps |
-| Signature (Duel) | PARTIAL — Classic vs computer starts and renders. The other 6 Signature modes, AI-level behaviour differences, and a played match to completion were **not** exercised |
-| No Cross campaign | PASS on 7 tiers (L1 each, 5×5…12×12, up to 35 pairs) solved by real pointer drags and submitted. Daily/Endless not exercised |
-| Touch swipe, Firefox/WebKit, long-session soak, video/trace capture | touch emulation used for layout only; swipe gesture, soak, video: NOT DONE |
-| Live backend / achievements / leaderboards / saved progress | **BLOCKED** (needs authenticated session) |
-Evidence: `docs/multichain/evidence/{gameplay,responsive,audio,local}/`. The older `local-qualification.cjs` is left as-is (it has known matcher gaps: "START RUN" not matched).
+## 12. Sign-in: X1 and Solana (resolved)
+**Finding:** independent Solana wallet sign-in **is implemented and independent of the network flag.** `WalletModal` supports X1, Phantom, Solflare, Backpack (and MetaMask); every wallet signs a timestamp-and-nonce message; `authWallet` verifies ed25519 for any base58 address and does **not** consult `NetworkConfig.auth_enabled`. The `auth_enabled=false` on the Solana row (and the admin UI's "not implemented") concerns a future **Solana-network–gated** authentication/rewards mode, not wallet login. It is an intentional pre-launch setting, not a regression; I left it unchanged.
+Hardened this pass (§3 items 13–14). Verified by unit tests against the RFC 8032 public test vector (not a wallet): valid signature accepted; tampered text, another address, malformed signature/address rejected; freshness windows; replay of an older nonce rejected; compare-and-set model. Existing tests cover session hashing and stored-value replay refusal. Wallet linking already used a server-issued nonce, exact-text check, signature check, expiry, one-wallet-one-account.
+Live Phantom/Solflare/Backpack/X1 prompts and the deployed functions: **BLOCKED** (needs browser wallet extensions and the Base44 deployment of this branch).
+Solana markets, trading, rewards, treasury actions and the launch flags remain **off** (live DB read-only check). No token, no wallet, no transaction, no funds. Proposed supply 1 B, 1 SOL initial buy, Mayhem Mode off are config text only.
 
-## 6. Audio (measured in-browser; no listening claims)
-PASS: Music 0 → silent, Mute → silent, 0.5→0.25 slider = -6.0 dB, SFX duck music −6 dB and recover, pause −12 dB and restore, crossfade longest near-silent gap 60 ms,
-14 tracks peak ≤ −9.5 dBFS, all 19 SFX audible, no clipping, no page errors. Not tested: mobile autoplay on real devices (engine inits on a user gesture), real output device.
-**Music quality: FAIL against "professional studio" standard** — oscillator synthesis, 14 four-chord loops. Replacement package: `ARENA_SOUNDTRACK_PRODUCTION_PACKAGE.md`. OWNER ACCEPTANCE REQUIRED.
+## 13. Gaming RP, cosmetics, community
+RP: no Arena function writes RP (`rp_awarded: 0`); `ArenaRewardPolicy.enabled=false`, amounts `{}`, caps 0; Runner endpoints return 410; no non-gaming rates, balances or caps touched. Cosmetics: 12 items, **42,400 RP** (colours 22,000 + frames 20,400) read from the live database; rentals 500/300 per week and the 3,000 RP weekly cap are in code and covered by the existing suite. Live purchase/equip/community/admin regression: **BLOCKED** (§14).
 
-## 7. Security, X1/Solana, RP
-| Item | Status |
-|---|---|
-| Wallet auth: ed25519 verify, 30-min freshness, nonce in signed text, single-use via conditional update (code review) | PASS (static + existing tests); live replay test BLOCKED |
-| **Solana "auth OFF"** | Intentional pre-launch configuration, not a regression. DB `auth_enabled=false` for the `solana` network row, and the admin UI marks it `NOT_IMPLEMENTED` for Solana. Phantom/Solflare/Backpack signing is in `WalletModal` and verification is chain-agnostic, so wallet login is independent of that flag. The brief's "previously implemented independent Solana login" is **not evidenced as a separate feature** in the repo. OWNER to confirm intended scope. |
-| Solana launch config (1 B supply, mayhem off, creator rewards) | PASS as configuration only; no token, wallet, transaction or market activation |
-| RPC failover, market data, treasury | existing unit tests pass; live X1 RPC unreachable from this sandbox (proxy 403) → BLOCKED |
-| Gaming RP | PASS (code + live DB): no arena function writes RP (`rp_awarded: 0`), reward policy disabled with no amounts, Runner endpoints return 410 |
-| Cosmetics catalogue/prices | PASS (live DB). Purchase atomicity/concurrency covered by existing tests; live purchase NOT run (no real RP spent) |
-| Auth/DB-permission/account-isolation live tests, Community/Profile/Admin regression | BLOCKED (live) — only the 275 unit/integration tests |
+## 14. What is not done, and the owner approvals it needs
+**A. Live backend qualification (BLOCKED).** Findings from the Base44 API: sessions are random tokens stored hashed in `Player.session_token`, issued only after a wallet signature. The only environment is production (`main`); no staging backend. Seeding a fake `Player` row to mint a session would bypass wallet sign-in on the production database and pollute public leaderboards, so **I did not do it.** Base44 offers branches (`POST /branches`, own code copy, own preview URL), an app `dev_environment_enabled` setting that routes previews to **test data**, and a testing agent. Seeding test data **copies up to 5 live records per entity including personal details**.
+**Single consolidated authorisation request** (answer yes/no per item):
+1. Create one **private** Base44 branch `claude-qualification` and upload this branch's code to it (no merge, no deploy, deletable). *Why:* the only supported unpublished preview, and the only way to run this branch's backend functions. *Networks:* none. *Funding / blockchain transaction:* none.
+2. Enable `dev_environment_enabled` so branch previews use **test data**; accept that seeding copies ≤ 5 live records per entity (personal details included) into test data, **or** forbid seeding and use hand-made records only.
+3. **Two disposable test wallets** (ed25519 key pairs generated locally in memory, X1 address for one and a Solana address for the other since both are the same format; **no funding, no on-chain transaction, no airdrop**). *Why:* wallet sign-in is the only login; two identities are the minimum for Quick Match, private rooms, invitations, concurrent-move rejection, reconnection, surrender, rematch, ratings and account-isolation tests. *Key protection:* keys exist only in the test process memory, are never written to disk, logged or committed, and are discarded when it exits. *Isolation:* usernames `qa_a_…`/`qa_b_…` with a test prefix, created only in the branch's test data. *Cleanup:* test-data records are in the branch environment, which is deleted with the branch; nothing is created in production.
+4. Run the Base44 testing agent on the branch preview (consumes workspace credits).
+**B. Missing feature found:** online Signature matches have **no turn-timeout handling** in `arenaMatch` (no deadline, forfeit or reconnection window). I did not add server logic I cannot test live; it needs your decision and approval 1–3 to qualify.
+**C. Mobile preview (BLOCKED pending 1).** A Base44 branch preview URL is the supported non-production surface (`static_preview_url`, openable on a phone, no local PC). The old published site is not the latest source and was not used as evidence. Nothing was published or merged.
+**D.** Professional music supply · **E.** Gaming RP amounts · **F.** Subjective gameplay/visual acceptance (new No Cross levels, Merge/Signature visuals) · **G.** Final publication approval.
 
-## 8. Multiplayer (Phase 6)
-**BLOCKED.** Requires two authorised wallet identities and the live backend. Not attempted, no wallets generated. Server-authority logic is covered only by existing unit tests
-(`tests/arena/duel.test.js`, `api.test.js`).
+## 15. Why this is not certified 9.5/10
+Music is synthesised (rubric weight 15 %); live multiplayer/community/admin are untested; Firefox/WebKit and screen readers untested; Snake does not lock to 60 fps on the reference VM; campaign paths are 5–6 cells, not long; visual review covered four screens by inspection, not every state (victory/defeat/loading/profile/lobby). Separate objective measurements (above) from internal assessment and owner acceptance; I assign no numeric rating.
 
-## 9. Performance / accessibility
-Measured: 57–61 fps Snake/Merge on desktop Chromium (software GL, headless), 37 fps Snake Maze; page loads 1.1–2.9 s on dev server with blocked network. Memory, mobile-device
-FPS, long-session: NOT MEASURED. Accessibility: automated check of alt text/button names/h1/overflow passed on game pages; focus visibility, screen-reader behaviour, contrast, reduced-motion
-not audited (reduced-motion CSS exists). **Not qualified.**
+## 16. Costs
+None incurred. Items 1 and 4 above would use workspace credits; music supply is an owner purchase.
 
-## 10. Visual refinement (Phase 7)
-Only layout fixes above (board fit, selection, touch targets). No redesign was performed; owner visual acceptance pending. OWNER ACCEPTANCE REQUIRED.
-
-## 11. Final test totals
-Vitest 30 files / **275 tests passed**, 0 failed · `npm audit` 0 · build exit 0 · ESLint 0/0 · audits: 6 repo + 1 independent passed.
-
-## 12. Readiness matrix
-Baseline PASS · Security/build PASS · Gameplay (stubbed server) PASS/PARTIAL · 700-level proof PASS · 700-level difficulty targets FAIL (463/700) · Chromium PASS · Firefox/WebKit BLOCKED ·
-Multiplayer BLOCKED · Audio engine PASS · Music quality FAIL→package · Performance/A11y PARTIAL · Community/Admin live BLOCKED · X1/Solana config PASS · RP safety PASS · Visual OWNER.
-
-## 13. Owner mobile review (Phase 13)
-**BLOCKED / not published.** No preview URL was created (no publishing permitted, Vercel MCP unreachable). Options: push is on branch `claude/sweet-rubin-3ssemn`; in Base44 open the branch preview
-(list_branches shows it once synced) or ask me to deploy a private preview with your approval. Do not use the old published build as evidence of the latest source.
-
-## 14. Rollback
-`git checkout main` is unchanged. To discard: delete branch `claude/sweet-rubin-3ssemn`. To restore: tag `recovery-c1ab188-pre-qualification` or `docs/multichain/backup/arena-audit-backup-2026-12-05.tgz`.
-Campaign content rollback: `git checkout c1ab188 -- base44/shared/arena/nocrossCampaign.ts`.
-
-## 15. Additional costs
-None incurred. Soundtrack replacement and any hosted preview are owner-approved spend.
-
-## 16. Owner decisions
-Gameplay/visual acceptance · soundtrack (accept synthesised or approve replacement) · accept 463/700 or fund a new generator · authorise two test wallets for multiplayer · gaming RP amounts · publication.
+## 17. Evidence files
+`docs/multichain/evidence/`: `gameplay/` `duel/` `nocross-modes/` `responsive/` `accessibility/` `audio/` `performance/` · `nocross-campaign-audit.json` `nocross-independent-verification.json` `nocross-independent-metrics.json` `nocross-daily-endless-audit.json` `nocross-gen4-state.json`. Harnesses in `tests/e2e/` and `tests/audits/`.
