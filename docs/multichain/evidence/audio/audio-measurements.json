@@ -1,0 +1,283 @@
+{
+ "ctxState": "running",
+ "sampleRate": 44100,
+ "tracks": [
+  {
+   "id": "arena_main",
+   "name": "SYSTEM AWAKENING",
+   "bpm": 96,
+   "loopSeconds": 20,
+   "rmsDb": -30.1,
+   "peakDb": -11.4,
+   "quietestWindowDb": -52.4,
+   "clipped": false
+  },
+  {
+   "id": "arena_lobby",
+   "name": "ENTER THE MATRIX",
+   "bpm": 82,
+   "loopSeconds": 23.4,
+   "rmsDb": -29.7,
+   "peakDb": -15,
+   "quietestWindowDb": -55.4,
+   "clipped": false
+  },
+  {
+   "id": "snake_classic",
+   "name": "DIGITAL SERPENT",
+   "bpm": 128,
+   "loopSeconds": 15,
+   "rmsDb": -28.3,
+   "peakDb": -10.2,
+   "quietestWindowDb": -46.7,
+   "clipped": false
+  },
+  {
+   "id": "snake_survival",
+   "name": "CRITICAL VELOCITY",
+   "bpm": 150,
+   "loopSeconds": 12.8,
+   "rmsDb": -27.9,
+   "peakDb": -10.6,
+   "quietestWindowDb": -48.9,
+   "clipped": false
+  },
+  {
+   "id": "snake_maze",
+   "name": "LABYRINTH PROTOCOL",
+   "bpm": 116,
+   "loopSeconds": 16.6,
+   "rmsDb": -30,
+   "peakDb": -11.9,
+   "quietestWindowDb": -49.9,
+   "clipped": false
+  },
+  {
+   "id": "merge_calm",
+   "name": "INFINITE NUMBERS",
+   "bpm": 74,
+   "loopSeconds": 25.9,
+   "rmsDb": -29.6,
+   "peakDb": -17.1,
+   "quietestWindowDb": -54.4,
+   "clipped": false
+  },
+  {
+   "id": "merge_advanced",
+   "name": "QUANTUM FUSION",
+   "bpm": 88,
+   "loopSeconds": 21.8,
+   "rmsDb": -29.3,
+   "peakDb": -9.5,
+   "quietestWindowDb": -51.4,
+   "clipped": false
+  },
+  {
+   "id": "merge_endless",
+   "name": "BEYOND INFINITY",
+   "bpm": 92,
+   "loopSeconds": 20.9,
+   "rmsDb": -30.3,
+   "peakDb": -12.2,
+   "quietestWindowDb": -46.9,
+   "clipped": false
+  },
+  {
+   "id": "duel_match",
+   "name": "ZERO FOUR ZERO",
+   "bpm": 100,
+   "loopSeconds": 19.2,
+   "rmsDb": -29.9,
+   "peakDb": -12.7,
+   "quietestWindowDb": -48.4,
+   "clipped": false
+  },
+  {
+   "id": "duel_tension",
+   "name": "STRATEGIC WARFARE",
+   "bpm": 108,
+   "loopSeconds": 17.8,
+   "rmsDb": -31.4,
+   "peakDb": -14.3,
+   "quietestWindowDb": -50.8,
+   "clipped": false
+  },
+  {
+   "id": "duel_decisive",
+   "name": "FINAL MOVE",
+   "bpm": 124,
+   "loopSeconds": 15.5,
+   "rmsDb": -28,
+   "peakDb": -11.1,
+   "quietestWindowDb": -52.8,
+   "clipped": false
+  },
+  {
+   "id": "nocross_focus",
+   "name": "NEURAL CONNECTIONS",
+   "bpm": 80,
+   "loopSeconds": 24,
+   "rmsDb": -30.8,
+   "peakDb": -14.8,
+   "quietestWindowDb": -53.2,
+   "clipped": false
+  },
+  {
+   "id": "nocross_expert",
+   "name": "FRACTURED PATHWAYS",
+   "bpm": 86,
+   "loopSeconds": 22.3,
+   "rmsDb": -29.7,
+   "peakDb": -12.2,
+   "quietestWindowDb": -44,
+   "clipped": false
+  },
+  {
+   "id": "nocross_relax",
+   "name": "PERFECT HARMONY",
+   "bpm": 70,
+   "loopSeconds": 27.4,
+   "rmsDb": -29.7,
+   "peakDb": -16.2,
+   "quietestWindowDb": -51.7,
+   "clipped": false
+  }
+ ],
+ "tests": {
+  "musicZero": {
+   "rms": 0,
+   "peak": 0,
+   "min": 0
+  },
+  "muted": {
+   "rms": 0,
+   "peak": 0,
+   "min": 0
+  },
+  "unmuted": {
+   "rms": 0.0385,
+   "peak": 0.28,
+   "min": 0.0035
+  },
+  "musicScaling": {
+   "music025Db": -34.2,
+   "music050Db": -28.2,
+   "differenceDb": 6
+  },
+  "ducking": {
+   "beforeDb": -27.6,
+   "duringDb": -33.6,
+   "afterDb": -27.7,
+   "dipDb": -6
+  },
+  "pause": {
+   "pausedDb": -40.3,
+   "resumedDb": -28.1
+  },
+  "crossfade": {
+   "minRmsDb": -54.5,
+   "maxPeakDb": -10.7,
+   "samples": 137,
+   "longestQuietMs": 60
+  }
+ },
+ "sfx": [
+  {
+   "name": "ui_hover",
+   "peakDb": -29.6,
+   "audible": true
+  },
+  {
+   "name": "ui_click",
+   "peakDb": -26,
+   "audible": true
+  },
+  {
+   "name": "ui_back",
+   "peakDb": -27.5,
+   "audible": true
+  },
+  {
+   "name": "start",
+   "peakDb": -23.6,
+   "audible": true
+  },
+  {
+   "name": "food",
+   "peakDb": -24.3,
+   "audible": true
+  },
+  {
+   "name": "merge",
+   "peakDb": -24,
+   "audible": true
+  },
+  {
+   "name": "merge_big",
+   "peakDb": -20.5,
+   "audible": true
+  },
+  {
+   "name": "score",
+   "peakDb": -25.5,
+   "audible": true
+  },
+  {
+   "name": "milestone",
+   "peakDb": -22.7,
+   "audible": true
+  },
+  {
+   "name": "achievement",
+   "peakDb": -23.2,
+   "audible": true
+  },
+  {
+   "name": "win",
+   "peakDb": -21.9,
+   "audible": true
+  },
+  {
+   "name": "lose",
+   "peakDb": -24.4,
+   "audible": true
+  },
+  {
+   "name": "draw",
+   "peakDb": -24.7,
+   "audible": true
+  },
+  {
+   "name": "level",
+   "peakDb": -24,
+   "audible": true
+  },
+  {
+   "name": "notify",
+   "peakDb": -26.6,
+   "audible": true
+  },
+  {
+   "name": "connect",
+   "peakDb": -25.7,
+   "audible": true
+  },
+  {
+   "name": "error",
+   "peakDb": -26.2,
+   "audible": true
+  },
+  {
+   "name": "place",
+   "peakDb": -26.9,
+   "audible": true
+  },
+  {
+   "name": "sequence",
+   "peakDb": -22.5,
+   "audible": true
+  }
+ ],
+ "settingsKey": [],
+ "pageErrors": []
+}

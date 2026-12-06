@@ -1,7 +1,7 @@
 {
  "version": 2,
  "family": {
-  "beginner": "grow",
+  "beginner": "rects",
   "easy": "rects",
   "medium": "rects",
   "hard": "rects",

@@ -1,0 +1,15 @@
+{
+ "generatedAt": "2026-12-06T06:45:20.353Z",
+ "solver": "independent cell-colouring DFS",
+ "nodeLimit": 30000000,
+ "totals": {
+  "levels": 700,
+  "validCover": 700,
+  "unique": 700,
+  "multiple": 0,
+  "none": 0,
+  "unproven": 0,
+  "distinct": 700
+ },
+ "failures": []
+}

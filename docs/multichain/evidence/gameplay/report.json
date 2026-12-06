@@ -1,0 +1,297 @@
+{
+ "generatedAt": "2026-12-06T06:28:07.062Z",
+ "base": "http://localhost:5173",
+ "mode": "real Chromium, real client engines, stubbed server",
+ "checks": [
+  {
+   "name": "snake CLASSIC: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: renders >= 30fps",
+   "pass": true,
+   "detail": "60fps"
+  },
+  {
+   "name": "snake CLASSIC: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: renders >= 30fps",
+   "pass": true,
+   "detail": "59fps"
+  },
+  {
+   "name": "snake ENDLESS: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: renders >= 30fps",
+   "pass": true,
+   "detail": "58fps"
+  },
+  {
+   "name": "snake SURVIVAL: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: renders >= 30fps",
+   "pass": true,
+   "detail": "46fps"
+  },
+  {
+   "name": "snake MAZE: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge MINI: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge MINI: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 208"
+  },
+  {
+   "name": "merge MINI: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge CLASSIC: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge CLASSIC: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 340"
+  },
+  {
+   "name": "merge CLASSIC: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge ADVANCED: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge ADVANCED: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 276"
+  },
+  {
+   "name": "merge ADVANCED: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge MASTER: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge MASTER: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 236"
+  },
+  {
+   "name": "merge MASTER: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge ENDLESS: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge ENDLESS: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 340"
+  },
+  {
+   "name": "merge ENDLESS: renders >= 30fps",
+   "pass": true,
+   "detail": "59fps"
+  },
+  {
+   "name": "merge: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: match vs AI starts",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross beginner: 5x5, 3 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=3"
+  },
+  {
+   "name": "nocross beginner: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross easy: 6x6, 7 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=7"
+  },
+  {
+   "name": "nocross easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross medium: 7x7, 8 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=8"
+  },
+  {
+   "name": "nocross medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross hard: 8x8, 8 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=8"
+  },
+  {
+   "name": "nocross hard: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross expert: 9x9, 17 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=17"
+  },
+  {
+   "name": "nocross expert: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross legendary: 10x10, 20 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=20"
+  },
+  {
+   "name": "nocross legendary: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross impossible: 12x12, 35 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=35"
+  },
+  {
+   "name": "nocross impossible: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "duelSelectors": [
+  "X1",
+  "SOL",
+  "X1",
+  "SOL",
+  "CLASSIC",
+  "ADVANCED",
+  "MASTER",
+  "SEQUENCE MINI",
+  "SEQUENCE CLASSIC",
+  "SEQUENCE MASTER",
+  "SEQUENCE LEGENDARY",
+  "VS COMPUTER",
+  "LOCAL 2P",
+  "ONLINE",
+  "BEGINNER",
+  "EASY",
+  "NORMAL",
+  "HARD",
+  "EXPERT"
+ ],
+ "totals": {
+  "pass": 53,
+  "fail": 0
+ }
+}
