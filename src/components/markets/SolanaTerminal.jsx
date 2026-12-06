@@ -8,7 +8,7 @@ import SolanaMarketTabs from '@/components/markets/SolanaMarketTabs';
  * Solana market panel. Until the owner's launch is verified on chain the endpoint
  * returns no figures at all, and this panel says so instead of showing zeros.
  */
-export default function SolanaTerminal({ config }) {
+export default function SolanaTerminal() {
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [nonce, setNonce] = useState(0);
   const reload = () => setNonce((n) => n + 1);

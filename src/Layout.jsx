@@ -11,8 +11,6 @@ import { useNetworkStatus } from '@/lib/xchart/useNetworkStatus';
 import { FUNCTIONS_BASE } from '@/lib/api';
 import usePageMeta from '@/lib/seoMeta';
 
-const BASE_URL = FUNCTIONS_BASE;
-
 const BASE = FUNCTIONS_BASE;
 
 function getCurrentUser() {

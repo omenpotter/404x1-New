@@ -270,8 +270,6 @@ export default function DuelGame() {
     }
   };
 
-  const myTurn = opponent === 'online' ? !!match?.your_turn : true;
-
   return (
     <div className="game-shell">
       <div className="game-top">

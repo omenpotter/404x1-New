@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+// 404 ARENA — actual gameplay qualification in a real Chromium.
+//
+// The client engines, canvas rendering, keyboard/pointer input and audio engine are the real
+// production code. Only the server is stubbed (arenaStart / arenaSubmit / arenaMatch / chat fixtures),
+// because starting a run needs a wallet session this harness deliberately never creates.
+// This is therefore "real browser + stubbed server" evidence, NOT live-backend evidence.
+//
+//   CHROME_PATH=/path/to/chrome BASE=http://localhost:5173 node tests/e2e/gameplay-qualification.cjs
+//
+// Output: docs/multichain/evidence/gameplay/{report.json,screenshots/}
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const BASE = process.env.BASE || 'http://localhost:5173';
+const OUT = path.resolve('docs/multichain/evidence/gameplay');
+const SHOTS = path.join(OUT, 'screenshots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const PUZZLES = JSON.parse(fs.readFileSync(process.env.PUZZLES || '/tmp/q/puzzles.json', 'utf8'));
+const report = { generatedAt: new Date().toISOString(), base: BASE, mode: 'real Chromium, real client engines, stubbed server', checks: [] };
+const check = (name, pass, detail = '') => { report.checks.push({ name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${detail}`); };
+
+async function install(page, state) {
+  await page.addInitScript(() => localStorage.setItem('404x1_user', JSON.stringify({ id: 'u1', username: 'qa_a', wallet_address: 'QAWALLET', session_token: 'x'.repeat(16), user_role: 'member' })));
+  await page.route(/\/functions\/([A-Za-z]+)/, async (route) => {
+    const name = route.request().url().match(/\/functions\/([A-Za-z]+)/)[1];
+    let body = {};
+    try { body = JSON.parse(route.request().postData() || '{}'); } catch { /* none */ }
+    state.calls.push({ name, body });
+    let json = { success: true };
+    if (name === 'arenaStart') {
+      const entry = PUZZLES[body.difficulty] || PUZZLES.beginner;
+      json = { success: true, run_id: 'r' + state.calls.length, token: 't'.repeat(32), seed: 12345 + state.calls.length, started_at: new Date().toISOString(), expires_in_ms: 1e7, mode: body.mode, difficulty: body.difficulty, preset: null, puzzle: body.game === 'nocross' ? entry.public : null };
+    } else if (name === 'arenaSubmit') {
+      json = { success: true, verified: true, score: 0, rp_awarded: 0, achievements: [], personal_best: false };
+    } else if (name === 'arenaMatch') {
+      json = { success: true, invites: [], matches: [] };
+    } else if (/^(arenaLeaderboard|arenaProfile|arenaDaily|getNetworkConfig)$/.test(name)) {
+      json = { success: true, entries: [], leaderboard: [], configs: {} };
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(json) });
+  });
+}
+
+async function shot(page, name) { const f = path.join(SHOTS, name + '.png'); await page.screenshot({ path: f }); return f; }
+async function fps(page, ms = 1500) {
+  return page.evaluate((span) => new Promise((resolve) => { let n = 0; const t0 = performance.now(); const tick = () => { n++; if (performance.now() - t0 < span) requestAnimationFrame(tick); else resolve(Math.round(n * 1000 / (performance.now() - t0))); }; requestAnimationFrame(tick); }), ms);
+}
+async function newPage(browser, vp = { width: 1280, height: 800 }, touch = false) {
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, recordVideo: process.env.VIDEO ? { dir: path.join(OUT, 'videos'), size: vp } : undefined });
+  const page = await ctx.newPage();
+  const state = { calls: [], errors: [], consoleErrors: [] };
+  page.on('pageerror', (e) => state.errors.push(String(e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|Failed to load resource/.test(m.text())) state.consoleErrors.push(m.text().slice(0, 200)); });
+  await install(page, state);
+  return { ctx, page, state };
+}
+const text = (page) => page.evaluate(() => document.body.innerText);
+
+async function snake(browser) {
+  const { ctx, page, state } = await newPage(browser);
+  await page.goto(`${BASE}/Arena/Snake`, { waitUntil: 'networkidle' }).catch(() => {});
+  for (const mode of ['CLASSIC', 'ENDLESS', 'SURVIVAL', 'MAZE']) {
+    await page.getByRole('button', { name: mode, exact: true }).click();
+    await page.getByRole('button', { name: /start run/i }).first().click();
+    await page.waitForTimeout(700);
+    const started = state.calls.some((c) => c.name === 'arenaStart' && c.body.mode === mode.toLowerCase());
+    await shot(page, `snake-${mode.toLowerCase()}-playing`);
+    // pause / resume straight after start (before any collision can end the run)
+    await page.keyboard.press('Space'); await page.waitForTimeout(200);
+    const pausedTxt = await text(page);
+    await shot(page, `snake-${mode.toLowerCase()}-paused`);
+    await page.keyboard.press('Space'); await page.waitForTimeout(100);
+    // steer: a small loop, then straight on so the run ends at a wall (or wraps in ENDLESS)
+    for (const k of ['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight']) { await page.keyboard.press(k); await page.waitForTimeout(220); }
+    const f = await fps(page, 1200);
+    // let the run end (crash into a wall)
+    let submitted = false;
+    for (let i = 0; i < (mode === 'ENDLESS' ? 16 : 60) && !submitted; i++) { await page.waitForTimeout(500); submitted = state.calls.some((c) => c.name === 'arenaSubmit'); }
+    await page.waitForTimeout(300);
+    await shot(page, `snake-${mode.toLowerCase()}-result`);
+    check(`snake ${mode}: run started via server token`, started);
+    check(`snake ${mode}: renders >= 30fps`, f >= 30, `${f}fps`);
+    check(`snake ${mode}: pause shows state`, /paus/i.test(pausedTxt), '');
+    if (mode === 'ENDLESS') check('snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)', !submitted);
+    else check(`snake ${mode}: run ends on collision and submits inputs`, submitted);
+    check(`snake ${mode}: Space resumes after pause (keyboard)`, !/PAUSED/.test(await text(page)) || submitted);
+    state.calls.length = 0;
+    const retry = page.getByRole('button', { name: /(play again|start run|new run|retry)/i }).first();
+    if (await retry.count()) await retry.click().catch(() => {});
+    await page.waitForTimeout(300);
+    // return to idle: reload for a clean state per mode
+    await page.goto(`${BASE}/Arena/Snake`, { waitUntil: 'networkidle' }).catch(() => {});
+  }
+  check('snake: no page errors', state.errors.length === 0, state.errors.join(' | '));
+  await ctx.close();
+}
+
+async function merge(browser) {
+  const { ctx, page, state } = await newPage(browser);
+  await page.goto(`${BASE}/Arena/Merge`, { waitUntil: 'networkidle' }).catch(() => {});
+  const modeButtons = await page.locator('button[aria-pressed]').allInnerTexts();
+  for (const mode of ['MINI', 'CLASSIC', 'ADVANCED', 'MASTER', 'ENDLESS']) {
+    if (!modeButtons.some((t) => t.trim() === mode)) { check(`merge ${mode}: mode selector exists`, false, modeButtons.join(',')); continue; }
+    await page.getByRole('button', { name: mode, exact: true }).click();
+    await page.getByRole('button', { name: /start run/i }).first().click();
+    await page.waitForTimeout(700);
+    const before = await text(page);
+    for (let i = 0; i < 40; i++) { await page.keyboard.press(['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'][i % 4]); await page.waitForTimeout(60); }
+    await shot(page, `merge-${mode.toLowerCase()}-playing`);
+    const after = await text(page);
+    const score = (s) => Number((s.match(/SCORE\s*\n?\s*(\d+)/) || [])[1] || 0);
+    const f = await fps(page, 1000);
+    check(`merge ${mode}: server run started`, state.calls.some((c) => c.name === 'arenaStart' && c.body.mode === mode.toLowerCase()));
+    check(`merge ${mode}: moves change score/board`, score(after) > score(before) || after !== before, `score ${score(before)} -> ${score(after)}`);
+    check(`merge ${mode}: renders >= 30fps`, f >= 30, `${f}fps`);
+    state.calls.length = 0;
+    await page.goto(`${BASE}/Arena/Merge`, { waitUntil: 'networkidle' }).catch(() => {});
+  }
+  check('merge: no page errors', state.errors.length === 0, state.errors.join(' | '));
+  await ctx.close();
+}
+
+async function duel(browser) {
+  const { ctx, page, state } = await newPage(browser);
+  await page.goto(`${BASE}/Arena/Duel`, { waitUntil: 'networkidle' }).catch(() => {});
+  const labels = await page.locator('button[aria-pressed]').allInnerTexts();
+  report.duelSelectors = labels.map((t) => t.trim());
+  await shot(page, 'duel-lobby');
+  const start = page.getByRole('button', { name: /start match/i }).first();
+  if (await start.count()) {
+    await start.click(); await page.waitForTimeout(900);
+    await shot(page, 'duel-playing');
+    check('duel: match vs AI starts', state.calls.some((c) => c.name === 'arenaStart' && c.body.game === 'duel'));
+  } else check('duel: start control present', false, labels.join(','));
+  check('duel: no page errors', state.errors.length === 0, state.errors.join(' | '));
+  await ctx.close();
+}
+
+async function nocross(browser) {
+  for (const [difficulty, vp, touch] of [['beginner', { width: 1280, height: 800 }, false], ['easy', { width: 1280, height: 800 }, false], ['medium', { width: 1280, height: 800 }, false], ['hard', { width: 1280, height: 800 }, false], ['expert', { width: 1280, height: 900 }, false], ['legendary', { width: 1280, height: 900 }, false], ['impossible', { width: 1440, height: 1000 }, false]]) {
+    const { ctx, page, state } = await newPage(browser, vp, touch);
+    await page.goto(`${BASE}/Arena/NoCross`, { waitUntil: 'networkidle' }).catch(() => {});
+    await page.getByRole('button', { name: difficulty.toUpperCase(), exact: true }).first().click().catch(() => {});
+    await page.getByRole('button', { name: 'START', exact: true }).click().catch(() => {});
+    await page.waitForTimeout(800);
+    const canvas = page.locator('.nc-board canvas').first();
+    const box = await canvas.boundingBox();
+    if (!box) { check(`nocross ${difficulty}: board renders`, false); await ctx.close(); continue; }
+    await shot(page, `nocross-${difficulty}-start`);
+    const { public: puzzle, solution } = PUZZLES[difficulty];
+    const cell = box.width / puzzle.size;
+    const pt = ([r, c]) => [box.x + (c + 0.5) * cell, box.y + (r + 0.5) * (box.height / puzzle.size)];
+    for (const cells of solution) {
+      const [x0, y0] = pt(cells[0]);
+      await page.mouse.move(x0, y0); await page.mouse.down();
+      for (const rc of cells.slice(1)) { const [x, y] = pt(rc); await page.mouse.move(x, y, { steps: 3 }); }
+      await page.mouse.up();
+    }
+    await page.waitForTimeout(900);
+    if (process.env.DEBUG_NC) console.log('connected:', (await text(page)).match(/CONNECTED\s*\n?\s*(\d+\/\d+)/)?.[1], 'box', JSON.stringify(box));
+    const submitted = state.calls.find((c) => c.name === 'arenaSubmit');
+    await shot(page, `nocross-${difficulty}-complete`);
+    check(`nocross ${difficulty}: ${puzzle.size}x${puzzle.size}, ${puzzle.pairs.length} pairs solved by real pointer drag → completion detected & submitted`, !!submitted, submitted ? `paths=${submitted.body.payload?.paths?.length}` : 'no submit');
+    check(`nocross ${difficulty}: no page errors`, state.errors.length === 0, state.errors.join(' | '));
+    await ctx.close();
+  }
+}
+
+(async () => {
+  if (process.env.ONLY) { const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] }); await eval(process.env.ONLY)(browser); await browser.close(); return; }
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
+  for (const fn of [snake, merge, duel, nocross]) { try { await fn(browser); } catch (e) { check(`${fn.name}: driver`, false, String(e).split('\n')[0]); } }
+  await browser.close();
+  report.totals = { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length };
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
+  console.log(JSON.stringify(report.totals));
+})();

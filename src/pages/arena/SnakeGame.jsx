@@ -263,7 +263,8 @@ export default function SnakeGame() {
       if (map[e.key]) { e.preventDefault(); turn(map[e.key]); return; }
       if (e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
-        if (phase === 'playing') {
+        // Space and Escape toggle in both directions, so a keyboard player can always resume.
+        if (phase === 'playing' || phase === 'paused') {
           pausedRef.current = !pausedRef.current;
           setPhase(pausedRef.current ? 'paused' : 'playing');
         }

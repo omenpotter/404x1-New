@@ -243,17 +243,18 @@ async function main() {
   fs.mkdirSync(SHOTS, { recursive: true });
   fs.mkdirSync(VIDEOS, { recursive: true });
 
+  const wanted = (process.env.ENGINES || 'chromium,firefox,webkit').split(',').map((x) => x.trim());
   const engines = [
     ['chromium', playwright.chromium],
     ['firefox', playwright.firefox],
     ['webkit', playwright.webkit]
-  ];
+  ].filter(([name]) => wanted.includes(name));
   const report = { generatedAt: new Date().toISOString(), base: BASE, rows: [], skipped: [], multiplayer: [] };
 
   for (const [engine, type] of engines) {
     let browser;
     try {
-      browser = await type.launch();
+      browser = await type.launch(process.env.CHROME_PATH && engine === 'chromium' ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
     } catch (err) {
       report.skipped.push({ engine, reason: String(err).split('\n')[0].slice(0, 200) });
       console.log(`${engine}: not available (${String(err).split('\n')[0]})`);

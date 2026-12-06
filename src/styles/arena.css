@@ -327,6 +327,12 @@
   background: radial-gradient(90% 120% at 50% 0%, #08110c, #030504 70%);
   overflow: hidden;
   box-shadow: inset 0 0 90px rgba(0, 255, 136, 0.05);
+  /* Fit the 26:18 board inside the viewport height so the whole field is visible without scrolling. */
+  width: min(100%, max(320px, calc((100svh - 250px) * 26 / 18)));
+  margin-inline: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .game-stage canvas { display: block; width: 100%; height: auto; touch-action: none; }
 
@@ -415,8 +421,10 @@
   background: #060a08;
   border: 1px solid var(--border);
   touch-action: none;
-  width: min(560px, 100%);
+  width: min(560px, 100%, max(280px, calc(100svh - 270px)));
   aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .merge-cell { border-radius: 6px; background: #0a1310; }
 .merge-tile {
@@ -443,8 +451,10 @@
   border-radius: var(--r-md);
   background: #060a08;
   border: 1px solid var(--border);
-  width: min(620px, 100%);
+  width: min(620px, 100%, max(280px, calc(100svh - 300px)));
   aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .duel-cell {
   border: 1px solid rgba(29, 43, 34, 0.9);
@@ -476,12 +486,15 @@
 .nc-wrap { display: flex; justify-content: center; padding: 12px; }
 .nc-board {
   position: relative;
-  width: min(660px, 100%);
+  width: min(660px, 100%, max(280px, calc(100svh - 280px)));
   aspect-ratio: 1;
   border-radius: var(--r-md);
   background: #050907;
   border: 1px solid var(--border);
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 .nc-board canvas { display: block; width: 100%; height: 100%; border-radius: var(--r-md); }
 .nc-levels {

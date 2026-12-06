@@ -342,7 +342,8 @@ export default function NoCrossGame() {
     const pair = puzzle.pairs[drag.pairIndex];
     const isOtherEndpoint = (cell[0] === pair.a[0] && cell[1] === pair.a[1]) || (cell[0] === pair.b[0] && cell[1] === pair.b[1]);
     if (isOtherEndpoint) {
-      if (drag.path.length < 2) return;
+      // A path always holds its start cell, so reaching the partner endpoint is legal at any length.
+      // (Endpoints that sit side by side form a two-cell path; refusing it made those levels unwinnable.)
       drag.path.push(cell);
       commitPath(drag.pairId, drag.path);
       dragRef.current = null;
@@ -392,7 +393,6 @@ export default function NoCrossGame() {
       setLevel(next);
       start(next);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, difficulty]);
 
   const undo = () => {
