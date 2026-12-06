@@ -1,63 +1,207 @@
 {
- "generatedAt": "2026-12-06T11:34:41.287Z",
+ "generatedAt": "2026-12-06T13:39:14.632Z",
  "environment": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
   "cores": 4,
   "chromium": "158.0.8127.88",
   "note": "headless, CPU canvas raster, dev server"
  },
- "soakSeconds": 60,
+ "soakSeconds": 240,
  "stillRunningAtEnd": true,
  "windows": [
   {
    "tSec": 10,
-   "fps": 55.2,
-   "p95Ms": 33.3,
+   "fps": 38.7,
+   "p95Ms": 50,
+   "p99Ms": 50,
+   "maxMs": 83.3,
+   "heapMB": 15.9
+  },
+  {
+   "tSec": 20,
+   "fps": 40.8,
+   "p95Ms": 33.4,
+   "p99Ms": 50,
+   "maxMs": 50.1,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 30,
+   "fps": 50.4,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 40,
+   "fps": 49.9,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50.1,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 50,
+   "fps": 48.5,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 66.6,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 60,
+   "fps": 52.1,
+   "p95Ms": 33.4,
    "p99Ms": 33.4,
    "maxMs": 50,
    "heapMB": 16.1
   },
   {
-   "tSec": 20,
-   "fps": 54.9,
+   "tSec": 70,
+   "fps": 52.2,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 80,
+   "fps": 53.5,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 66.6,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 90,
+   "fps": 53.4,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 101,
+   "fps": 55.7,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 49.9,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 111,
+   "fps": 54.1,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.5,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 121,
+   "fps": 52.9,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.4
+  },
+  {
+   "tSec": 131,
+   "fps": 52.5,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 141,
+   "fps": 52.3,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 49.9,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 151,
+   "fps": 50.4,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50.1,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 161,
+   "fps": 50.5,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 171,
+   "fps": 53.7,
    "p95Ms": 33.3,
    "p99Ms": 33.4,
    "maxMs": 50.1,
-   "heapMB": 15.9
+   "heapMB": 16.6
   },
   {
-   "tSec": 30,
-   "fps": 57.8,
-   "p95Ms": 16.8,
-   "p99Ms": 33.4,
-   "maxMs": 33.4,
-   "heapMB": 15.9
-  },
-  {
-   "tSec": 40,
-   "fps": 57.7,
-   "p95Ms": 16.8,
-   "p99Ms": 33.4,
-   "maxMs": 33.4,
-   "heapMB": 16.2
-  },
-  {
-   "tSec": 50,
-   "fps": 58.1,
-   "p95Ms": 16.8,
-   "p99Ms": 33.4,
-   "maxMs": 33.4,
-   "heapMB": 16.2
-  },
-  {
-   "tSec": 60,
-   "fps": 57.6,
-   "p95Ms": 16.8,
+   "tSec": 181,
+   "fps": 49.8,
+   "p95Ms": 33.4,
    "p99Ms": 33.4,
    "maxMs": 50,
-   "heapMB": 16.3
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 191,
+   "fps": 50.7,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 201,
+   "fps": 52.9,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.5,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 211,
+   "fps": 53.4,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 221,
+   "fps": 52.5,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.7
+  },
+  {
+   "tSec": 231,
+   "fps": 52.7,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.7
+  },
+  {
+   "tSec": 241,
+   "fps": 54.2,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.5
   }
  ],
- "heapGrowthMB": 0.2,
+ "heapGrowthMB": 0.6,
  "pageErrors": []
 }

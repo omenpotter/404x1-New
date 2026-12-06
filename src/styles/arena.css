@@ -328,7 +328,7 @@
   overflow: hidden;
   box-shadow: inset 0 0 90px rgba(0, 255, 136, 0.05);
   /* Fit the 26:18 board inside the viewport height so the whole field is visible without scrolling. */
-  width: min(100%, max(320px, calc((100svh - 250px) * 26 / 18)));
+  width: min(100%, 920px, max(320px, calc((100svh - 250px) * 26 / 18)));
   margin-inline: auto;
   user-select: none;
   -webkit-user-select: none;

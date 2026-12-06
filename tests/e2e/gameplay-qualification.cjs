@@ -17,7 +17,7 @@ const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/gameplay');
 const SHOTS = path.join(OUT, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
-const PUZZLES = JSON.parse(fs.readFileSync(process.env.PUZZLES || '/tmp/q/puzzles.json', 'utf8'));
+const PUZZLES = JSON.parse(fs.readFileSync(process.env.PUZZLES || 'tests/e2e/.build/puzzles.json', 'utf8'));
 const report = { generatedAt: new Date().toISOString(), base: BASE, mode: 'real Chromium, real client engines, stubbed server', checks: [] };
 const check = (name, pass, detail = '') => { report.checks.push({ name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${detail}`); };
 

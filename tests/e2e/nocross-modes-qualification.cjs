@@ -5,7 +5,7 @@
 //   CHROME_PATH=... BASE=... NC2=/tmp/q/nc2.cjs node tests/e2e/nocross-modes-qualification.cjs
 const fs = require('node:fs'); const path = require('node:path');
 const { chromium } = require('playwright');
-const nc2 = require(process.env.NC2 || '/tmp/q/nc2.cjs');
+const nc2 = require(process.env.NC2 || path.resolve('tests/e2e/.build/nc2.cjs'));
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/nocross-modes'); fs.mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });
 const report = { generatedAt: new Date().toISOString(), mode: 'real Chromium, real client engine, stubbed server, server-rule validation', checks: [] };

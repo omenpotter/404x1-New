@@ -5,7 +5,7 @@
 //   CHROME_PATH=... NC2=/tmp/q/nc2.cjs PUZ=/tmp/q/puz.cjs node tests/e2e/live-e2e.cjs
 const fs = require('node:fs'); const path = require('node:path');
 const { chromium } = require('playwright');
-const nc2 = require(process.env.NC2 || '/tmp/q/nc2.cjs');
+const nc2 = require(process.env.NC2 || path.resolve('tests/e2e/.build/nc2.cjs'));
 const BASE = process.env.E2E_BASE || 'http://localhost:5174'; const API = 'http://127.0.0.1:8787';
 const OUT = path.resolve('docs/multichain/evidence/live-e2e'); fs.mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });
 const report = { generatedAt: new Date().toISOString(), environment: 'real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)', checks: [] };
@@ -45,7 +45,7 @@ async function singlePlayer(browser) {
   // No Cross campaign: puzzle from the server, solved by real drags, verified by the server
   await page.goto(`${BASE}/Arena/NoCross`, { waitUntil: 'networkidle' }).catch(() => {});
   await page.waitForSelector('.nc-board canvas'); await page.waitForTimeout(900);
-  const { campaignSolution } = require(process.env.PUZ || '/tmp/q/puz2.cjs');
+  const { campaignSolution } = require(process.env.PUZ || path.resolve('tests/e2e/.build/campaign.cjs'));
   const sol = campaignSolution('beginner', 1); const size = 5;
   const box = await page.locator('.nc-board canvas').boundingBox();
   for (const cells of sol) await drag(page, box, size, cells);

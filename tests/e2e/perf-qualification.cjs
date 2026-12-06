@@ -58,7 +58,7 @@ async function snake(browser, mode) {
   const heap = await page.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576 * 10) / 10 : null));
   const died = st.calls.some((c) => c.name === 'arenaSubmit');
   await ctx.close();
-  return { game: 'snake', mode, loadMs, startMs, aliveForS: +((died ? st.calls.find((c) => c.name === 'arenaSubmit').at - tStart : Date.now() - tStart) / 1000).toFixed(1), ...stats(frames.slice(3)), inputLatencyMs: stats(latencies), heapMB: heap, errors: st.errors };
+  return { rawFrames: frames.slice(3), game: 'snake', mode, loadMs, startMs, aliveForS: +((died ? st.calls.find((c) => c.name === 'arenaSubmit').at - tStart : Date.now() - tStart) / 1000).toFixed(1), ...stats(frames.slice(3)), inputLatencyMs: stats(latencies), heapMB: heap, errors: st.errors };
 }
 
 async function idleBoards(browser) {
@@ -96,7 +96,14 @@ async function bigPuzzle(browser) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox', '--enable-precise-memory-info'] });
   const report = { tag: TAG, generatedAt: new Date().toISOString(), environment: { cpu: os.cpus()[0].model, cores: os.cpus().length, memGB: Math.round(os.totalmem() / 1073741824), chromium: browser.version(), note: 'headless, CPU canvas raster, dev server (unminified)' }, snake: [], boards: [], big: null };
-  for (const m of ['classic', 'endless', 'survival', 'maze']) { const r = await snake(browser, m); report.snake.push(r); console.log(`snake ${m.padEnd(8)} fps=${r.fps} mean=${r.meanMs}ms p95=${r.p95Ms} p99=${r.p99Ms} max=${r.maxMs} >33ms=${r.over33ms}/${r.frames} alive=${r.aliveForS}s latency(p50/p95)=${r.inputLatencyMs && r.inputLatencyMs.p50Ms}/${r.inputLatencyMs && r.inputLatencyMs.p95Ms} heap=${r.heapMB}MB`); }
+  for (const m of ['classic', 'endless', 'survival', 'maze']) {
+    // Short-lived modes (Maze/Survival end in a few seconds) are repeated and pooled so the sample is not a handful of frames.
+    const runs = []; let total = 0;
+    for (let i = 0; i < 8 && total < 900; i++) { const r = await snake(browser, m); runs.push(r); total += r.rawFrames.length; }
+    const pooled = runs.flatMap((r) => r.rawFrames); const r = { ...runs[0], ...stats(pooled), runs: runs.length, aliveForS: +(runs.reduce((a2, x) => a2 + x.aliveForS, 0)).toFixed(1), inputLatencyMs: runs[0].inputLatencyMs, heapMB: runs[runs.length - 1].heapMB };
+    delete r.rawFrames; report.snake.push(r);
+    console.log(`snake ${m.padEnd(8)} fps=${r.fps} mean=${r.meanMs}ms p95=${r.p95Ms} p99=${r.p99Ms} max=${r.maxMs} >33ms=${r.over33ms}/${r.frames} (pooled ${r.runs} runs, ${r.aliveForS}s) latency(p50/p95)=${r.inputLatencyMs && r.inputLatencyMs.p50Ms}/${r.inputLatencyMs && r.inputLatencyMs.p95Ms} heap=${r.heapMB}MB`);
+  }
   report.boards = await idleBoards(browser); for (const r of report.boards) console.log(`${r.page.padEnd(14)} fps=${r.fps} p95=${r.p95Ms} load=${r.loadMs}ms`);
   report.big = await bigPuzzle(browser); if (report.big) console.log(`nocross 12x12 start=${report.big.startMs}ms fps=${report.big.fps} p95=${report.big.p95Ms} max=${report.big.maxMs}`);
   fs.writeFileSync(path.join(OUT, `perf-${TAG}.json`), JSON.stringify(report, null, 1));

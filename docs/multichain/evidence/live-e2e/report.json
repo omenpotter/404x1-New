@@ -1,7 +1,42 @@
 {
- "generatedAt": "2026-12-06T13:13:38.504Z",
+ "generatedAt": "2026-12-06T14:01:19.058Z",
  "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
  "checks": [
+  {
+   "name": "Snake: real server verifies the submitted run (Verified + rank shown)",
+   "pass": true,
+   "detail": "Verified · rank #1 · new personal best · 1 achievement"
+  },
+  {
+   "name": "Snake: server stored one verified run for this player and awarded no RP",
+   "pass": true,
+   "detail": "runs=1"
+  },
+  {
+   "name": "No Cross campaign: server-issued puzzle solved by drags, server verifies and ranks it",
+   "pass": true,
+   "detail": "Rank #1 · no hints used"
+  },
+  {
+   "name": "No Cross: submitted run is stored and verified",
+   "pass": true,
+   "detail": "[[\"campaign\",false,\"open\"],[\"campaign\",true,\"submitted\"]]"
+  },
+  {
+   "name": "Daily challenge: real server-issued daily puzzle completes and verifies",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Leaderboard lists the verified run",
+   "pass": true,
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":517,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-06T14:01:36.650Z\"}]"
+  },
+  {
+   "name": "single-player pages: no page errors",
+   "pass": true,
+   "detail": ""
+  },
   {
    "name": "Private room: code join starts an active match for both browsers",
    "pass": true,
@@ -46,10 +81,40 @@
    "name": "multiplayer pages: no page errors",
    "pass": true,
    "detail": ""
+  },
+  {
+   "name": "Ranked match: two ranked seekers are paired into one rated match",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Surrender: the surrenderer loses, the other wins; ratings move zero-sum and show in the profile",
+   "pass": true,
+   "detail": "1012/988"
+  },
+  {
+   "name": "Match history lists the finished match with its reason and rating change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Friend invitation: the invitee sees the challenge from the inviter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Invitation accepted: both players are in the new private match (inviter joined by the resume poll)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Account isolation: a third player has no live match and sees none of theirs",
+   "pass": true,
+   "detail": ""
   }
  ],
  "totals": {
-  "pass": 9,
+  "pass": 22,
   "fail": 0
  }
 }

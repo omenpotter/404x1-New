@@ -6,7 +6,15 @@
 const fs = require('node:fs'); const path = require('node:path'); const crypto = require('node:crypto');
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:5173';
-const WAV = fs.readFileSync(process.env.TESTWAV || '/tmp/q/test-track.wav'); const HASH = crypto.createHash('sha256').update(WAV).digest('hex');
+function ensureTestWav(file) { // 4 s, 330 Hz, 48 kHz stereo 16-bit sine with a whole number of cycles (click-free loop). Synthetic; never shipped.
+  if (fs.existsSync(file)) return; fs.mkdirSync(path.dirname(file), { recursive: true });
+  const sr = 48000, n = sr * 4, data = Buffer.alloc(n * 4);
+  for (let i = 0; i < n; i++) { const v = Math.round(0.25 * 32767 * Math.sin((2 * Math.PI * 330 * i) / sr)); data.writeInt16LE(v, i * 4); data.writeInt16LE(v, i * 4 + 2); }
+  const h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(sr, 24); h.writeUInt32LE(sr * 4, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(data.length, 40);
+  fs.writeFileSync(file, Buffer.concat([h, data]));
+}
+ensureTestWav(process.env.TESTWAV || path.resolve('tests/e2e/.build/test-track.wav'));
+const WAV = fs.readFileSync(process.env.TESTWAV || path.resolve('tests/e2e/.build/test-track.wav')); const HASH = crypto.createHash('sha256').update(WAV).digest('hex');
 const OUT = path.resolve('docs/multichain/evidence/audio'); fs.mkdirSync(OUT, { recursive: true });
 const report = { generatedAt: new Date().toISOString(), note: 'synthetic 330 Hz test tone via route interception; no recording shipped', checks: [] };
 const check = (n, p, d = '') => { report.checks.push({ name: n, pass: !!p, detail: d }); console.log(`${p ? 'PASS' : 'FAIL'}  ${n}  ${d}`); };

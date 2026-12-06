@@ -5,7 +5,7 @@
 //   CHROME_PATH=... BASE=... REPLAY=/tmp/q/replay.cjs node tests/e2e/duel-qualification.cjs
 const fs = require('node:fs'); const path = require('node:path');
 const { chromium } = require('playwright');
-const { replayDuel, DUEL_PRESETS } = require(process.env.REPLAY || '/tmp/q/replay.cjs');
+const { replayDuel, DUEL_PRESETS } = require(process.env.REPLAY || path.resolve('tests/e2e/.build/replay.cjs'));
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/duel'); fs.mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });
 const report = { generatedAt: new Date().toISOString(), mode: 'real Chromium, real client engine, stubbed server, server rules replay', checks: [], matches: [] };
