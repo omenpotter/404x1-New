@@ -4,7 +4,7 @@
 // loop first, so concurrent requests genuinely interleave between their read and their write.
 const g = globalThis;
 g.__b44db = g.__b44db || { tables: new Map(), seq: 0 };
-const tick = () => new Promise((r) => setImmediate(r));
+const tick = () => new Promise((r) => (typeof setImmediate === 'function' ? setImmediate(r) : setTimeout(r, 0)));
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 
 function getPath(row, key) { return key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), row); }

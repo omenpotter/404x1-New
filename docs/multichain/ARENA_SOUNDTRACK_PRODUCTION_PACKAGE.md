@@ -1,5 +1,7 @@
 # 404 ARENA — Professional Soundtrack Production Package
 
+> **Superseded for production use by `SOUNDTRACK_PRODUCTION_HANDOVER.md`** (single consolidated handover with Suno-ready prompts). This file is kept for the integration test evidence.
+
 **Status: OWNER ACCEPTANCE REQUIRED.** Nothing here has been purchased or generated. The current tracks are
 procedural synthesiser loops (sawtooth/square/triangle oscillators, noise percussion, feedback-delay reverb). They are
 functional, measured and now crossfaded, but **they are not studio-quality music** and this package exists because

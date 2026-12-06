@@ -3,7 +3,11 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom';
+
+// The private demo build runs inside a sandboxed frame at an arbitrary address, so it routes in memory, starting at the Arena.
+const DemoRouter = ({ children }) => <MemoryRouter initialEntries={['/Arena']}>{children}</MemoryRouter>;
+const Router = import.meta.env.VITE_PREVIEW_DEMO === 'true' ? DemoRouter : BrowserRouter;
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
