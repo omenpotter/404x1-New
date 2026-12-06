@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T06:28:07.062Z",
+ "generatedAt": "2026-12-06T11:08:31.019Z",
  "base": "http://localhost:5173",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -11,7 +11,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "60fps"
+   "detail": "59fps"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -36,7 +36,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "51fps"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -61,7 +61,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "58fps"
+   "detail": "57fps"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -86,7 +86,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "46fps"
+   "detail": "31fps"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -121,7 +121,7 @@
   {
    "name": "merge MINI: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge CLASSIC: server run started",
@@ -151,7 +151,7 @@
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -166,7 +166,7 @@
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge ENDLESS: server run started",
@@ -181,7 +181,7 @@
   {
    "name": "merge ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "60fps"
   },
   {
    "name": "merge: no page errors",
@@ -239,9 +239,9 @@
    "detail": ""
   },
   {
-   "name": "nocross expert: 9x9, 17 pairs solved by real pointer drag → completion detected & submitted",
+   "name": "nocross expert: 9x9, 9 pairs solved by real pointer drag → completion detected & submitted",
    "pass": true,
-   "detail": "paths=17"
+   "detail": "paths=9"
   },
   {
    "name": "nocross expert: no page errors",
@@ -249,9 +249,9 @@
    "detail": ""
   },
   {
-   "name": "nocross legendary: 10x10, 20 pairs solved by real pointer drag → completion detected & submitted",
+   "name": "nocross legendary: 10x10, 16 pairs solved by real pointer drag → completion detected & submitted",
    "pass": true,
-   "detail": "paths=20"
+   "detail": "paths=16"
   },
   {
    "name": "nocross legendary: no page errors",
@@ -259,9 +259,9 @@
    "detail": ""
   },
   {
-   "name": "nocross impossible: 12x12, 35 pairs solved by real pointer drag → completion detected & submitted",
+   "name": "nocross impossible: 12x12, 19 pairs solved by real pointer drag → completion detected & submitted",
    "pass": true,
-   "detail": "paths=35"
+   "detail": "paths=19"
   },
   {
    "name": "nocross impossible: no page errors",

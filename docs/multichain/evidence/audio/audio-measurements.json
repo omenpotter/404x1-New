@@ -7,9 +7,9 @@
    "name": "SYSTEM AWAKENING",
    "bpm": 96,
    "loopSeconds": 20,
-   "rmsDb": -30.1,
+   "rmsDb": -30,
    "peakDb": -11.4,
-   "quietestWindowDb": -52.4,
+   "quietestWindowDb": -52,
    "clipped": false
   },
   {
@@ -19,7 +19,7 @@
    "loopSeconds": 23.4,
    "rmsDb": -29.7,
    "peakDb": -15,
-   "quietestWindowDb": -55.4,
+   "quietestWindowDb": -51.1,
    "clipped": false
   },
   {
@@ -27,9 +27,9 @@
    "name": "DIGITAL SERPENT",
    "bpm": 128,
    "loopSeconds": 15,
-   "rmsDb": -28.3,
-   "peakDb": -10.2,
-   "quietestWindowDb": -46.7,
+   "rmsDb": -27.9,
+   "peakDb": -10.5,
+   "quietestWindowDb": -46.6,
    "clipped": false
   },
   {
@@ -37,9 +37,9 @@
    "name": "CRITICAL VELOCITY",
    "bpm": 150,
    "loopSeconds": 12.8,
-   "rmsDb": -27.9,
-   "peakDb": -10.6,
-   "quietestWindowDb": -48.9,
+   "rmsDb": -27.6,
+   "peakDb": -10.1,
+   "quietestWindowDb": -50.5,
    "clipped": false
   },
   {
@@ -47,9 +47,9 @@
    "name": "LABYRINTH PROTOCOL",
    "bpm": 116,
    "loopSeconds": 16.6,
-   "rmsDb": -30,
+   "rmsDb": -30.1,
    "peakDb": -11.9,
-   "quietestWindowDb": -49.9,
+   "quietestWindowDb": -50.8,
    "clipped": false
   },
   {
@@ -67,9 +67,9 @@
    "name": "QUANTUM FUSION",
    "bpm": 88,
    "loopSeconds": 21.8,
-   "rmsDb": -29.3,
-   "peakDb": -9.5,
-   "quietestWindowDb": -51.4,
+   "rmsDb": -29,
+   "peakDb": -11.3,
+   "quietestWindowDb": -51.1,
    "clipped": false
   },
   {
@@ -77,9 +77,9 @@
    "name": "BEYOND INFINITY",
    "bpm": 92,
    "loopSeconds": 20.9,
-   "rmsDb": -30.3,
+   "rmsDb": -30.5,
    "peakDb": -12.2,
-   "quietestWindowDb": -46.9,
+   "quietestWindowDb": -44.9,
    "clipped": false
   },
   {
@@ -89,7 +89,7 @@
    "loopSeconds": 19.2,
    "rmsDb": -29.9,
    "peakDb": -12.7,
-   "quietestWindowDb": -48.4,
+   "quietestWindowDb": -50.8,
    "clipped": false
   },
   {
@@ -99,7 +99,7 @@
    "loopSeconds": 17.8,
    "rmsDb": -31.4,
    "peakDb": -14.3,
-   "quietestWindowDb": -50.8,
+   "quietestWindowDb": -49.6,
    "clipped": false
   },
   {
@@ -107,9 +107,9 @@
    "name": "FINAL MOVE",
    "bpm": 124,
    "loopSeconds": 15.5,
-   "rmsDb": -28,
-   "peakDb": -11.1,
-   "quietestWindowDb": -52.8,
+   "rmsDb": -27.7,
+   "peakDb": -11,
+   "quietestWindowDb": -54,
    "clipped": false
   },
   {
@@ -117,9 +117,9 @@
    "name": "NEURAL CONNECTIONS",
    "bpm": 80,
    "loopSeconds": 24,
-   "rmsDb": -30.8,
-   "peakDb": -14.8,
-   "quietestWindowDb": -53.2,
+   "rmsDb": -30.5,
+   "peakDb": -14.6,
+   "quietestWindowDb": -51.1,
    "clipped": false
   },
   {
@@ -128,8 +128,8 @@
    "bpm": 86,
    "loopSeconds": 22.3,
    "rmsDb": -29.7,
-   "peakDb": -12.2,
-   "quietestWindowDb": -44,
+   "peakDb": -12.1,
+   "quietestWindowDb": -45.8,
    "clipped": false
   },
   {
@@ -139,7 +139,7 @@
    "loopSeconds": 27.4,
    "rmsDb": -29.7,
    "peakDb": -16.2,
-   "quietestWindowDb": -51.7,
+   "quietestWindowDb": -49.6,
    "clipped": false
   }
  ],
@@ -155,126 +155,126 @@
    "min": 0
   },
   "unmuted": {
-   "rms": 0.0385,
-   "peak": 0.28,
-   "min": 0.0035
+   "rms": 0.0395,
+   "peak": 0.287,
+   "min": 0.003
   },
   "musicScaling": {
-   "music025Db": -34.2,
-   "music050Db": -28.2,
-   "differenceDb": 6
+   "music025Db": -34.1,
+   "music050Db": -28.3,
+   "differenceDb": 5.8
   },
   "ducking": {
    "beforeDb": -27.6,
-   "duringDb": -33.6,
-   "afterDb": -27.7,
-   "dipDb": -6
+   "duringDb": -33.2,
+   "afterDb": -28.2,
+   "dipDb": -5.6
   },
   "pause": {
-   "pausedDb": -40.3,
-   "resumedDb": -28.1
+   "pausedDb": -39.8,
+   "resumedDb": -28.7
   },
   "crossfade": {
-   "minRmsDb": -54.5,
-   "maxPeakDb": -10.7,
-   "samples": 137,
+   "minRmsDb": -54.7,
+   "maxPeakDb": -10.6,
+   "samples": 142,
    "longestQuietMs": 60
   }
  },
  "sfx": [
   {
    "name": "ui_hover",
-   "peakDb": -29.6,
+   "peakDb": -29.1,
    "audible": true
   },
   {
    "name": "ui_click",
-   "peakDb": -26,
+   "peakDb": -20.8,
    "audible": true
   },
   {
    "name": "ui_back",
-   "peakDb": -27.5,
+   "peakDb": -22.3,
    "audible": true
   },
   {
    "name": "start",
-   "peakDb": -23.6,
+   "peakDb": -18.6,
    "audible": true
   },
   {
    "name": "food",
-   "peakDb": -24.3,
+   "peakDb": -18.8,
    "audible": true
   },
   {
    "name": "merge",
-   "peakDb": -24,
+   "peakDb": -18.6,
    "audible": true
   },
   {
    "name": "merge_big",
-   "peakDb": -20.5,
+   "peakDb": -15.6,
    "audible": true
   },
   {
    "name": "score",
-   "peakDb": -25.5,
+   "peakDb": -20.1,
    "audible": true
   },
   {
    "name": "milestone",
-   "peakDb": -22.7,
+   "peakDb": -17.2,
    "audible": true
   },
   {
    "name": "achievement",
-   "peakDb": -23.2,
+   "peakDb": -17.7,
    "audible": true
   },
   {
    "name": "win",
-   "peakDb": -21.9,
+   "peakDb": -16.5,
    "audible": true
   },
   {
    "name": "lose",
-   "peakDb": -24.4,
+   "peakDb": -18.9,
    "audible": true
   },
   {
    "name": "draw",
-   "peakDb": -24.7,
+   "peakDb": -19.3,
    "audible": true
   },
   {
    "name": "level",
-   "peakDb": -24,
+   "peakDb": -18.5,
    "audible": true
   },
   {
    "name": "notify",
-   "peakDb": -26.6,
+   "peakDb": -21,
    "audible": true
   },
   {
    "name": "connect",
-   "peakDb": -25.7,
+   "peakDb": -20,
    "audible": true
   },
   {
    "name": "error",
-   "peakDb": -26.2,
+   "peakDb": -20.7,
    "audible": true
   },
   {
    "name": "place",
-   "peakDb": -26.9,
+   "peakDb": -21.5,
    "audible": true
   },
   {
    "name": "sequence",
-   "peakDb": -22.5,
+   "peakDb": -17,
    "audible": true
   }
  ],
