@@ -116,10 +116,20 @@ function installNetwork() {
 function banner() {
   const el = document.createElement('button');
   el.type = 'button';
-  el.setAttribute('aria-label', 'Preview information. Tap to hide.');
+  el.setAttribute('aria-label', 'Preview information. Tap to show what is real and what is simulated.');
   el.textContent = `PREVIEW · ${import.meta.env.VITE_PREVIEW_COMMIT || 'dev'} · simulated backend`;
   Object.assign(el.style, { position: 'fixed', left: '8px', bottom: '8px', zIndex: 99999, font: '600 10px/1 monospace', letterSpacing: '1px', padding: '8px 10px', minHeight: '32px', color: '#04120c', background: '#ffb020', border: '0', borderRadius: '4px', opacity: '0.92' });
-  el.onclick = () => el.remove();
+  const panel = document.createElement('div');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Preview backend status');
+  Object.assign(panel.style, { position: 'fixed', left: '8px', bottom: '48px', zIndex: 99999, maxWidth: '320px', font: '12px/1.4 system-ui, sans-serif', padding: '12px', color: '#e8fff4', background: 'rgba(4,18,12,.96)', border: '1px solid #ffb020', borderRadius: '6px', display: 'none' });
+  panel.innerHTML = '<b>What is real in this preview</b><br>Backend: <b>SIMULATED</b> for every feature. The real function code runs inside your browser against an in-memory database with synthetic data. <b>No Base44 platform backend, no real wallets, no production data.</b><br><br>' +
+    'Games, 19 modes, Daily/Endless, turn timers, chat, profile, cosmetics, soundtrack: simulated backend.<br>' +
+    'Multiplayer: simulated (a bot opponent).<br>' +
+    'No Cross Legendary/Impossible: tap <b>LONG-PATH CANDIDATES</b> to compare the experimental levels with the qualified campaign.<br>' +
+    'Music: synthesised temporary fallback, not studio recordings.<br><br><button type="button" id="pv-hide" style="font:inherit;padding:8px;min-height:32px">Hide badge</button>';
+  el.onclick = () => { panel.style.display = panel.style.display === 'none' ? 'block' : 'none'; };
+  panel.querySelector('#pv-hide').onclick = () => { panel.remove(); el.remove(); };
+  document.body.appendChild(panel);
   document.body.appendChild(el);
 }
 
