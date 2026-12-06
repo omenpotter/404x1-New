@@ -1,8 +1,87 @@
-# 404x1 — Claude Final Independent Qualification (live-qualification milestone)
+# 404x1 — Claude Final Independent Qualification (engineering-completion milestone; earlier sections are the live-qualification milestone)
 
-Branch `claude/sweet-rubin-3ssemn` · `main` baseline `c1ab188` (untouched) · previous milestone `ed95d9f` · preview built from `22d3771` · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
+Branch `claude/sweet-rubin-3ssemn` · `main` baseline `c1ab188` (untouched) · previous milestones `ed95d9f`, `49dbc57` · engineering-completion code head `4486894` · preview built from `4486894` · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
 Statuses: **PASS** executed and verified · **FAIL** · **BLOCKED** genuinely unavailable · **OWNER** subjective or reserved decision.
 **No 9.5/10 or 10/10 rating is claimed.** See §14.
+
+
+# ENGINEERING-COMPLETION MILESTONE (read this block first; sections 1–20 below are the previous milestone, still valid unless corrected here)
+
+## M1. Identifiers
+Repo `omenpotter/404x1-New` · branch `claude/sweet-rubin-3ssemn` · code head `4486894` (this report is committed after it) · rollback tag `checkpoint-claude-qual-4` (= `49dbc57`, the start of this milestone) · `main` untouched at `c1ab188`. Nothing published, deployed, merged or seeded. **Additional expenditure: none.**
+
+## M2. Real Base44 platform qualification — **BLOCKED (owner/Base44 input), documented, not attempted**
+Read through the Base44 MCP this time (full table: `BASE44_SUPPORT_REQUEST.md`): `dev_environment_enabled` is documented as "a test database next to the live one" (Builder plan); `POST /testing-agent/data/seed` is an explicit seeding endpoint; branches are code copies of main. **Not stated anywhere**: whether backend functions on a branch/preview use the test database, whether schema changes are isolated, whether enabling copies production records, how test data is removed, whether `updateMany` is atomic. Enabling the test DB is a production configuration change that needs separate approval, so I did **not** enable it, created no branch, seeded nothing and made no write call. The one consolidated support request (13 numbered questions, A1–C) is in `BASE44_SUPPORT_REQUEST.md`. An executable platform probe (`tools/platform-probe/`, 8 concurrency checks, admin-only, outside `base44/` so it cannot deploy by accident) is ready to run once Base44 confirms isolation; it is validated against the in-memory fake only.
+
+## M3. Database atomicity — **UNVERIFIED on Base44; logic PASS**
+`DATABASE_ATOMICITY_ANALYSIS.md` maps every protection (nonce, replay, wallet link, cosmetic purchase, RP debit, weekly cap, match moves/joins/invites/rematch/timeouts/ratings) to the platform guarantee it needs and the production risk if absent. Simulated behaviour is **not** presented as Base44 behaviour. No in-memory lock is used. A debit-then-ledger gap in `spendRp` was mitigated (retry with existence check, logged on failure) but not closed — the platform has no transactions.
+
+## M4. Defects found and corrected this milestone
+| # | Defect | Found by | Fix / regression |
+|---|---|---|---|
+| 1 | **Campaign submit accepted a different level than the run started** (start easy-1, submit level-100's solution → verified, level-100 credit and achievements). Existed before this milestone. | independent security-auditor agent (reproduced) | `arenaSubmit` uses the level stored with the run; `tests/backend/candidate.test.js` |
+| 2 | Reward simulation skipped verification checks when no run evidence was supplied | independent-reviewer agent | now blocked ("no run evidence"); test |
+| 3 | `update_policy` clamped caps loosely, separate from the validated table | independent-reviewer | caps validated with the same rules (400 on bad input) |
+| 4 | Possible duplicate `RpSpend` ledger rows when a create succeeded but threw | both agents | existence check before retry |
+| 5 | `nocrossGameplay` audit asserted strictly rising mean pairs per tier; the long-path campaign makes Expert and Legendary tie at 13.4 (present at `49dbc57`, unseen because that audit was not re-run) | audit run | assertion corrected to "board size strictly rises, pairs never fall"; the reason is in the test |
+| 6 | Lazy-loading the four game pages **changed Snake SURVIVAL timing** (a harness check failed 2/2 runs, passed 53/53 without it) | gameplay harness | reverted for game pages; only Markets, Admin and Soundtrack are lazy. Root cause not investigated further |
+| 7 | Probe cleanup not exception-safe | security-auditor | try/finally |
+
+## M5. Test counts and gates (executed)
+Automated tests **488 / 488** (47 files; was 468). `tsc` 0 · ESLint 0 errors / 0 warnings · build ok · `npm audit` 0 · `audio:validate` manifest valid. Audits: 700/700 campaign solvable, distinct, unique under **both** solvers; strict adjacency; Daily 40/40 and Endless 56/56 unique; Computer-opponent audits pass. Chromium (isolated backend): gameplay **53**, Signature **61**, No Cross modes **90**, live e2e **22**, header **10**, responsive (axe 0, reflow 0, small targets 0), audio (silent SFX none, errors none), **accessibility semantics** (new, below) all pass. **WebKitGTK 12/12** (real WebKit engine; not Safari).
+
+## M6. Advanced puzzle candidates (Legendary + Impossible) — **OWNER ACCEPTANCE REQUIRED**
+`NOCROSS_ADVANCED_CANDIDATE_COMPARISON.md` (generated). **200/200 candidates**, every one re-verified unique under both solvers, covering every open cell, distinct from all 700 qualified levels, strict adjacency < 10% per level.
+| | Legendary 10×10 | Impossible 12×12 |
+|---|---|---|
+| Mean path, qualified → candidate | 5.88 → **8.35** | 6.18 → **8.66** |
+| Longest path (mean of per-level max) | 10.2 → 15.2 | 9.7 → 16.8 |
+| Pairs per level | 14.2 → 10.4 | 19.1 → 13.8 |
+| Adjacent-endpoint pairs % | 1.68 → 0.92 | 1.21 → 2.55 |
+| Solver effort (median nodes) | 612 → 7,958 | 1,404 → 34,456 |
+Generation: resumable, checkpointed audit (`tests/audits/nocrossCandidate.audit.js`); round 1 produced 98 and 95 candidates in ~2 and ~8 minutes, a second bounded round filled the rest. Path length rises with the level number. **Trade-off:** fewer, longer routes (fewer pairs). Stable ids/progression are preserved (same `tier-level` ids); the qualified campaign is untouched and is the fallback. Candidates are **never served in production**: they need `NOCROSS_CANDIDATE_PREVIEW=1` (set only by the private preview) and the choice is fixed server-side at run start. In the preview use **LONG-PATH CANDIDATES** on Legendary/Impossible. Solver effort is a proxy for deductive demand, not for enjoyment.
+
+## M7. Performance (CPU-rendered Chromium, quiet 4-core VM) — **PASS within that limit; devices BLOCKED**
+Snake classic **57.5 fps**, endless **59**, survival **58**, maze **54.2** (was 52–57); Merge, Signature, No Cross, landing **60 / 60 / 59.7 / 60**; input latency p50 6–15 ms, p95 18–22 ms; **4-minute endless soak 58–60 fps, heap 16.2 → 16.4 MB (+0.6 MB), 0 errors**. Loading: main bundle 746 → 724 KB (gz 228 → 222 KB) by lazy-loading Markets/Admin/Soundtrack. The 54 fps maze and sporadic 33 ms frames are native raster cost on a CPU-only VM, not application code; I make **no** claim about GPU hardware or phones (BLOCKED). Multiplayer polling and audio resource handling were reviewed, not changed.
+
+## M8. Browser and accessibility closure
+Chromium and WebKitGTK as above. **Firefox: BLOCKED.** Mozilla hosts and the Ubuntu PPA are unreachable; conda-forge publishes Firefox, but installing it means downloading and running a binary through a different route around the blocked host, and the safety check refused that action, so I stopped. If you want it, approve that route explicitly (it is a one-time `micromamba` download from conda-forge). Safari/iOS Safari, real phones, screen readers, and the Phantom/Solflare/Backpack extensions remain **BLOCKED**. New automated, accessibility-tree harness (`tests/e2e/a11y-semantics-qualification.cjs`): one level-1 heading, `main` and `nav` landmarks, no unnamed controls, `lang`, titles, reduced-motion stops all infinite animations, burger menu opens and returns focus to **Menu** on Escape — **PASS**. This is not screen-reader testing.
+
+## M9. Multi-agent framework
+Discovery: all nine specialists were offered by the `Agent` tool in this session (project agents register at session start). Invocation: **independent-reviewer** (opus tier) and **security-auditor** (opus tier) were run concurrently (limit 2) on the staged diff; between them they found defects 1–4 and 7 above. Static validation `tests/framework.test.js` (4 tests): nine Claude agents with frontmatter, alias models, read-only/write tool split; nine Codex TOML agents parse, no hard-coded model IDs, `max_threads = 2`, `max_depth = 1`; CLAUDE.md imports AGENTS.md; RTK/Headroom not installed. **Codex: not installed here, agents not executed; TOML checked for the documented fields only.** Portable bundle: `tools/framework-package/export.sh` (+ `INSTALL.md` prompt). Token usage: the two agents used ~41k and ~47k tokens; no savings are claimed (no baseline measured).
+
+## M10. Soundtrack (engineering handover) — **BLOCKED on owner recordings**
+`SOUNDTRACK_PRODUCTION_HANDOVER.md` is the single definitive package (14 tracks: title, assignment, Suno prompt, genre, mood, instrumentation, tempo, key, duration, loop, mastering, loudness, filenames/format, import → validate → activate). `npm run audio:validate` passes; audio harness passes (loop/crossfade/duck/pause/volume/fallback). Synthesised tracks remain temporary fallbacks, **not** studio recordings. Nothing purchased or generated.
+
+## M11. Gaming RP — engineering PASS, amounts **OWNER**
+`GAMING_RP_CONFIGURATION_HANDOVER.md`: 74 configurable reward events across all four games and 19 modes (run, personal record, duel win, campaign, daily, 21 achievements), multipliers, caps, cooldown, minimum duration, anti-farming and duplicate keys; admin `reward_inventory` / `reward_simulate` / validated `update_policy`. Everything is inert (`awarded` is always 0, enabling is refused 409). The award executor is deliberately **not** built. No existing RP balance, rate or conversion limit changed; no RP moved in any test.
+
+## M12. Private preview — rebuilt from `4486894` and checked in the artifact viewer
+Link (unchanged, private): **https://claude.ai/artifact/LTSjvxjHjcyGkSTVYypg5i**. Contains all four games, all 19 modes, qualified campaign + experimental candidates (toggle), Daily/Endless, bot multiplayer with turn clock, chat, profiles, cosmetics, soundtrack page. **Every feature uses the simulated backend** (real function code in the browser over an in-memory database, synthetic data); **no feature uses the real Base44 backend.** Tap the orange chip for an in-app statement of this. Viewer check: lands, hides the chip, opens No Cross → Impossible → candidates ON shows a candidate board (14 pairs). Not shown on a real phone (BLOCKED). The chip's commit equals the title commit.
+
+## M13. Rollback
+`git checkout checkpoint-claude-qual-4 -- <path>` restores any file to the start of this milestone; `git revert 534dd03^..4486894` removes it; remove candidates by deleting `nocrossCandidateV5.ts` usage (production never reads it). Remove the preview: delete the artifact. Remove the framework: delete `AGENTS.md`, `CLAUDE.md`, `.claude/agents`, `.codex`, `docs/ai-framework`.
+
+## M14. Production readiness matrix
+| Area | Status |
+|---|---|
+| Code quality gates (tests, tsc, lint, build, audit) | PASS |
+| Qualified 700-level campaign, Daily/Endless | PASS |
+| Backend logic (real handlers, in-memory DB) | PASS |
+| **Same logic on the real Base44 platform, incl. `updateMany` atomicity** | **BLOCKED** (support request + probe ready; owner decision on test-data environment) |
+| Chromium, WebKitGTK | PASS |
+| Firefox, Safari/iOS, devices, screen readers, wallet extensions | BLOCKED |
+| Accessibility (automated, tree-based) | PASS |
+| Performance | PASS within CPU-rendering limits; devices BLOCKED |
+| Long-path advanced candidates | OWNER ACCEPTANCE REQUIRED |
+| Soundtrack recordings | BLOCKED (owner) |
+| Gaming RP amounts / enablement | OWNER |
+| Gameplay and visual acceptance, publication | OWNER |
+
+## M15. Genuine unresolved blockers and owner decisions
+1) Base44 answers to the support request (or approval to enable the test-data environment with seeding forbidden); until then the economy and identity protections are verified in logic only. 2) Firefox route approval (optional). 3) Music. 4) Accept or reject the long-path candidates. 5) Gaming RP amounts and the executor milestone. 6) Gameplay/visual acceptance and publication. I assign no 9.5/10 or 10/10 rating: the biggest remaining uncertainty is platform behaviour I could not observe.
+
+---
 
 ## 1. What "live" means in this report (read first)
 I did **not** create the Base44 branch `claude-qualification` and did **not** run anything against the Base44 platform. Your condition was to stop if isolation could not be guaranteed, and it could not:

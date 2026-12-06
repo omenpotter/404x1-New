@@ -7,7 +7,8 @@
 | Milestone | Head | Result |
 |---|---|---|
 | Independent qualification | `ed95d9f` | 369 tests, tsc 0, lint 0/0, 700 levels strict, 53+61+90 gameplay checks, axe 0 |
-| Multi-agent framework + live qualification | `22d3771` (+ docs commit) | 468 tests (67 real-handler backend, 30 engine), isolated live e2e 22, WebKit 12, server turn clock, in-browser demo build, header fix |
+| Multi-agent framework + live qualification | `22d3771` / `49dbc57` | 468 tests (67 real-handler backend, 30 engine), isolated live e2e 22, WebKit 12, server turn clock, in-browser demo build, header fix |
+| Engineering completion | `4486894` (+ docs commit) | 488 tests; platform support request + atomicity analysis + probe; reward-config engine (inert); 200 long-path Legendary/Impossible candidates (preview-only); level-mismatch submit bug fixed; accessibility-tree harness; framework tests + portable bundle; perf re-measured |
 
 ## Verified now (see the final report for evidence paths)
 - `npm test` 468 passed · `tsc` 0 · `eslint` 0 errors / 0 warnings · `npm run build` ok · `npm audit` 0.
@@ -16,10 +17,17 @@
 - Backend (real handlers, in-memory DB, synthetic data): auth, linking, multiplayer, community, cosmetics, RP safety.
 - Gaming RP: disabled; no Arena path awards RP. Solana markets/trading/rewards: off. No wallets or keys persisted; no transactions.
 
+## Engineering-completion additions
+- Platform: `docs/multichain/BASE44_SUPPORT_REQUEST.md` (send once), `DATABASE_ATOMICITY_ANALYSIS.md`, `tools/platform-probe/` (run only on an isolated Base44 app).
+- Candidates: `base44/shared/arena/nocrossCandidateV5.ts` (never read in production; env `NOCROSS_CANDIDATE_PREVIEW=1` + `variant:'candidate'` fixed at run start). Regenerate: `tests/audits/nocrossCandidate.audit.js` then `node scripts/emit-candidates.mjs`; compare: `nocrossCandidateCompare.audit.js`.
+- Rewards: `base44/shared/arena/rewardPolicy.ts`, admin actions `reward_inventory`/`reward_simulate`; award executor intentionally absent (`docs/multichain/GAMING_RP_CONFIGURATION_HANDOVER.md`).
+- Lazy loading: only Markets/Admin/Soundtrack. Lazy-loading the game pages changed Snake SURVIVAL timing in the gameplay harness; do not repeat without re-running it.
+- Framework: `tests/framework.test.js`; portable bundle `tools/framework-package/export.sh`.
+
 ## Open items / external dependencies
 - Professional soundtrack: owner to supply (`docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`).
-- The real Base44 platform has not run this branch: no Base44 branch was created because data/function isolation could not be guaranteed (see final report §Live qualification). Needs the owner's decision.
-- Firefox, Apple Safari/iOS devices and screen-reader testing are not available in this environment.
+- The real Base44 platform has not run this branch. Isolation of functions/schemas/data is not documented; `updateMany` atomicity is unstated. Send `BASE44_SUPPORT_REQUEST.md`; the owner decides on the test-data environment (seeding forbidden).
+- Firefox, Apple Safari/iOS devices and screen-reader testing are not available in this environment (Firefox via conda-forge was declined by the safety check; owner may approve).
 - Gaming RP amounts, gameplay/visual acceptance and publication approval are the owner's.
 
 ## Architecture notes agents need
