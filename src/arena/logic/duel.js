@@ -178,6 +178,8 @@ export function classicAiMove(board, size, win, me, level) {
   const free = empties(board);
   if (!free.length) return null;
   const random = () => free[Math.floor(Math.random() * free.length)];
+  // BEGINNER plays at random four turns in five and otherwise looks one move ahead.
+  if (level === 'beginner') return Math.random() < 0.8 ? random() : searchRoot(board, size, win, me, 1, 1e9).cell;
   // EASY looks one move ahead and plays at random just over half the time.
   if (level === 'easy' && Math.random() < 0.55) return random();
   if (level === 'easy') return searchRoot(board, size, win, me, 1, 1e9).cell;
@@ -277,8 +279,8 @@ export function sequenceAiMove(board, size, win, me, seen, level) {
   const moves = sequenceMoves(work, size, win, mySeen);
   const area = size * size;
   // EASY just grabs a sequence when one is on offer and otherwise plays wherever; it also wanders 40% of the time.
-  if (level === 'easy') {
-    if (Math.random() < 0.4) return { i: free[Math.floor(Math.random() * free.length)], s: me };
+  if (level === 'beginner' || level === 'easy') {
+    if (Math.random() < (level === 'beginner' ? 0.75 : 0.4)) return { i: free[Math.floor(Math.random() * free.length)], s: me };
     const scoring = moves.filter((m) => m.gain > 0);
     if (scoring.length) return { i: scoring[0].i, s: scoring[0].s };
     return { i: free[Math.floor(Math.random() * free.length)], s: me };
@@ -306,8 +308,18 @@ export function sequenceAiMove(board, size, win, me, seen, level) {
   return best || { i: free[0], s: me };
 }
 
+/**
+ * The UI offers BEGINNER / EASY / NORMAL / HARD / EXPERT. NORMAL is the engine's MEDIUM. Any unknown
+ * label falls back to MEDIUM, never to the strongest play (an unmapped label used to reach EXPERT).
+ */
+export function normaliseLevel(level) {
+  if (level === 'normal') return 'medium';
+  return ['beginner', 'easy', 'medium', 'hard', 'expert'].includes(level) ? level : 'medium';
+}
+
 /** Choose a move for the computer. Returns {i, s} or null. */
-export function aiMove({ board, size, win, variant, symbol, seen, level }) {
+export function aiMove({ board, size, win, variant, symbol, seen, level: requested }) {
+  const level = normaliseLevel(requested);
   if (variant === 'classic') {
     const cell = classicAiMove(board, size, win, symbol, level);
     return cell === null ? null : { i: cell, s: symbol };

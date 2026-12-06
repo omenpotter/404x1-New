@@ -30,13 +30,13 @@ describe('Computer opponents: reproducible tactical scenarios', () => {
   const mustBlock = () => { const b = newBoard(5); b[0] = '4'; b[5] = '4'; b[10] = '4'; b[12] = '0'; b[13] = '0'; return b; };
 
   it('takes a win in one: easy < medium <= hard = expert', () => {
-    const r = Object.fromEntries(['easy', 'medium', 'hard', 'expert'].map((l) => [l, rate(l, winInOne, (i) => i === 5 || i === 9)]));
+    const r = Object.fromEntries(['beginner', 'easy', 'medium', 'hard', 'expert'].map((l) => [l, rate(l, winInOne, (i) => i === 5 || i === 9)]));
     expect(r.hard).toBe(1);
     expect(r.expert).toBe(1);
     expect(r.easy).toBeLessThan(r.hard);
   }, 200000);
   it('blocks an open three: easy fails often, hard and expert always block', () => {
-    const r = Object.fromEntries(['easy', 'medium', 'hard', 'expert'].map((l) => [l, rate(l, mustBlock, (i) => i === 15)]));
+    const r = Object.fromEntries(['beginner', 'easy', 'medium', 'hard', 'expert'].map((l) => [l, rate(l, mustBlock, (i) => i === 15)]));
     expect(r.hard).toBe(1);
     expect(r.expert).toBe(1);
     expect(r.easy).toBeLessThan(0.8);

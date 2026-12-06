@@ -129,7 +129,7 @@ describe('Signature: 404 sequence rules in every sequence mode', () => {
 
 describe('Computer opponents: every mode and level returns a legal move quickly', () => {
   for (const [mode, p] of MODES) {
-    for (const level of ['easy', 'medium', 'hard', 'expert']) {
+    for (const level of ['beginner', 'easy', 'normal', 'medium', 'hard', 'expert']) {
       it(`${mode} / ${level}`, () => {
         const board = newBoard(p.size);
         board[Math.floor(p.size * p.size / 2)] = '4';
@@ -141,4 +141,20 @@ describe('Computer opponents: every mode and level returns a legal move quickly'
       });
     }
   }
+});
+
+describe('Computer level labels', () => {
+  it('maps every UI label to an engine level and never to the strongest by accident', async () => {
+    const { normaliseLevel } = await import('../../src/arena/logic/duel.js');
+    expect(normaliseLevel('beginner')).toBe('beginner');
+    expect(normaliseLevel('normal')).toBe('medium');
+    expect(normaliseLevel('whatever')).toBe('medium');
+    expect(normaliseLevel('expert')).toBe('expert');
+  });
+  it('BEGINNER is far weaker than EXPERT: it misses an immediate win most of the time', () => {
+    const win = () => { const b = newBoard(5); b[6] = '0'; b[7] = '0'; b[8] = '0'; b[0] = '4'; b[1] = '4'; b[2] = '4'; return b; };
+    let beginnerHits = 0;
+    withSeed(3, () => { for (let i = 0; i < 40; i++) { const m = aiMove({ board: win(), size: 5, win: 4, variant: 'classic', symbol: '0', seen: new Set(), level: 'beginner' }); if (m.i === 5 || m.i === 9) beginnerHits++; } });
+    expect(beginnerHits / 40).toBeLessThan(0.5);
+  });
 });

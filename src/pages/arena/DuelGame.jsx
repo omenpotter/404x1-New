@@ -185,7 +185,9 @@ export default function DuelGame() {
       evaluate(next, [...scoresRef.current], seenRef.current, 1);
     }, 320);
     return () => { if (aiTimer.current) clearTimeout(aiTimer.current); };
-  }, [turn, opponent, phase, winner, difficulty, variant, preset.size, preset.win, evaluate]);
+  // `board` is a dependency so the computer takes its extra turn after completing a sequence (the turn
+  // number does not change then, so it could not wake this effect on its own).
+  }, [turn, board, opponent, phase, winner, difficulty, variant, preset.size, preset.win, evaluate]);
 
   // ---- online ------------------------------------------------------------
 
