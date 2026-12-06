@@ -6,7 +6,7 @@ function makeStore() {
   const rows = new Map(); let n = 0;
   const tick = () => new Promise((r) => setImmediate(r));
   const clone = (x) => (x ? JSON.parse(JSON.stringify(x)) : x);
-  const match = (row, f) => Object.entries(f).every(([k, v]) => (v === null ? row[k] == null : JSON.stringify(row[k]) === JSON.stringify(v)));
+  const match = (row, f) => Object.entries(f).every(([k, v]) => (v === null ? row[k] == null : Array.isArray(row[k]) && !Array.isArray(v) ? row[k].includes(v) : JSON.stringify(row[k]) === JSON.stringify(v)));
   return {
     rows,
     async get(id) { await tick(); return clone(rows.get(id)) || null; },
@@ -263,5 +263,18 @@ describe('reconnection: resume an unfinished match', () => {
     const late = new Date(m.turn_deadline_at).getTime() + E.GRACE_MS + 1;
     expect((await E.mine(at(s, g.first, late))).body.match).toBeNull();
     expect((await s.get(g.id)).ended_reason).toBe('timeout');
+  });
+});
+
+describe('REGRESSION: ratings and history do not depend on a global match window', () => {
+  it('a player\'s rating and history survive 400 other players\' matches', async () => {
+    const s = makeStore();
+    const g = await startMatch(s, 'classic', true); await E.surrender(at(s, g.second, T0 + 5000), { match_id: g.id });
+    const before = await E.ratingFor(s, 'pa');
+    expect(before).not.toBe(1000);
+    for (let i = 0; i < 400; i++) await s.create({ status: 'finished', rated: true, player_ids: ['x' + i, 'y' + i], rating_delta: [5, -5], last_move_at: new Date(T0 + 9000 + i).toISOString() });
+    expect(await E.ratingFor(s, 'pa')).toBe(before);
+    const h = await E.history(at(s, A, T0 + 99999));
+    expect(h.body.matches.length).toBe(1);
   });
 });

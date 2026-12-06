@@ -135,9 +135,9 @@ export function publicState(m: any, viewerId: string, nowMs: number) {
 /** Rating patch for a finished rated match, from the other rated matches already on record. */
 async function ratingPatch(ctx: Ctx, m: any, winner: number): Promise<Record<string, unknown>> {
   if (!m.rated || (m.player_ids || []).length < 2) return {};
-  const history = (await ctx.store.find({ status: 'finished', rated: true }, '-last_move_at', 300)).filter((x: any) => x.id !== m.id);
-  const r0 = ratingOf(history, m.player_ids[0]);
-  const r1 = ratingOf(history, m.player_ids[1]);
+  // Each player's own rated history (not a global window): a rating never resets because other people played more.
+  const r0 = await ratingFor(ctx.store, m.player_ids[0], m.id);
+  const r1 = await ratingFor(ctx.store, m.player_ids[1], m.id);
   const d0 = ratingDeltaFor(r0, r1, winner);
   return { rating_delta: [d0, -d0] };
 }
@@ -354,8 +354,17 @@ export async function rematch(ctx: Ctx, body: any): Promise<Reply> {
   const { m, err } = await loadMember(ctx, body.match_id);
   if (err) return err;
   if (m.status !== 'finished') return fail(409, 'A rematch needs a finished match');
-  const existing = await ctx.store.find({ rematch_of: m.id }, null, 1);
-  if (existing[0]) return ok({ match: publicState(existing[0], ctx.player.id, ctx.now) }); // never create a second rematch
+  // Exactly one rematch per match, even if both players press the button at the same instant: the first to flip the
+  // marker (compare-and-set) creates it; the other waits briefly for it to appear and returns that same match.
+  const claimed = await ctx.store.cas(m.id, { status: 'finished', rematch_claimed: null }, { rematch_claimed: ctx.player.id });
+  if (!claimed) {
+    for (let i = 0; i < 20; i++) {
+      const existing = await ctx.store.find({ rematch_of: m.id }, null, 1);
+      if (existing[0]) return ok({ match: publicState(existing[0], ctx.player.id, ctx.now) });
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    return fail(409, 'The rematch is being created, try again');
+  }
   const ids = [...(m.player_ids || [])].reverse();
   const names = [...(m.player_names || [])].reverse();
   const p = preset(m.mode);
@@ -375,8 +384,7 @@ export async function rematch(ctx: Ctx, body: any): Promise<Reply> {
 }
 
 export async function history(ctx: Ctx): Promise<Reply> {
-  const recent = await ctx.store.find({ status: 'finished' }, '-last_move_at', 200);
-  const mine = recent.filter((m: any) => (m.player_ids || []).includes(ctx.player.id)).slice(0, 20);
+  const mine = (await ctx.store.find({ status: 'finished', player_ids: ctx.player.id }, '-last_move_at', 20)).filter((m: any) => (m.player_ids || []).includes(ctx.player.id));
   return ok({
     matches: mine.map((m: any) => {
       const seat = seatOf(m, ctx.player.id);
@@ -390,8 +398,9 @@ export async function history(ctx: Ctx): Promise<Reply> {
 }
 
 /** Rating of a player from rated finished matches (leaderboard helper). */
-export async function ratingFor(store: MatchStore, playerId: string): Promise<number> {
-  return ratingOf(await store.find({ status: 'finished', rated: true }, '-last_move_at', 300), playerId);
+export async function ratingFor(store: MatchStore, playerId: string, excludeMatchId?: string): Promise<number> {
+  const rows = await store.find({ status: 'finished', rated: true, player_ids: playerId }, '-last_move_at', 1000);
+  return ratingOf(rows.filter((x: any) => x.id !== excludeMatchId), playerId);
 }
 
 /** An accepted invitation starts a private active match between inviter (seat 0) and invitee. */

@@ -143,6 +143,10 @@
       "type": "string",
       "format": "date-time"
     },
+    "rematch_claimed": {
+      "type": ["string", "null"],
+      "description": "Player who started the rematch. Makes rematch creation atomic: one rematch per match."
+    },
     "turn_seconds": {
       "type": "number",
       "description": "Seconds allowed per decision. Rated matches always use the mode default."

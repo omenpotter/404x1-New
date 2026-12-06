@@ -1,0 +1,93 @@
+// In-memory stand-in for the Base44 entity SDK, used ONLY by the isolated backend harness (tests/harness/backend.js).
+// Implements the subset of the Mongo-style query/update language the real functions use. Operations are synchronous
+// inside each call, so updateMany is atomic exactly like a database compare-and-set; every call yields to the event
+// loop first, so concurrent requests genuinely interleave between their read and their write.
+const g = globalThis;
+g.__b44db = g.__b44db || { tables: new Map(), seq: 0 };
+const tick = () => new Promise((r) => setImmediate(r));
+const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
+
+function getPath(row, key) { return key.split('.').reduce((o, k) => (o == null ? undefined : o[k]), row); }
+function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function cmpVal(v) { return v instanceof Date ? v.toISOString() : v; }
+
+function matchField(value, cond) {
+  if (cond !== null && typeof cond === 'object' && !Array.isArray(cond) && Object.keys(cond).some((k) => k.startsWith('$'))) {
+    return Object.entries(cond).every(([op, arg]) => {
+      switch (op) {
+        case '$ne': return Array.isArray(value) ? !value.some((x) => eq(x, arg)) : !eq(value, arg) && !(arg === null && value == null);
+        case '$exists': return arg ? value !== undefined : value === undefined;
+        case '$gt': return value != null && cmpVal(value) > cmpVal(arg);
+        case '$gte': return value != null && cmpVal(value) >= cmpVal(arg);
+        case '$lt': return value != null && cmpVal(value) < cmpVal(arg);
+        case '$lte': return value != null && cmpVal(value) <= cmpVal(arg);
+        case '$in': return arg.some((a) => (Array.isArray(value) ? value.some((x) => eq(x, a)) : eq(value, a)));
+        case '$nin': return !arg.some((a) => eq(value, a));
+        case '$regex': return new RegExp(arg, cond.$options || '').test(String(value ?? ''));
+        case '$options': return true;
+        default: throw new Error(`fakeSdk: unsupported query operator ${op}`);
+      }
+    });
+  }
+  if (cond === null) return value == null;
+  if (Array.isArray(value) && !Array.isArray(cond)) return value.some((x) => eq(x, cond));
+  return eq(value, cond);
+}
+function matches(row, q) {
+  return Object.entries(q || {}).every(([k, v]) => {
+    if (k === '$or') return v.some((sub) => matches(row, sub));
+    if (k === '$and') return v.every((sub) => matches(row, sub));
+    return matchField(getPath(row, k), v);
+  });
+}
+function setPath(row, key, val) { const parts = key.split('.'); let o = row; while (parts.length > 1) { const k = parts.shift(); o[k] = o[k] ?? {}; o = o[k]; } o[parts[0]] = val; }
+function applyUpdate(row, upd) {
+  const ops = Object.keys(upd).filter((k) => k.startsWith('$'));
+  if (!ops.length) { Object.assign(row, clone(upd)); return; }
+  for (const op of ops) for (const [k, v] of Object.entries(upd[op])) {
+    const cur = getPath(row, k);
+    if (op === '$set') setPath(row, k, clone(v));
+    else if (op === '$inc') setPath(row, k, (Number(cur) || 0) + v);
+    else if (op === '$addToSet') { const a = Array.isArray(cur) ? cur : []; if (!a.some((x) => eq(x, v))) a.push(clone(v)); setPath(row, k, a); }
+    else if (op === '$push') { const a = Array.isArray(cur) ? cur : []; a.push(clone(v)); setPath(row, k, a); }
+    else if (op === '$pull') setPath(row, k, (Array.isArray(cur) ? cur : []).filter((x) => !eq(x, v)));
+    else if (op === '$unset') setPath(row, k, undefined);
+    else throw new Error(`fakeSdk: unsupported update operator ${op}`);
+  }
+}
+function sorted(rows, sort) {
+  if (!sort) return rows;
+  const desc = String(sort).startsWith('-'); const key = String(sort).replace(/^-/, '');
+  return [...rows].sort((a, b) => { const x = getPath(a, key), y = getPath(b, key); return (x > y ? 1 : x < y ? -1 : 0) * (desc ? -1 : 1); });
+}
+
+function table(name) {
+  const t = g.__b44db.tables; if (!t.has(name)) t.set(name, []); return t.get(name);
+}
+function entity(name) {
+  const now = () => new Date(g.__b44now ? g.__b44now() : Date.now()).toISOString();
+  return {
+    async filter(q = {}, sort = null, limit = 1000) { await tick(); return clone(sorted(table(name).filter((r) => matches(r, q)), sort).slice(0, limit)); },
+    async list(sort = null, limit = 1000) { await tick(); return clone(sorted(table(name), sort).slice(0, limit)); },
+    async get(id) { await tick(); return clone(table(name).find((r) => r.id === id)) || null; },
+    async create(rec) { await tick(); const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
+    async update(id, upd) { await tick(); const row = table(name).find((r) => r.id === id); if (!row) throw new Error(`${name} ${id} not found`); applyUpdate(row, upd); row.updated_date = now(); return clone(row); },
+    async updateMany(q, upd) { await tick(); let n = 0; for (const row of table(name)) if (matches(row, q)) { applyUpdate(row, upd); row.updated_date = now(); n++; } return { updated: n }; },
+    async delete(id) { await tick(); const t = table(name); const i = t.findIndex((r) => r.id === id); if (i >= 0) t.splice(i, 1); return { deleted: i >= 0 }; },
+    async deleteMany(q) { await tick(); const t = table(name); let n = 0; for (let i = t.length - 1; i >= 0; i--) if (matches(t[i], q)) { t.splice(i, 1); n++; } return { deleted: n }; },
+    async count(q = {}) { await tick(); return table(name).filter((r) => matches(r, q)).length; }
+  };
+}
+const entities = new Proxy({}, { get: (_, name) => entity(String(name)) });
+
+export function createClientFromRequest(req) {
+  const user = g.__b44platformUser || null; // platform (Base44) login, only for admin-console endpoints; null in tests unless set
+  return {
+    asServiceRole: { entities },
+    entities,
+    auth: { me: async () => { if (!user) { const e = new Error('Unauthorized'); e.status = 401; throw e; } return user; } }
+  };
+}
+export const resetDb = () => { g.__b44db.tables.clear(); g.__b44db.seq = 0; g.__b44platformUser = null; };
+export const dump = (name) => clone(table(name));
+export const seed = (name, rec) => { const row = { id: rec.id || `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: new Date().toISOString(), updated_date: new Date().toISOString(), ...clone(rec) }; table(name).push(row); return clone(row); };

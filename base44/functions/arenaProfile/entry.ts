@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
     }
 
     // 404 multiplayer record and rating, derived from finished rated matches.
-    const matches = await base44.asServiceRole.entities.ArenaMatch.filter({ status: 'finished' }, '-last_move_at', 200);
+    // This player's own finished matches. (A global 200-match window silently dropped older players' history and rating.)
+    const matches = await base44.asServiceRole.entities.ArenaMatch.filter({ status: 'finished', player_ids: player.id }, '-last_move_at', 1000);
     const mineMatches = (matches || []).filter((m: any) => (m.player_ids || []).includes(player.id));
     let wins = 0;
     let losses = 0;
