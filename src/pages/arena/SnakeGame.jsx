@@ -30,6 +30,63 @@ export default function SnakeGame() {
   const particlesRef = useRef([]);
   const flashRef = useRef(0);
 
+  // Static layer (background, grid, walls) is drawn once per run into an offscreen canvas and blitted each frame;
+  // glows are cached radial sprites instead of live shadowBlur, which re-blurs every draw call on the CPU.
+  const staticRef = useRef({ canvas: null, key: null });
+  const glowRef = useRef({});
+
+  const glow = (color, radius) => {
+    const key = `${color}:${radius}`;
+    const cache = glowRef.current;
+    if (cache[key]) return cache[key];
+    const size = radius * 2;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(radius, radius, 0, radius, radius, radius);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    cache[key] = c;
+    return c;
+  };
+
+  const staticLayer = (st) => {
+    const cache = staticRef.current;
+    if (cache.canvas && cache.key === st.walls) return cache.canvas;
+    const c = cache.canvas || document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const g = c.getContext('2d');
+    const bg = g.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H / 2, W * 0.75);
+    bg.addColorStop(0, '#08120d');
+    bg.addColorStop(1, '#030504');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(0,255,136,0.045)';
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let col = 0; col <= GRID.w; col++) { g.moveTo(col * CELL, 0); g.lineTo(col * CELL, H); }
+    for (let row = 0; row <= GRID.h; row++) { g.moveTo(0, row * CELL); g.lineTo(W, row * CELL); }
+    g.stroke();
+    g.fillStyle = '#12211a';
+    g.strokeStyle = 'rgba(0,255,136,0.25)';
+    for (let i = 0; i < st.walls.length; i++) {
+      if (!st.walls[i]) continue;
+      const row = Math.floor(i / st.w);
+      const col = i % st.w;
+      g.beginPath();
+      g.roundRect(col * CELL + 2, row * CELL + 2, CELL - 4, CELL - 4, 4);
+      g.fill();
+      g.stroke();
+    }
+    cache.canvas = c;
+    cache.key = st.walls;
+    return c;
+  };
+
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     const st = stRef.current;
@@ -37,53 +94,21 @@ export default function SnakeGame() {
     const ctx = canvas.getContext('2d');
     const t = performance.now() / 1000;
 
-    ctx.clearRect(0, 0, W, H);
-    const bg = ctx.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H / 2, W * 0.75);
-    bg.addColorStop(0, '#08120d');
-    bg.addColorStop(1, '#030504');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.strokeStyle = 'rgba(0,255,136,0.045)';
-    ctx.lineWidth = 1;
-    for (let c = 0; c <= GRID.w; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * CELL, 0);
-      ctx.lineTo(c * CELL, H);
-      ctx.stroke();
-    }
-    for (let r = 0; r <= GRID.h; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * CELL);
-      ctx.lineTo(W, r * CELL);
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < st.walls.length; i++) {
-      if (!st.walls[i]) continue;
-      const r = Math.floor(i / st.w);
-      const c = i % st.w;
-      ctx.fillStyle = '#12211a';
-      ctx.strokeStyle = 'rgba(0,255,136,0.25)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(c * CELL + 2, r * CELL + 2, CELL - 4, CELL - 4, 4);
-      ctx.fill();
-      ctx.stroke();
-    }
+    ctx.drawImage(staticLayer(st), 0, 0);
 
     if (st.food >= 0) {
       const r = Math.floor(st.food / st.w);
       const c = st.food % st.w;
       const pulse = 1 + Math.sin(t * 5) * 0.12;
       ctx.save();
-      ctx.shadowColor = '#00ff88';
-      ctx.shadowBlur = 22;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(glow('rgba(0,255,136,0.85)', 30), c * CELL + CELL / 2 - 30, r * CELL + CELL / 2 - 30);
+      ctx.restore();
       ctx.fillStyle = '#00ff88';
       ctx.beginPath();
       ctx.arc(c * CELL + CELL / 2, r * CELL + CELL / 2, (CELL * 0.24) * pulse, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
       ctx.strokeStyle = 'rgba(232,255,241,0.85)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -96,15 +121,29 @@ export default function SnakeGame() {
       const c = st.special % st.w;
       ctx.save();
       ctx.translate(c * CELL + CELL / 2, r * CELL + CELL / 2);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(glow('rgba(79,227,255,0.8)', 26), -26, -26);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.rotate(t * 1.6);
-      ctx.shadowColor = '#4fe3ff';
-      ctx.shadowBlur = 18;
       ctx.fillStyle = '#4fe3ff';
       ctx.fillRect(-CELL * 0.16, -CELL * 0.16, CELL * 0.32, CELL * 0.32);
       ctx.restore();
     }
 
     const len = st.snake.length;
+    // Glow pass first (one additive sprite per segment), then solid segments on top: no per-segment shadow or gradient.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = len - 1; i >= 0; i--) {
+      const cell = st.snake[i];
+      const cx = (cell % st.w) * CELL + CELL / 2;
+      const cy = Math.floor(cell / st.w) * CELL + CELL / 2;
+      const head = i === 0;
+      ctx.globalAlpha = head ? 0.9 : 0.5 * (1 - (i / Math.max(1, len - 1)) * 0.7);
+      const radius = head ? 34 : 22;
+      ctx.drawImage(glow(head ? 'rgba(232,255,241,0.8)' : 'rgba(0,255,136,0.7)', radius), cx - radius, cy - radius);
+    }
+    ctx.restore();
     for (let i = len - 1; i >= 0; i--) {
       const cell = st.snake[i];
       const r = Math.floor(cell / st.w);
@@ -112,17 +151,12 @@ export default function SnakeGame() {
       const k = i / Math.max(1, len - 1);
       const size = CELL - 4 - k * 3;
       const offset = (CELL - size) / 2;
-      ctx.save();
-      ctx.shadowColor = i === 0 ? '#e8fff1' : '#00ff88';
-      ctx.shadowBlur = i === 0 ? 26 : 14;
-      const g = ctx.createLinearGradient(c * CELL, r * CELL, (c + 1) * CELL, (r + 1) * CELL);
-      g.addColorStop(0, `rgba(232,255,241,${1 - k * 0.65})`);
-      g.addColorStop(1, `rgba(0,${Math.round(255 - k * 90)},${Math.round(136 - k * 40)},${0.95 - k * 0.4})`);
-      ctx.fillStyle = g;
+      ctx.fillStyle = i === 0
+        ? '#e8fff1'
+        : `rgba(${Math.round(232 - k * 232)},${Math.round(255 - k * 90)},${Math.round(241 - k * 105)},${0.95 - k * 0.4})`;
       ctx.beginPath();
       ctx.roundRect(c * CELL + offset, r * CELL + offset, size, size, 7);
       ctx.fill();
-      ctx.restore();
     }
 
     const head = st.snake[0];

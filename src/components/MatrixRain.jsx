@@ -80,7 +80,7 @@ export default function MatrixRain() {
 
     const frame = (t) => {
       raf = requestAnimationFrame(frame);
-      const minFrame = w < RAIN.phoneWidth ? RAIN.phoneFrameMs : 0;
+      const minFrame = w < RAIN.phoneWidth ? RAIN.phoneFrameMs : RAIN.desktopFrameMs;
       if (t - drawn < minFrame) return;
       const dt = Math.min((t - prev) / 1000, RAIN.maxDt);
       prev = t; drawn = t;

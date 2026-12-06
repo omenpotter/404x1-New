@@ -79,8 +79,9 @@ async function bigPuzzle(browser) {
   await page.goto(`${BASE}/Arena/NoCross`, { waitUntil: 'networkidle' }).catch(() => {});
   await page.getByRole('button', { name: 'IMPOSSIBLE', exact: true }).first().click();
   await page.evaluate(sampler);
-  const t = Date.now(); await page.getByRole('button', { name: 'START', exact: true }).click();
-  await page.waitForSelector('.nc-board canvas'); const startMs = Date.now() - t;
+  const t = Date.now(); const startBtn = page.getByRole('button', { name: 'START', exact: true });
+  if (await startBtn.count()) await startBtn.click();
+  await page.waitForSelector('.nc-board canvas'); await page.waitForFunction(() => /CONNECTED\s*\n?\s*0\s*\/\s*\d+/.test(document.body.innerText) && !/GENERATING/.test(document.body.innerText)); const startMs = Date.now() - t;
   const box = await page.locator('.nc-board canvas').boundingBox(); const p = PUZ.impossible.public; const sol = PUZ.impossible.solution;
   // drag several paths while sampling so the redraw cost under input is included
   const pt = ([r, c]) => [box.x + (c + 0.5) * box.width / p.size, box.y + (r + 0.5) * box.height / p.size];
