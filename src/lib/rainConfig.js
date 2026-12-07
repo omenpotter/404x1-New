@@ -24,5 +24,8 @@ export const RAIN = {
   maxDt: 0.05, // seconds; keeps a stalled frame from teleporting the rain
   phoneWidth: 640,
   phoneFrameMs: 33, // phones draw at ~30 fps; motion stays time-based, so speed is identical
+  // Desktop also repaints at ~30 fps: the columns move 15-40 px/s (under 1.5 px per repaint), so the eye cannot tell,
+  // and the full-viewport repaint no longer competes with the game canvas for frame time.
+  desktopFrameMs: 32,
   backdrop: '#030504',
 };

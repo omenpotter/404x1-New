@@ -1,0 +1,12 @@
+{
+  "name": "ProbeCounter",
+  "type": "object",
+  "properties": {
+    "label": { "type": "string" },
+    "value": { "type": "number" },
+    "flag": { "type": "string" },
+    "text": { "type": "string" },
+    "winner": { "type": "number" }
+  },
+  "rls": { "create": false, "read": false, "update": false, "delete": false }
+}

@@ -57,7 +57,7 @@ export default function Launch() {
 
       {error && !config && (
         <div className="mc-panel">
-          <h3>Configuration unavailable</h3>
+          <h3 role="heading" aria-level={2}>Configuration unavailable</h3>
           <p>{error}</p>
           <button className="ds-btn ghost" onClick={refresh}>Retry</button>
         </div>
@@ -80,7 +80,7 @@ export default function Launch() {
 
           <div className="mc-grid2">
             <div className="mc-panel">
-              <h3>Token configuration</h3>
+              <h3 role="heading" aria-level={2}>Token configuration</h3>
               <dl className="mc-kv">
                 <div><dt>Name</dt><dd>404</dd></div>
                 <div><dt>Symbol</dt><dd>404</dd></div>
@@ -122,7 +122,7 @@ export default function Launch() {
             </div>
 
             <div className="mc-panel">
-              <h3>Two editions, one identity</h3>
+              <h3 role="heading" aria-level={2}>Two editions, one identity</h3>
               <p>
                 The X1 edition is the original 404 token: fixed at 404,404, live on xDEX, unchanged by this expansion.
               </p>
@@ -163,7 +163,7 @@ export default function Launch() {
               <h2 id="mc-sol-market" className="ds-h2">Market and graduation</h2>
               <span className="mc-src">Only verified, on-chain confirmed information is shown</span>
             </div>
-            <SolanaTerminal config={config} />
+            <SolanaTerminal />
             {tradeUrl && (
               <p style={{ marginTop: 12 }}>
                 <a className="ds-btn solid" href={tradeUrl} target="_blank" rel="noopener noreferrer">Official trading page ↗</a>
@@ -175,12 +175,12 @@ export default function Launch() {
             <div className="mc-secthead"><h2 id="mc-transparency" className="ds-h2">Creator and treasury transparency</h2></div>
             <div className="mc-grid2">
               <div className="mc-panel">
-                <h3>Creator wallet</h3>
+                <h3 role="heading" aria-level={2}>Creator wallet</h3>
                 <p>{config.creatorWallet || 'Not published. No wallet address is shown until the owner approves one.'}</p>
                 <p className="mc-src">A public address only. No private key or seed phrase is ever requested or stored.</p>
               </div>
               <div className="mc-panel">
-                <h3>Developer holdings</h3>
+                <h3 role="heading" aria-level={2}>Developer holdings</h3>
                 <p><strong>Actual holdings:</strong> pending launch, nothing to report.</p>
                 <p><strong>Planning only:</strong> a proposed {SOLANA_LAUNCH.proposedDevPurchaseSol} SOL initial developer purchase, not authorised and not executed.</p>
                 <p><strong>Creator rewards:</strong> proposed 100% to eligible Solana holders, subject to Pump.fun rules.</p>

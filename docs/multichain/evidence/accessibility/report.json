@@ -1,0 +1,213 @@
+{
+ "generatedAt": "2026-12-07T12:11:51.269Z",
+ "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
+ "axe": [
+  {
+   "page": "home",
+   "violations": [],
+   "passes": 46
+  },
+  {
+   "page": "arena",
+   "violations": [],
+   "passes": 42
+  },
+  {
+   "page": "snake",
+   "violations": [],
+   "passes": 38
+  },
+  {
+   "page": "merge",
+   "violations": [],
+   "passes": 37
+  },
+  {
+   "page": "duel",
+   "violations": [],
+   "passes": 37
+  },
+  {
+   "page": "nocross",
+   "violations": [],
+   "passes": 38
+  },
+  {
+   "page": "soundtrack",
+   "violations": [],
+   "passes": 40
+  },
+  {
+   "page": "leaderboard",
+   "violations": [],
+   "passes": 41
+  },
+  {
+   "page": "inventory",
+   "violations": [],
+   "passes": 37
+  },
+  {
+   "page": "markets",
+   "violations": [],
+   "passes": 43
+  },
+  {
+   "page": "launch",
+   "violations": [],
+   "passes": 37
+  },
+  {
+   "page": "docs",
+   "violations": [],
+   "passes": 39
+  }
+ ],
+ "keyboard": [
+  {
+   "page": "arena",
+   "stops": 37,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  },
+  {
+   "page": "snake",
+   "stops": 31,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  },
+  {
+   "page": "merge",
+   "stops": 32,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  },
+  {
+   "page": "duel",
+   "stops": 36,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  },
+  {
+   "page": "nocross",
+   "stops": 60,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  },
+  {
+   "page": "soundtrack",
+   "stops": 30,
+   "withoutName": 0,
+   "withoutFocusIndicator": []
+  }
+ ],
+ "reducedMotion": [
+  {
+   "page": "snake",
+   "rainHidden": true,
+   "infiniteAnimations": [],
+   "count": 0
+  },
+  {
+   "page": "merge",
+   "rainHidden": true,
+   "infiniteAnimations": [],
+   "count": 0
+  },
+  {
+   "page": "duel",
+   "rainHidden": true,
+   "infiniteAnimations": [],
+   "count": 0
+  },
+  {
+   "page": "nocross",
+   "rainHidden": true,
+   "infiniteAnimations": [],
+   "count": 0
+  },
+  {
+   "page": "arena",
+   "rainHidden": true,
+   "infiniteAnimations": [],
+   "count": 0
+  }
+ ],
+ "reflow": [
+  {
+   "page": "arena",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "arena",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "snake",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "snake",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "merge",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "merge",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "duel",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "duel",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "nocross",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "nocross",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "soundtrack",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "soundtrack",
+   "width": 640,
+   "overflowPx": 0
+  },
+  {
+   "page": "leaderboard",
+   "width": 320,
+   "overflowPx": 0
+  },
+  {
+   "page": "leaderboard",
+   "width": 640,
+   "overflowPx": 0
+  }
+ ],
+ "summary": {
+  "axeViolations": 0,
+  "axeSeriousOrCritical": 0,
+  "reflowFailures": 0
+ }
+}

@@ -39,7 +39,7 @@ export default function Leaderboard() {
     <div style={{ minHeight: 'calc(100vh - var(--nav-h))', background: 'transparent', padding: '20px' }}>
       <style>{`
         .lb-wrap { max-width: 900px; margin: 0 auto; }
-        .lb-title { font-family: var(--font-display); color: #00ff88; font-size: 28px; text-align: center; margin-bottom: 8px; letter-spacing: 4px; text-shadow: 0 0 20px #00ff88; }
+        .lb-title { margin-top: 0; font-weight: 400; font-family: var(--font-display); color: #00ff88; font-size: 28px; text-align: center; margin-bottom: 8px; letter-spacing: 4px; text-shadow: 0 0 20px #00ff88; }
         .lb-sub { text-align: center; color: #82998b; font-size: 12px; margin-bottom: 24px; }
         .lb-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .lb-table { width: 100%; border-collapse: collapse; min-width: 520px; }
@@ -62,7 +62,7 @@ export default function Leaderboard() {
       `}</style>
 
       <div className="lb-wrap">
-        <div className="lb-title">LEADERBOARD</div>
+        <h1 className="lb-title">LEADERBOARD</h1>
         <div className="lb-sub">Top players ranked by Reputation Points</div>
 
         {loading && <div className="loading-state">Loading leaderboard...</div>}

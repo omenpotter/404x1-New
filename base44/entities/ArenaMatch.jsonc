@@ -143,6 +143,24 @@
       "type": "string",
       "format": "date-time"
     },
+    "rematch_claimed": {
+      "type": ["string", "null"],
+      "description": "Player who started the rematch. Makes rematch creation atomic: one rematch per match."
+    },
+    "turn_seconds": {
+      "type": "number",
+      "description": "Seconds allowed per decision. Rated matches always use the mode default."
+    },
+    "turn_deadline_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Server-computed deadline for the seat on turn. Enforced from the server clock only; null once the match is over."
+    },
+    "ended_reason": {
+      "type": ["string", "null"],
+      "enum": ["complete", "draw", "surrender", "left", "timeout", "expired", "cancelled", "merged", null],
+      "description": "Why the match ended."
+    },
     "expires_at": {
       "type": "string",
       "format": "date-time",

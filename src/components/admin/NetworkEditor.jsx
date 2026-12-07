@@ -39,6 +39,30 @@ const toIso = (value) => {
   return Number.isFinite(d.getTime()) ? d.toISOString() : null;
 };
 
+/**
+ * @typedef {object} NetworkForm
+ * @property {string} network
+ * @property {string} display_name
+ * @property {string} edition
+ * @property {string} mint_address
+ * @property {string} supply
+ * @property {string} supply_note
+ * @property {string} trading_url
+ * @property {string} venue
+ * @property {string} explorer_url
+ * @property {string} creator_wallet
+ * @property {string} treasury_wallet
+ * @property {string} launch_status
+ * @property {string} launch_at
+ * @property {string} announcement
+ * @property {boolean} markets_enabled
+ * @property {boolean} trading_links_enabled
+ * @property {boolean} auth_enabled
+ * @property {boolean} rewards_enabled
+ * @property {boolean} prelaunch_enabled
+ */
+
+/** @returns {NetworkForm} */
 function fromRow(network, row) {
   return {
     network,
@@ -55,7 +79,11 @@ function fromRow(network, row) {
     launch_status: row?.launch_status || 'prelaunch',
     launch_at: toLocal(row?.launch_at),
     announcement: row?.announcement || '',
-    ...Object.fromEntries(FLAGS.map(([k]) => [k, Boolean(row?.[k])])),
+    markets_enabled: Boolean(row?.markets_enabled),
+    trading_links_enabled: Boolean(row?.trading_links_enabled),
+    auth_enabled: Boolean(row?.auth_enabled),
+    rewards_enabled: Boolean(row?.rewards_enabled),
+    prelaunch_enabled: Boolean(row?.prelaunch_enabled),
   };
 }
 
@@ -99,9 +127,10 @@ export default function NetworkEditor({ network, row, onSaved }) {
   const save = async () => {
     setBusy('save'); setMessage(null);
     try {
+      /** @type {Record<string, string | number | boolean | null | undefined>} */
       const patch = { ...form };
       delete patch.network;
-      if (patch.supply !== '') patch.supply = Number(patch.supply); else delete patch.supply;
+      if (form.supply !== '') patch.supply = Number(form.supply); else delete patch.supply;
       patch.launch_at = toIso(form.launch_at);
       for (const k of unavailable) patch[k] = false;
       await adminNetworkCall({ action: 'save', network, patch, confirm });

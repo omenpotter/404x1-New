@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { ACHIEVEMENT_DEFS } from '../../shared/arena/achievements.ts';
+import { rewardEvents, validatePolicy, simulate, rewardKey } from '../../shared/arena/rewardPolicy.ts';
 
 /**
  * Arena administration: review suspicious runs, invalidate a run, read the reward policy.
@@ -82,9 +83,18 @@ Deno.serve(async (req) => {
           error: 'Gaming rewards cannot be enabled here. The owner approves reward amounts separately.'
         }, { status: 409, headers });
       }
+      const capsCheck = validatePolicy({ daily_cap: body.daily_cap, weekly_cap: body.weekly_cap, cooldown_minutes: body.cooldown_minutes });
+      if (!capsCheck.ok) return Response.json({ success: false, errors: capsCheck.errors }, { status: 400, headers });
       const policy = await policyRow();
+      let amountsJson = policy.amounts_json;
+      if (body.policy !== undefined) {
+        const checked = validatePolicy(body.policy);
+        if (!checked.ok) return Response.json({ success: false, errors: checked.errors }, { status: 400, headers });
+        amountsJson = JSON.stringify(checked.policy);
+      }
       const updated = await base44.asServiceRole.entities.ArenaRewardPolicy.update(policy.id, {
         enabled: false,
+        amounts_json: amountsJson,
         daily_cap: Math.max(0, Number(body.daily_cap ?? policy.daily_cap) || 0),
         weekly_cap: Math.max(0, Number(body.weekly_cap ?? policy.weekly_cap) || 0),
         cooldown_minutes: Math.max(0, Number(body.cooldown_minutes ?? policy.cooldown_minutes) || 0),
@@ -92,6 +102,35 @@ Deno.serve(async (req) => {
         updated_by: player?.username || 'admin'
       });
       return Response.json({ success: true, policy: updated, rewards_enabled: false }, { headers });
+    }
+
+    // Inert reward tooling: lists configurable events and simulates what a policy WOULD pay. Writes nothing, awards nothing.
+    if (action === 'reward_inventory') {
+      const policy = await policyRow();
+      let stored: unknown = {};
+      try { stored = JSON.parse(policy.amounts_json || '{}'); } catch { stored = {}; }
+      return Response.json({ success: true, enabled: false, events: rewardEvents(), configured: stored }, { headers });
+    }
+
+    if (action === 'reward_simulate') {
+      const checked = validatePolicy(body.policy);
+      if (!checked.ok) return Response.json({ success: false, errors: checked.errors }, { status: 400, headers });
+      const key = rewardKey(String(body.player_id || 'sim'), String(body.event_key || ''), String(body.subject || ''));
+      const out = simulate({
+        enabled: true, // simulate the policy as if switched on; the real switch stays off and `awarded` is always 0
+        policy: checked.policy, eventKey: String(body.event_key || ''), difficulty: body.difficulty, run: body.run,
+        rated: !!body.rated, opponentIsSameAccount: !!body.same_account, opponentIsBot: !!body.bot,
+        alreadyPaidKeys: new Set(Array.isArray(body.paid_keys) ? body.paid_keys.map(String) : []), key,
+        paidToday: Number(body.paid_today) || 0, paidThisWeek: Number(body.paid_this_week) || 0, minutesSinceLastAward: Number(body.minutes_since_last) || 1e9
+      });
+      return Response.json({ success: true, rewards_enabled: false, key, ...out }, { headers });
+    }
+
+    // Read-only audit of the (disabled) reward executor's receipts. Empty while gaming rewards are off.
+    if (action === 'reward_receipts') {
+      const filter: Record<string, unknown> = body.player_id ? { player_id: String(body.player_id) } : {};
+      const rows = (await base44.asServiceRole.entities.RewardReceipt.filter(filter, '-created_date', 50).catch(() => [])) || [];
+      return Response.json({ success: true, rewards_enabled: false, receipts: rows.map((r: any) => ({ id: r.id, player_id: r.player_id, event_key: r.event_key, subject: r.subject, amount: r.amount, granted_at: r.granted_at, operation_id: r.operation_id })) }, { headers });
     }
 
     if (action === 'seed_achievements') {

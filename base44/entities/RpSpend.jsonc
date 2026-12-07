@@ -2,6 +2,10 @@
   "name": "RpSpend",
   "type": "object",
   "properties": {
+    "operation_id": {
+      "type": "string",
+      "description": "Idempotency key of the debit that produced this row. Not enforced unique by the platform; the writer de-duplicates by rank."
+    },
     "player_id": {
       "type": "string",
       "description": "Player ID who spent the RP"

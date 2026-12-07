@@ -8,7 +8,6 @@ import { safeImageSrc } from '@/lib/images';
 import LinkedWallets from '@/components/wallet/LinkedWallets';
 
 const ROLE_COLORS = { member: '#82998b', trusted: '#4fe3ff', moderator: '#ffb020', admin: '#ff4560', superuser: '#a974ff' };
-const ROLE_ORDER = ['member', 'trusted', 'moderator', 'admin', 'superuser'];
 
 function getUser() {
   try { return JSON.parse(localStorage.getItem('404x1_user') || 'null'); } catch { return null; }

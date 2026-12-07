@@ -127,7 +127,7 @@ export default function Inventory() {
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 9, color: '#74897c', letterSpacing: 1 }}>{CATEGORY_LABEL[category].toUpperCase()}</div>
-                    <div style={{ fontSize: 12, color: slug ? '#e8fff1' : '#4a5b50', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 12, color: slug ? '#e8fff1' : '#82998b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {slug ? cosmeticName(catalogue, slug) : 'None equipped'}
                     </div>
                   </div>

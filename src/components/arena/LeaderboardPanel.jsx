@@ -31,14 +31,14 @@ export default function LeaderboardPanel({ initialGame = 'snake' }) {
         <h3>LEADERBOARD</h3>
         <div className="tabs">
           {PERIODS.map((p) => (
-            <button key={p.id} type="button" className="tab" aria-selected={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>
+            <button key={p.id} type="button" className="tab" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>{p.label}</button>
           ))}
         </div>
       </div>
 
       <div className="tabs" style={{ marginBottom: 10 }}>
         {GAMES.map((g) => (
-          <button key={g} type="button" className="tab" aria-selected={game === g} onClick={() => setGame(g)}>
+          <button key={g} type="button" className="tab" aria-pressed={game === g} onClick={() => setGame(g)}>
             {GAME_LABEL[g]}
           </button>
         ))}

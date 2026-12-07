@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { audio, TRACKS } from '@/arena/audio';
 import { loadSettings, saveSettings } from '@/arena/settings';
 
+/** @param {{ onChange?: (settings: object) => void }} props */
 export default function SettingsPanel({ onChange }) {
   const [settings, setSettings] = useState(loadSettings);
   const [track, setTrack] = useState('arena_lobby');

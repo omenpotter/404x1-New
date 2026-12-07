@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-05T21:56:55.845Z",
+ "generatedAt": "2026-12-07T10:26:59.636Z",
  "budgetNodes": 2000000,
- "durationMs": 706,
+ "durationMs": 1712,
  "totals": {
   "levels": 700,
   "solvable": 700,
@@ -18,7 +18,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 1
+   "maxMs": 4
   },
   "easy": {
    "size": 6,
@@ -34,7 +34,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 5
+   "maxMs": 4
   },
   "hard": {
    "size": 8,
@@ -42,7 +42,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 3
+   "maxMs": 5
   },
   "expert": {
    "size": 9,
@@ -50,7 +50,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 2
+   "maxMs": 13
   },
   "legendary": {
    "size": 10,
@@ -58,7 +58,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 4
+   "maxMs": 53
   },
   "impossible": {
    "size": 12,
@@ -66,7 +66,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 15
+   "maxMs": 477
   }
  },
  "rows": [
@@ -123,7 +123,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 70,
-   "ms": 0
+   "ms": 2
   },
   {
    "id": "beginner-6",
@@ -145,7 +145,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 63,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-8",
@@ -156,7 +156,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 74,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-9",
@@ -167,7 +167,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 35,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-10",
@@ -189,7 +189,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 97,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-12",
@@ -233,7 +233,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 67,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-16",
@@ -299,7 +299,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 35,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "beginner-22",
@@ -310,7 +310,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 120,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-23",
@@ -332,7 +332,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 38,
-   "ms": 0
+   "ms": 4
   },
   {
    "id": "beginner-25",
@@ -398,7 +398,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 35,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-31",
@@ -519,7 +519,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 22,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-42",
@@ -574,7 +574,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 95,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-47",
@@ -585,7 +585,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 39,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-48",
@@ -706,7 +706,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 47,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-59",
@@ -728,7 +728,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 30,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-61",
@@ -750,7 +750,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 28,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-63",
@@ -849,7 +849,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 24,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-72",
@@ -893,7 +893,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 87,
-   "ms": 0
+   "ms": 2
   },
   {
    "id": "beginner-76",
@@ -948,7 +948,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 102,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-81",
@@ -981,7 +981,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 60,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-84",
@@ -1025,7 +1025,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 76,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-88",
@@ -1146,7 +1146,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 111,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-99",
@@ -1234,7 +1234,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 45,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-7",
@@ -1278,7 +1278,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 259,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-11",
@@ -1322,7 +1322,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 54,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-15",
@@ -1344,7 +1344,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 66,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-17",
@@ -1410,7 +1410,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 48,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-23",
@@ -1476,7 +1476,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 118,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-29",
@@ -1564,7 +1564,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 75,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-37",
@@ -1586,7 +1586,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 37,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-39",
@@ -1696,7 +1696,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1764,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-49",
@@ -1718,7 +1718,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 189,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-51",
@@ -1916,7 +1916,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 38,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-69",
@@ -1993,7 +1993,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 45,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-76",
@@ -2037,7 +2037,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 179,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-80",
@@ -2108,13 +2108,13 @@
   {
    "id": "easy-86",
    "size": 6,
-   "pairs": 8,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 43,
-   "ms": 0
+   "nodes": 50,
+   "ms": 1
   },
   {
    "id": "easy-87",
@@ -2301,7 +2301,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 130,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-4",
@@ -2312,7 +2312,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 102,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-5",
@@ -2345,17 +2345,17 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 54,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-8",
    "size": 7,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 85,
+   "nodes": 146,
    "ms": 0
   },
   {
@@ -2383,12 +2383,12 @@
   {
    "id": "medium-11",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 153,
+   "nodes": 124,
    "ms": 0
   },
   {
@@ -2405,35 +2405,35 @@
   {
    "id": "medium-13",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 120,
+   "nodes": 173,
    "ms": 0
   },
   {
    "id": "medium-14",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 48,
+   "nodes": 187,
    "ms": 0
   },
   {
    "id": "medium-15",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 93,
-   "ms": 1
+   "nodes": 502,
+   "ms": 0
   },
   {
    "id": "medium-16",
@@ -2449,12 +2449,12 @@
   {
    "id": "medium-17",
    "size": 7,
-   "pairs": 10,
+   "pairs": 5,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 52,
+   "nodes": 83,
    "ms": 0
   },
   {
@@ -2477,18 +2477,18 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 72,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-20",
    "size": 7,
-   "pairs": 10,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 68,
-   "ms": 0
+   "nodes": 119,
+   "ms": 2
   },
   {
    "id": "medium-21",
@@ -2510,7 +2510,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 82,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-23",
@@ -2526,12 +2526,12 @@
   {
    "id": "medium-24",
    "size": 7,
-   "pairs": 9,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 192,
+   "nodes": 306,
    "ms": 0
   },
   {
@@ -2548,24 +2548,24 @@
   {
    "id": "medium-26",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 93,
+   "nodes": 151,
    "ms": 0
   },
   {
    "id": "medium-27",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 115,
-   "ms": 1
+   "nodes": 345,
+   "ms": 0
   },
   {
    "id": "medium-28",
@@ -2581,12 +2581,12 @@
   {
    "id": "medium-29",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 92,
+   "nodes": 1008,
    "ms": 0
   },
   {
@@ -2603,12 +2603,12 @@
   {
    "id": "medium-31",
    "size": 7,
-   "pairs": 10,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 81,
+   "nodes": 310,
    "ms": 0
   },
   {
@@ -2631,17 +2631,17 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 150,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-34",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 99,
+   "nodes": 107,
    "ms": 0
   },
   {
@@ -2686,7 +2686,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 216,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-39",
@@ -2702,23 +2702,23 @@
   {
    "id": "medium-40",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 66,
+   "nodes": 88,
    "ms": 0
   },
   {
    "id": "medium-41",
    "size": 7,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 69,
+   "nodes": 471,
    "ms": 0
   },
   {
@@ -2768,12 +2768,12 @@
   {
    "id": "medium-46",
    "size": 7,
-   "pairs": 11,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 38,
+   "nodes": 372,
    "ms": 0
   },
   {
@@ -2823,13 +2823,13 @@
   {
    "id": "medium-51",
    "size": 7,
-   "pairs": 10,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 79,
-   "ms": 0
+   "nodes": 271,
+   "ms": 1
   },
   {
    "id": "medium-52",
@@ -2845,13 +2845,13 @@
   {
    "id": "medium-53",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 138,
-   "ms": 1
+   "nodes": 800,
+   "ms": 0
   },
   {
    "id": "medium-54",
@@ -2867,12 +2867,12 @@
   {
    "id": "medium-55",
    "size": 7,
-   "pairs": 10,
+   "pairs": 4,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 150,
+   "nodes": 293,
    "ms": 0
   },
   {
@@ -2889,13 +2889,13 @@
   {
    "id": "medium-57",
    "size": 7,
-   "pairs": 10,
+   "pairs": 5,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 128,
-   "ms": 0
+   "nodes": 358,
+   "ms": 1
   },
   {
    "id": "medium-58",
@@ -2922,12 +2922,12 @@
   {
    "id": "medium-60",
    "size": 7,
-   "pairs": 14,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 55,
+   "nodes": 51,
    "ms": 0
   },
   {
@@ -2961,7 +2961,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 183,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-64",
@@ -2983,7 +2983,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 167,
-   "ms": 0
+   "ms": 4
   },
   {
    "id": "medium-66",
@@ -2994,7 +2994,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 20597,
-   "ms": 5
+   "ms": 4
   },
   {
    "id": "medium-67",
@@ -3004,30 +3004,30 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 49,
+   "nodes": 45,
    "ms": 0
   },
   {
    "id": "medium-68",
    "size": 7,
-   "pairs": 12,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 39,
+   "nodes": 90,
    "ms": 0
   },
   {
    "id": "medium-69",
    "size": 7,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 133,
-   "ms": 0
+   "nodes": 289,
+   "ms": 1
   },
   {
    "id": "medium-70",
@@ -3043,12 +3043,12 @@
   {
    "id": "medium-71",
    "size": 7,
-   "pairs": 12,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 38,
+   "nodes": 391,
    "ms": 0
   },
   {
@@ -3059,8 +3059,8 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 354,
-   "ms": 2
+   "nodes": 58,
+   "ms": 0
   },
   {
    "id": "medium-73",
@@ -3071,7 +3071,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 461,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-74",
@@ -3093,17 +3093,17 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 59,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-76",
    "size": 7,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 43,
+   "nodes": 74,
    "ms": 0
   },
   {
@@ -3131,12 +3131,12 @@
   {
    "id": "medium-79",
    "size": 7,
-   "pairs": 8,
+   "pairs": 5,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 131,
+   "nodes": 141,
    "ms": 0
   },
   {
@@ -3164,12 +3164,12 @@
   {
    "id": "medium-82",
    "size": 7,
-   "pairs": 10,
+   "pairs": 5,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 95,
+   "nodes": 417,
    "ms": 0
   },
   {
@@ -3230,45 +3230,45 @@
   {
    "id": "medium-88",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 132,
+   "nodes": 240,
    "ms": 1
   },
   {
    "id": "medium-89",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 57,
+   "nodes": 178,
    "ms": 0
   },
   {
    "id": "medium-90",
    "size": 7,
-   "pairs": 10,
+   "pairs": 5,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 67,
+   "nodes": 287,
    "ms": 0
   },
   {
    "id": "medium-91",
    "size": 7,
-   "pairs": 8,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 432,
+   "nodes": 60,
    "ms": 0
   },
   {
@@ -3301,8 +3301,8 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 106,
-   "ms": 1
+   "nodes": 61,
+   "ms": 0
   },
   {
    "id": "medium-95",
@@ -3318,12 +3318,12 @@
   {
    "id": "medium-96",
    "size": 7,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 80,
+   "nodes": 81,
    "ms": 0
   },
   {
@@ -3357,7 +3357,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 55,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-100",
@@ -3384,12 +3384,12 @@
   {
    "id": "hard-2",
    "size": 8,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 78,
+   "nodes": 105,
    "ms": 0
   },
   {
@@ -3428,13 +3428,13 @@
   {
    "id": "hard-6",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 332,
-   "ms": 0
+   "nodes": 532,
+   "ms": 1
   },
   {
    "id": "hard-7",
@@ -3522,7 +3522,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 13192,
-   "ms": 3
+   "ms": 5
   },
   {
    "id": "hard-15",
@@ -3544,7 +3544,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 719,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-17",
@@ -3588,7 +3588,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 327,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-21",
@@ -3615,12 +3615,12 @@
   {
    "id": "hard-23",
    "size": 8,
-   "pairs": 15,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 362,
+   "nodes": 119,
    "ms": 0
   },
   {
@@ -3632,7 +3632,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 306,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-25",
@@ -3670,12 +3670,12 @@
   {
    "id": "hard-28",
    "size": 8,
-   "pairs": 15,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 84,
+   "nodes": 328,
    "ms": 0
   },
   {
@@ -3687,7 +3687,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 166,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-30",
@@ -3709,7 +3709,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 254,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-32",
@@ -3747,13 +3747,13 @@
   {
    "id": "hard-35",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 4196,
-   "ms": 2
+   "nodes": 310,
+   "ms": 0
   },
   {
    "id": "hard-36",
@@ -3764,7 +3764,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 147,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-37",
@@ -3802,23 +3802,23 @@
   {
    "id": "hard-40",
    "size": 8,
-   "pairs": 15,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 181,
-   "ms": 0
+   "nodes": 1105,
+   "ms": 1
   },
   {
    "id": "hard-41",
    "size": 8,
-   "pairs": 10,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 243,
+   "nodes": 784,
    "ms": 0
   },
   {
@@ -3857,12 +3857,12 @@
   {
    "id": "hard-45",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 189,
+   "nodes": 1232,
    "ms": 0
   },
   {
@@ -3890,13 +3890,13 @@
   {
    "id": "hard-48",
    "size": 8,
-   "pairs": 15,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 159,
-   "ms": 0
+   "nodes": 769,
+   "ms": 1
   },
   {
    "id": "hard-49",
@@ -3962,7 +3962,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 220,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-55",
@@ -3973,7 +3973,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 2602,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-56",
@@ -4028,17 +4028,17 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 268,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-61",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 111,
+   "nodes": 343,
    "ms": 0
   },
   {
@@ -4077,35 +4077,35 @@
   {
    "id": "hard-65",
    "size": 8,
-   "pairs": 10,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 186,
+   "nodes": 1652,
    "ms": 0
   },
   {
    "id": "hard-66",
    "size": 8,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 120,
-   "ms": 0
+   "nodes": 4193,
+   "ms": 1
   },
   {
    "id": "hard-67",
    "size": 8,
-   "pairs": 15,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 79,
-   "ms": 0
+   "nodes": 840,
+   "ms": 1
   },
   {
    "id": "hard-68",
@@ -4121,12 +4121,12 @@
   {
    "id": "hard-69",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 2850,
+   "nodes": 688,
    "ms": 1
   },
   {
@@ -4149,7 +4149,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 90,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-72",
@@ -4209,13 +4209,13 @@
   {
    "id": "hard-77",
    "size": 8,
-   "pairs": 15,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 62,
-   "ms": 1
+   "nodes": 1610,
+   "ms": 0
   },
   {
    "id": "hard-78",
@@ -4264,12 +4264,12 @@
   {
    "id": "hard-82",
    "size": 8,
-   "pairs": 10,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 285,
+   "nodes": 390,
    "ms": 0
   },
   {
@@ -4297,12 +4297,12 @@
   {
    "id": "hard-85",
    "size": 8,
-   "pairs": 15,
+   "pairs": 8,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 81,
+   "nodes": 189,
    "ms": 0
   },
   {
@@ -4336,7 +4336,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 153,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-89",
@@ -4380,29 +4380,29 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 108,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-93",
    "size": 8,
-   "pairs": 15,
+   "pairs": 6,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 107,
+   "nodes": 206,
    "ms": 0
   },
   {
    "id": "hard-94",
    "size": 8,
-   "pairs": 10,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 389,
-   "ms": 0
+   "nodes": 290,
+   "ms": 1
   },
   {
    "id": "hard-95",
@@ -4435,7 +4435,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 155,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-98",
@@ -4457,7 +4457,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 87,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-100",
@@ -4473,24 +4473,24 @@
   {
    "id": "expert-1",
    "size": 9,
-   "pairs": 17,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 135,
-   "ms": 1
+   "nodes": 654,
+   "ms": 0
   },
   {
    "id": "expert-2",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 123,
-   "ms": 0
+   "nodes": 137,
+   "ms": 1
   },
   {
    "id": "expert-3",
@@ -4501,7 +4501,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 226,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-4",
@@ -4512,7 +4512,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 6423,
-   "ms": 1
+   "ms": 3
   },
   {
    "id": "expert-5",
@@ -4528,67 +4528,67 @@
   {
    "id": "expert-6",
    "size": 9,
-   "pairs": 13,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 246,
+   "nodes": 103,
    "ms": 0
   },
   {
    "id": "expert-7",
-   "size": 9,
-   "pairs": 15,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 95,
-   "ms": 1
-  },
-  {
-   "id": "expert-8",
-   "size": 9,
-   "pairs": 17,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 104,
-   "ms": 0
-  },
-  {
-   "id": "expert-9",
    "size": 9,
    "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 218,
+   "nodes": 3891,
+   "ms": 2
+  },
+  {
+   "id": "expert-8",
+   "size": 9,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 686,
    "ms": 0
+  },
+  {
+   "id": "expert-9",
+   "size": 9,
+   "pairs": 11,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 138,
+   "ms": 1
   },
   {
    "id": "expert-10",
    "size": 9,
-   "pairs": 15,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 215,
-   "ms": 0
+   "nodes": 479,
+   "ms": 1
   },
   {
    "id": "expert-11",
    "size": 9,
-   "pairs": 15,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 135,
+   "nodes": 119,
    "ms": 0
   },
   {
@@ -4611,40 +4611,40 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 105,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-14",
    "size": 9,
-   "pairs": 16,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 69,
+   "nodes": 111,
    "ms": 0
   },
   {
    "id": "expert-15",
    "size": 9,
-   "pairs": 12,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 180,
+   "nodes": 184,
    "ms": 0
   },
   {
    "id": "expert-16",
    "size": 9,
-   "pairs": 18,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 75,
-   "ms": 0
+   "nodes": 628,
+   "ms": 1
   },
   {
    "id": "expert-17",
@@ -4655,7 +4655,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 161,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-18",
@@ -4665,18 +4665,18 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 6314,
-   "ms": 2
+   "nodes": 203,
+   "ms": 0
   },
   {
    "id": "expert-19",
    "size": 9,
-   "pairs": 15,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 443,
+   "nodes": 174,
    "ms": 0
   },
   {
@@ -4704,13 +4704,13 @@
   {
    "id": "expert-22",
    "size": 9,
-   "pairs": 18,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 90,
-   "ms": 0
+   "nodes": 883,
+   "ms": 1
   },
   {
    "id": "expert-23",
@@ -4720,7 +4720,7 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 89,
+   "nodes": 124,
    "ms": 0
   },
   {
@@ -4732,39 +4732,39 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 190,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-25",
    "size": 9,
-   "pairs": 19,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 99,
-   "ms": 0
+   "nodes": 618,
+   "ms": 1
   },
   {
    "id": "expert-26",
    "size": 9,
-   "pairs": 13,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 269,
+   "nodes": 220,
    "ms": 0
   },
   {
    "id": "expert-27",
    "size": 9,
-   "pairs": 15,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 188,
+   "nodes": 118,
    "ms": 0
   },
   {
@@ -4775,73 +4775,73 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 183,
-   "ms": 1
+   "nodes": 107,
+   "ms": 0
   },
   {
    "id": "expert-29",
    "size": 9,
-   "pairs": 17,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 132,
-   "ms": 0
+   "nodes": 131,
+   "ms": 1
   },
   {
    "id": "expert-30",
+   "size": 9,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 119,
+   "ms": 0
+  },
+  {
+   "id": "expert-31",
    "size": 9,
    "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 166,
-   "ms": 1
-  },
-  {
-   "id": "expert-31",
-   "size": 9,
-   "pairs": 13,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 398,
+   "nodes": 228,
    "ms": 0
   },
   {
    "id": "expert-32",
    "size": 9,
-   "pairs": 15,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 110,
+   "nodes": 185,
    "ms": 0
   },
   {
    "id": "expert-33",
    "size": 9,
-   "pairs": 17,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 133,
-   "ms": 0
+   "nodes": 89,
+   "ms": 1
   },
   {
    "id": "expert-34",
    "size": 9,
-   "pairs": 15,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 146,
+   "nodes": 626,
    "ms": 0
   },
   {
@@ -4853,61 +4853,61 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 339,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-36",
    "size": 9,
-   "pairs": 16,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 128,
-   "ms": 1
+   "nodes": 113,
+   "ms": 0
   },
   {
    "id": "expert-37",
    "size": 9,
-   "pairs": 17,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 134,
+   "nodes": 264,
    "ms": 0
   },
   {
    "id": "expert-38",
    "size": 9,
-   "pairs": 17,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 104,
-   "ms": 1
+   "nodes": 121,
+   "ms": 0
   },
   {
    "id": "expert-39",
    "size": 9,
-   "pairs": 19,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 69,
+   "nodes": 387,
    "ms": 0
   },
   {
    "id": "expert-40",
    "size": 9,
-   "pairs": 16,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 259,
+   "nodes": 316,
    "ms": 0
   },
   {
@@ -4919,7 +4919,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 261,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-42",
@@ -4929,7 +4929,7 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 100,
+   "nodes": 1003,
    "ms": 0
   },
   {
@@ -4957,23 +4957,23 @@
   {
    "id": "expert-45",
    "size": 9,
-   "pairs": 16,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 207,
-   "ms": 0
-  },
-  {
-   "id": "expert-46",
-   "size": 9,
    "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 168,
+   "nodes": 87,
+   "ms": 0
+  },
+  {
+   "id": "expert-46",
+   "size": 9,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 75,
    "ms": 0
   },
   {
@@ -4990,13 +4990,13 @@
   {
    "id": "expert-48",
    "size": 9,
-   "pairs": 16,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 117,
-   "ms": 1
+   "nodes": 225,
+   "ms": 0
   },
   {
    "id": "expert-49",
@@ -5012,78 +5012,78 @@
   {
    "id": "expert-50",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 106,
+   "nodes": 262,
    "ms": 0
   },
   {
    "id": "expert-51",
+   "size": 9,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 146,
+   "ms": 1
+  },
+  {
+   "id": "expert-52",
+   "size": 9,
+   "pairs": 9,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 31959,
+   "ms": 13
+  },
+  {
+   "id": "expert-53",
+   "size": 9,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 97,
+   "ms": 0
+  },
+  {
+   "id": "expert-54",
+   "size": 9,
+   "pairs": 9,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 257,
+   "ms": 0
+  },
+  {
+   "id": "expert-55",
    "size": 9,
    "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 247,
+   "nodes": 241,
    "ms": 0
   },
   {
-   "id": "expert-52",
+   "id": "expert-56",
    "size": 9,
    "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 88,
-   "ms": 0
-  },
-  {
-   "id": "expert-53",
-   "size": 9,
-   "pairs": 19,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 79,
-   "ms": 0
-  },
-  {
-   "id": "expert-54",
-   "size": 9,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 81,
-   "ms": 0
-  },
-  {
-   "id": "expert-55",
-   "size": 9,
-   "pairs": 14,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 152,
-   "ms": 0
-  },
-  {
-   "id": "expert-56",
-   "size": 9,
-   "pairs": 14,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 152,
+   "nodes": 99,
    "ms": 0
   },
   {
@@ -5128,7 +5128,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 95,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-61",
@@ -5144,35 +5144,35 @@
   {
    "id": "expert-62",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 190,
-   "ms": 0
+   "nodes": 791,
+   "ms": 1
   },
   {
    "id": "expert-63",
    "size": 9,
-   "pairs": 15,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 343,
+   "nodes": 742,
    "ms": 0
   },
   {
    "id": "expert-64",
    "size": 9,
-   "pairs": 13,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 156,
-   "ms": 0
+   "nodes": 1115,
+   "ms": 1
   },
   {
    "id": "expert-65",
@@ -5188,23 +5188,23 @@
   {
    "id": "expert-66",
    "size": 9,
-   "pairs": 15,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 246,
+   "nodes": 93,
    "ms": 0
   },
   {
    "id": "expert-67",
    "size": 9,
-   "pairs": 14,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 94,
+   "nodes": 91,
    "ms": 0
   },
   {
@@ -5221,35 +5221,35 @@
   {
    "id": "expert-69",
    "size": 9,
-   "pairs": 15,
+   "pairs": 9,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 105,
-   "ms": 0
+   "nodes": 262,
+   "ms": 1
   },
   {
    "id": "expert-70",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 227,
-   "ms": 1
+   "nodes": 442,
+   "ms": 0
   },
   {
    "id": "expert-71",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 144,
-   "ms": 0
+   "nodes": 7722,
+   "ms": 3
   },
   {
    "id": "expert-72",
@@ -5265,34 +5265,34 @@
   {
    "id": "expert-73",
    "size": 9,
-   "pairs": 14,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 218,
-   "ms": 0
+   "nodes": 582,
+   "ms": 1
   },
   {
    "id": "expert-74",
+   "size": 9,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 170,
+   "ms": 0
+  },
+  {
+   "id": "expert-75",
    "size": 9,
    "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 112,
-   "ms": 0
-  },
-  {
-   "id": "expert-75",
-   "size": 9,
-   "pairs": 16,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 499,
+   "nodes": 277,
    "ms": 0
   },
   {
@@ -5315,7 +5315,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 155,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-78",
@@ -5331,13 +5331,13 @@
   {
    "id": "expert-79",
    "size": 9,
-   "pairs": 19,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 97,
-   "ms": 1
+   "nodes": 87,
+   "ms": 0
   },
   {
    "id": "expert-80",
@@ -5348,7 +5348,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 380,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-81",
@@ -5359,7 +5359,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 202,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-82",
@@ -5381,17 +5381,17 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 188,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-84",
    "size": 9,
-   "pairs": 15,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 254,
+   "nodes": 195,
    "ms": 0
   },
   {
@@ -5403,7 +5403,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 218,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-86",
@@ -5419,23 +5419,23 @@
   {
    "id": "expert-87",
    "size": 9,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 172,
+   "nodes": 134,
    "ms": 0
   },
   {
    "id": "expert-88",
    "size": 9,
-   "pairs": 14,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 170,
+   "nodes": 447,
    "ms": 0
   },
   {
@@ -5447,7 +5447,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 93,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-90",
@@ -5463,12 +5463,12 @@
   {
    "id": "expert-91",
    "size": 9,
-   "pairs": 17,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 89,
+   "nodes": 133,
    "ms": 0
   },
   {
@@ -5485,78 +5485,78 @@
   {
    "id": "expert-93",
    "size": 9,
-   "pairs": 14,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 195,
+   "nodes": 2290,
    "ms": 0
   },
   {
    "id": "expert-94",
    "size": 9,
-   "pairs": 15,
+   "pairs": 7,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 140,
+   "nodes": 298,
    "ms": 0
   },
   {
    "id": "expert-95",
    "size": 9,
-   "pairs": 15,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 122,
+   "nodes": 280,
    "ms": 0
   },
   {
    "id": "expert-96",
    "size": 9,
-   "pairs": 15,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 177,
+   "nodes": 146,
    "ms": 0
   },
   {
    "id": "expert-97",
    "size": 9,
-   "pairs": 14,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 566,
-   "ms": 1
+   "nodes": 373,
+   "ms": 0
   },
   {
    "id": "expert-98",
    "size": 9,
-   "pairs": 14,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 85,
-   "ms": 0
+   "nodes": 539,
+   "ms": 1
   },
   {
    "id": "expert-99",
    "size": 9,
-   "pairs": 16,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 90,
+   "nodes": 229,
    "ms": 1
   },
   {
@@ -5567,46 +5567,112 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 101,
+   "nodes": 162,
    "ms": 0
   },
   {
    "id": "legendary-1",
    "size": 10,
-   "pairs": 20,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 285,
+   "nodes": 374,
    "ms": 1
   },
   {
    "id": "legendary-2",
    "size": 10,
-   "pairs": 18,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 369,
+   "nodes": 235,
    "ms": 1
   },
   {
    "id": "legendary-3",
    "size": 10,
-   "pairs": 19,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 125,
-   "ms": 1
+   "nodes": 526,
+   "ms": 0
   },
   {
    "id": "legendary-4",
    "size": 10,
-   "pairs": 21,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 434,
+   "ms": 0
+  },
+  {
+   "id": "legendary-5",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 395,
+   "ms": 0
+  },
+  {
+   "id": "legendary-6",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1577,
+   "ms": 1
+  },
+  {
+   "id": "legendary-7",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 400,
+   "ms": 0
+  },
+  {
+   "id": "legendary-8",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1705,
+   "ms": 1
+  },
+  {
+   "id": "legendary-9",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 328,
+   "ms": 0
+  },
+  {
+   "id": "legendary-10",
+   "size": 10,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
@@ -5615,81 +5681,15 @@
    "ms": 1
   },
   {
-   "id": "legendary-5",
-   "size": 10,
-   "pairs": 23,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 141,
-   "ms": 0
-  },
-  {
-   "id": "legendary-6",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 164,
-   "ms": 0
-  },
-  {
-   "id": "legendary-7",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 3522,
-   "ms": 2
-  },
-  {
-   "id": "legendary-8",
-   "size": 10,
-   "pairs": 17,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 1286,
-   "ms": 1
-  },
-  {
-   "id": "legendary-9",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 166,
-   "ms": 0
-  },
-  {
-   "id": "legendary-10",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 127,
-   "ms": 0
-  },
-  {
    "id": "legendary-11",
    "size": 10,
-   "pairs": 19,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 392,
-   "ms": 1
+   "nodes": 759,
+   "ms": 0
   },
   {
    "id": "legendary-12",
@@ -5700,161 +5700,161 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 223,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-13",
-   "size": 10,
-   "pairs": 23,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 123,
-   "ms": 0
-  },
-  {
-   "id": "legendary-14",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 747,
-   "ms": 0
-  },
-  {
-   "id": "legendary-15",
-   "size": 10,
-   "pairs": 17,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 390,
-   "ms": 0
-  },
-  {
-   "id": "legendary-16",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 135,
-   "ms": 0
-  },
-  {
-   "id": "legendary-17",
    "size": 10,
    "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 569,
+   "nodes": 432,
+   "ms": 0
+  },
+  {
+   "id": "legendary-14",
+   "size": 10,
+   "pairs": 11,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 711,
+   "ms": 0
+  },
+  {
+   "id": "legendary-15",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 601,
+   "ms": 1
+  },
+  {
+   "id": "legendary-16",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 220,
+   "ms": 0
+  },
+  {
+   "id": "legendary-17",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 285,
    "ms": 0
   },
   {
    "id": "legendary-18",
    "size": 10,
-   "pairs": 17,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 806,
-   "ms": 1
+   "nodes": 709,
+   "ms": 0
   },
   {
    "id": "legendary-19",
    "size": 10,
-   "pairs": 17,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 128,
+   "nodes": 1732,
    "ms": 1
   },
   {
    "id": "legendary-20",
    "size": 10,
-   "pairs": 18,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 311,
+   "nodes": 329,
    "ms": 0
   },
   {
    "id": "legendary-21",
    "size": 10,
-   "pairs": 24,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 296,
-   "ms": 0
+   "nodes": 2858,
+   "ms": 2
   },
   {
    "id": "legendary-22",
    "size": 10,
-   "pairs": 25,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 211,
-   "ms": 0
+   "nodes": 1217,
+   "ms": 1
   },
   {
    "id": "legendary-23",
    "size": 10,
-   "pairs": 20,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 833,
+   "nodes": 612,
    "ms": 0
   },
   {
    "id": "legendary-24",
-   "size": 10,
-   "pairs": 17,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 382,
-   "ms": 1
-  },
-  {
-   "id": "legendary-25",
    "size": 10,
    "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 190,
+   "nodes": 465,
    "ms": 1
   },
   {
-   "id": "legendary-26",
+   "id": "legendary-25",
    "size": 10,
-   "pairs": 20,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 209,
+   "nodes": 959,
    "ms": 0
+  },
+  {
+   "id": "legendary-26",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 5262,
+   "ms": 2
   },
   {
    "id": "legendary-27",
@@ -5870,34 +5870,34 @@
   {
    "id": "legendary-28",
    "size": 10,
-   "pairs": 18,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 471,
+   "nodes": 132,
    "ms": 0
   },
   {
    "id": "legendary-29",
    "size": 10,
-   "pairs": 23,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 176,
+   "nodes": 109,
    "ms": 0
   },
   {
    "id": "legendary-30",
    "size": 10,
-   "pairs": 19,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 818,
+   "nodes": 539,
    "ms": 1
   },
   {
@@ -5914,166 +5914,166 @@
   {
    "id": "legendary-32",
    "size": 10,
-   "pairs": 23,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 458,
+   "nodes": 2167,
    "ms": 1
   },
   {
    "id": "legendary-33",
    "size": 10,
-   "pairs": 17,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 848,
+   "nodes": 157,
    "ms": 1
   },
   {
    "id": "legendary-34",
+   "size": 10,
+   "pairs": 11,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 431,
+   "ms": 0
+  },
+  {
+   "id": "legendary-35",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 787,
+   "ms": 1
+  },
+  {
+   "id": "legendary-36",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1302,
+   "ms": 1
+  },
+  {
+   "id": "legendary-37",
+   "size": 10,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 4438,
+   "ms": 3
+  },
+  {
+   "id": "legendary-38",
+   "size": 10,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 205,
+   "ms": 0
+  },
+  {
+   "id": "legendary-39",
    "size": 10,
    "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 209,
-   "ms": 0
-  },
-  {
-   "id": "legendary-35",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 246,
-   "ms": 0
-  },
-  {
-   "id": "legendary-36",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 107,
-   "ms": 0
-  },
-  {
-   "id": "legendary-37",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 1103,
-   "ms": 0
-  },
-  {
-   "id": "legendary-38",
-   "size": 10,
-   "pairs": 25,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 158,
-   "ms": 0
-  },
-  {
-   "id": "legendary-39",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 221,
-   "ms": 0
+   "nodes": 55875,
+   "ms": 22
   },
   {
    "id": "legendary-40",
    "size": 10,
-   "pairs": 17,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 262,
-   "ms": 0
+   "nodes": 392,
+   "ms": 1
   },
   {
    "id": "legendary-41",
    "size": 10,
-   "pairs": 18,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 182,
+   "nodes": 379,
    "ms": 0
   },
   {
    "id": "legendary-42",
    "size": 10,
-   "pairs": 21,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 125,
+   "nodes": 578,
    "ms": 0
   },
   {
    "id": "legendary-43",
    "size": 10,
-   "pairs": 19,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 1009,
-   "ms": 1
+   "nodes": 4107,
+   "ms": 4
   },
   {
    "id": "legendary-44",
    "size": 10,
-   "pairs": 19,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 223,
-   "ms": 1
+   "nodes": 1063,
+   "ms": 0
   },
   {
    "id": "legendary-45",
    "size": 10,
-   "pairs": 30,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 134,
-   "ms": 0
+   "nodes": 289,
+   "ms": 1
   },
   {
    "id": "legendary-46",
    "size": 10,
-   "pairs": 19,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 157,
+   "nodes": 683,
    "ms": 0
   },
   {
@@ -6090,24 +6090,24 @@
   {
    "id": "legendary-48",
    "size": 10,
-   "pairs": 22,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 598,
-   "ms": 1
+   "nodes": 6600,
+   "ms": 4
   },
   {
    "id": "legendary-49",
    "size": 10,
-   "pairs": 20,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 175,
-   "ms": 0
+   "nodes": 10690,
+   "ms": 7
   },
   {
    "id": "legendary-50",
@@ -6117,95 +6117,95 @@
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 383,
-   "ms": 1
+   "nodes": 3281,
+   "ms": 2
   },
   {
    "id": "legendary-51",
    "size": 10,
-   "pairs": 20,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 386,
-   "ms": 1
+   "nodes": 281,
+   "ms": 0
   },
   {
    "id": "legendary-52",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 346,
-   "ms": 0
-  },
-  {
-   "id": "legendary-53",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 131,
-   "ms": 0
-  },
-  {
-   "id": "legendary-54",
-   "size": 10,
-   "pairs": 16,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 3156,
-   "ms": 2
-  },
-  {
-   "id": "legendary-55",
-   "size": 10,
-   "pairs": 19,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 402,
-   "ms": 0
-  },
-  {
-   "id": "legendary-56",
    "size": 10,
    "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 319,
+   "nodes": 458,
    "ms": 0
   },
   {
-   "id": "legendary-57",
+   "id": "legendary-53",
    "size": 10,
    "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 286,
-   "ms": 1
+   "nodes": 347,
+   "ms": 0
   },
   {
-   "id": "legendary-58",
+   "id": "legendary-54",
    "size": 10,
-   "pairs": 23,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 119,
+   "nodes": 109,
+   "ms": 0
+  },
+  {
+   "id": "legendary-55",
+   "size": 10,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 757,
+   "ms": 0
+  },
+  {
+   "id": "legendary-56",
+   "size": 10,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 302,
+   "ms": 0
+  },
+  {
+   "id": "legendary-57",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 386,
+   "ms": 0
+  },
+  {
+   "id": "legendary-58",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 856,
    "ms": 1
   },
   {
@@ -6233,23 +6233,23 @@
   {
    "id": "legendary-61",
    "size": 10,
-   "pairs": 22,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 228,
+   "nodes": 233,
    "ms": 0
   },
   {
    "id": "legendary-62",
    "size": 10,
-   "pairs": 17,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 450,
+   "nodes": 237,
    "ms": 0
   },
   {
@@ -6261,28 +6261,28 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 119,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-64",
    "size": 10,
-   "pairs": 18,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 680,
+   "nodes": 326,
    "ms": 0
   },
   {
    "id": "legendary-65",
    "size": 10,
-   "pairs": 21,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 106,
+   "nodes": 319,
    "ms": 0
   },
   {
@@ -6294,359 +6294,359 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 12851,
-   "ms": 4
+   "ms": 3
   },
   {
    "id": "legendary-67",
    "size": 10,
-   "pairs": 22,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 127,
-   "ms": 0
+   "nodes": 28578,
+   "ms": 11
   },
   {
    "id": "legendary-68",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 171,
-   "ms": 0
-  },
-  {
-   "id": "legendary-69",
-   "size": 10,
-   "pairs": 22,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 564,
-   "ms": 1
-  },
-  {
-   "id": "legendary-70",
    "size": 10,
    "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 605,
+   "nodes": 1104,
+   "ms": 1
+  },
+  {
+   "id": "legendary-69",
+   "size": 10,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 338,
    "ms": 0
+  },
+  {
+   "id": "legendary-70",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1871,
+   "ms": 1
   },
   {
    "id": "legendary-71",
    "size": 10,
-   "pairs": 22,
+   "pairs": 10,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 107,
-   "ms": 0
+   "nodes": 6162,
+   "ms": 2
   },
   {
    "id": "legendary-72",
    "size": 10,
-   "pairs": 17,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 413,
+   "nodes": 1118,
    "ms": 0
   },
   {
    "id": "legendary-73",
    "size": 10,
-   "pairs": 20,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 118,
+   "nodes": 340,
    "ms": 0
   },
   {
    "id": "legendary-74",
    "size": 10,
-   "pairs": 22,
+   "pairs": 14,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 163,
-   "ms": 1
+   "nodes": 9335,
+   "ms": 6
   },
   {
    "id": "legendary-75",
    "size": 10,
-   "pairs": 19,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 358,
+   "nodes": 1565,
    "ms": 0
   },
   {
    "id": "legendary-76",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 154,
-   "ms": 0
-  },
-  {
-   "id": "legendary-77",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 490,
-   "ms": 0
-  },
-  {
-   "id": "legendary-78",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 283,
-   "ms": 0
-  },
-  {
-   "id": "legendary-79",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 180,
-   "ms": 0
-  },
-  {
-   "id": "legendary-80",
-   "size": 10,
-   "pairs": 19,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 161,
-   "ms": 1
-  },
-  {
-   "id": "legendary-81",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 143,
-   "ms": 0
-  },
-  {
-   "id": "legendary-82",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 439,
-   "ms": 0
-  },
-  {
-   "id": "legendary-83",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 95,
-   "ms": 0
-  },
-  {
-   "id": "legendary-84",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 136,
-   "ms": 0
-  },
-  {
-   "id": "legendary-85",
-   "size": 10,
-   "pairs": 16,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 416,
-   "ms": 0
-  },
-  {
-   "id": "legendary-86",
-   "size": 10,
-   "pairs": 24,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 466,
-   "ms": 1
-  },
-  {
-   "id": "legendary-87",
-   "size": 10,
-   "pairs": 24,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 105,
-   "ms": 0
-  },
-  {
-   "id": "legendary-88",
-   "size": 10,
-   "pairs": 21,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 374,
-   "ms": 0
-  },
-  {
-   "id": "legendary-89",
-   "size": 10,
-   "pairs": 20,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 279,
-   "ms": 1
-  },
-  {
-   "id": "legendary-90",
    "size": 10,
    "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 231,
-   "ms": 0
-  },
-  {
-   "id": "legendary-91",
-   "size": 10,
-   "pairs": 23,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 99,
-   "ms": 0
-  },
-  {
-   "id": "legendary-92",
-   "size": 10,
-   "pairs": 18,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 307,
+   "nodes": 219,
    "ms": 1
   },
   {
-   "id": "legendary-93",
+   "id": "legendary-77",
+   "size": 10,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1473,
+   "ms": 1
+  },
+  {
+   "id": "legendary-78",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 507,
+   "ms": 0
+  },
+  {
+   "id": "legendary-79",
+   "size": 10,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 43830,
+   "ms": 15
+  },
+  {
+   "id": "legendary-80",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 743,
+   "ms": 0
+  },
+  {
+   "id": "legendary-81",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 3738,
+   "ms": 4
+  },
+  {
+   "id": "legendary-82",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 213,
+   "ms": 0
+  },
+  {
+   "id": "legendary-83",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 6274,
+   "ms": 4
+  },
+  {
+   "id": "legendary-84",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 721,
+   "ms": 1
+  },
+  {
+   "id": "legendary-85",
+   "size": 10,
+   "pairs": 11,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1600,
+   "ms": 0
+  },
+  {
+   "id": "legendary-86",
+   "size": 10,
+   "pairs": 21,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 188,
+   "ms": 0
+  },
+  {
+   "id": "legendary-87",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1878,
+   "ms": 1
+  },
+  {
+   "id": "legendary-88",
    "size": 10,
    "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 134,
+   "nodes": 210,
    "ms": 0
   },
   {
-   "id": "legendary-94",
-   "size": 10,
-   "pairs": 19,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 179,
-   "ms": 0
-  },
-  {
-   "id": "legendary-95",
+   "id": "legendary-89",
    "size": 10,
    "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 208,
+   "nodes": 1285,
+   "ms": 1
+  },
+  {
+   "id": "legendary-90",
+   "size": 10,
+   "pairs": 11,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 426,
    "ms": 0
+  },
+  {
+   "id": "legendary-91",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 113399,
+   "ms": 53
+  },
+  {
+   "id": "legendary-92",
+   "size": 10,
+   "pairs": 14,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 282,
+   "ms": 0
+  },
+  {
+   "id": "legendary-93",
+   "size": 10,
+   "pairs": 13,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 4938,
+   "ms": 2
+  },
+  {
+   "id": "legendary-94",
+   "size": 10,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1924,
+   "ms": 1
+  },
+  {
+   "id": "legendary-95",
+   "size": 10,
+   "pairs": 12,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 2105,
+   "ms": 1
   },
   {
    "id": "legendary-96",
    "size": 10,
-   "pairs": 19,
+   "pairs": 11,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 614,
-   "ms": 0
+   "nodes": 667,
+   "ms": 1
   },
   {
    "id": "legendary-97",
    "size": 10,
-   "pairs": 22,
+   "pairs": 13,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 131,
+   "nodes": 368,
    "ms": 0
   },
   {
    "id": "legendary-98",
    "size": 10,
-   "pairs": 25,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 193,
-   "ms": 0
+   "nodes": 2944,
+   "ms": 1
   },
   {
    "id": "legendary-99",
@@ -6662,986 +6662,964 @@
   {
    "id": "legendary-100",
    "size": 10,
-   "pairs": 18,
+   "pairs": 12,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 260,
-   "ms": 0
+   "nodes": 782,
+   "ms": 1
   },
   {
    "id": "impossible-1",
    "size": 12,
-   "pairs": 35,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 190,
+   "nodes": 347,
    "ms": 0
   },
   {
    "id": "impossible-2",
    "size": 12,
-   "pairs": 32,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 306,
-   "ms": 0
+   "nodes": 91807,
+   "ms": 129
   },
   {
    "id": "impossible-3",
    "size": 12,
-   "pairs": 30,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 231,
-   "ms": 0
+   "nodes": 707,
+   "ms": 1
   },
   {
    "id": "impossible-4",
    "size": 12,
-   "pairs": 32,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 472,
-   "ms": 0
+   "nodes": 3571,
+   "ms": 2
   },
   {
    "id": "impossible-5",
    "size": 12,
-   "pairs": 30,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 141,
+   "nodes": 652,
    "ms": 0
   },
   {
    "id": "impossible-6",
    "size": 12,
-   "pairs": 28,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 176,
-   "ms": 0
+   "nodes": 2073,
+   "ms": 2
   },
   {
    "id": "impossible-7",
    "size": 12,
-   "pairs": 26,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 2537,
+   "nodes": 1356,
    "ms": 1
   },
   {
    "id": "impossible-8",
    "size": 12,
-   "pairs": 33,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 259,
+   "nodes": 331,
    "ms": 0
   },
   {
    "id": "impossible-9",
    "size": 12,
-   "pairs": 35,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 181,
-   "ms": 1
+   "nodes": 3265,
+   "ms": 3
   },
   {
    "id": "impossible-10",
    "size": 12,
-   "pairs": 26,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 314,
+   "nodes": 1053,
    "ms": 1
   },
   {
    "id": "impossible-11",
    "size": 12,
-   "pairs": 25,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 389,
-   "ms": 1
+   "nodes": 7657,
+   "ms": 6
   },
   {
    "id": "impossible-12",
    "size": 12,
-   "pairs": 27,
+   "pairs": 24,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 511,
-   "ms": 0
+   "nodes": 1221,
+   "ms": 1
   },
   {
    "id": "impossible-13",
    "size": 12,
-   "pairs": 29,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 228,
-   "ms": 0
+   "nodes": 743,
+   "ms": 1
   },
   {
    "id": "impossible-14",
    "size": 12,
-   "pairs": 27,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 363,
-   "ms": 1
+   "nodes": 3551,
+   "ms": 2
   },
   {
    "id": "impossible-15",
    "size": 12,
-   "pairs": 29,
+   "pairs": 24,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 290,
-   "ms": 0
+   "nodes": 1623,
+   "ms": 1
   },
   {
    "id": "impossible-16",
    "size": 12,
-   "pairs": 32,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 150,
-   "ms": 0
+   "nodes": 1404,
+   "ms": 1
   },
   {
    "id": "impossible-17",
    "size": 12,
-   "pairs": 38,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 188,
+   "nodes": 1607,
    "ms": 1
   },
   {
    "id": "impossible-18",
    "size": 12,
-   "pairs": 27,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 392,
-   "ms": 0
+   "nodes": 986,
+   "ms": 1
   },
   {
    "id": "impossible-19",
    "size": 12,
-   "pairs": 27,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 275,
-   "ms": 0
+   "nodes": 1045,
+   "ms": 1
   },
   {
    "id": "impossible-20",
    "size": 12,
-   "pairs": 30,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 320,
-   "ms": 1
+   "nodes": 4405,
+   "ms": 3
   },
   {
    "id": "impossible-21",
    "size": 12,
-   "pairs": 30,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 177,
-   "ms": 1
+   "nodes": 568,
+   "ms": 0
   },
   {
    "id": "impossible-22",
    "size": 12,
-   "pairs": 27,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 910,
-   "ms": 0
-  },
-  {
-   "id": "impossible-23",
-   "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 411,
-   "ms": 0
-  },
-  {
-   "id": "impossible-24",
-   "size": 12,
-   "pairs": 26,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 2519,
-   "ms": 2
-  },
-  {
-   "id": "impossible-25",
-   "size": 12,
-   "pairs": 24,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 559,
-   "ms": 0
-  },
-  {
-   "id": "impossible-26",
-   "size": 12,
-   "pairs": 24,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 561,
-   "ms": 1
-  },
-  {
-   "id": "impossible-27",
-   "size": 12,
-   "pairs": 29,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 202,
-   "ms": 1
-  },
-  {
-   "id": "impossible-28",
-   "size": 12,
-   "pairs": 35,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 145,
-   "ms": 0
-  },
-  {
-   "id": "impossible-29",
-   "size": 12,
-   "pairs": 33,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 189,
-   "ms": 0
-  },
-  {
-   "id": "impossible-30",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 435,
-   "ms": 1
-  },
-  {
-   "id": "impossible-31",
-   "size": 12,
-   "pairs": 25,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 561,
-   "ms": 1
-  },
-  {
-   "id": "impossible-32",
-   "size": 12,
-   "pairs": 31,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 147,
-   "ms": 0
-  },
-  {
-   "id": "impossible-33",
-   "size": 12,
-   "pairs": 28,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 241,
-   "ms": 0
-  },
-  {
-   "id": "impossible-34",
-   "size": 12,
-   "pairs": 33,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 138,
-   "ms": 0
-  },
-  {
-   "id": "impossible-35",
-   "size": 12,
-   "pairs": 34,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 180,
-   "ms": 1
-  },
-  {
-   "id": "impossible-36",
-   "size": 12,
-   "pairs": 31,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 178,
-   "ms": 1
-  },
-  {
-   "id": "impossible-37",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 210,
-   "ms": 0
-  },
-  {
-   "id": "impossible-38",
-   "size": 12,
-   "pairs": 28,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 806,
-   "ms": 0
-  },
-  {
-   "id": "impossible-39",
-   "size": 12,
-   "pairs": 29,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 193,
-   "ms": 1
-  },
-  {
-   "id": "impossible-40",
-   "size": 12,
-   "pairs": 28,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 357,
-   "ms": 1
-  },
-  {
-   "id": "impossible-41",
-   "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 229,
-   "ms": 1
-  },
-  {
-   "id": "impossible-42",
-   "size": 12,
-   "pairs": 36,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 324,
-   "ms": 1
-  },
-  {
-   "id": "impossible-43",
-   "size": 12,
-   "pairs": 26,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 34698,
+   "nodes": 17705,
    "ms": 15
   },
   {
-   "id": "impossible-44",
-   "size": 12,
-   "pairs": 24,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 669,
-   "ms": 0
-  },
-  {
-   "id": "impossible-45",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 141,
-   "ms": 0
-  },
-  {
-   "id": "impossible-46",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 183,
-   "ms": 0
-  },
-  {
-   "id": "impossible-47",
-   "size": 12,
-   "pairs": 28,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 2046,
-   "ms": 2
-  },
-  {
-   "id": "impossible-48",
-   "size": 12,
-   "pairs": 31,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 192,
-   "ms": 0
-  },
-  {
-   "id": "impossible-49",
-   "size": 12,
-   "pairs": 29,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 228,
-   "ms": 1
-  },
-  {
-   "id": "impossible-50",
-   "size": 12,
-   "pairs": 31,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 778,
-   "ms": 1
-  },
-  {
-   "id": "impossible-51",
-   "size": 12,
-   "pairs": 26,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 419,
-   "ms": 0
-  },
-  {
-   "id": "impossible-52",
-   "size": 12,
-   "pairs": 26,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 406,
-   "ms": 1
-  },
-  {
-   "id": "impossible-53",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 193,
-   "ms": 0
-  },
-  {
-   "id": "impossible-54",
-   "size": 12,
-   "pairs": 34,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 177,
-   "ms": 1
-  },
-  {
-   "id": "impossible-55",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 192,
-   "ms": 0
-  },
-  {
-   "id": "impossible-56",
-   "size": 12,
-   "pairs": 30,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 271,
-   "ms": 1
-  },
-  {
-   "id": "impossible-57",
-   "size": 12,
-   "pairs": 29,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 244,
-   "ms": 0
-  },
-  {
-   "id": "impossible-58",
-   "size": 12,
-   "pairs": 31,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 352,
-   "ms": 1
-  },
-  {
-   "id": "impossible-59",
-   "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 241,
-   "ms": 0
-  },
-  {
-   "id": "impossible-60",
+   "id": "impossible-23",
    "size": 12,
    "pairs": 23,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 498,
+   "nodes": 5964,
+   "ms": 6
+  },
+  {
+   "id": "impossible-24",
+   "size": 12,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 12784,
+   "ms": 6
+  },
+  {
+   "id": "impossible-25",
+   "size": 12,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 7011,
+   "ms": 5
+  },
+  {
+   "id": "impossible-26",
+   "size": 12,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 507,
    "ms": 0
+  },
+  {
+   "id": "impossible-27",
+   "size": 12,
+   "pairs": 15,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 27884,
+   "ms": 26
+  },
+  {
+   "id": "impossible-28",
+   "size": 12,
+   "pairs": 21,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 484,
+   "ms": 0
+  },
+  {
+   "id": "impossible-29",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 664737,
+   "ms": 477
+  },
+  {
+   "id": "impossible-30",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1049,
+   "ms": 1
+  },
+  {
+   "id": "impossible-31",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1125,
+   "ms": 1
+  },
+  {
+   "id": "impossible-32",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 257,
+   "ms": 0
+  },
+  {
+   "id": "impossible-33",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1343,
+   "ms": 2
+  },
+  {
+   "id": "impossible-34",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 4292,
+   "ms": 4
+  },
+  {
+   "id": "impossible-35",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 2591,
+   "ms": 3
+  },
+  {
+   "id": "impossible-36",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 750,
+   "ms": 1
+  },
+  {
+   "id": "impossible-37",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 49654,
+   "ms": 63
+  },
+  {
+   "id": "impossible-38",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1806,
+   "ms": 2
+  },
+  {
+   "id": "impossible-39",
+   "size": 12,
+   "pairs": 21,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 497,
+   "ms": 1
+  },
+  {
+   "id": "impossible-40",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 117148,
+   "ms": 124
+  },
+  {
+   "id": "impossible-41",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 50655,
+   "ms": 38
+  },
+  {
+   "id": "impossible-42",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1232,
+   "ms": 1
+  },
+  {
+   "id": "impossible-43",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 14203,
+   "ms": 17
+  },
+  {
+   "id": "impossible-44",
+   "size": 12,
+   "pairs": 16,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 3761,
+   "ms": 3
+  },
+  {
+   "id": "impossible-45",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 492,
+   "ms": 0
+  },
+  {
+   "id": "impossible-46",
+   "size": 12,
+   "pairs": 24,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 550,
+   "ms": 0
+  },
+  {
+   "id": "impossible-47",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1688,
+   "ms": 2
+  },
+  {
+   "id": "impossible-48",
+   "size": 12,
+   "pairs": 23,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 5357,
+   "ms": 5
+  },
+  {
+   "id": "impossible-49",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1373,
+   "ms": 1
+  },
+  {
+   "id": "impossible-50",
+   "size": 12,
+   "pairs": 24,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 3659,
+   "ms": 4
+  },
+  {
+   "id": "impossible-51",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 2145,
+   "ms": 1
+  },
+  {
+   "id": "impossible-52",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 642,
+   "ms": 0
+  },
+  {
+   "id": "impossible-53",
+   "size": 12,
+   "pairs": 22,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 712,
+   "ms": 1
+  },
+  {
+   "id": "impossible-54",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 781,
+   "ms": 0
+  },
+  {
+   "id": "impossible-55",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 255,
+   "ms": 0
+  },
+  {
+   "id": "impossible-56",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 22088,
+   "ms": 16
+  },
+  {
+   "id": "impossible-57",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 3713,
+   "ms": 3
+  },
+  {
+   "id": "impossible-58",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 671,
+   "ms": 0
+  },
+  {
+   "id": "impossible-59",
+   "size": 12,
+   "pairs": 18,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 591,
+   "ms": 1
+  },
+  {
+   "id": "impossible-60",
+   "size": 12,
+   "pairs": 19,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 867,
+   "ms": 1
   },
   {
    "id": "impossible-61",
    "size": 12,
-   "pairs": 31,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 170,
-   "ms": 0
+   "nodes": 1135,
+   "ms": 1
   },
   {
    "id": "impossible-62",
    "size": 12,
-   "pairs": 33,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 141,
-   "ms": 1
+   "nodes": 1295,
+   "ms": 2
   },
   {
    "id": "impossible-63",
    "size": 12,
-   "pairs": 27,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 1183,
-   "ms": 2
+   "nodes": 622,
+   "ms": 1
   },
   {
    "id": "impossible-64",
    "size": 12,
-   "pairs": 30,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 159,
-   "ms": 1
+   "nodes": 9621,
+   "ms": 10
   },
   {
    "id": "impossible-65",
    "size": 12,
-   "pairs": 32,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 140,
-   "ms": 0
+   "nodes": 784,
+   "ms": 1
   },
   {
    "id": "impossible-66",
    "size": 12,
-   "pairs": 30,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 313,
+   "nodes": 495,
    "ms": 0
   },
   {
    "id": "impossible-67",
    "size": 12,
-   "pairs": 28,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 411,
+   "nodes": 1647,
    "ms": 1
   },
   {
    "id": "impossible-68",
    "size": 12,
-   "pairs": 33,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 494,
-   "ms": 0
+   "nodes": 1343,
+   "ms": 1
   },
   {
    "id": "impossible-69",
    "size": 12,
-   "pairs": 26,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 396,
-   "ms": 0
+   "nodes": 2181,
+   "ms": 1
   },
   {
    "id": "impossible-70",
    "size": 12,
-   "pairs": 26,
+   "pairs": 16,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 253,
-   "ms": 0
+   "nodes": 526,
+   "ms": 1
   },
   {
    "id": "impossible-71",
    "size": 12,
-   "pairs": 27,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 662,
-   "ms": 1
+   "nodes": 3775,
+   "ms": 2
   },
   {
    "id": "impossible-72",
    "size": 12,
-   "pairs": 29,
+   "pairs": 23,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 271,
+   "nodes": 1078,
    "ms": 1
   },
   {
    "id": "impossible-73",
    "size": 12,
-   "pairs": 36,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 155,
-   "ms": 0
+   "nodes": 23988,
+   "ms": 20
   },
   {
    "id": "impossible-74",
    "size": 12,
-   "pairs": 30,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 161,
-   "ms": 0
+   "nodes": 862,
+   "ms": 1
   },
   {
    "id": "impossible-75",
    "size": 12,
-   "pairs": 31,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 164,
-   "ms": 1
+   "nodes": 14990,
+   "ms": 19
   },
   {
    "id": "impossible-76",
    "size": 12,
-   "pairs": 30,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 240,
-   "ms": 0
+   "nodes": 646,
+   "ms": 1
   },
   {
    "id": "impossible-77",
    "size": 12,
-   "pairs": 32,
+   "pairs": 21,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 156,
-   "ms": 0
+   "nodes": 601,
+   "ms": 1
   },
   {
    "id": "impossible-78",
    "size": 12,
-   "pairs": 29,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 165,
-   "ms": 0
+   "nodes": 1321,
+   "ms": 1
   },
   {
    "id": "impossible-79",
    "size": 12,
-   "pairs": 26,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 766,
+   "nodes": 769,
    "ms": 1
   },
   {
    "id": "impossible-80",
    "size": 12,
-   "pairs": 32,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 150,
-   "ms": 0
+   "nodes": 10285,
+   "ms": 9
   },
   {
    "id": "impossible-81",
    "size": 12,
-   "pairs": 29,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 494,
+   "nodes": 1381,
    "ms": 1
   },
   {
    "id": "impossible-82",
    "size": 12,
-   "pairs": 32,
+   "pairs": 18,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 303,
-   "ms": 1
+   "nodes": 495,
+   "ms": 0
   },
   {
    "id": "impossible-83",
    "size": 12,
-   "pairs": 27,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 260,
-   "ms": 0
+   "nodes": 743,
+   "ms": 1
   },
   {
    "id": "impossible-84",
    "size": 12,
-   "pairs": 30,
+   "pairs": 20,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 161,
+   "nodes": 340,
    "ms": 0
   },
   {
    "id": "impossible-85",
    "size": 12,
-   "pairs": 27,
+   "pairs": 15,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 419,
+   "nodes": 1492,
    "ms": 1
   },
   {
    "id": "impossible-86",
    "size": 12,
-   "pairs": 39,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 148,
-   "ms": 0
+   "nodes": 4496,
+   "ms": 4
   },
   {
    "id": "impossible-87",
    "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 425,
-   "ms": 1
-  },
-  {
-   "id": "impossible-88",
-   "size": 12,
-   "pairs": 32,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 312,
-   "ms": 0
-  },
-  {
-   "id": "impossible-89",
-   "size": 12,
-   "pairs": 28,
+   "pairs": 24,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
@@ -7650,125 +7628,147 @@
    "ms": 1
   },
   {
+   "id": "impossible-88",
+   "size": 12,
+   "pairs": 21,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 8382,
+   "ms": 6
+  },
+  {
+   "id": "impossible-89",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1738,
+   "ms": 2
+  },
+  {
    "id": "impossible-90",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 2075,
+   "ms": 2
+  },
+  {
+   "id": "impossible-91",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 14266,
+   "ms": 8
+  },
+  {
+   "id": "impossible-92",
+   "size": 12,
+   "pairs": 21,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1353,
+   "ms": 0
+  },
+  {
+   "id": "impossible-93",
+   "size": 12,
+   "pairs": 20,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 5593,
+   "ms": 3
+  },
+  {
+   "id": "impossible-94",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1430,
+   "ms": 2
+  },
+  {
+   "id": "impossible-95",
+   "size": 12,
+   "pairs": 17,
+   "solvable": true,
+   "duplicateOf": null,
+   "status": "unique",
+   "solutionsSeen": 1,
+   "nodes": 1300,
+   "ms": 1
+  },
+  {
+   "id": "impossible-96",
    "size": 12,
    "pairs": 24,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 2023,
-   "ms": 1
-  },
-  {
-   "id": "impossible-91",
-   "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 498,
-   "ms": 0
-  },
-  {
-   "id": "impossible-92",
-   "size": 12,
-   "pairs": 27,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 482,
-   "ms": 1
-  },
-  {
-   "id": "impossible-93",
-   "size": 12,
-   "pairs": 26,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 675,
-   "ms": 1
-  },
-  {
-   "id": "impossible-94",
-   "size": 12,
-   "pairs": 25,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 281,
-   "ms": 1
-  },
-  {
-   "id": "impossible-95",
-   "size": 12,
-   "pairs": 32,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 154,
-   "ms": 0
-  },
-  {
-   "id": "impossible-96",
-   "size": 12,
-   "pairs": 29,
-   "solvable": true,
-   "duplicateOf": null,
-   "status": "unique",
-   "solutionsSeen": 1,
-   "nodes": 574,
-   "ms": 1
+   "nodes": 4346,
+   "ms": 3
   },
   {
    "id": "impossible-97",
    "size": 12,
-   "pairs": 29,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 442,
-   "ms": 1
+   "nodes": 27621,
+   "ms": 28
   },
   {
    "id": "impossible-98",
    "size": 12,
-   "pairs": 25,
+   "pairs": 19,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 795,
-   "ms": 1
+   "nodes": 3291,
+   "ms": 4
   },
   {
    "id": "impossible-99",
    "size": 12,
-   "pairs": 27,
+   "pairs": 22,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 651,
-   "ms": 1
+   "nodes": 5287,
+   "ms": 7
   },
   {
    "id": "impossible-100",
    "size": 12,
-   "pairs": 29,
+   "pairs": 17,
    "solvable": true,
    "duplicateOf": null,
    "status": "unique",
    "solutionsSeen": 1,
-   "nodes": 477,
-   "ms": 0
+   "nodes": 1563,
+   "ms": 2
   }
  ]
 }

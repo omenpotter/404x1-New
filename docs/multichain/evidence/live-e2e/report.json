@@ -1,0 +1,150 @@
+{
+ "generatedAt": "2026-12-07T12:16:02.809Z",
+ "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
+ "checks": [
+  {
+   "name": "Snake: real server verifies the submitted run (Verified + rank shown)",
+   "pass": true,
+   "detail": "Verified · rank #1 · new personal best · 1 achievement"
+  },
+  {
+   "name": "Snake: server stored one verified run for this player and awarded no RP",
+   "pass": true,
+   "detail": "runs=1"
+  },
+  {
+   "name": "No Cross campaign: server-issued puzzle solved by drags, server verifies and ranks it",
+   "pass": true,
+   "detail": "Rank #1 · no hints used"
+  },
+  {
+   "name": "No Cross: submitted run is stored and verified",
+   "pass": true,
+   "detail": "[[\"campaign\",false,\"open\"],[\"campaign\",true,\"submitted\"]]"
+  },
+  {
+   "name": "Daily challenge: real server-issued daily puzzle completes and verifies",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Leaderboard lists the verified run",
+   "pass": true,
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T12:16:19.056Z\"}]"
+  },
+  {
+   "name": "single-player pages: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Private room: code join starts an active match for both browsers",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Countdown is shown with a mm:ss value from the server",
+   "pass": true,
+   "detail": "YOUR TURN · 0:44"
+  },
+  {
+   "name": "Help is a pure overlay: the online turn clock kept running while the guide was open",
+   "pass": true,
+   "detail": "44s -> 40s"
+  },
+  {
+   "name": "Turn enforcement: the waiting player's board is not clickable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Victory and defeat: the winner sees VICTORY FOUND, the loser sees DEFEAT (decided by the server)",
+   "pass": true,
+   "detail": "VICTORY FOUND / DEFEAT"
+  },
+  {
+   "name": "Rematch: exactly one new active match, seats swapped, the other player is joined automatically",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Reconnection: after a page reload the live match resumes with its clock",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Timeout: the server ends the match when the player on turn runs out of time; both screens show the result and the reason",
+   "pass": true,
+   "detail": "VICTORY FOUND / DEFEAT"
+  },
+  {
+   "name": "Timeout recorded once with a reason on the server",
+   "pass": true,
+   "detail": "[[\"arenamatch_3\",\"finished\",\"complete\",null],[\"arenamatch_4\",\"finished\",\"timeout\",null]] | A:Skip to content 404X1 HOME MARKETS LAUNCH ARENA RANKS CHAT DMs DOCS PROFILE INVENTORY X1 SOL qa_alice 1,000 RP LOGOUT 404  VICTORY FOUND. OPPONENT NOT FOUND.  YOU 0 THEM 0 HOW TO PLAY TUTORIAL ARENA N | B:Skip to content 404X1 HOME MARKETS LAUNCH ARENA RANKS CHAT DMs DOCS PROFILE INVENTORY X1 SOL qa_bob 1,000 RP LOGOUT 404  VICTORY FOUND. OPPONENT NOT FOUND.  YOU 0 THEM 0 HOW TO PLAY TUTORIAL ARENA NEW"
+  },
+  {
+   "name": "multiplayer pages: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Draw: the dedicated STALEMATE screen (NO WINNER FOUND, Two minds. Equal power., RETURN TO ARENA) is shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Draw: the dedicated STALEMATE screen (NO WINNER FOUND, Two minds. Equal power., RETURN TO ARENA) is shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Draw recorded by the server as a draw (winner -2, ended draw), once",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "A draw awards no RP and moves no balance",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Rematch after a draw starts exactly one new match",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Ranked match: two ranked seekers are paired into one rated match",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Surrender: the surrenderer loses, the other wins; ratings move zero-sum and show in the profile",
+   "pass": true,
+   "detail": "1012/988"
+  },
+  {
+   "name": "Match history lists the finished match with its reason and rating change",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Friend invitation: the invitee sees the challenge from the inviter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Invitation accepted: both players are in the new private match (inviter joined by the resume poll)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Account isolation: a third player has no live match and sees none of theirs",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "totals": {
+  "pass": 28,
+  "fail": 0
+ }
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Play, Square } from 'lucide-react';
-import { formatDuration } from '@/arena/soundtrack';
+import { LOOP_BARS, formatDuration } from '@/arena/soundtrack';
 
 export default function SoundtrackTrack({ track, playing, onPlay, onStop }) {
   return (
@@ -8,7 +8,8 @@ export default function SoundtrackTrack({ track, playing, onPlay, onStop }) {
       <div className="snd-head">
         <span className="snd-num" aria-hidden="true">{track.index}</span>
         <div className="snd-title">
-          <h3>{track.name}</h3>
+          <h3 role="heading" aria-level={2}>{track.name}</h3>
+          {track.workingTitle && <p className="snd-working">Working title: {track.workingTitle}</p>}
           <p>{track.style}</p>
         </div>
         <button
@@ -23,7 +24,8 @@ export default function SoundtrackTrack({ track, playing, onPlay, onStop }) {
       </div>
       <dl className="snd-meta">
         <div><dt>TEMPO</dt><dd>{track.bpm} BPM</dd></div>
-        <div><dt>LOOP</dt><dd>{formatDuration(track.seconds)} · 4 bars</dd></div>
+        <div><dt>LOOP</dt><dd>{formatDuration(track.seconds)} · {LOOP_BARS} bars</dd></div>
+        <div><dt>SOURCE</dt><dd>{track.source}</dd></div>
         <div><dt>VOICES</dt><dd>{track.voices}</dd></div>
         <div><dt>PLAYS IN</dt><dd>{track.uses.length ? track.uses.join(' · ') : 'Not mapped to a mode'}</dd></div>
       </dl>

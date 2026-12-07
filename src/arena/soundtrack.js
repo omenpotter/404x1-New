@@ -3,7 +3,8 @@
 // Every track is synthesised live by the Arena audio engine from the composition data in audio.js
 // (chords, bassline, arpeggio, pad, percussion). Nothing is sampled, streamed or licensed, so the
 // loop length is derived from the tempo rather than stored.
-import { TRACKS, trackFor } from '@/arena/audio';
+import { LOOP_BARS, TRACKS, trackFor } from '@/arena/audio';
+import { MANIFEST_BY_ID } from '@/arena/soundtrackManifest';
 import { DUEL_MODES, GAME_LABEL, MERGE_MODES, MODE_LABEL, SNAKE_MODES } from '@/arena/catalog';
 
 const STYLE = {
@@ -44,8 +45,8 @@ const USES = (() => {
   return out;
 })();
 
-/** One loop is four bars of four beats, scheduled as 64 sixteenth notes. */
-export const LOOP_BARS = 4;
+/** One loop is eight bars of four beats, scheduled as 128 sixteenth notes (see audio.js). */
+export { LOOP_BARS };
 
 export function loopSeconds(track) {
   return (60 / track.bpm) * LOOP_BARS * 4;
@@ -56,9 +57,13 @@ export function formatDuration(seconds) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
-export const SOUNDTRACK = Object.entries(TRACKS).map(([id, track], index) => ({
+export const SOUNDTRACK = Object.entries(TRACKS)
+  .sort(([, a], [, b]) => a.number - b.number)
+  .map(([id, track]) => ({
   id,
-  index: String(index + 1).padStart(2, '0'),
+  index: String(track.number).padStart(2, '0'),
+  workingTitle: track.workingTitle,
+  source: MANIFEST_BY_ID[id]?.supplied ? 'RECORDING' : 'PROCEDURAL FALLBACK',
   name: track.name,
   bpm: track.bpm,
   seconds: loopSeconds(track),

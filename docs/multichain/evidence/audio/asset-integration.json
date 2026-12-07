@@ -1,0 +1,91 @@
+{
+ "generatedAt": "2026-12-07T10:19:47.212Z",
+ "note": "synthetic 330 Hz test tone via route interception; no recording shipped",
+ "checks": [
+  {
+   "name": "starts on the procedural voice while the recording loads (never silent)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "swaps to the decoded recording after it loads",
+   "pass": true,
+   "detail": "4s file"
+  },
+  {
+   "name": "recording loops past its own length (sample-accurate loop flag, still sounding at 8+ s)",
+   "pass": true,
+   "detail": "level=0.1035"
+  },
+  {
+   "name": "Music volume 0 silences the recording",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "Mute silences the recording",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "ducking dips the recording under a stinger",
+   "pass": true,
+   "detail": "-6.2 dB"
+  },
+  {
+   "name": "pause lowers the recording",
+   "pass": true,
+   "detail": "-12 dB"
+  },
+  {
+   "name": "changing track crossfades away from the recording back to another voice",
+   "pass": true,
+   "detail": "level=0.0284"
+  },
+  {
+   "name": "a file whose SHA-256 does not match the manifest is never played (synth fallback stays)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a missing file (404) falls back to the procedural track without error",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "runs": {
+  "ok": {
+   "mode": "ok",
+   "startedWithSynth": true,
+   "isRecording": true,
+   "loop": true,
+   "fileSeconds": 4,
+   "levelAfterLoopPoint": 0.1035,
+   "stillLooping": true,
+   "level": 0.1034,
+   "musicZero": 0,
+   "muted": 0,
+   "duckDb": -6.2,
+   "pausedDb": -12,
+   "crossfadedAway": true,
+   "afterSwitchLevel": 0.0284,
+   "requests": 1
+  },
+  "bad": {
+   "mode": "badhash",
+   "startedWithSynth": true,
+   "isRecording": false,
+   "requests": 2
+  },
+  "miss": {
+   "mode": "missing",
+   "startedWithSynth": true,
+   "isRecording": false,
+   "requests": 0
+  }
+ },
+ "totals": {
+  "pass": 10,
+  "fail": 0
+ }
+}

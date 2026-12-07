@@ -11,7 +11,7 @@ import {
   MERGE_PRESETS,
   DUEL_PRESETS
 } from '../../shared/arena/rules.ts';
-import { campaignPuzzle, dailyPuzzle, endlessPuzzle, puzzlePublic } from '../../shared/arena/nocross.ts';
+import { campaignPuzzle, candidatePuzzle, dailyPuzzle, endlessPuzzle, puzzlePublic } from '../../shared/arena/nocross.ts';
 
 function token() {
   const bytes = new Uint8Array(24);
@@ -62,7 +62,11 @@ Deno.serve(async (req) => {
     if (game === 'nocross') {
       if (mode === 'campaign') {
         const lvl = Math.min(100, Math.max(1, Math.floor(Number(level) || 1)));
-        puzzle = campaignPuzzle(difficulty, lvl);
+        // Experimental long-path candidates: only when a private preview enables them AND the player asks.
+        const wantCandidate = body.variant === 'candidate' && Deno.env.get('NOCROSS_CANDIDATE_PREVIEW') === '1';
+        const candidate = wantCandidate ? candidatePuzzle(difficulty, lvl) : null;
+        puzzle = candidate || campaignPuzzle(difficulty, lvl);
+        if (candidate) body.variant = 'candidate'; else delete body.variant;
         seed = puzzle.seed;
         body.level = lvl;
       } else if (mode === 'daily') {
@@ -95,7 +99,7 @@ Deno.serve(async (req) => {
       verified: false,
       verification: null,
       reward_eligible: false,
-      metrics_json: JSON.stringify({ level: game === 'nocross' && mode === 'campaign' ? body.level : undefined }),
+      metrics_json: JSON.stringify({ level: game === 'nocross' && mode === 'campaign' ? body.level : undefined, variant: game === 'nocross' && mode === 'campaign' ? body.variant : undefined }),
       started_at: startedAt
     });
 

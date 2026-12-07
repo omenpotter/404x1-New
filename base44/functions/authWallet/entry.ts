@@ -1,11 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
-import { issueSession } from '../../shared/session.ts';
+import { holdPlayers, issueSession } from '../../shared/session.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
+import { isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
+import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
 
-// Signatures are valid for 30 minutes — gives users time to pick a username.
-const MAX_AGE_MS = 30 * 60 * 1000;
+// Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
+// (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
+const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
 
 // Signature verification lives in base44/shared/walletSignature.ts and is shared with
 // the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
@@ -61,8 +64,8 @@ Deno.serve(async (req) => {
         if (!tsMatch) {
             return new Response(JSON.stringify({ success: false, error: 'Invalid message format' }), { status: 200, headers });
         }
-        const msgTime = new Date(tsMatch[1]).getTime();
-        if (isNaN(msgTime) || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
+        const msgTime = messageTime(String(message));
+        if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
         }
 
@@ -82,26 +85,40 @@ Deno.serve(async (req) => {
 
         const base44 = createClientFromRequest(req);
 
-        // O(1) indexed lookup
-        const existingPlayers = await base44.asServiceRole.entities.Player.filter({ wallet_address }, null, 1);
-        const existing = existingPlayers.length > 0 ? existingPlayers[0] : null;
+        // Who claims this wallet (primary or verified linked)? More than one claimant is ambiguous ownership:
+        // fail closed, authenticate nobody. A linked wallet signs in to the account that owns it.
+        const owners = await walletOwners(base44.asServiceRole.entities, wallet_address);
+        if (owners.ambiguous) {
+            console.error('authWallet: ambiguous wallet ownership', wallet_address.slice(0, 6), owners.ids.length);
+            await holdPlayers(base44, owners.ids); // existing sessions of every claimant stop working until reconciled
+            return new Response(JSON.stringify({ success: false, code: 'WALLET_OWNERSHIP_AMBIGUOUS', error: AMBIGUOUS_MESSAGE }), { status: 200, headers });
+        }
+        let existing = owners.players[0] || null;
+
+        if (existing && !isFresh(String(message), Date.now(), true)) {
+            return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
+        }
 
         if (existing) {
+            if (nonceSeen(existing.last_auth_nonce, nonce)) {
+                return new Response(JSON.stringify({ success: false, error: 'This signature has already been used — connect again' }), { status: 200, headers });
+            }
             // A signature is single-use, and that has to be settled by the write, not by the
             // read above: two requests replaying the same signature both read the old nonce,
             // so only a conditional update can decide which one proceeds. The `$exists:false`
             // branch keeps accounts that have never logged in since nonces were introduced
             // able to authenticate.
+            // Compare-and-set on the exact previous history string: of two simultaneous replays only one write matches.
+            const previous = typeof existing.last_auth_nonce === 'string' ? existing.last_auth_nonce : null;
             const nonceClaim = await base44.asServiceRole.entities.Player.updateMany(
                 {
                     id: existing.id,
-                    $or: [
-                        { last_auth_nonce: { $exists: false } },
-                        { last_auth_nonce: { $ne: nonce } }
-                    ]
+                    $or: previous === null || previous === ''
+                        ? [{ last_auth_nonce: { $exists: false } }, { last_auth_nonce: '' }, { last_auth_nonce: null }]
+                        : [{ last_auth_nonce: previous }]
                 },
                 { $set: {
-                    last_auth_nonce: nonce,
+                    last_auth_nonce: recordNonce(previous, nonce),
                     last_auth_nonce_at: new Date().toISOString(),
                     last_seen: new Date().toISOString()
                 } }
@@ -185,7 +202,25 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ success: false, error: 'Username already taken. Please choose another.' }), { status: 200, headers });
         }
 
+        // The same wallet may have been registered by a concurrent request under another username. Re-read the
+        // claimants: only the best-ranked row survives; an outranked row removes ITS OWN record and fails.
+        const standDownIfOutranked = async () => {
+            const now = await walletOwners(base44.asServiceRole.entities, wallet_address);
+            if (now.players.length > 1 && now.players.some((o: any) => o.id !== p.id && claimRank(o) < claimRank(p))) {
+                await base44.asServiceRole.entities.Player.delete(p.id).catch(() => {});
+                return true;
+            }
+            return false;
+        };
+        if (await standDownIfOutranked()) {
+            return new Response(JSON.stringify({ success: false, error: 'Another sign-in for this wallet was in progress. Please try again.' }), { status: 200, headers });
+        }
+
         const session = await issueSession(base44, p.id);
+
+        if (await standDownIfOutranked()) {
+            return new Response(JSON.stringify({ success: false, error: 'Another sign-in for this wallet was in progress. Please try again.' }), { status: 200, headers });
+        }
 
         return new Response(JSON.stringify({
             success: true,

@@ -121,10 +121,12 @@ describe('No Cross gameplay metrics', () => {
 
     const ordered = NOCROSS_DIFFICULTIES.map((difficulty) => ({ difficulty, ...tiers[difficulty] }));
     for (const tier of ordered) expect(tier.unique).toBe(true);
-    // Difficulty must rise by board size and by the number of connections demanded.
+    // Difficulty must rise by board size, and the number of connections must never fall between tiers. Since the
+    // long-path-first campaign (CAMPAIGN_V4) deliberately trades pair count for longer routes, Expert and Legendary
+    // can tie on mean pairs (13.4); strict growth in pairs is no longer the intended progression signal.
     for (let i = 1; i < ordered.length; i++) {
       expect(ordered[i].size).toBeGreaterThan(ordered[i - 1].size);
-      expect(ordered[i].pairs).toBeGreaterThan(ordered[i - 1].pairs);
+      expect(ordered[i].pairs).toBeGreaterThanOrEqual(ordered[i - 1].pairs);
     }
   });
 });

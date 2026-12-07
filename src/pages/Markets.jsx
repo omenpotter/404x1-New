@@ -4,7 +4,6 @@ import { createPageUrl } from '@/utils';
 import { useNetwork } from '@/lib/NetworkContext';
 import X1Terminal from '@/components/markets/X1Terminal';
 import SolanaTerminal from '@/components/markets/SolanaTerminal';
-import { useNetworkConfig } from '@/lib/useNetworkConfig';
 import '@/styles/home.css';
 import '@/styles/multichain.css';
 
@@ -12,7 +11,6 @@ import '@/styles/multichain.css';
 export default function Markets() {
   const { network, setNetwork } = useNetwork();
   const [tab, setTab] = useState(network);
-  const { configs } = useNetworkConfig();
 
   // The header selector drives this page too, so the two never disagree.
   useEffect(() => { setTab(network); }, [network]);
@@ -49,7 +47,7 @@ export default function Markets() {
       </div>
 
       <div style={{ marginTop: 18 }}>
-        {tab === 'x1' ? <X1Terminal /> : <SolanaTerminal config={configs?.solana} />}
+        {tab === 'x1' ? <X1Terminal /> : <SolanaTerminal />}
       </div>
 
       <section className="mc-section" style={{ marginTop: 28 }}>

@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
-import { campaignPuzzle, dailyPuzzle, endlessPuzzle } from '../../shared/arena/nocross.ts';
+import { campaignPuzzle, candidatePuzzle, dailyPuzzle, endlessPuzzle } from '../../shared/arena/nocross.ts';
 import { dayKey } from '../../shared/arena/rules.ts';
 
 /**
@@ -29,9 +29,10 @@ Deno.serve(async (req) => {
 
     let puzzle = null;
     if (run.mode === 'campaign') {
-      let lvl = 1;
-      try { lvl = JSON.parse(run.metrics_json || '{}').level || 1; } catch { lvl = 1; }
-      puzzle = campaignPuzzle(run.difficulty, lvl);
+      let lvl = 1; let variant = '';
+      try { const m = JSON.parse(run.metrics_json || '{}'); lvl = m.level || 1; variant = m.variant || ''; } catch { lvl = 1; }
+      const candidate = variant === 'candidate' && Deno.env.get('NOCROSS_CANDIDATE_PREVIEW') === '1' ? candidatePuzzle(run.difficulty, lvl) : null;
+      puzzle = candidate || campaignPuzzle(run.difficulty, lvl);
     } else if (run.mode === 'daily') {
       puzzle = dailyPuzzle(run.daily_date || dayKey());
     } else {

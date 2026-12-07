@@ -1,0 +1,447 @@
+{
+ "generatedAt": "2026-12-07T10:21:33.527Z",
+ "mode": "real Chromium, real client engine, stubbed server, server rules replay",
+ "checks": [
+  {
+   "name": "duel-classic-medium: board is 3x3",
+   "pass": true,
+   "detail": "9 cells"
+  },
+  {
+   "name": "duel-classic-medium: match reaches a result screen",
+   "pass": true,
+   "detail": "DRAW"
+  },
+  {
+   "name": "duel-classic-medium: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-medium: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DRAW server=DRAW scores=0,0 moves=9"
+  },
+  {
+   "name": "duel-classic-medium: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-advanced-medium: board is 5x5",
+   "pass": true,
+   "detail": "25 cells"
+  },
+  {
+   "name": "duel-advanced-medium: match reaches a result screen",
+   "pass": true,
+   "detail": "DRAW"
+  },
+  {
+   "name": "duel-advanced-medium: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-advanced-medium: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DRAW server=DRAW scores=0,0 moves=25"
+  },
+  {
+   "name": "duel-advanced-medium: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-advanced-medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-master-easy: board is 7x7",
+   "pass": true,
+   "detail": "49 cells"
+  },
+  {
+   "name": "duel-master-easy: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-master-easy: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-master-easy: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,0 moves=24"
+  },
+  {
+   "name": "duel-master-easy: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-master-easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_mini-medium: board is 5x5",
+   "pass": true,
+   "detail": "25 cells"
+  },
+  {
+   "name": "duel-sequence_mini-medium: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-sequence_mini-medium: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_mini-medium: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,2 moves=25"
+  },
+  {
+   "name": "duel-sequence_mini-medium: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_mini-medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_classic-medium: board is 7x7",
+   "pass": true,
+   "detail": "49 cells"
+  },
+  {
+   "name": "duel-sequence_classic-medium: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-sequence_classic-medium: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_classic-medium: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=2,22 moves=49"
+  },
+  {
+   "name": "duel-sequence_classic-medium: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_classic-medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_master-easy: board is 9x9",
+   "pass": true,
+   "detail": "81 cells"
+  },
+  {
+   "name": "duel-sequence_master-easy: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-sequence_master-easy: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_master-easy: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,21 moves=81"
+  },
+  {
+   "name": "duel-sequence_master-easy: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_master-easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_legendary-easy: board is 12x12",
+   "pass": true,
+   "detail": "144 cells"
+  },
+  {
+   "name": "duel-sequence_legendary-easy: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-sequence_legendary-easy: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_legendary-easy: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=2,32 moves=144"
+  },
+  {
+   "name": "duel-sequence_legendary-easy: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-sequence_legendary-easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-easy: board is 3x3",
+   "pass": true,
+   "detail": "9 cells"
+  },
+  {
+   "name": "duel-classic-easy: match reaches a result screen",
+   "pass": true,
+   "detail": "DEFEAT"
+  },
+  {
+   "name": "duel-classic-easy: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-easy: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DEFEAT server=DEFEAT scores=0,0 moves=6"
+  },
+  {
+   "name": "duel-classic-easy: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-hard: board is 3x3",
+   "pass": true,
+   "detail": "9 cells"
+  },
+  {
+   "name": "duel-classic-hard: match reaches a result screen",
+   "pass": true,
+   "detail": "DRAW"
+  },
+  {
+   "name": "duel-classic-hard: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-hard: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DRAW server=DRAW scores=0,0 moves=9"
+  },
+  {
+   "name": "duel-classic-hard: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-hard: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-expert: board is 3x3",
+   "pass": true,
+   "detail": "9 cells"
+  },
+  {
+   "name": "duel-classic-expert: match reaches a result screen",
+   "pass": true,
+   "detail": "DRAW"
+  },
+  {
+   "name": "duel-classic-expert: result submitted for server verification",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-expert: server replay accepts the move list and agrees with the screen",
+   "pass": true,
+   "detail": "ui=DRAW server=DRAW scores=0,0 moves=9"
+  },
+  {
+   "name": "duel-classic-expert: PLAY AGAIN gives a clean board and a new server run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel-classic-expert: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: surrender ends the match and submits",
+   "pass": true,
+   "detail": "DEFEAT"
+  }
+ ],
+ "matches": [
+  {
+   "tag": "duel-classic-medium",
+   "mode": "classic",
+   "level": "medium",
+   "ui": "DRAW",
+   "server": "DRAW",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 9,
+   "sequences": 0
+  },
+  {
+   "tag": "duel-advanced-medium",
+   "mode": "advanced",
+   "level": "medium",
+   "ui": "DRAW",
+   "server": "DRAW",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 25,
+   "sequences": 0
+  },
+  {
+   "tag": "duel-master-easy",
+   "mode": "master",
+   "level": "easy",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 24,
+   "sequences": 0
+  },
+  {
+   "tag": "duel-sequence_mini-medium",
+   "mode": "sequence_mini",
+   "level": "medium",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    0,
+    2
+   ],
+   "moves": 25,
+   "sequences": 2
+  },
+  {
+   "tag": "duel-sequence_classic-medium",
+   "mode": "sequence_classic",
+   "level": "medium",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    2,
+    22
+   ],
+   "moves": 49,
+   "sequences": 24
+  },
+  {
+   "tag": "duel-sequence_master-easy",
+   "mode": "sequence_master",
+   "level": "easy",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    0,
+    21
+   ],
+   "moves": 81,
+   "sequences": 21
+  },
+  {
+   "tag": "duel-sequence_legendary-easy",
+   "mode": "sequence_legendary",
+   "level": "easy",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    2,
+    32
+   ],
+   "moves": 144,
+   "sequences": 34
+  },
+  {
+   "tag": "duel-classic-easy",
+   "mode": "classic",
+   "level": "easy",
+   "ui": "DEFEAT",
+   "server": "DEFEAT",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 6,
+   "sequences": 0
+  },
+  {
+   "tag": "duel-classic-hard",
+   "mode": "classic",
+   "level": "hard",
+   "ui": "DRAW",
+   "server": "DRAW",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 9,
+   "sequences": 0
+  },
+  {
+   "tag": "duel-classic-expert",
+   "mode": "classic",
+   "level": "expert",
+   "ui": "DRAW",
+   "server": "DRAW",
+   "scores": [
+    0,
+    0
+   ],
+   "moves": 9,
+   "sequences": 0
+  }
+ ],
+ "totals": {
+  "pass": 61,
+  "fail": 0
+ }
+}

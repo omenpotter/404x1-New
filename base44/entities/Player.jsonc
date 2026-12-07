@@ -136,6 +136,49 @@
       "default": 0,
       "description": "RP that is locked and cannot be converted or spent. Used for 404 holders."
     },
+    "staff_reward_date": {
+      "type": "string",
+      "description": "YYYY-MM-DD of the last daily staff reward paid. The payment claim: one conditional write by plain id. Additive, optional."
+    },
+    "reward_once": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Reward keys already paid for once-ever events (achievements, campaign levels). Used only by the disabled reward executor. Additive, optional."
+    },
+    "reward_recent": { "type": "string", "description": "Comma-joined last 40 reward keys paid (duplicate window). Reward executor only. Additive, optional." },
+    "reward_day": { "type": "string" },
+    "reward_day_total": { "type": "number" },
+    "reward_week": { "type": "string" },
+    "reward_week_total": { "type": "number" },
+    "reward_last_at": { "type": "number", "description": "Epoch ms of the last gaming reward (cooldown). Reward executor only." },
+    "ownership_hold": {
+      "type": "boolean",
+      "description": "Set when more than one account claims this account's wallet. Sessions of a held account are refused until an admin reconciles (walletReconcile). Additive, optional."
+    },
+    "credit_version": {
+      "type": "number",
+      "description": "Version guarding credited_ops. Bumped by each idempotent incoming credit. Absent on older rows (0). Additive, optional."
+    },
+    "credited_ops": {
+      "type": "string",
+      "description": "Comma-joined last 50 operation ids already credited to this player; makes incoming transfers idempotent. Additive, optional."
+    },
+    "economy_version": {
+      "type": "number",
+      "description": "Bumped by every conditional economy write (spendRp). Absent on older rows, which count as 0. Additive, optional."
+    },
+    "economy_pending": {
+      "type": "string",
+      "description": "JSON of a ledger row (RpSpend) not yet written for the last debit. Empty when settled. Finished by the next economy request."
+    },
+    "economy_last_op": {
+      "type": "string",
+      "description": "operation_id of the last client-keyed economy operation; a retry with the same id is answered without charging."
+    },
+    "economy_last_result": {
+      "type": "string",
+      "description": "JSON summary of the last client-keyed operation, returned on a duplicate retry."
+    },
     "conversion_week_start": {
       "type": "string",
       "format": "date-time",

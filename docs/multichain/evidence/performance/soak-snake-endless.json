@@ -1,0 +1,135 @@
+{
+ "generatedAt": "2026-12-07T10:36:45.838Z",
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "chromium": "158.0.8127.88",
+  "note": "headless, CPU canvas raster, dev server"
+ },
+ "soakSeconds": 150,
+ "stillRunningAtEnd": true,
+ "windows": [
+  {
+   "tSec": 10,
+   "fps": 53.4,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50.1,
+   "heapMB": 15.9
+  },
+  {
+   "tSec": 20,
+   "fps": 52.3,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 30,
+   "fps": 54.1,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 40,
+   "fps": 55.8,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.5,
+   "heapMB": 16.2
+  },
+  {
+   "tSec": 50,
+   "fps": 58.2,
+   "p95Ms": 16.8,
+   "p99Ms": 33.3,
+   "maxMs": 33.4,
+   "heapMB": 16.3
+  },
+  {
+   "tSec": 60,
+   "fps": 57.1,
+   "p95Ms": 33.2,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.1
+  },
+  {
+   "tSec": 70,
+   "fps": 58.4,
+   "p95Ms": 16.8,
+   "p99Ms": 33.3,
+   "maxMs": 33.4,
+   "heapMB": 16.4
+  },
+  {
+   "tSec": 80,
+   "fps": 58,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 33.5,
+   "heapMB": 16.4
+  },
+  {
+   "tSec": 90,
+   "fps": 57.3,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.6
+  },
+  {
+   "tSec": 100,
+   "fps": 53.1,
+   "p95Ms": 33.4,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.4
+  },
+  {
+   "tSec": 110,
+   "fps": 58.6,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.4
+  },
+  {
+   "tSec": 120,
+   "fps": 58.8,
+   "p95Ms": 16.8,
+   "p99Ms": 33.3,
+   "maxMs": 33.4,
+   "heapMB": 16.7
+  },
+  {
+   "tSec": 131,
+   "fps": 58.7,
+   "p95Ms": 16.8,
+   "p99Ms": 33.3,
+   "maxMs": 33.5,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 141,
+   "fps": 56.3,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 50,
+   "heapMB": 16.5
+  },
+  {
+   "tSec": 151,
+   "fps": 56.7,
+   "p95Ms": 33.3,
+   "p99Ms": 33.4,
+   "maxMs": 33.4,
+   "heapMB": 16.7
+  }
+ ],
+ "heapGrowthMB": 0.8,
+ "pageErrors": []
+}

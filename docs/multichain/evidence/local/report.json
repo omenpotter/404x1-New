@@ -1,0 +1,1150 @@
+{
+ "generatedAt": "2026-12-06T05:51:37.009Z",
+ "base": "http://localhost:5173",
+ "rows": [
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena/Snake",
+   "loadMs": 2860,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-desktop-snake.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-3-SOL.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-4-CLASSIC.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-5-ENDLESS.png"
+    },
+    {
+     "label": "SURVIVAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-6-SURVIVAL.png"
+    },
+    {
+     "label": "MAZE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-7-MAZE.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-8-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-9-EASY.png"
+    },
+    {
+     "label": "NORMAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-10-NORMAL.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-11-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-snake-mode-12-EXPERT.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@c85b8f53015dd8e68d5c0e381eaeeee0.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena/Merge",
+   "loadMs": 2878,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-desktop-merge.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-3-SOL.png"
+    },
+    {
+     "label": "MINI",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-4-MINI.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-5-CLASSIC.png"
+    },
+    {
+     "label": "ADVANCED",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-6-ADVANCED.png"
+    },
+    {
+     "label": "MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-7-MASTER.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-8-ENDLESS.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-9-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-10-EASY.png"
+    },
+    {
+     "label": "NORMAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-11-NORMAL.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-12-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-merge-mode-13-EXPERT.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@f0f92924fb11980d8ebf32288571d177.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena/Duel",
+   "loadMs": 1211,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-desktop-duel.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-3-SOL.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-4-CLASSIC.png"
+    },
+    {
+     "label": "ADVANCED",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-5-ADVANCED.png"
+    },
+    {
+     "label": "MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-6-MASTER.png"
+    },
+    {
+     "label": "SEQUENCE MINI",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-7-SEQUENCE-MINI.png"
+    },
+    {
+     "label": "SEQUENCE CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-8-SEQUENCE-CLASSIC.png"
+    },
+    {
+     "label": "SEQUENCE MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-9-SEQUENCE-MASTER.png"
+    },
+    {
+     "label": "SEQUENCE LEGENDARY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-10-SEQUENCE-LEGENDARY.png"
+    },
+    {
+     "label": "VS COMPUTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-11-VS-COMPUTER.png"
+    },
+    {
+     "label": "LOCAL 2P",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-12-LOCAL-2P.png"
+    },
+    {
+     "label": "ONLINE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-duel-mode-13-ONLINE.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@a615f10587fc034dcd1f284927ceed51.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena/NoCross",
+   "loadMs": 1733,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-3-SOL.png"
+    },
+    {
+     "label": "CAMPAIGN",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-4-CAMPAIGN.png"
+    },
+    {
+     "label": "DAILY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-5-DAILY.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-6-ENDLESS.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-7-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-8-EASY.png"
+    },
+    {
+     "label": "MEDIUM",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-9-MEDIUM.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-10-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-11-EXPERT.png"
+    },
+    {
+     "label": "LEGENDARY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-12-LEGENDARY.png"
+    },
+    {
+     "label": "IMPOSSIBLE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-mode-13-IMPOSSIBLE.png"
+    }
+   ],
+   "gameplay": {
+    "started": true,
+    "fps": 14,
+    "screenshot": "docs/multichain/evidence/local/screenshots/chromium-desktop-nocross-playing.png"
+   },
+   "video": "docs/multichain/evidence/local/videos/page@c41a6ce6ecb973f6c5e7a898de58f59e.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Arena/Soundtrack",
+   "loadMs": 2193,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-desktop-soundtrack.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 0
+   },
+   "soundtrack": {
+    "tracks": [],
+    "allStarted": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@bada1d3b6c8fb7b34c8a0db76d46b72f.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Leaderboard",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Chat",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Inventory",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Markets",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "1440x900",
+   "page": "/Launch",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena/Snake",
+   "loadMs": 1074,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-mobile-snake.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-3-SOL.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-4-CLASSIC.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-5-ENDLESS.png"
+    },
+    {
+     "label": "SURVIVAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-6-SURVIVAL.png"
+    },
+    {
+     "label": "MAZE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-7-MAZE.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-8-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-9-EASY.png"
+    },
+    {
+     "label": "NORMAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-10-NORMAL.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-11-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-snake-mode-12-EXPERT.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "touch": {
+    "swipeErrors": 0
+   },
+   "video": "docs/multichain/evidence/local/videos/page@c900584f61df54f2ff40f80d015616cf.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena/Merge",
+   "loadMs": 2293,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-mobile-merge.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-3-SOL.png"
+    },
+    {
+     "label": "MINI",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-4-MINI.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-5-CLASSIC.png"
+    },
+    {
+     "label": "ADVANCED",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-6-ADVANCED.png"
+    },
+    {
+     "label": "MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-7-MASTER.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-8-ENDLESS.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-9-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-10-EASY.png"
+    },
+    {
+     "label": "NORMAL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-11-NORMAL.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-12-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-merge-mode-13-EXPERT.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@3b9ba3e6cfdfe6e1911509bffdc7e4c0.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena/Duel",
+   "loadMs": 1164,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-mobile-duel.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-3-SOL.png"
+    },
+    {
+     "label": "CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-4-CLASSIC.png"
+    },
+    {
+     "label": "ADVANCED",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-5-ADVANCED.png"
+    },
+    {
+     "label": "MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-6-MASTER.png"
+    },
+    {
+     "label": "SEQUENCE MINI",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-7-SEQUENCE-MINI.png"
+    },
+    {
+     "label": "SEQUENCE CLASSIC",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-8-SEQUENCE-CLASSIC.png"
+    },
+    {
+     "label": "SEQUENCE MASTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-9-SEQUENCE-MASTER.png"
+    },
+    {
+     "label": "SEQUENCE LEGENDARY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-10-SEQUENCE-LEGENDARY.png"
+    },
+    {
+     "label": "VS COMPUTER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-11-VS-COMPUTER.png"
+    },
+    {
+     "label": "LOCAL 2P",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-12-LOCAL-2P.png"
+    },
+    {
+     "label": "ONLINE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-duel-mode-13-ONLINE.png"
+    }
+   ],
+   "gameplay": {
+    "started": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@b92f5a91df3e8d449bce78c3000f015e.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena/NoCross",
+   "loadMs": 2260,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: the server responded with a status of 401 ()"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 1
+   },
+   "modes": [
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-0-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-1-SOL.png"
+    },
+    {
+     "label": "X1",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-2-X1.png"
+    },
+    {
+     "label": "SOL",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-3-SOL.png"
+    },
+    {
+     "label": "CAMPAIGN",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-4-CAMPAIGN.png"
+    },
+    {
+     "label": "DAILY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-5-DAILY.png"
+    },
+    {
+     "label": "ENDLESS",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-6-ENDLESS.png"
+    },
+    {
+     "label": "BEGINNER",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-7-BEGINNER.png"
+    },
+    {
+     "label": "EASY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-8-EASY.png"
+    },
+    {
+     "label": "MEDIUM",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-9-MEDIUM.png"
+    },
+    {
+     "label": "HARD",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-10-HARD.png"
+    },
+    {
+     "label": "EXPERT",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-11-EXPERT.png"
+    },
+    {
+     "label": "LEGENDARY",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-12-LEGENDARY.png"
+    },
+    {
+     "label": "IMPOSSIBLE",
+     "shot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-mode-13-IMPOSSIBLE.png"
+    }
+   ],
+   "gameplay": {
+    "started": true,
+    "fps": 5,
+    "screenshot": "docs/multichain/evidence/local/screenshots/chromium-mobile-nocross-playing.png"
+   },
+   "video": "docs/multichain/evidence/local/videos/page@d26328818846e214ab057fa62524c24d.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Arena/Soundtrack",
+   "loadMs": 1843,
+   "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "[Base44 SDK Error] 404: Request failed with status code 404",
+    "App state check failed: Base44Error: Request failed with status code 404\n    at http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:4684:27\n    at async Axios.request (http://localhost:5173/node_modules/.vite/deps/chunk-7EXY5IHX.js?v=e375aee5:3335:14)\n    at async checkAppStat",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
+   "pageErrors": [],
+   "failedRequests": [
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.mainnet.x1.xyz/",
+    "POST https://rpc.x1galaxy.io/",
+    "POST https://rpc.x1galaxy.io/"
+   ],
+   "screenshots": [
+    "docs/multichain/evidence/local/screenshots/chromium-mobile-soundtrack.png"
+   ],
+   "a11y": {
+    "problems": [],
+    "h1": 0
+   },
+   "soundtrack": {
+    "tracks": [],
+    "allStarted": false
+   },
+   "video": "docs/multichain/evidence/local/videos/page@6135644728f54304be080044a795587a.webm"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Leaderboard",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Chat",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Inventory",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Markets",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  },
+  {
+   "engine": "chromium",
+   "viewport": "390x844",
+   "page": "/Launch",
+   "failure": "TypeError: Cannot read properties of null (reading 'path')"
+  }
+ ],
+ "skipped": [],
+ "multiplayer": [
+  {
+   "engine": "chromium",
+   "first": {
+    "online": 1,
+    "errors": []
+   },
+   "second": {
+    "online": 1,
+    "errors": []
+   },
+   "bothRendered": true
+  }
+ ]
+}

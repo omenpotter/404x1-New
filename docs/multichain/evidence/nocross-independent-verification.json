@@ -1,0 +1,52 @@
+{
+ "generatedAt": "2026-12-07T10:27:00.390Z",
+ "solver": "independent path-head extension DFS",
+ "nodeLimit": 30000000,
+ "totals": {
+  "levels": 700,
+  "validCover": 700,
+  "unique": 700,
+  "multiple": 0,
+  "none": 0,
+  "unproven": 0,
+  "distinct": 700
+ },
+ "effort": {
+  "beginner": {
+   "median": 23,
+   "mean": 30,
+   "p90": 52
+  },
+  "easy": {
+   "median": 31,
+   "mean": 37,
+   "p90": 65
+  },
+  "medium": {
+   "median": 58,
+   "mean": 123,
+   "p90": 287
+  },
+  "hard": {
+   "median": 76,
+   "mean": 189,
+   "p90": 541
+  },
+  "expert": {
+   "median": 118,
+   "mean": 441,
+   "p90": 616
+  },
+  "legendary": {
+   "median": 804,
+   "mean": 1593,
+   "p90": 4116
+  },
+  "impossible": {
+   "median": 3763,
+   "mean": 14060,
+   "p90": 26920
+  }
+ },
+ "failures": []
+}

@@ -1,0 +1,56 @@
+{
+ "study": "path length vs success, Impossible tier (12x12), new generator, 30 seeds per row, node budget 2M, 4-core CPU VM",
+ "generatedAt": "2026-12-06T14:00:43.700882Z",
+ "current_campaign_impossible": {
+  "avgPath": 6.2,
+  "pairs": 19.1,
+  "adjacentPct": 1.2
+ },
+ "rows": [
+  {
+   "walls": 22,
+   "style": "mixed",
+   "minSegment": 3,
+   "maxStartLen": 10,
+   "success": "19/30",
+   "meanAvgPath": 5.77,
+   "meanPairs": 21.3,
+   "meanAdjacentPct": 2.8,
+   "longest": 10
+  },
+  {
+   "walls": 22,
+   "style": "mixed",
+   "minSegment": 3,
+   "maxStartLen": 14,
+   "success": "10/30",
+   "meanAvgPath": 7.42,
+   "meanPairs": 16.7,
+   "meanAdjacentPct": 3.5,
+   "longest": 13
+  },
+  {
+   "walls": 22,
+   "style": "mixed",
+   "minSegment": 4,
+   "maxStartLen": 18,
+   "success": "4/30",
+   "meanAvgPath": 8.63,
+   "meanPairs": 14.3,
+   "meanAdjacentPct": 1.9,
+   "longest": 18
+  },
+  {
+   "walls": 29,
+   "style": "barriers",
+   "minSegment": 4,
+   "maxStartLen": 24,
+   "success": "6/30",
+   "meanAvgPath": 9.73,
+   "meanPairs": 12.7,
+   "meanAdjacentPct": 2.5,
+   "longest": 24
+  }
+ ],
+ "note": "Evidence only. Nothing was regenerated. Longer paths mean fewer pairs, which is a gameplay decision for the owner."
+}

@@ -1,0 +1,460 @@
+{
+ "generatedAt": "2026-12-07T12:09:33.783Z",
+ "mode": "real Chromium, real client engine, stubbed server, server-rule validation",
+ "checks": [
+  {
+   "name": "nocross-daily: served 7x7 puzzle with 7 pairs and 8 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-daily: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: first connection registers",
+   "pass": true,
+   "detail": "1/7"
+  },
+  {
+   "name": "nocross-daily: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-daily: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-daily: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: served 5x5 puzzle with 4 pairs and 3 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-beginner: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: first connection registers",
+   "pass": true,
+   "detail": "1/4"
+  },
+  {
+   "name": "nocross-endless-beginner: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-beginner: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-beginner: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: served 7x7 puzzle with 6 pairs and 6 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-medium: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: first connection registers",
+   "pass": true,
+   "detail": "1/6"
+  },
+  {
+   "name": "nocross-endless-medium: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-medium: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: served 8x8 puzzle with 12 pairs and 8 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-hard: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: first connection registers",
+   "pass": true,
+   "detail": "1/12"
+  },
+  {
+   "name": "nocross-endless-hard: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-hard: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-hard: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: served 9x9 puzzle with 12 pairs and 10 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-expert: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: first connection registers",
+   "pass": true,
+   "detail": "1/12"
+  },
+  {
+   "name": "nocross-endless-expert: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-expert: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-expert: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: served 10x10 puzzle with 18 pairs and 16 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-legendary: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: first connection registers",
+   "pass": true,
+   "detail": "1/18"
+  },
+  {
+   "name": "nocross-endless-legendary: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-legendary: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-legendary: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: served 12x12 puzzle with 20 pairs and 29 blocked cells is proved unique by the independent solver",
+   "pass": true,
+   "detail": "solutions=1"
+  },
+  {
+   "name": "nocross-endless-impossible: served solution is a valid full cover under the server rule",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: a drag into a blocked cell is refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: first connection registers",
+   "pass": true,
+   "detail": "1/20"
+  },
+  {
+   "name": "nocross-endless-impossible: a path cannot be drawn over an occupied cell (count unchanged)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: UNDO removes the last path",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: RESTART clears every path",
+   "pass": true,
+   "detail": "before=2"
+  },
+  {
+   "name": "nocross-endless-impossible: HINT asks the server, draws one solved path and counts it",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: completion submits to the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: submitted paths pass the SERVER validator (legal, full cover, no overlap, no blocked cells)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: assisted flag is set because a hint was used",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: NEXT starts a fresh puzzle (new server run, new board)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross-endless-impossible: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "totals": {
+  "pass": 90,
+  "fail": 0
+ }
+}

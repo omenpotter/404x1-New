@@ -6,6 +6,8 @@ import { DIFFICULTIES, MERGE_MODES, MERGE_PRESETS, MODE_LABEL, rememberPlay } fr
 import { mulberry32, tileStyle } from '@/arena/logic/merge';
 import { canMove, maxValue, planMove, spawnIntoTiles } from '@/arena/logic/mergeTiles';
 import ArenaNotice from '@/components/arena/ArenaNotice';
+import GameHelp from '@/components/arena/GameHelp';
+import TutorialOffer from '@/components/arena/TutorialOffer';
 import '@/styles/arena.css';
 
 export default function MergeGame() {
@@ -112,6 +114,7 @@ export default function MergeGame() {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (document.body.dataset.arenaOverlay) return; // a guide or tutorial is open: the game behind it ignores the keyboard
       const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
       if (map[e.key]) { e.preventDefault(); move(map[e.key]); }
       if (e.key === 'r' || e.key === 'R') start();
@@ -146,9 +149,12 @@ export default function MergeGame() {
           <div className="hud-item hot"><span>SCORE</span><b>{score.toLocaleString()}</b></div>
           <div className="hud-item"><span>HIGHEST</span><b>{highest}</b></div>
           <div className="hud-item"><span>MOVES</span><b>{moves}</b></div>
+          <GameHelp game="merge" mode={mode} />
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
+
+      <TutorialOffer game="merge" />
 
       <div className="game-toolbar">
         <div className="group">
@@ -206,8 +212,9 @@ export default function MergeGame() {
                   background: style.bg,
                   color: style.fg,
                   border: `1px solid ${style.edge}`,
-                  boxShadow: t.v >= 256 ? `0 0 18px -4px ${style.edge}` : 'none',
-                  fontSize: `clamp(13px, ${font * 100}%, 40px)`
+                  boxShadow: t.v >= 64 ? `0 0 18px -4px ${style.edge}` : 'none',
+                  // Relative to the board (container query units), not the parent's text size: numerals fill the tile.
+                  fontSize: `max(14px, ${((font * 100) / size).toFixed(2)}cqw)`
                 }}
               >
                 {t.v}

@@ -5,6 +5,10 @@ import { CATEGORY_LABEL, formatRp, swatchStyle, tierStyle } from '@/lib/cosmetic
  * One catalogue entry. Owned, equipped and purchasable are three different states and the
  * card never guesses: the server decides all of them, this only renders the outcome.
  */
+/**
+ * @param {{ item: any, owned: boolean, equipped: boolean, pricingApproved: boolean, canAfford: boolean, busy: boolean,
+ *   onBuy?: () => void, onEquip?: () => void, onUnequip?: () => void }} props
+ */
 export default function CosmeticCard({ item, owned, equipped, pricingApproved, canAfford, busy, onBuy, onEquip, onUnequip }) {
   const tier = tierStyle(item.tier);
   const buyBlocked = !pricingApproved || !canAfford;

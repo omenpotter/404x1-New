@@ -63,6 +63,17 @@ export const DUEL_PRESETS: Record<string, { variant: 'classic' | 'sequence'; siz
   sequence_legendary: { variant: 'sequence', size: 12, win: 5 }
 };
 
+/** Seconds per turn in online matches, by mode (server-authoritative; see matchEngine.ts). */
+export const TURN_SECONDS: Record<string, number> = {
+  classic: 30,
+  advanced: 45,
+  master: 60,
+  sequence_mini: 45,
+  sequence_classic: 60,
+  sequence_master: 75,
+  sequence_legendary: 90
+};
+
 export const NOCROSS_SIZES: Record<string, number> = {
   beginner: 5,
   easy: 6,

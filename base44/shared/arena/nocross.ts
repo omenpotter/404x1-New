@@ -8,6 +8,9 @@
 import { mulberry32 } from './merge.ts';
 import { hash32, NOCROSS_SIZES } from './rules.ts';
 import * as CAMPAIGN from './nocrossCampaign.ts';
+import { CAMPAIGN_V4 } from './nocrossCampaignV4.ts';
+import { CANDIDATE_V5 } from './nocrossCandidateV5.ts';
+import { generateCandidate, shapeOf } from './nocrossGen.ts';
 
 // The campaign module ships in two shapes: the v2 cut table, and the advanced (Option C) table with
 // walls. Both are read through a namespace import, so a bundle carrying one shape and not the other
@@ -754,7 +757,21 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   const advanced = ADVANCED_CAMPAIGN?.[difficulty]?.[index];
   const cuts = CAMPAIGN_CUTS?.[difficulty]?.[index];
   let puzzle: Puzzle;
-  if (Array.isArray(advanced)) {
+  const generated = CAMPAIGN_V4[difficulty]?.[Math.floor(level)];
+  if (generated) {
+    // Long-path-first level (nocrossGen.ts): stored explicitly, proved unique offline by three solvers.
+    const [blockedIds, pathIds] = generated;
+    const pt = (id: number): Pt => [Math.floor(id / size), id % size];
+    const solution = pathIds.map((path) => path.map(pt));
+    puzzle = {
+      id: `${difficulty}-${level}`,
+      size,
+      seed: 0,
+      blocked: blockedIds.map(pt),
+      pairs: solution.map((path, id) => ({ id, a: path[0], b: path[path.length - 1] })),
+      solution
+    };
+  } else if (Array.isArray(advanced)) {
     // Advanced content: walls and cover rebuilt from the stored seed, exactly as proven offline.
     const [seed, densityPercent, wallCuts] = advanced;
     const blocked = wallCells(size, seed, densityPercent / 100);
@@ -768,6 +785,27 @@ export function campaignPuzzle(difficulty: string, level: number): Puzzle {
   } else {
     puzzle = legacyCampaignPuzzle(difficulty, level);
   }
+  cache.set(key, puzzle);
+  return puzzle;
+}
+
+/**
+ * EXPERIMENTAL long-path candidate for a Legendary/Impossible level, or null when none exists.
+ * Never used by the qualified campaign; callers must gate it (private preview only).
+ */
+export function candidatePuzzle(difficulty: string, level: number): Puzzle | null {
+  const entry = CANDIDATE_V5[difficulty]?.[Math.floor(level)];
+  if (!entry) return null;
+  const key = `candidate:${difficulty}:${level}`;
+  const cached = cache.get(key);
+  if (cached) return cached;
+  const size = NOCROSS_SIZES[difficulty] || 6;
+  const pt = (id: number): Pt => [Math.floor(id / size), id % size];
+  const solution = entry[1].map((path) => path.map(pt));
+  const puzzle: Puzzle = {
+    id: `${difficulty}-${level}`, size, seed: 0, blocked: entry[0].map(pt),
+    pairs: solution.map((path, id) => ({ id, a: path[0], b: path[path.length - 1] })), solution
+  };
   cache.set(key, puzzle);
   return puzzle;
 }
@@ -794,20 +832,66 @@ export function legacyCampaignPuzzle(difficulty: string, level: number): Puzzle 
   return chosen as Puzzle;
 }
 
+/**
+ * A uniquely solvable puzzle for Daily and Endless, built by the long-path-first generator.
+ * Deterministic on purpose: the attempt order, wall settings and solver node budgets are fixed, never
+ * time-based, so the server and every later replay derive exactly the same puzzle from the same key.
+ * Returns null when no attempt reaches a proof; callers fall back to the older generator (solvable, but
+ * not guaranteed unique).
+ */
+export function uniquePuzzle(size: number, key: string, id: string, attempts = 120): Puzzle | null {
+  const fracs = [0.12, 0.16, 0.08, 0.2];
+  const styles: ('mixed' | 'barriers' | 'scatter')[] = ['mixed', 'barriers', 'scatter'];
+  for (let a = 0; a < attempts; a++) {
+    const seed = hash32(`404arena:nocross:unique:${key}:${a}`);
+    const cand = generateCandidate(size, seed, Math.round(size * size * fracs[a % fracs.length]), styles[Math.floor(a / 4) % styles.length], {
+      minSegment: size <= 6 ? 2 : 3,
+      maxStartLen: size <= 6 ? 8 : 12,
+      budget: 150000,
+      maxCuts: 60
+    });
+    if (!cand) continue;
+    const shape = shapeOf(size, cand);
+    if (shape.adjacentPct >= 20) continue; // keep the daily/endless boards free of trivial side-by-side pairs
+    const pt = (n: number): Pt => [Math.floor(n / size), n % size];
+    const solution = cand.paths.map((path) => path.map(pt));
+    return {
+      id,
+      size,
+      seed: hash32(`${key}:${a}`),
+      blocked: cand.blocked.map(pt),
+      pairs: solution.map((path, i) => ({ id: i, a: path[0], b: path[path.length - 1] })),
+      solution
+    };
+  }
+  return null;
+}
+
+/**
+ * Safe fallback when no proof is reached inside the generation budget: a campaign level of the same tier, chosen
+ * deterministically from the key. Campaign levels are proved unique by two solvers offline, so a player is never
+ * served an unproven puzzle. Only the id differs, so the server derives the identical puzzle again at submission.
+ */
+function provenFallback(tier: string, key: string, id: string): Puzzle {
+  const level = 1 + (hash32(`404arena:nocross:fallback:${key}`) % 100);
+  return { ...campaignPuzzle(tier, level), id };
+}
+
 export function dailyPuzzle(day: string): Puzzle {
   const key = `daily:${day}`;
   const cached = cache.get(key);
   if (cached) return cached;
-  const base = hash32(`404arena:nocross:daily:${day}`);
-  const puzzle = generatePuzzle(7, base, `daily-${day}`, 7);
+  const puzzle = uniquePuzzle(7, key, `daily-${day}`) || provenFallback('medium', key, `daily-${day}`);
   cache.set(key, puzzle);
   return puzzle;
 }
 
 export function endlessPuzzle(difficulty: string, seed: number): Puzzle {
   const size = NOCROSS_SIZES[difficulty] || 7;
-  const pairCount = Math.max(4, Math.min(14, Math.round(size * 1.1)));
-  return generatePuzzle(size, seed >>> 0, `endless-${difficulty}-${seed}`, pairCount);
+  const id = `endless-${difficulty}-${seed}`;
+  const tier = NOCROSS_SIZES[difficulty] ? difficulty : 'medium';
+  void size;
+  return uniquePuzzle(NOCROSS_SIZES[tier], `endless:${difficulty}:${seed >>> 0}`, id) || provenFallback(tier, `endless:${difficulty}:${seed >>> 0}`, id);
 }
 
 /** Average path length, the difficulty signal used by the campaign ordering. */

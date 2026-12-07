@@ -1,0 +1,314 @@
+[
+ {
+  "view": "tablet",
+  "page": "snake",
+  "overflowX": 0,
+  "board": {
+   "w": 768,
+   "h": 531,
+   "top": 414,
+   "bottom": 946,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "tablet",
+  "page": "merge",
+  "overflowX": 0,
+  "board": {
+   "w": 560,
+   "h": 560,
+   "top": 430,
+   "bottom": 990,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "tablet",
+  "page": "duel",
+  "overflowX": 0,
+  "board": {
+   "w": 620,
+   "h": 620,
+   "top": 530,
+   "bottom": 1150,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "tablet",
+  "page": "nocross",
+  "overflowX": 0,
+  "board": {
+   "w": 660,
+   "h": 660,
+   "top": 426,
+   "bottom": 1086,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "tablet",
+  "page": "arena",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "tablet",
+  "page": "soundtrack",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "snake",
+  "overflowX": 0,
+  "board": {
+   "w": 366,
+   "h": 253,
+   "top": 555,
+   "bottom": 809,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "merge",
+  "overflowX": 0,
+  "board": {
+   "w": 334,
+   "h": 334,
+   "top": 615,
+   "bottom": 949,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "duel",
+  "overflowX": 0,
+  "board": {
+   "w": 334,
+   "h": 334,
+   "top": 715,
+   "bottom": 1049,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "nocross",
+  "overflowX": 0,
+  "board": {
+   "w": 342,
+   "h": 342,
+   "top": 638,
+   "bottom": 980,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "arena",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-portrait",
+  "page": "soundtrack",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "snake",
+  "overflowX": 0,
+  "board": {
+   "w": 320,
+   "h": 222,
+   "top": 362,
+   "bottom": 583,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "merge",
+  "overflowX": 0,
+  "board": {
+   "w": 280,
+   "h": 280,
+   "top": 432,
+   "bottom": 712,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "duel",
+  "overflowX": 0,
+  "board": {
+   "w": 280,
+   "h": 280,
+   "top": 488,
+   "bottom": 768,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "nocross",
+  "overflowX": 0,
+  "board": {
+   "w": 280,
+   "h": 280,
+   "top": 428,
+   "bottom": 708,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "arena",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "mobile-landscape",
+  "page": "soundtrack",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "snake",
+  "overflowX": 0,
+  "board": {
+   "w": 336,
+   "h": 233,
+   "top": 599,
+   "bottom": 832,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "merge",
+  "overflowX": 0,
+  "board": {
+   "w": 304,
+   "h": 304,
+   "top": 686,
+   "bottom": 990,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "duel",
+  "overflowX": 0,
+  "board": {
+   "w": 304,
+   "h": 304,
+   "top": 759,
+   "bottom": 1063,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "nocross",
+  "overflowX": 0,
+  "board": {
+   "w": 312,
+   "h": 312,
+   "top": 638,
+   "bottom": 950,
+   "fitsWidth": true
+  },
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "arena",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ },
+ {
+  "view": "small-phone",
+  "page": "soundtrack",
+  "overflowX": 0,
+  "board": null,
+  "smallTargets": [],
+  "smallCount": 0,
+  "errs": []
+ }
+]

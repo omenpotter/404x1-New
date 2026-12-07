@@ -55,6 +55,11 @@ export default async function (req: Request): Promise<Response> {
       if (mine.filter((r: any) => r.status === 'verified').length >= MAX_WALLETS) {
         return Response.json({ error: `You can link at most ${MAX_WALLETS} wallets` }, { status: 400 });
       }
+      // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
+      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
+        return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
+      }
       // A wallet belongs to one player only. Checked here and again on link.
       const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
@@ -110,16 +115,44 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'Signature does not match that wallet' }, { status: 400 });
       }
 
+      // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
+      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
+        return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
+      }
       const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
         return Response.json({ error: 'That wallet is already linked to another account' }, { status: 409 });
       }
+
+      // Two accounts can hold a pending challenge for the same wallet and finish at the same instant; the checks above
+      // cannot see each other. So ownership is settled by a two-phase claim every contender runs identically:
+      //   1. mark my row 'claiming' (compare-and-set on 'pending'),
+      //   2. re-read every row for the wallet: a verified row owned by someone else, or a better-ranked claim (earlier
+      //      challenge, then id), means I stand down,
+      //   3. mark verified, then re-read once more and stand down if a better-ranked row now exists.
+      // Standing down is always safe (the user simply starts the link again); two owners is never possible.
+      const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
+      const contenders = async () => {
+        const rows = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 20);
+        return (rows || []).filter((r: any) => r.id !== pending.id && r.player_id !== player.id && (r.status === 'claiming' || r.status === 'verified'));
+      };
+      const standDown = async (status: string) => {
+        await base44.asServiceRole.entities.LinkedWallet.delete(pending.id).catch(() => {});
+        return Response.json({ error: 'That wallet is already linked to another account' }, { status });
+      };
+      const claim = await base44.asServiceRole.entities.LinkedWallet.updateMany({ id: pending.id, status: 'pending' }, { $set: { status: 'claiming' } });
+      if (!Number(claim?.updated || 0)) return Response.json({ error: 'That challenge was already used. Start the link again' }, { status: 409 });
+      const before = await contenders();
+      if (before.some((r: any) => r.status === 'verified' || rank(r) < rank(pending))) return await standDown(409);
 
       const saved = await base44.asServiceRole.entities.LinkedWallet.update(pending.id, {
         status: 'verified',
         verified_at: new Date().toISOString(),
         nonce: '',
       });
+      const after = await contenders();
+      if (after.some((r: any) => rank(r) < rank(pending))) return await standDown(409);
       try {
         await base44.asServiceRole.entities.ModerationLog.create({
           moderator_id: String(player.id),

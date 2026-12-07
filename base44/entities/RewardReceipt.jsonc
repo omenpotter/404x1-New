@@ -1,0 +1,23 @@
+{
+  "name": "RewardReceipt",
+  "type": "object",
+  "description": "Durable receipt of a gaming reward grant. DERIVED from the player's pending marker; not enforced unique by the platform (duplicates are removed by rank / the admin dedupe). Unused while gaming rewards are disabled.",
+  "properties": {
+    "operation_id": { "type": "string", "description": "reward:<reward_key>; deterministic idempotency key." },
+    "reward_key": { "type": "string" },
+    "event_key": { "type": "string" },
+    "player_id": { "type": "string" },
+    "subject": { "type": "string", "description": "Run id, match id, level, day or achievement slug the reward was granted for." },
+    "amount": { "type": "number" },
+    "difficulty": { "type": "string" },
+    "granted_at": { "type": "string" },
+    "status": { "type": "string", "enum": ["granted"] }
+  },
+  "required": ["reward_key", "event_key", "player_id", "amount"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "superuser" } },
+    "delete": { "user_condition": { "role": "superuser" } }
+  }
+}
