@@ -1,8 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { createPortal } from 'react-dom';
-import { setTutorialState, shouldOfferTutorial } from '@/arena/tutorialPrefs';
-import { GUIDE_TITLE } from '@/arena/guides/guideContent';
+import { setTutorialState } from '@/arena/tutorialPrefs';
 
 // The guide and tutorials load only when opened, so they cost the games nothing at start-up.
 const HowToPlay = lazy(() => import('@/components/arena/HowToPlay'));
@@ -20,8 +18,7 @@ const TUTORIALS = { snake: SnakeTutorial, merge: MergeTutorial, duel: SignatureT
  */
 export default function GameHelp({ game, mode }) {
   const [view, setView] = useState(null);            // null | 'guide' | 'tutorial'
-  const [offer, setOffer] = useState(() => shouldOfferTutorial(game));
-  const open = useCallback((v) => { setOffer(false); setView(v); }, []);
+  const open = useCallback((v) => { setView(v); }, []);
   const search = useLocation().search;
   useEffect(() => { if (new URLSearchParams(search).get('tutorial') === '1') open('tutorial'); }, [search, open]); // arrived from the Arena guide
   const close = useCallback(() => setView(null), []);
@@ -32,6 +29,12 @@ export default function GameHelp({ game, mode }) {
     window.dispatchEvent(new CustomEvent('arena:help', { detail: { open: true } }));
     return () => { delete document.body.dataset.arenaOverlay; };
   }, [view]);
+
+  useEffect(() => {
+    const onOpen = (e) => { if (e.detail?.game === game) open(e.detail.view); };
+    window.addEventListener('arena:open-help', onOpen);
+    return () => window.removeEventListener('arena:open-help', onOpen);
+  }, [game, open]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -51,17 +54,6 @@ export default function GameHelp({ game, mode }) {
         <button type="button" className="abtn abtn-sm" onClick={() => open('guide')} aria-haspopup="dialog" title="How to play (shortcut: ?)">HOW TO PLAY</button>
         <button type="button" className="abtn abtn-sm" onClick={() => open('tutorial')} aria-haspopup="dialog">TUTORIAL</button>
       </span>
-      {offer && !view && createPortal(
-        <aside className="tutorial-offer" role="region" aria-label={`New to ${GUIDE_TITLE[game]}?`}>
-          <b>NEW TO {GUIDE_TITLE[game]}?</b>
-          <span>A short guided practice. Nothing in it is scored.</span>
-          <span className="tutorial-offer-actions">
-            <button type="button" className="abtn abtn-primary abtn-sm" onClick={() => open('tutorial')}>START TUTORIAL</button>
-            <button type="button" className="abtn abtn-sm abtn-ghost" onClick={() => { setTutorialState(game, 'skipped'); setOffer(false); }}>NO THANKS</button>
-          </span>
-        </aside>,
-        document.body
-      )}
       <Suspense fallback={null}>
         {view === 'guide' && <HowToPlay game={game} mode={mode} onClose={close} onStartTutorial={() => open('tutorial')} />}
         {view === 'tutorial' && Tutorial && <Tutorial onFinish={finish} />}

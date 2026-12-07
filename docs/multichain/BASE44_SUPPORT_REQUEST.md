@@ -47,3 +47,29 @@ Isolation of **functions + schemas + data** is not conclusively established by t
 ## 4. Ready for the answer: executable probe (not run)
 
 `tools/platform-probe/` holds an admin-only function + a throw-away `ProbeCounter` entity that run eight checks on the real platform: CAS single winner under 24 concurrent writers; conditional decrement (RP spend) never negative; `$inc` without lost updates; exact-string CAS (auth-nonce pattern); read-after-write of claims (wallet-link pattern); read-your-write; `$exists`; duplicate-request idempotence. It refuses to run without an admin and `confirm_isolated`, writes only its own records and deletes them. It sits outside `base44/` so it cannot deploy by accident. It was validated **against the in-memory fake only** (`tests/backend/platformProbe.test.js`); that proves the probe, **not** the platform. Procedure once Base44 confirms isolation (A–C answered): copy into an isolated branch, run once, delete.
+
+## 5. Additional questions raised by the data-integrity and reward work (send together with §3)
+
+> **D. Test Data selection and function routing**
+> 14. What is the exact method (UI setting or API field) that selects Test Data for a **branch preview**? Is it per-branch, per-user, or per-session? Is it readable through the platform API so a qualification run can record the original value?
+> 15. How does an **authenticated backend function** decide which database it uses for a request (preview vs published, Test Data on/off)? Is that decision visible to the function (a request header or SDK property), so a function can refuse to write when it is not on Test Data?
+> 16. Which operations are **unsupported in a branch/preview and forward to the deployed (production) app**? Is the list documented? Do `asServiceRole` entity writes, `functions.invoke`, integrations, actors and workflows ever forward?
+> 17. Can **entity schema changes** (new entities, new optional fields) be isolated to a branch until merge? If not, can a schema addition be made without touching production rows (we propose additive optional fields only: see `SCHEMA_CHANGES_FOR_APPROVAL.md`)?
+> 18. What is the supported, **safe way to invoke an administrative qualification function** against Test Data from outside the editor (an authenticated admin call, a signed URL, a workflow)? Today no catalogued API operation invokes a function.
+>
+> **E. Conditional writes**
+> 19. Beyond "`updateMany` filtered by a plain id re-checks its conditions at write time": is that guarantee the same **across server instances/isolates** and **after retries by the gateway**? Is a request ever executed twice?
+> 20. Does `$inc` combined with a `$gte` guard in an id-filtered `updateMany` behave as an atomic conditional decrement (we rely on it for every RP debit)? Are `$addToSet`, `$set` and `$inc` in one update applied together or independently?
+> 21. Is `filter()` after `updateMany` guaranteed to see the write from **another** instance (read-after-write)? What is the maximum lag, if any? Are rows created by one instance immediately visible to `filter` on another? (Derived ledger rows are deduplicated by reading; lag lets duplicates appear.)
+>
+> **F. Actors (single writer)**
+> 22. The actors guide states one live instance per room id and that a room is single-threaded. Please confirm in writing: (a) is exclusivity **global**, including during deploys, hibernation wakes and region failover (can two instances of one room id ever run at once)? (b) are `this.storage.put/get` **durable and ordered** across awaits within a handler, and is a handler's interleaving with other calls to the same room possible at an `await`? (c) is `handleWake`/a callable method delivered **at-least-once** (the guide says wakes are)? (d) can server code call an actor method reliably from a backend function, and is the SDK version required (`@base44/sdk@0.8.62`) available to functions today? (e) is there a documented limit on rooms per app?
+> 23. Would you recommend an actor as the **authoritative wallet registry** (room id = hash of the wallet address, first claim wins), given there are no unique constraints? What failure modes remain?
+>
+> **G. Wallet ownership uniqueness**
+> 24. Is there any supported way to obtain a **unique constraint** (a unique index, or a keyed record whose id is caller-chosen and rejected on conflict)? Can an entity record be created with a **client-chosen id** such that a second create with the same id fails?
+> 25. Does `upsert` with a `key` guarantee a single record under concurrency, or can duplicates be created (the owner's notes say they can)?
+>
+> **H. Cross-record RP transfers and reconciliation**
+> 26. What does Base44 recommend for moving a balance between two player records safely (we use: debit + pending marker on the sender in one id-filtered write, an idempotent credit on the recipient via a bounded operation-id window, then derived rows)? Is there a platform primitive we should use instead?
+> 27. Can a **scheduled workflow** call a backend function every few minutes with an admin credential (we need it for `economyReconcile settle`)? Is `$regex` on a string field (used to find pending markers) indexed, and is its cost acceptable on a large Player table?

@@ -6,6 +6,7 @@ import { MODE_LABEL, NOCROSS_DIFFICULTIES, NOCROSS_SIZES, rememberPlay } from '@
 import { loadProgress, saveProgress } from '@/arena/settings';
 import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
+import TutorialOffer from '@/components/arena/TutorialOffer';
 import '@/styles/arena.css';
 
 const COLORS = ['#00ff88', '#a974ff', '#4fe3ff', '#ffb020', '#ff4560', '#5fffff', '#ff8ad8', '#8affc0', '#c9a2ff', '#ffd166', '#7aa2ff', '#ff9f7a', '#9dff70', '#d0d0ff'];
@@ -458,6 +459,8 @@ export default function NoCrossGame() {
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
+
+      <TutorialOffer game="nocross" />
 
       <div className="game-toolbar">
         <div className="group">

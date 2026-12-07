@@ -682,8 +682,8 @@
 .tcell.v2 { background: #0e3b29 } .tcell.v4 { background: #11553a } .tcell.v8 { background: #176d4a } .tcell.v16 { background: #1f875c } .tcell.v32 { background: #2aa36f } .tcell.v256 { background: #38c27f; color: #04120c } .tcell.v512 { background: #00ff88; color: #04120c }
 .tcell.nc.blocked { background: #1a1a1a; color: #777; } .tcell.nc.p0 { background: #0d5a3a; } .tcell.nc.p1 { background: #0d4a63; } .tcell.nc.p2 { background: #3d2a6a; } .tcell.nc.p3 { background: #6a4a0a; }
 .tdpad { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; } .tdpad .abtn { min-width: 48px; min-height: 44px; }
-  .tutorial-offer { position: fixed; top: calc(var(--nav-h, 60px) + 8px); left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 16px)); z-index: 99000; display: grid; gap: 6px; padding: 12px 14px; background: rgba(4, 18, 12, 0.97); border: 1px solid #00ff88; border-radius: 8px; box-shadow: 0 0 24px rgba(0, 255, 136, 0.18); color: #e8fff4; }
-.tutorial-offer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tutorial-offer { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; margin: 8px 0; padding: 10px 14px; background: rgba(4, 18, 12, 0.97); border: 1px solid #00ff88; border-radius: 8px; box-shadow: 0 0 18px rgba(0, 255, 136, 0.14); color: #e8fff4; }
+.tutorial-offer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
 .stalemate { position: relative; margin-top: 14px; text-align: center; padding: 28px 16px 22px; border: 1px solid #1d6f78; border-radius: 12px; background: radial-gradient(ellipse at 50% 0%, rgba(79, 227, 255, 0.10), transparent 60%), #04120c; overflow: hidden; }
 .stalemate.still .stalemate-glow { animation: none; }
 .stalemate-glow { position: absolute; inset: -40% 20% auto 20%; height: 70%; background: radial-gradient(circle, rgba(0, 255, 136, 0.16), transparent 70%); pointer-events: none; animation: stale-breathe 4s ease-in-out infinite; }

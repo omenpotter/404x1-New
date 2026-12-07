@@ -6,6 +6,7 @@ import { DIFFICULTIES, MODE_LABEL, SNAKE_MODES, rememberPlay } from '@/arena/cat
 import { GRID, createSnakeState, stepSnake, turnSnake } from '@/arena/logic/snake';
 import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
+import TutorialOffer from '@/components/arena/TutorialOffer';
 import '@/styles/arena.css';
 
 const CELL = 28;
@@ -375,6 +376,8 @@ export default function SnakeGame() {
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
+
+      <TutorialOffer game="snake" />
 
       <div className="game-toolbar">
         <div className="group">

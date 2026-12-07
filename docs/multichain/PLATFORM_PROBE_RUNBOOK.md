@@ -25,3 +25,13 @@ Stop immediately if the canary says `isolated:false`.
 
 ## How to read the result
 Rows A, C, D, E, F are the documented plain-id behaviour: a failure there would contradict the documentation. Rows B and G describe behaviour the platform does not promise; the application does **not** rely on them. A pass is a finite observation, not a guarantee.
+
+## Update: positive evidence of Test Data (supersedes the "empty database" canary above)
+
+An empty database alone is **not** proof of isolation (it could be a different, fresh or broken target). The probe now refuses to write unless **all four** hold, read inside the function:
+1. the function sees **no** `Player` rows (Test Data is never seeded for this exercise);
+2. production has `Player` rows (supplied by the caller from the platform API production count);
+3. a **marker record created by hand in Test Data** exists in the function's database: `ArenaRewardPolicy { key: "__qualification_marker__", notes: <random nonce ≥ 16 chars> }`, and the request carries the same nonce;
+4. the caller has queried **production** through the platform API and confirms the same marker does **not** exist there (`prod_marker_matches: 0`).
+Runbook insertion after step 5: create the marker by hand in the Test Data tab (never through the seed API), query production for `key = __qualification_marker__` (must return 0 rows), then pass `prod_player_count`, `prod_marker_matches: 0` and `marker_nonce` to the canary call. Delete the marker with the rest of the Test Data afterwards. Tests: `tests/backend/platformProbe.test.js` (7) — an empty database alone is refused, a wrong nonce or a marker also present in production is refused, and with all evidence the probe runs.
+Status is unchanged: **BLOCKED** until Base44 answers questions 14–18 (`BASE44_SUPPORT_REQUEST.md` §5). Nothing was enabled, created, deployed or seeded in this milestone.

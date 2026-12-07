@@ -7,6 +7,7 @@ import { mulberry32, tileStyle } from '@/arena/logic/merge';
 import { canMove, maxValue, planMove, spawnIntoTiles } from '@/arena/logic/mergeTiles';
 import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
+import TutorialOffer from '@/components/arena/TutorialOffer';
 import '@/styles/arena.css';
 
 export default function MergeGame() {
@@ -152,6 +153,8 @@ export default function MergeGame() {
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
+
+      <TutorialOffer game="merge" />
 
       <div className="game-toolbar">
         <div className="group">

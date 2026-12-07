@@ -6,6 +6,7 @@ import { DIFFICULTIES, DUEL_MODES, DUEL_PRESETS, MODE_LABEL, rememberPlay } from
 import { SYMBOLS, aiMove, newBoard, sequencesOnBoard, winsFor } from '@/arena/logic/duel';
 import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
+import TutorialOffer from '@/components/arena/TutorialOffer';
 import StalemateScreen from '@/components/arena/StalemateScreen';
 import '@/styles/arena.css';
 
@@ -332,6 +333,8 @@ export default function DuelGame() {
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
+
+      <TutorialOffer game="duel" />
 
       <div className="game-toolbar">
         <div className="group">

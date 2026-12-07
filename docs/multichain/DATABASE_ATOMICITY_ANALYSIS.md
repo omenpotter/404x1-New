@@ -23,3 +23,14 @@ Logic: `tests/backend/{auth,linking,multiplayer,cosmetics,rpSafety}.test.js`, `t
 
 ## Defect found by the independent audit this milestone (fixed)
 `arenaSubmit` took the campaign level from the client payload, so a run started on one level could be submitted with another level's solution (reproduced: start easy-1, submit level-100 solution → accepted, level-100 credit and achievements). It now uses the level stored with the run at start. Regression: `tests/backend/candidate.test.js`.
+
+## Milestone 6 update (evidence strength, stated per row)
+| Protection | Mechanism | Evidence class |
+|---|---|---|
+| RP debit/transfer/conversion/purchase/staff reward/reward grant (single record) | plain-id conditional write with version | **documented primitive** + logic tests, both store modes; platform run BLOCKED |
+| Recipient credit idempotency | `credited_ops` window guarded by `credit_version`, plain-id write | documented primitive + logic tests; **bounded window** (50 ops / 24 h) |
+| Derived ledger rows (`RpSpend`, `RpAward`, `RpConversion`, `CosmeticOwnership`, `RewardReceipt`) | keyed by `operation_id`, deduplicated by rank, admin dedupe | **at-least-once only**: 6 duplicate rows reproduced under simulated read lag; removable; no exactly-once claim |
+| Wallet ownership | fail-closed ambiguity detection, `ownership_hold`, young-account re-check, admin release | detection **cannot prevent** a duplicate row (no unique constraint); short window of two live sessions possible |
+| Wallet registry actor | prepared only | documented facts limited to single instance per room id and single-threaded rooms; not deployed |
+| Quick-match pairing | CAS on `waiting`, rank-ordered merge | documented primitive; liveness defect fixed |
+Empirical finite-run evidence (the platform probe) does **not exist yet**; when it does it must be labelled empirical, not as a guarantee.
