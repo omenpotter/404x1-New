@@ -19,6 +19,8 @@
 
 | Data integrity | (this commit) | 523 tests; fail-closed wallet ownership; single-record economy (version + pending marker) for spendRp/buyCosmetic; staff reward claim on the member record; probe v2 with in-function isolation canary; live Base44 run BLOCKED (preconditions unverifiable) |
 
+| Integrity, draws, guides | `5940b0a` (+ docs) | 622 tests; durable transfers/conversions; reward executor (disabled); ownership holds; quick-match pairing fix; STALEMATE screen; How to Play (19 modes) + 4 tutorials; harness exit codes; WebKit 15; live 28; guides 89 |
+
 ## Engineering-completion additions
 - Platform: `docs/multichain/BASE44_SUPPORT_REQUEST.md` (send once), `DATABASE_ATOMICITY_ANALYSIS.md`, `tools/platform-probe/` (run only on an isolated Base44 app).
 - Candidates: `base44/shared/arena/nocrossCandidateV5.ts` (never read in production; env `NOCROSS_CANDIDATE_PREVIEW=1` + `variant:'candidate'` fixed at run start). Regenerate: `tests/audits/nocrossCandidate.audit.js` then `node scripts/emit-candidates.mjs`; compare: `nocrossCandidateCompare.audit.js`.
@@ -29,6 +31,12 @@
 ## Data-integrity additions
 - `base44/shared/walletOwnership.ts`, `economy.ts`; docs `DATA_INTEGRITY_ARCHITECTURE.md`, `PLATFORM_PROBE_RUNBOOK.md`. Rule: only the documented primitive (plain-id conditional `updateMany`); pessimistic fake mode `globalThis.__b44weak` in `tests/harness/fakeSdk.js`.
 - Checkpoint: `49dbc57` is on the remote (tags cannot be pushed through the proxy).
+
+## Integrity / guides additions
+- Economy: `base44/shared/economy.ts` (pending marker, `applyCredit`, `reconcilePending`, `dedupeLedger`); functions `economyReconcile`, `walletReconcile`; `base44/shared/rewards/rewardExecutor.ts` (unarmed); `docs/multichain/DATA_INTEGRITY_ARCHITECTURE.md` §6, `SCHEMA_CHANGES_FOR_APPROVAL.md`.
+- UI: `src/arena/guides/*`, `src/components/arena/{HowToPlay,GameHelp,TutorialOffer,StalemateScreen,GuideIllustrations}.jsx`, `tutorials/*`; docs `GUIDES_AND_TUTORIALS.md`. Game pages are eager; guide/tutorials lazy.
+- Test levers in `tests/harness/fakeSdk.js`: `__b44weak`, `__b44failCreate`, `__b44hook`, `__b44staleMs`.
+- Never use `pkill -f vite` (matches vitest). Harnesses exit 1 on any failed required check.
 
 ## Open items / external dependencies
 - Professional soundtrack: owner to supply (`docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`).

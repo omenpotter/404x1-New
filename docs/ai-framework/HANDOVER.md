@@ -22,6 +22,11 @@
 - Tag pushes fail through the proxy; recover milestone starts by SHA (`49dbc57`).
 - Live Base44 probe not run: see `docs/multichain/PLATFORM_PROBE_RUNBOOK.md` for the exact blocked preconditions and the runbook.
 
+## Integrity / guides validation log
+- Snake SURVIVAL lazy-load regression: reproducible with only SnakeGame lazy; cause not identified; seed and pause timing eliminated. Keep game pages eager.
+- The gameplay harness caught a real UI defect (fixed tutorial banner covering controls): keep harness exit codes strict.
+- Docs host unreachable again; platform facts come from the Base44 MCP skill pages (`read_base44_skill`) and the owner's notes.
+
 ## Rollback
 Milestone 4 start: tag `checkpoint-claude-qual-4` (`49dbc57`).
 `git checkout main` is untouched. Branch checkpoints: tags `recovery-c1ab188-pre-qualification`, `checkpoint-claude-qual-1` (`f6e2af1`), `checkpoint-claude-qual-2` (`ed95d9f`). Revert a milestone with `git revert <range>` or `git checkout <tag> -- <path>`. Remove the framework: delete `AGENTS.md`, `CLAUDE.md`, `.claude/agents`, `.codex`, `docs/ai-framework`.
