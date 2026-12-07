@@ -5,7 +5,7 @@ Deno.serve(async (req) => {
     try {
         const { conversation_id, message_ids, session_token } = await req.json();
 
-        if (!conversation_id || !message_ids || !message_ids.length) {
+        if (!conversation_id || !Array.isArray(message_ids) || !message_ids.length) {
             return Response.json({ error: 'Missing required fields' }, { status: 400 });
         }
 

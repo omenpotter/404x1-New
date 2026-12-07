@@ -75,7 +75,9 @@ function enumsFor(name) {
   if (!fsSchema || !pathSchema) { ENUMS.set(name, out); return out; }
   try {
     const txt = fsSchema.readFileSync(pathSchema.resolve(process.cwd(), 'base44/entities', `${name}.jsonc`), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-    for (const [k, v] of Object.entries(JSON.parse(txt).properties || {})) if (Array.isArray(v.enum)) out[k] = v.enum;
+    const props = JSON.parse(txt).properties || {};
+    out.__props = new Set(Object.keys(props));
+    for (const [k, v] of Object.entries(props)) if (Array.isArray(v.enum)) out[k] = v.enum;
   } catch { /* entity without a schema file (platform built-in): no guard */ }
   ENUMS.set(name, out); return out;
 }
@@ -84,6 +86,8 @@ function checkEnums(name, data) {
   const e = enumsFor(name);
   const flat = {};
   for (const [k, v] of Object.entries(data)) { if (k === '$set') Object.assign(flat, v); else if (!k.startsWith('$')) flat[k] = v; }
+  // Undeclared fields (strict mode, B44_STRICT_FIELDS=1): a write the schema does not declare.
+  if (process.env.B44_STRICT_FIELDS && e.__props) for (const k of Object.keys(flat)) { const root = k.split('.')[0]; if (!e.__props.has(root) && !['id', 'created_date', 'updated_date', 'created_by', 'is_sample'].includes(root)) { process.stderr.write(`UNDECLARED ${name}.${k}\n`); throw new Error(`schema undeclared field: ${name}.${k}`); } }
   for (const [k, v] of Object.entries(flat)) if (e[k] && v !== undefined && v !== null && !e[k].includes(v)) throw new Error(`schema enum violation: ${name}.${k} = ${JSON.stringify(v)} is not one of ${JSON.stringify(e[k])}`);
 }
 
