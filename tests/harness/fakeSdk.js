@@ -67,7 +67,8 @@ function table(name) {
 function entity(name) {
   const now = () => new Date(g.__b44now ? g.__b44now() : Date.now()).toISOString();
   return {
-    async filter(q = {}, sort = null, limit = 1000) { await tick(); return clone(sorted(table(name).filter((r) => matches(r, q)), sort).slice(0, limit)); },
+    // g.__b44staleMs = { Entity: ms } simulates read lag: rows of that entity created less than ms ago are not visible to filter() (get() stays fresh).
+    async filter(q = {}, sort = null, limit = 1000) { await tick(); const stale = (g.__b44staleMs && g.__b44staleMs[name]) || 0; return clone(sorted(table(name).filter((r) => matches(r, q) && (!stale || Date.now() - Date.parse(r.created_date) >= stale)), sort).slice(0, limit)); },
     async list(sort = null, limit = 1000) { await tick(); return clone(sorted(table(name), sort).slice(0, limit)); },
     async get(id) { await tick(); return clone(table(name).find((r) => r.id === id)) || null; },
     async create(rec) { await tick(); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
@@ -76,6 +77,7 @@ function entity(name) {
     // matches first and writes later, with no recheck, which is how a platform without a general atomicity guarantee may behave.
     async updateMany(q, upd) {
       await tick();
+      g.__b44hook?.('updateMany', name, q, upd); // test hook: may throw to simulate an interrupted request
       if (g.__b44weak && typeof q.id !== 'string') { const hit = table(name).filter((r) => matches(r, q)); await tick(); await tick(); for (const row of hit) { applyUpdate(row, upd); row.updated_date = now(); } return { updated: hit.length }; }
       let n = 0; for (const row of table(name)) if (matches(row, q)) { applyUpdate(row, upd); row.updated_date = now(); n++; } return { updated: n }; },
     async delete(id) { await tick(); const t = table(name); const i = t.findIndex((r) => r.id === id); if (i >= 0) t.splice(i, 1); return { deleted: i >= 0 }; },
@@ -93,6 +95,6 @@ export function createClientFromRequest(req) {
     auth: { me: async () => { if (!user) { const e = new Error('Unauthorized'); e.status = 401; throw e; } return user; } }
   };
 }
-export const resetDb = () => { g.__b44db.tables.clear(); g.__b44db.seq = 0; g.__b44platformUser = null; g.__b44weak = false; g.__b44failCreate = {}; };
+export const resetDb = () => { g.__b44db.tables.clear(); g.__b44db.seq = 0; g.__b44platformUser = null; g.__b44weak = false; g.__b44failCreate = {}; g.__b44staleMs = {}; g.__b44hook = null; };
 export const dump = (name) => clone(table(name));
 export const seed = (name, rec) => { const row = { id: rec.id || `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: new Date().toISOString(), updated_date: new Date().toISOString(), ...clone(rec) }; table(name).push(row); return clone(row); };

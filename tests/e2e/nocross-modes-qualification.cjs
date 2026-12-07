@@ -112,5 +112,5 @@ async function scenario(browser, mode, tier, tag) {
   for (const [mode, tier] of plan) { const tag = `nocross-${mode}${tier ? '-' + tier : ''}`; try { await scenario(browser, mode, tier, tag); } catch (e) { check(`${tag}: driver`, false, String(e).split('\n')[0]); } }
   await browser.close();
   report.totals = { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length };
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report.totals));
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report.totals)); process.exit(report.totals.fail ? 1 : 0); // a failed required check must fail the harness
 })();

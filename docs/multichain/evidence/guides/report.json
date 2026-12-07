@@ -1,0 +1,454 @@
+{
+ "generatedAt": "2026-12-07T09:37:03.564Z",
+ "checks": [
+  {
+   "name": "snake: HOW TO PLAY opens a labelled modal dialog for the current game",
+   "pass": true,
+   "detail": "HOW TO PLAY · 404 SNAKE"
+  },
+  {
+   "name": "snake · CLASSIC: guide shows summary, rules and 1 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "286 chars"
+  },
+  {
+   "name": "snake · ENDLESS: guide shows summary, rules and 1 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "301 chars"
+  },
+  {
+   "name": "snake · SURVIVAL: guide shows summary, rules and 1 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "377 chars"
+  },
+  {
+   "name": "snake · MAZE: guide shows summary, rules and 1 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "331 chars"
+  },
+  {
+   "name": "snake: the open guide has 0 axe violations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge: HOW TO PLAY opens a labelled modal dialog for the current game",
+   "pass": true,
+   "detail": "HOW TO PLAY · 404 MERGE"
+  },
+  {
+   "name": "merge · 512: guide shows summary, rules and 2 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "402 chars"
+  },
+  {
+   "name": "merge · 2048: guide shows summary, rules and 2 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "405 chars"
+  },
+  {
+   "name": "merge · 4096: guide shows summary, rules and 2 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "405 chars"
+  },
+  {
+   "name": "merge · 8192: guide shows summary, rules and 2 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "405 chars"
+  },
+  {
+   "name": "merge · ENDLESS: guide shows summary, rules and 2 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "331 chars"
+  },
+  {
+   "name": "merge: the open guide has 0 axe violations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: HOW TO PLAY opens a labelled modal dialog for the current game",
+   "pass": true,
+   "detail": "HOW TO PLAY · 404 SIGNATURE"
+  },
+  {
+   "name": "duel · CLASSIC: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "702 chars"
+  },
+  {
+   "name": "duel · ADVANCED: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "703 chars"
+  },
+  {
+   "name": "duel · MASTER: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "701 chars"
+  },
+  {
+   "name": "duel · SEQUENCE MINI: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "942 chars"
+  },
+  {
+   "name": "duel · SEQUENCE CLASSIC: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "945 chars"
+  },
+  {
+   "name": "duel · SEQUENCE MASTER: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "944 chars"
+  },
+  {
+   "name": "duel · SEQUENCE LEGENDARY: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "949 chars"
+  },
+  {
+   "name": "duel: the open guide has 0 axe violations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross: HOW TO PLAY opens a labelled modal dialog for the current game",
+   "pass": true,
+   "detail": "HOW TO PLAY · 404 NO CROSS"
+  },
+  {
+   "name": "nocross · CAMPAIGN: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "612 chars"
+  },
+  {
+   "name": "nocross · DAILY: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "539 chars"
+  },
+  {
+   "name": "nocross · ENDLESS: guide shows summary, rules and 3 illustrated example(s) with text alternatives",
+   "pass": true,
+   "detail": "536 chars"
+  },
+  {
+   "name": "nocross: the open guide has 0 axe violations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "All 19 mode guides were opened and verified",
+   "pass": true,
+   "detail": "19"
+  },
+  {
+   "name": "Guides raised no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Arena lobby: HOW TO PLAY · ALL GAMES opens the guide with all four games",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Arena lobby: switching games shows that game's guide",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Arena lobby: PLAY THE TUTORIAL goes to the game and opens its tutorial",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "First entry: the tutorial is offered (non-blocking, labelled region)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "First entry: NO THANKS hides the offer and it is remembered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "First entry: after a reload the offer does not return, but TUTORIAL stays reachable from the lobby",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "First entry: START TUTORIAL opens the guided tutorial",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Skip (Escape) closes the tutorial and is remembered as skipped",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tutorial dialog: 0 axe violations",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tutorial feedback is announced through a polite live region",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tutorial progress is exposed as a progressbar",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Reduced motion: no infinite animation runs in the tutorial",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "Local 2P: a full classic board shows STALEMATE with REMATCH and RETURN TO ARENA",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Local 2P: REMATCH starts a fresh board",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Surrender against the computer is a DEFEAT (the opponent wins), never a draw or \"no result\"",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop snake tutorial: reversing into the body is refused with an explanation",
+   "pass": true,
+   "detail": "You cannot reverse straight into your own body. Turn left or right instead."
+  },
+  {
+   "name": "desktop snake tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop snake tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop snake tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop snake tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop merge tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop merge tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop merge tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop merge tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop signature tutorial: a taken cell is refused with feedback",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop duel tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop duel tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop duel tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop duel tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop no-cross tutorial: joining every pair but leaving cells empty is NOT accepted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop nocross tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop nocross tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop nocross tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop nocross tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: after all four tutorials no balance, run, match, reward or statistic changed on the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile snake tutorial: reversing into the body is refused with an explanation",
+   "pass": true,
+   "detail": "You cannot reverse straight into your own body. Turn left or right instead."
+  },
+  {
+   "name": "mobile snake tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile snake tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile snake tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile snake tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile merge tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile merge tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile merge tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile merge tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile signature tutorial: a taken cell is refused with feedback",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile duel tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile duel tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile duel tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile duel tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile no-cross tutorial: joining every pair but leaving cells empty is NOT accepted",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile nocross tutorial: completes with the completion screen (PLAY NOW / REPLAY)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile nocross tutorial: REPLAY restarts at step 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile nocross tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile nocross tutorial: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: after all four tutorials no balance, run, match, reward or statistic changed on the server",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Mobile 390px: the guide has no horizontal overflow and no target under 32px",
+   "pass": true,
+   "detail": "{\"over\":0,\"small\":0}"
+  }
+ ],
+ "totals": {
+  "pass": 89,
+  "fail": 0
+ }
+}

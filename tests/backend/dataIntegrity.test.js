@@ -70,3 +70,37 @@ for (const weak of [false, true]) {
     });
   });
 }
+
+describe('ambiguous wallet ownership also stops authenticated requests (not only sign-in)', () => {
+  beforeEach(() => { globalThis.__b44weak = false; });
+  it('a duplicate wallet row created next to a new account: its session stops working at once, and sign-in holds both', async () => {
+    const a = await newPlayer('qa_hold_a');
+    expect((await call('linkWallet', { session_token: a.token, action: 'list' })).status).toBe(200);
+    await E().Player.create({ wallet_address: a.wallet.address, username: 'qa_hold_b', username_key: 'qa_hold_b' });
+    // young account: the very next authenticated request notices the second claimant and fails closed
+    expect((await call('linkWallet', { session_token: a.token, action: 'list' })).status).toBe(401);
+    const rows = db.dump('Player').filter((p) => p.wallet_address === a.wallet.address);
+    expect(rows.every((r) => r.ownership_hold === true)).toBe(true);
+    const r = await login(a.wallet); expect(r.json.code).toBe('WALLET_OWNERSHIP_AMBIGUOUS');
+  });
+  it('an older account is held by the sign-in check; walletReconcile reports it and releases only when one claimant remains', async () => {
+    const a = await newPlayer('qa_hold_c');
+    await E().Player.update(a.id, { created_date: new Date(Date.now() - 3600_000).toISOString() });
+    const dup = await E().Player.create({ wallet_address: a.wallet.address, username: 'qa_hold_d', username_key: 'qa_hold_d' });
+    expect((await call('linkWallet', { session_token: a.token, action: 'list' })).status).toBe(200); // not young: not re-checked per request
+    await login(a.wallet); // sign-in detects and holds every claimant
+    expect((await call('linkWallet', { session_token: a.token, action: 'list' })).status).toBe(401);
+    const adm = await newPlayer('qa_hold_admin'); await E().Player.update(adm.id, { user_role: 'admin' });
+    const rep = await call('walletReconcile', { session_token: adm.token, action: 'report' });
+    expect(rep.json.wallets[0].claimants.length).toBe(2); expect(rep.json.wallets[0].ambiguous).toBe(true);
+    expect((await call('walletReconcile', { session_token: adm.token, action: 'release', player_id: a.id })).status).toBe(409);
+    await E().Player.delete(dup.id);
+    expect((await call('walletReconcile', { session_token: adm.token, action: 'release', player_id: a.id })).json.success).toBe(true);
+    expect((await call('linkWallet', { session_token: a.token, action: 'list' })).status).toBe(200);
+  });
+  it('non-admins cannot use the reconciliation functions', async () => {
+    const p = await newPlayer('qa_hold_user');
+    expect((await call('walletReconcile', { session_token: p.token, action: 'report' })).status).toBe(401);
+    expect((await call('economyReconcile', { session_token: p.token, action: 'report' })).status).toBe(401);
+  });
+});

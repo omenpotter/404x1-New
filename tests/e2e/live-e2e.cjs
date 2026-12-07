@@ -82,6 +82,35 @@ async function playTo(pa, pb, plan) { // plan: list of {who:'A'|'B', cell}; each
   }
 }
 
+async function drawGame(browser) {
+  await post('/__reset');
+  const ua = await seed('qa_dana'), ub = await seed('qa_drew');
+  const A = await ctxFor(browser, ua), B = await ctxFor(browser, ub);
+  await duelPage(A); await duelPage(B);
+  await A.page.getByRole('button', { name: 'PRIVATE ROOM' }).click(); await A.page.waitForSelector('text=/CODE [A-Z0-9]{6}/');
+  const code = (await text(A.page)).match(/CODE ([A-Z0-9]{6})/)[1];
+  await B.page.getByPlaceholder('ROOM CODE').fill(code); await B.page.getByRole('button', { name: 'JOIN', exact: true }).click();
+  await A.page.waitForFunction(() => /YOUR TURN|THEIR TURN/.test(document.body.innerText), null, { timeout: 15000 });
+  const m0 = (await dump('ArenaMatch'))[0]; const first = m0.player_ids[0] === ua.id ? 'A' : 'B', second = first === 'A' ? 'B' : 'A';
+  const rpBefore = JSON.stringify((await dump('Player')).map((p) => [p.id, p.reputation_points]));
+  const LINE = [[0, 0], [1, 1], [0, 2], [1, 4], [0, 3], [1, 5], [0, 7], [1, 6], [0, 8]];
+  await playTo(A.page, B.page, LINE.map(([seat, cell]) => ({ who: seat === 0 ? first : second, cell })));
+  for (const pg of [A.page, B.page]) await pg.waitForSelector('text=STALEMATE', { timeout: 15000 });
+  for (const pg of [A.page, B.page]) {
+    const t = await text(pg);
+    check('Draw: the dedicated STALEMATE screen (NO WINNER FOUND, Two minds. Equal power., RETURN TO ARENA) is shown', /STALEMATE/.test(t) && /NO WINNER FOUND/.test(t) && /Two minds\. Equal power\./.test(t) && /RETURN TO ARENA/.test(t) && /REMATCH/.test(t));
+  }
+  const fin = (await dump('ArenaMatch')).find((m) => m.id === m0.id);
+  check('Draw recorded by the server as a draw (winner -2, ended draw), once', fin.status === 'finished' && fin.winner_index === -2 && fin.ended_reason === 'draw');
+  check('A draw awards no RP and moves no balance', JSON.stringify((await dump('Player')).map((p) => [p.id, p.reputation_points])) === rpBefore);
+  await shot(A.page, 'duel-live-stalemate');
+  await A.page.locator('.stalemate').screenshot({ path: path.join(OUT, 'screenshots', 'stalemate-screen.png') });
+  await A.page.getByRole('button', { name: 'REMATCH' }).first().click();
+  await B.page.waitForFunction(() => /YOUR TURN|THEIR TURN/.test(document.body.innerText), null, { timeout: 12000 }).catch(() => {});
+  check('Rematch after a draw starts exactly one new match', (await dump('ArenaMatch')).filter((m) => m.rematch_of).length === 1);
+  await A.ctx.close(); await B.ctx.close();
+}
+
 async function multiplayer(browser) {
   await post('/__reset');
   const ua = await seed('qa_alice'), ub = await seed('qa_bob');
@@ -99,6 +128,14 @@ async function multiplayer(browser) {
   const clock = await A.page.locator('[role=timer]').innerText();
   check('Countdown is shown with a mm:ss value from the server', /\d:\d\d/.test(clock), clock);
   await shot(A.page, 'duel-live-start');
+  // Opening HOW TO PLAY must not pause or extend the server-authoritative turn clock.
+  const secs = (t) => { const m = t.match(/(\d+):(\d\d)/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
+  const c0 = secs(await A.page.locator('[role=timer]').innerText());
+  await A.page.getByRole('button', { name: 'HOW TO PLAY' }).click(); await A.page.waitForSelector('[role=dialog]');
+  await A.page.waitForTimeout(3600);
+  await A.page.keyboard.press('Escape'); await A.page.waitForSelector('[role=dialog]', { state: 'detached' });
+  const c1 = secs(await A.page.locator('[role=timer]').innerText());
+  check('Help is a pure overlay: the online turn clock kept running while the guide was open', c0 - c1 >= 3, `${c0}s -> ${c1}s`);
   // turn enforcement through the UI: the player NOT on turn cannot place
   const notFirst = first === 'A' ? B : A;
   const disabled = await notFirst.page.locator('.duel-cell').first().isDisabled();
@@ -168,8 +205,8 @@ async function ranked(browser) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
   await post('/__reset');
-  for (const [name, fn] of [['single-player', singlePlayer], ['multiplayer', multiplayer], ['ranked+invite', ranked]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) { try { await fn(browser); } catch (e) { check(`${name}: driver`, false, String(e).split('\n')[0]); } }
+  for (const [name, fn] of [['single-player', singlePlayer], ['multiplayer', multiplayer], ['draw', drawGame], ['ranked+invite', ranked]].filter(([n]) => !process.env.ONLY || process.env.ONLY === n)) { try { await fn(browser); } catch (e) { check(`${name}: driver`, false, String(e).split('\n')[0]); } }
   await browser.close();
   report.totals = { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length };
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report.totals));
+  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report.totals)); process.exit(report.totals.fail ? 1 : 0); // a failed required check must fail the harness
 })();

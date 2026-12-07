@@ -5,6 +5,7 @@ import { arenaHint, arenaStart, arenaSubmit } from '@/arena/api';
 import { MODE_LABEL, NOCROSS_DIFFICULTIES, NOCROSS_SIZES, rememberPlay } from '@/arena/catalog';
 import { loadProgress, saveProgress } from '@/arena/settings';
 import ArenaNotice from '@/components/arena/ArenaNotice';
+import GameHelp from '@/components/arena/GameHelp';
 import '@/styles/arena.css';
 
 const COLORS = ['#00ff88', '#a974ff', '#4fe3ff', '#ffb020', '#ff4560', '#5fffff', '#ff8ad8', '#8affc0', '#c9a2ff', '#ffd166', '#7aa2ff', '#ff9f7a', '#9dff70', '#d0d0ff'];
@@ -453,6 +454,7 @@ export default function NoCrossGame() {
           <div className="hud-item hot"><span>LEVEL</span><b>{mode === 'campaign' ? level : mode === 'daily' ? 'D' : '∞'}</b></div>
           <div className="hud-item"><span>CONNECTED</span><b>{Object.keys(paths).length}/{puzzle?.pairs?.length || 0}</b></div>
           <div className="hud-item"><span>HINTS</span><b>{hints}</b></div>
+          <GameHelp game="nocross" mode={mode} />
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>

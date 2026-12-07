@@ -5,6 +5,8 @@ import { arenaMatch, arenaStart, arenaSubmit } from '@/arena/api';
 import { DIFFICULTIES, DUEL_MODES, DUEL_PRESETS, MODE_LABEL, rememberPlay } from '@/arena/catalog';
 import { SYMBOLS, aiMove, newBoard, sequencesOnBoard, winsFor } from '@/arena/logic/duel';
 import ArenaNotice from '@/components/arena/ArenaNotice';
+import GameHelp from '@/components/arena/GameHelp';
+import StalemateScreen from '@/components/arena/StalemateScreen';
 import '@/styles/arena.css';
 
 const OPPONENTS = [
@@ -326,6 +328,7 @@ export default function DuelGame() {
         <div className="game-hud">
           <div className="hud-item hot"><span>YOU</span><b>{opponent === 'online' ? match?.scores?.[onlineSeat] ?? 0 : scores[0]}</b></div>
           <div className="hud-item"><span>THEM</span><b>{opponent === 'online' ? match?.scores?.[onlineSeat === 0 ? 1 : 0] ?? 0 : scores[1]}</b></div>
+          <GameHelp game="duel" mode={mode} />
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>
@@ -373,7 +376,7 @@ export default function DuelGame() {
             </span>
           </div>
           <div className="group">
-            {phase === 'playing' && <button type="button" className="abtn abtn-sm" onClick={() => { setPhase('over'); finishLocal(-1, scores, board); }}>SURRENDER</button>}
+            {phase === 'playing' && <button type="button" className="abtn abtn-sm" onClick={() => { const loserSeat = opponent === 'computer' ? 0 : turn; setPhase('over'); finishLocal(loserSeat === 0 ? 1 : 0, scores, board); }}>SURRENDER</button>}
             <button type="button" className="abtn abtn-primary" onClick={start} disabled={phase === 'playing'}>
               {phase === 'over' ? 'PLAY AGAIN' : 'START MATCH'}
             </button>
@@ -482,7 +485,20 @@ export default function DuelGame() {
         </div>
       </div>
 
-      {phase === 'over' && (
+      {phase === 'over' && (opponent === 'online' ? match?.winner_index === -2 && match?.status === 'finished' : winner === -2) && (
+        <StalemateScreen
+          variant={variant}
+          scores={opponent === 'online' ? (match?.scores || [0, 0]) : scores}
+          movesPlayed={opponent === 'online' ? (match?.moves_count ?? 0) : board.filter(Boolean).length}
+          modeLabel={MODE_LABEL[mode]}
+          boardLabel={`${preset.size}×${preset.size}`}
+          rated={opponent === 'online' && match?.rated === true}
+          ratingDelta={opponent === 'online' ? match?.rating_delta?.[match?.seat] ?? null : null}
+          onRematch={opponent === 'online' ? () => onlineAction('rematch', { match_id: match.id }) : () => start()}
+        />
+      )}
+
+      {phase === 'over' && !((opponent === 'online' ? match?.winner_index === -2 && match?.status === 'finished' : winner === -2)) && (
         <div className="apanel" style={{ marginTop: 12 }}>
           <h3 style={{ fontFamily: 'Chakra Petch, sans-serif', marginTop: 0 }}>
             {opponent === 'online'

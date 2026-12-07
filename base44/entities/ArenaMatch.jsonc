@@ -158,7 +158,7 @@
     },
     "ended_reason": {
       "type": ["string", "null"],
-      "enum": ["complete", "surrender", "left", "timeout", "expired", "cancelled", null],
+      "enum": ["complete", "draw", "surrender", "left", "timeout", "expired", "cancelled", "merged", null],
       "description": "Why the match ended."
     },
     "expires_at": {

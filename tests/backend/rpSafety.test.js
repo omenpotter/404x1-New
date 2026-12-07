@@ -88,4 +88,11 @@ describe('reward tooling stays inert', () => {
     // reset: no amounts remain configured
     await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: {} });
   });
+  it('reward receipts are readable by admins only, and empty while rewards are off', async () => {
+    const adm = await newPlayer('qa_rcpt_admin'); await Player().update(adm.id, { user_role: 'admin' });
+    const user = await newPlayer('qa_rcpt_user');
+    const r = await call('arenaAdmin', { session_token: adm.token, action: 'reward_receipts' });
+    expect(r.json).toMatchObject({ success: true, rewards_enabled: false, receipts: [] });
+    expect((await call('arenaAdmin', { session_token: user.token, action: 'reward_receipts' })).status).toBe(403);
+  });
 });

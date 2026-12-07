@@ -10,21 +10,13 @@
 //  - Turn clocks are server clocks: the deadline is computed from the server's `now` when a turn begins, enforced
 //    from the server's `now`, and survives reconnection. The client's clock is never read.
 //  - A finished match can never be reopened, abandoned or overwritten.
-import { DUEL_PRESETS } from './rules.ts';
+import { DUEL_PRESETS, TURN_SECONDS } from './rules.ts';
 import { replayDuel } from './duel.ts';
 
 // ---- turn clock -----------------------------------------------------------------------------------------
 
 /** Seconds per decision by mode. Larger boards and sequence play get longer clocks. */
-export const TURN_SECONDS: Record<string, number> = {
-  classic: 30,
-  advanced: 45,
-  master: 60,
-  sequence_mini: 45,
-  sequence_classic: 60,
-  sequence_master: 75,
-  sequence_legendary: 90
-};
+export { TURN_SECONDS };
 export const DEFAULT_TURN_SECONDS = 45;
 export const MIN_TURN_SECONDS = 15;
 export const MAX_TURN_SECONDS = 180;
@@ -215,6 +207,38 @@ function baseRecord(ctx: Ctx, mode: string, visibility: string, rated: boolean, 
 
 // ---- actions --------------------------------------------------------------------------------------------
 
+/**
+ * Quick-match rooms are created, not locked: with no unique constraint, simultaneous seekers can each find no open room and
+ * each create one, leaving everybody waiting alone. Stranded hosts therefore merge toward the EARLIEST-ranked open room
+ * (created_date|id): the host closes its own room first (CAS, so a joiner that lands at the same time wins), then joins
+ * the earlier room (CAS). A room never merges into a later one, so merges cannot cycle. Runs on creation and on each poll.
+ */
+async function mergeStranded(ctx: Ctx, own: any): Promise<Reply | null> {
+  if (own.status !== 'waiting' || own.visibility !== 'public' || own.host_id !== ctx.player.id || (own.player_ids || []).length !== 1) return null;
+  const rankOf = (r: any) => `${r.created_date || ''}|${r.id}`;
+  const open = (await ctx.store.find({ game: 'duel', mode: own.mode, status: 'waiting', visibility: 'public' }, 'created_date', 10))
+    .filter((r: any) => r.id !== own.id && r.host_id !== ctx.player.id && (r.player_ids || []).length === 1 && r.rated === own.rated && rankOf(r) < rankOf(own))
+    .sort((a: any, b: any) => rankOf(a).localeCompare(rankOf(b)));
+  if (open.length === 0) return null;
+  const closed = await ctx.store.cas(own.id, { status: 'waiting' }, { status: 'abandoned', ended_reason: 'merged', last_move_at: new Date(ctx.now).toISOString() });
+  if (!closed) return null; // someone joined our room first: it is a live match now
+  const p = preset(own.mode);
+  for (const target of open) {
+    const swap = ctx.now % 2 === 0;
+    const ids = swap ? [ctx.player.id, target.host_id] : [target.host_id, ctx.player.id];
+    const names = swap ? [ctx.player.username, target.player_names?.[0] || 'player'] : [target.player_names?.[0] || 'player', ctx.player.username];
+    const symbols = p.variant === 'classic' ? ['4', '0'] : [];
+    const joined = await ctx.store.cas(target.id, { status: 'waiting' }, { player_ids: ids, player_names: names, player_symbols: symbols, ...activeFields(ctx, own.mode, target.turn_seconds || own.turn_seconds) });
+    if (joined) return ok({ action: 'joined', match: publicState((await ctx.store.get(target.id)) as any, ctx.player.id, ctx.now) });
+  }
+  // every earlier room was taken meanwhile: open a fresh waiting room (a new, later rank)
+  const again = await ctx.store.create(baseRecord(ctx, own.mode, 'public', own.rated === true, own.turn_seconds, {
+    status: 'waiting', room_code: '', host_id: ctx.player.id, player_ids: [ctx.player.id], player_names: [ctx.player.username],
+    player_symbols: p.variant === 'classic' ? ['4'] : [], turn_index: 0
+  }));
+  return ok({ action: 'created', match: publicState(again, ctx.player.id, ctx.now) });
+}
+
 export async function createOrQuick(ctx: Ctx, action: 'create' | 'quick', body: any): Promise<Reply> {
   const mode = body.mode && DUEL_PRESETS[body.mode] ? body.mode : 'classic';
   const p = preset(mode);
@@ -249,6 +273,10 @@ export async function createOrQuick(ctx: Ctx, action: 'create' | 'quick', body: 
     player_symbols: p.variant === 'classic' ? ['4'] : [],
     turn_index: 0
   }));
+  if (action === 'quick') {
+    const merged = await mergeStranded(ctx, created);
+    if (merged) return merged;
+  }
   return ok({ action: 'created', match: publicState(created, ctx.player.id, ctx.now) });
 }
 
@@ -280,6 +308,9 @@ async function loadMember(ctx: Ctx, id: string): Promise<{ m?: any; err?: Reply 
 export async function state(ctx: Ctx, body: any): Promise<Reply> {
   const { m, err } = await loadMember(ctx, body.match_id);
   if (err) return err;
+  // A host left waiting alone may have been stranded by a simultaneous quick-match race: try to merge into an earlier room.
+  const merged = await mergeStranded(ctx, m);
+  if (merged) return merged;
   return ok({ match: publicState(m, ctx.player.id, ctx.now) });
 }
 
@@ -321,7 +352,7 @@ export async function move(ctx: Ctx, body: any): Promise<Reply> {
   const expect = { status: 'active', moves_count: m.moves_count, turn_index: m.turn_index, turn_deadline_at: m.turn_deadline_at };
   let applied: boolean;
   if (finished) {
-    applied = await finish(ctx, m, expect, replay.winner, 'complete', patch);
+    applied = await finish(ctx, m, expect, replay.winner, replay.winner === -2 ? 'draw' : 'complete', patch);
   } else {
     applied = await ctx.store.cas(m.id, expect, { ...patch, status: 'active', turn_deadline_at: deadlineIso(ctx.now, secs) });
   }

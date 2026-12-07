@@ -33,4 +33,6 @@ const OUT = path.resolve('docs/multichain/evidence/performance'); fs.mkdirSync(O
   fs.writeFileSync(path.join(OUT, 'soak-snake-endless.json'), JSON.stringify(report, null, 1));
   console.log('still running:', alive, 'heap growth MB:', growth, 'errors:', errors.length);
   await b.close();
+  // required: the run survived, no page errors, heap growth under 5 MB
+  process.exit(!alive || errors.length || growth > 5 ? 1 : 0);
 })();

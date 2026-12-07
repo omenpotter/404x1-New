@@ -43,6 +43,15 @@ export function isLegacyToken(token: string): boolean {
   return typeof token === 'string' && LEGACY_TOKEN_RE.test(token);
 }
 
+export const NEW_ACCOUNT_RECHECK_MS = 15 * 60 * 1000;
+
+/** Mark accounts whose wallet ownership is ambiguous. Plain-id conditional writes; cleared only by `walletReconcile`. */
+export async function holdPlayers(base44: any, ids: string[]) {
+  for (const id of ids) {
+    await base44.asServiceRole.entities.Player.updateMany({ id }, { $set: { ownership_hold: true } }).catch(() => {});
+  }
+}
+
 // Look up the Player owning sessionToken. Returns null if missing/expired/invalid.
 //
 // Compatibility: sessions issued before tokens were hashed sit in the column as plaintext.
@@ -82,6 +91,17 @@ export async function getSessionPlayer(base44: any, sessionToken: string | undef
     if (!player) return null;
     if (player.session_expires_at && new Date(player.session_expires_at) < new Date()) {
       return null;
+    }
+    // Ambiguous wallet ownership fails closed for every authenticated request, not only at sign-in. A held account has a
+    // flag set by sign-in or by this check; a newly created account is re-checked directly, because a duplicate created by a
+    // concurrent first sign-in only becomes visible after both rows exist.
+    if (player.ownership_hold === true) return null;
+    if (player.wallet_address && Date.now() - Date.parse(player.created_date || '') < NEW_ACCOUNT_RECHECK_MS) {
+      const same = await base44.asServiceRole.entities.Player.filter({ wallet_address: player.wallet_address }, null, 3);
+      if ((same || []).length > 1) {
+        await holdPlayers(base44, same.map((p: any) => p.id));
+        return null;
+      }
     }
     return player;
   } catch (e) {

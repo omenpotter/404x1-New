@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { audio } from '@/arena/audio';
 import { arenaDaily, arenaProfile } from '@/arena/api';
 import { GAME_LABEL, GAME_ROUTE, GAME_TAGLINE, MODE_LABEL, lastPlayed } from '@/arena/catalog';
@@ -7,6 +7,7 @@ import GameCard from '@/components/arena/GameCard';
 import LeaderboardPanel from '@/components/arena/LeaderboardPanel';
 import AchievementsPanel from '@/components/arena/AchievementsPanel';
 import SettingsPanel from '@/components/arena/SettingsPanel';
+const HowToPlay = React.lazy(() => import('@/components/arena/HowToPlay'));
 import '@/styles/arena.css';
 
 function getUser() {
@@ -18,6 +19,8 @@ export default function Arena() {
   const [profile, setProfile] = useState(null);
   const [daily, setDaily] = useState(null);
   const [last, setLast] = useState(lastPlayed);
+  const [guide, setGuide] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     audio.play('arena_main');
@@ -81,7 +84,9 @@ export default function Arena() {
         <div className="arena-section-head">
           <h2>FOUR GAMES. ONE IDENTITY.</h2>
           {!user && <span className="hint">Connect your wallet to save scores</span>}
+          <button type="button" className="abtn abtn-sm" onClick={() => setGuide(true)} aria-haspopup="dialog">HOW TO PLAY · ALL GAMES</button>
         </div>
+        {guide && <React.Suspense fallback={null}><HowToPlay game="snake" onClose={() => setGuide(false)} onStartTutorial={(g) => { setGuide(false); navigate(`${GAME_ROUTE[g]}?tutorial=1`); }} /></React.Suspense>}
         <div className="acard-grid">
           {cards.map((c) => (
             <GameCard

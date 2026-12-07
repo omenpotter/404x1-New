@@ -1,9 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
+import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
 
 Deno.serve(async (req) => {
     try {
-        const { session_token, to_user_id, amount, reason } = await req.json();
+        const { session_token, to_user_id, amount, reason, operation_id } = await req.json();
 
         if (!to_user_id || !amount) {
             return Response.json({ error: 'Missing required fields' }, { status: 400 });
@@ -31,33 +32,52 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Cannot award RP to yourself' }, { status: 400 });
         }
 
-        const toPlayer = await base44.asServiceRole.entities.Player.get(to_user_id);
+        const toPlayer = await base44.asServiceRole.entities.Player.get(to_user_id).catch((e: any) => (e?.status === 404 ? null : Promise.reject(e)));
         if (!toPlayer) {
             return Response.json({ error: 'Player not found' }, { status: 404 });
         }
 
-        // Atomic conditional debit: the balance only moves if it is still sufficient at write
-        // time, so two parallel awards cannot both pass a check made on the same stale balance.
-        const debit = await base44.asServiceRole.entities.Player.updateMany(
-            { id: fromPlayer.id, reputation_points: { $gte: amt } },
-            { $inc: { reputation_points: -amt } }
-        );
-        if (!debit.updated) {
-            return Response.json({ error: 'Insufficient RP to award' }, { status: 400 });
+        // A transfer touches two records and Base44 has no cross-record transaction. So it is made DURABLE and RESUMABLE:
+        // ONE plain-id conditional write on the sender's record debits the balance and stores the whole transfer (recipient,
+        // amount, operation id, the audit row) as a pending marker. The recipient credit is idempotent on the recipient's own
+        // record (bounded operation-id window), and the marker is cleared only after the credit and the audit row exist. If
+        // the request dies in between, the next economy request by the sender, or the `economyReconcile` function, finishes
+        // it; the amount can neither vanish permanently nor be credited twice.
+        const clientOp = typeof operation_id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(operation_id);
+        const operationId = clientOp ? operation_id : crypto.randomUUID();
+        const marker = pendingMarker(operationId,
+            [{ entity: 'RpAward', data: { from_player_id: fromPlayer.id, to_player_id: to_user_id, amount: amt, reason: reason || 'No reason provided' } }],
+            [{ player_id: to_user_id, amount: amt }]);
+        const summary = { success: true, message: 'RP awarded successfully' };
+
+        let current: any = fromPlayer;
+        let debited = false;
+        for (let attempt = 0; attempt < MAX_DEBIT_ATTEMPTS && !debited; attempt++) {
+            if (current.economy_pending) {
+                await reconcilePending(base44.asServiceRole.entities, fromPlayer.id).catch(() => false);
+                current = (await base44.asServiceRole.entities.Player.filter({ id: fromPlayer.id }, null, 1))?.[0] || current;
+                if (current.economy_pending) continue; // never overwrite an unsettled transfer; fail closed after the bounded retries
+            }
+            if (clientOp && current.economy_last_op === operationId) {
+                return Response.json({ ...summary, duplicate: true });
+            }
+            if ((current.reputation_points || 0) < amt) {
+                return Response.json({ error: 'Insufficient RP to award' }, { status: 400 });
+            }
+            const debit = await base44.asServiceRole.entities.Player.updateMany(
+                { id: fromPlayer.id, ...versionFilter(current), reputation_points: { $gte: amt } },
+                { $inc: { reputation_points: -amt, economy_version: 1 },
+                  $set: { economy_pending: marker, economy_last_op: clientOp ? operationId : '', economy_last_result: JSON.stringify(summary) } }
+            );
+            if (debit?.updated) { debited = true; break; }
+            current = (await base44.asServiceRole.entities.Player.filter({ id: fromPlayer.id }, null, 1))?.[0] || current;
+        }
+        if (!debited) {
+            return Response.json({ error: 'Your account changed at the same time. Nothing was sent. Please try again.' }, { status: 409 });
         }
 
-        // $inc never overwrites a concurrent balance change on the recipient.
-        await base44.asServiceRole.entities.Player.updateMany(
-            { id: to_user_id },
-            { $inc: { reputation_points: amt } }
-        );
-
-        await base44.asServiceRole.entities.RpAward.create({
-            from_player_id: fromPlayer.id,
-            to_player_id: to_user_id,
-            amount: amt,
-            reason: reason || 'No reason provided'
-        });
+        // Credit the recipient and write the audit row from the marker. If this is interrupted the transfer stays pending.
+        const settled = await reconcilePending(base44.asServiceRole.entities, fromPlayer.id).catch((e: any) => { console.error('transfer reconcile deferred', fromPlayer.id, e?.message); return false; });
 
         // Promotion is decided on the stored balance inside the same conditional write.
         await base44.asServiceRole.entities.Player.updateMany(
@@ -67,7 +87,8 @@ Deno.serve(async (req) => {
 
         return Response.json({
             success: true,
-            message: 'RP awarded successfully'
+            message: 'RP awarded successfully',
+            settled
         });
 
     } catch (error) {

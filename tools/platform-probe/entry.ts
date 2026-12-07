@@ -2,7 +2,8 @@
 // Lives in tools/ so base44/ (what Base44 deploys) can never pick it up by accident. To use it, follow
 // docs/multichain/PLATFORM_PROBE_RUNBOOK.md: copy it to base44/functions/atomicityProbe/entry.ts and
 // tools/platform-probe/ProbeCounter.jsonc to base44/entities/ ONLY on a branch whose function execution has been shown
-// to use the empty Test Data database. It refuses to write unless that is demonstrated from inside the function.
+// to use the hand-made Test Data database. It refuses to write unless that is POSITIVELY demonstrated from inside the function
+// (marker record + nonce, absent in production, empty Player table). Emptiness alone is never accepted.
 //
 // What it measures (empirical, finite): conditional updateMany by plain id vs by other filters, version compare-and-set,
 // conditional balance deduction, duplicate operation ids (receipt pattern), concurrent creates/upserts (duplicates),
@@ -22,15 +23,25 @@ export default async function (req: Request): Promise<Response> {
   const body = await req.json().catch(() => ({}));
   const entities = base44.asServiceRole.entities;
 
-  // ---- Isolation canary (read-only). The caller passes the PRODUCTION Player count, read through the platform API
-  // (GET /api/apps/{id}/entities/Player/count, which counts production records). Inside the function the same count must be
-  // 0 (empty Test Data). Any other value means this function is NOT running against Test Data: nothing is written.
+  // ---- Isolation canary (READ-ONLY). An empty database alone proves nothing (it could be a different, broken or fresh
+  // target), so writes require POSITIVE evidence that this function is reading the app's hand-made Test Data:
+  //   1. a marker record that a human created BY HAND in Test Data exists here: ArenaRewardPolicy { key:'__qualification_marker__',
+  //      notes:<nonce> }, and the nonce in this request matches it (the nonce is secret and random, chosen at marker creation);
+  //   2. the caller confirms, by querying PRODUCTION through the platform API, that the same marker does NOT exist there
+  //      (prod_marker_matches === 0) and that production has Player records (prod_player_count > 0);
+  //   3. this function sees NO Player records (Test Data starts empty and is never seeded for this exercise).
+  // Anything else -> 409 and nothing is written.
   const seen = await entities.Player.count({}).catch(() => -1);
   const prod = Number(body.prod_player_count);
-  const isolated = Number.isFinite(prod) && prod > 0 && seen === 0;
+  const marker = await entities.ArenaRewardPolicy.filter({ key: '__qualification_marker__' }, null, 2).catch(() => []);
+  const markerRows = (marker as any).items ?? marker;
+  const nonceOk = typeof body.marker_nonce === 'string' && body.marker_nonce.length >= 16 && markerRows.length === 1 && markerRows[0].notes === body.marker_nonce;
+  const prodAbsent = Number(body.prod_marker_matches) === 0 && body.prod_marker_matches !== undefined;
+  const checks = { function_sees_empty_players: seen === 0, production_has_players: Number.isFinite(prod) && prod > 0, marker_found_with_matching_nonce: nonceOk, marker_absent_in_production: prodAbsent };
+  const isolated = Object.values(checks).every(Boolean);
   if (body.action === 'canary' || !isolated) {
-    return Response.json({ canary: { player_count_seen_by_function: seen, production_player_count_supplied: prod, isolated }, wrote: false,
-      note: isolated ? 'function sees an empty database while production has records: Test Data target confirmed' : 'NOT confirmed as Test Data: refusing to write' }, { status: isolated ? 200 : 409 });
+    return Response.json({ canary: { ...checks, player_count_seen_by_function: seen }, isolated, wrote: false,
+      note: isolated ? 'positive evidence: this function reads the hand-made Test Data, not production' : 'NOT confirmed as Test Data: refusing to write' }, { status: isolated ? 200 : 409 });
   }
   if (body.confirm_isolated !== 'THIS_APP_HAS_NO_PRODUCTION_DATA') return Response.json({ error: 'refusing: pass confirm_isolated' }, { status: 400 });
 

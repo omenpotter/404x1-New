@@ -5,6 +5,7 @@ import { arenaStart, arenaSubmit } from '@/arena/api';
 import { DIFFICULTIES, MODE_LABEL, SNAKE_MODES, rememberPlay } from '@/arena/catalog';
 import { GRID, createSnakeState, stepSnake, turnSnake } from '@/arena/logic/snake';
 import ArenaNotice from '@/components/arena/ArenaNotice';
+import GameHelp from '@/components/arena/GameHelp';
 import '@/styles/arena.css';
 
 const CELL = 28;
@@ -293,6 +294,7 @@ export default function SnakeGame() {
 
   useEffect(() => {
     const onKey = (e) => {
+      if (document.body.dataset.arenaOverlay) return; // a guide or tutorial is open: the game behind it ignores the keyboard
       const map = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R' };
       if (map[e.key]) { e.preventDefault(); turn(map[e.key]); return; }
       if (e.key === ' ' || e.key === 'Escape') {
@@ -311,6 +313,13 @@ export default function SnakeGame() {
 
   // Pause lowers the music under the overlay; resuming brings it back.
   useEffect(() => { audio.setPaused(phase === 'paused'); }, [phase]);
+
+  useEffect(() => {
+    // Opening the guide or tutorial pauses a local run (client-only; nothing online is affected).
+    const onHelp = () => { if (phase === 'playing') { pausedRef.current = true; setPhase('paused'); } };
+    window.addEventListener('arena:help', onHelp);
+    return () => window.removeEventListener('arena:help', onHelp);
+  }, [phase]);
 
   useEffect(() => {
     const onHide = () => {
@@ -362,6 +371,7 @@ export default function SnakeGame() {
           <div className="hud-item hot"><span>SCORE</span><b>{hud.score.toLocaleString()}</b></div>
           <div className={`hud-item ${hud.multiplier > 1 ? 'combo' : ''}`}><span>COMBO</span><b>x{hud.multiplier}</b></div>
           <div className="hud-item"><span>LENGTH</span><b>{hud.length}</b></div>
+          <GameHelp game="snake" mode={mode} />
           <Link to="/Arena" className="abtn abtn-ghost abtn-sm">ARENA</Link>
         </div>
       </div>

@@ -85,4 +85,7 @@ fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'audio-measurements.json'), JSON.stringify(result, null, 1));
   console.log(JSON.stringify({ ctx: result.ctxState, tests: result.tests, tracks: result.tracks.map((t) => `${t.name} ${t.bpm}bpm loop=${t.loopSeconds}s rms=${t.rmsDb}dB peak=${t.peakDb}dB${t.clipped ? ' CLIPPED' : ''}`), silentSfx: result.sfx.filter((s) => !s.audible).map((s) => s.name), errors }, null, 1));
   await browser.close();
+  // required: no page errors, no silent SFX, no clipped track
+  const badAudio = errors.length || (result.silentSfx || []).length || (result.tracks || []).some((t) => t.clipped);
+  process.exit(badAudio ? 1 : 0);
 })();

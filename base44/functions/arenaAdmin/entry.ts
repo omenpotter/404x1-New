@@ -126,6 +126,13 @@ Deno.serve(async (req) => {
       return Response.json({ success: true, rewards_enabled: false, key, ...out }, { headers });
     }
 
+    // Read-only audit of the (disabled) reward executor's receipts. Empty while gaming rewards are off.
+    if (action === 'reward_receipts') {
+      const filter: Record<string, unknown> = body.player_id ? { player_id: String(body.player_id) } : {};
+      const rows = (await base44.asServiceRole.entities.RewardReceipt.filter(filter, '-created_date', 50).catch(() => [])) || [];
+      return Response.json({ success: true, rewards_enabled: false, receipts: rows.map((r: any) => ({ id: r.id, player_id: r.player_id, event_key: r.event_key, subject: r.subject, amount: r.amount, granted_at: r.granted_at, operation_id: r.operation_id })) }, { headers });
+    }
+
     if (action === 'seed_achievements') {
       const existing = await base44.asServiceRole.entities.Achievement.list('-created_date', 200);
       const have = new Set((existing || []).map((a: any) => a.slug));

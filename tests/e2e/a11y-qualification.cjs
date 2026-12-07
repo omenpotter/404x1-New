@@ -66,4 +66,6 @@ async function setup(browser, opts = {}) {
   report.summary = sum; console.log(JSON.stringify(sum));
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
   await browser.close();
+  // required: zero axe violations and every keyboard stop named
+  process.exit(sum.axeViolations || report.keyboard.some((k) => k.withoutName) ? 1 : 0);
 })();

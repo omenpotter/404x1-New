@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
-import { issueSession } from '../../shared/session.ts';
+import { holdPlayers, issueSession } from '../../shared/session.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
@@ -90,6 +90,7 @@ Deno.serve(async (req) => {
         const owners = await walletOwners(base44.asServiceRole.entities, wallet_address);
         if (owners.ambiguous) {
             console.error('authWallet: ambiguous wallet ownership', wallet_address.slice(0, 6), owners.ids.length);
+            await holdPlayers(base44, owners.ids); // existing sessions of every claimant stop working until reconciled
             return new Response(JSON.stringify({ success: false, code: 'WALLET_OWNERSHIP_AMBIGUOUS', error: AMBIGUOUS_MESSAGE }), { status: 200, headers });
         }
         let existing = owners.players[0] || null;

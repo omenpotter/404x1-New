@@ -76,4 +76,5 @@ async function run(browser, mode) {
   report.totals = { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length };
   fs.writeFileSync(path.join(OUT, 'asset-integration.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report.totals));
   await browser.close();
+  process.exit(report.totals.fail ? 1 : 0);
 })();

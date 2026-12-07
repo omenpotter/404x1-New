@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
+import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
 
 const WEEKLY_CAP = 3000;
 
@@ -79,38 +80,54 @@ Deno.serve(async (req) => {
     // the claim held the week's headroom without spending a thing. Now RP cannot leave the
     // balance unless the weekly counter rises with it, and there is no rollback write to lose.
     const floor = lockedRp + (player.is_404_holder ? 10000 : 0);
-    const conversion = await base44.asServiceRole.entities.Player.updateMany(
-      {
-        id: player.id,
-        conversion_week_rp: { $lte: WEEKLY_CAP - amount },
-        reputation_points: { $gte: floor + amount }
-      },
-      { $inc: {
-        conversion_week_rp: amount,
-        reputation_points: -amount,
-        rpx_balance: rpxEarned,
-        total_rp_converted: amount
-      } }
-    );
-    if (!conversion.updated) {
+    // One authoritative record: balance, weekly counter, RPX, version and a PENDING marker for the derived RpConversion row change
+    // in ONE plain-id conditional write. The row is then written from the marker; if that is interrupted, the next economy
+    // request completes it.
+    const clientOp = typeof body.operation_id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.operation_id);
+    const operationId = clientOp ? body.operation_id : crypto.randomUUID();
+    const marker = pendingMarker(operationId, [{ entity: 'RpConversion', data: {
+      player_id: player.id, player_username: player.username, rp_spent: amount, rpx_earned: rpxEarned, halving_rate: halvingRate, converted_at: now.toISOString()
+    } }]);
+    const summary = { success: true, rp_spent: amount, rpx_earned: rpxEarned, halving_rate: halvingRate };
+    let current: any = player;
+    let conversion: any = null;
+    for (let attempt = 0; attempt < MAX_DEBIT_ATTEMPTS && !conversion?.updated; attempt++) {
+      if (current.economy_pending) {
+        await reconcilePending(base44.asServiceRole.entities, player.id).catch(() => false);
+        current = (await base44.asServiceRole.entities.Player.get(player.id).catch(() => current)) || current;
+        if (current.economy_pending) continue; // never overwrite an unsettled marker; fail closed after the bounded retries
+      }
+      if (clientOp && current.economy_last_op === operationId) {
+        return Response.json({ ...summary, duplicate: true, new_rp_balance: current.reputation_points, new_rpx_balance: current.rpx_balance, weekly_remaining: Math.max(0, WEEKLY_CAP - (current.conversion_week_rp || 0)) }, { headers });
+      }
+      conversion = await base44.asServiceRole.entities.Player.updateMany(
+        {
+          id: player.id,
+          ...versionFilter(current),
+          conversion_week_rp: { $lte: WEEKLY_CAP - amount },
+          reputation_points: { $gte: floor + amount }
+        },
+        {
+          $inc: { conversion_week_rp: amount, reputation_points: -amount, rpx_balance: rpxEarned, total_rp_converted: amount, economy_version: 1 },
+          $set: { economy_pending: marker, economy_last_op: clientOp ? operationId : '', economy_last_result: JSON.stringify(summary) }
+        }
+      );
+      if (!conversion?.updated) current = (await base44.asServiceRole.entities.Player.get(player.id).catch(() => current)) || current;
+    }
+    if (!conversion?.updated) {
       // Nothing moved. Use the stored values to say which limit stopped it.
       const fresh = await base44.asServiceRole.entities.Player.get(player.id).catch(() => player);
       if ((fresh.conversion_week_rp || 0) > WEEKLY_CAP - amount) {
         return Response.json({ error: `Weekly conversion cap of ${WEEKLY_CAP} RP reached` }, { status: 400, headers });
       }
+      if (fresh.economy_pending || (fresh.reputation_points || 0) >= floor + amount) {
+        return Response.json({ error: 'Your account changed at the same time. Nothing was converted. Please try again.' }, { status: 409, headers });
+      }
       return Response.json({ error: 'Insufficient eligible RP' }, { status: 400, headers });
     }
 
+    await reconcilePending(base44.asServiceRole.entities, player.id).catch((e: any) => console.error('conversion ledger deferred', player.id, e?.message));
     const updatedPlayer = await base44.asServiceRole.entities.Player.get(player.id);
-
-    await base44.asServiceRole.entities.RpConversion.create({
-      player_id: player.id,
-      player_username: player.username,
-      rp_spent: amount,
-      rpx_earned: rpxEarned,
-      halving_rate: halvingRate,
-      converted_at: now.toISOString()
-    });
 
     return Response.json({
       success: true,

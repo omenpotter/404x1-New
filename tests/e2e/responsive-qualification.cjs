@@ -30,4 +30,7 @@ const PAGES = [['snake', '/Arena/Snake', '.game-stage'], ['merge', '/Arena/Merge
   }
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(rows, null, 1));
   await browser.close();
+  // required: no horizontal overflow, no board outside its viewport, no undersized targets, no page errors
+  const bad = rows.filter((r) => r.overflowX > 1 || (r.board && r.board.fitsWidth === false) || r.smallCount > 0 || (r.errs && r.errs.length));
+  console.log(JSON.stringify({ rows: rows.length, failing: bad.length })); process.exit(bad.length ? 1 : 0);
 })();
