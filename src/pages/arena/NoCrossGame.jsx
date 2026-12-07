@@ -479,7 +479,7 @@ export default function NoCrossGame() {
       setLevel(next);
       start(next);
     }
-  }, [mode, difficulty]);
+  }, [mode, difficulty, candidate]); // toggling the preview-only candidate switch reloads the level
 
   const undo = () => {
     const last = orderRef.current[orderRef.current.length - 1];
