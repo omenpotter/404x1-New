@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T12:13:51.392Z",
+ "generatedAt": "2026-12-07T12:22:27.311Z",
  "checks": [
   {
    "name": "snake: HOW TO PLAY opens a labelled modal dialog for the current game",
@@ -198,6 +198,11 @@
   },
   {
    "name": "First entry: START TUTORIAL opens the guided tutorial",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Skipping from inside the tutorial also hides the first-visit banner at once",
    "pass": true,
    "detail": ""
   },
@@ -448,7 +453,7 @@
   }
  ],
  "totals": {
-  "pass": 89,
+  "pass": 90,
   "fail": 0
  }
 }

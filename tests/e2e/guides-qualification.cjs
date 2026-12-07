@@ -77,6 +77,7 @@ async function firstVisit(browser) {
   await b.page.getByRole('button', { name: 'START TUTORIAL' }).click(); await b.page.waitForSelector('[role=dialog]');
   check('First entry: START TUTORIAL opens the guided tutorial', /TUTORIAL · 404 SNAKE/.test(await b.page.locator('[role=dialog] h2').innerText()));
   await b.page.keyboard.press('Escape'); await b.page.waitForSelector('[role=dialog]', { state: 'detached' });
+  check('Skipping from inside the tutorial also hides the first-visit banner at once', !(await b.page.locator('[aria-label^="New to"]').isVisible()));
   check('Skip (Escape) closes the tutorial and is remembered as skipped', (await b.page.evaluate(() => localStorage.getItem('404arena:tutorial:snake:v1'))) === 'skipped');
   await b.ctx.close();
 }
@@ -88,13 +89,13 @@ async function localDraw(browser) {
   await page.route(/\/functions\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ success: true, token: 't'.repeat(32), run_id: 'r1', seed: 1, score: 100, rank: 1, verified: true, achievements: [], entries: [], configs: {}, items: [], messages: [] }) }));
   await page.goto(BASE + '/Arena/Duel', { waitUntil: 'networkidle' }); await settle(page, 500);
   await page.evaluate(() => localStorage.setItem('404arena:tutorial:duel:v1', 'skipped')); await page.reload({ waitUntil: 'networkidle' }); await settle(page, 400);
-  await page.getByRole('button', { name: 'LOCAL 2P' }).click(); await page.getByRole('button', { name: /START/ }).first().click(); await settle(page, 500);
+  await page.getByRole('button', { name: 'LOCAL 2P' }).click(); await page.getByRole('button', { name: /START MATCH/ }).first().click(); await settle(page, 500);
   for (const i of [0, 1, 2, 4, 3, 5, 7, 6, 8]) { await page.locator('.duel-cell').nth(i).click(); await page.waitForTimeout(150); }
   await page.waitForSelector('text=STALEMATE', { timeout: 8000 });
   check('Local 2P: a full classic board shows STALEMATE with REMATCH and RETURN TO ARENA', await page.getByRole('button', { name: 'REMATCH' }).isVisible() && await page.getByRole('link', { name: 'RETURN TO ARENA' }).isVisible());
   await page.getByRole('button', { name: 'REMATCH' }).click(); await settle(page, 400);
   check('Local 2P: REMATCH starts a fresh board', (await page.locator('.duel-cell:not([disabled])').count()) === 9);
-  await page.getByRole('button', { name: 'VS COMPUTER' }).click(); await page.getByRole('button', { name: /START/ }).first().click(); await settle(page, 500);
+  await page.getByRole('button', { name: 'VS COMPUTER' }).click(); await page.getByRole('button', { name: /START MATCH/ }).first().click(); await settle(page, 500);
   await page.getByRole('button', { name: 'SURRENDER' }).click(); await settle(page, 500);
   check('Surrender against the computer is a DEFEAT (the opponent wins), never a draw or "no result"', /DEFEAT/.test(await page.locator('body').innerText()) && !/STALEMATE/.test(await page.locator('body').innerText()));
   await ctx.close();

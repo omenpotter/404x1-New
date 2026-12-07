@@ -10,6 +10,7 @@ export function getTutorialState(game) {
 export function setTutorialState(game, value) {
   memory.set(game, value);
   try { window.localStorage.setItem(KEY(game), value); } catch { /* keep the in-memory value */ }
+  try { window.dispatchEvent?.(new Event('arena:tutorial-pref')); } catch { /* not in a browser */ } // lets an open offer banner hide itself
 }
 export const shouldOfferTutorial = (game) => getTutorialState(game) === null;
 export function resetTutorialState(game) {
