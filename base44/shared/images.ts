@@ -67,7 +67,8 @@ export function isAllowedImageUrl(raw: unknown, appId?: string): boolean {
 // point at a non-image (or at an SVG, which is a document, not a picture).
 export async function inspectStoredImage(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { method: 'HEAD' });
+    // No redirect following (a storage host must not bounce us elsewhere) and a short timeout.
+    const res = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(3000) });
     if (!res.ok) return null;
 
     const bytes = Number(res.headers.get('content-length') || 0);

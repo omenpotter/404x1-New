@@ -26,6 +26,14 @@ Deno.serve(async (req) => {
 
         const canDelete = msg.player_id === player.id || ['moderator', 'admin', 'superuser'].includes(player.user_role);
         if (!canDelete) return Response.json({ error: 'Not authorised' }, { status: 403 });
+        if (msg.player_id !== player.id) {
+            // Staff may only remove messages of members ranked below them.
+            const rank: Record<string, number> = { member: 1, trusted: 2, moderator: 3, admin: 4, superuser: 5 };
+            const author = await base44.asServiceRole.entities.Player.get(msg.player_id);
+            if (author && (rank[author.user_role] || 1) >= (rank[player.user_role] || 1)) {
+                return Response.json({ error: 'Cannot moderate users with equal or higher role' }, { status: 403 });
+            }
+        }
 
         await base44.asServiceRole.entities.Message.update(message_id, { is_deleted: true, deleted_by: player.id });
 

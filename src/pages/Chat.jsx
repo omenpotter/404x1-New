@@ -75,7 +75,7 @@ export default function Chat() {
         setMessages(prev => prev.filter(m => m.id !== event.id));
       }
     });
-    const metaPoll = setInterval(fetchMeta, 5000);
+    const metaPoll = setInterval(() => { if (!document.hidden) fetchMeta(); }, 5000); // a hidden tab does not poll
     return () => { unsub(); clearInterval(metaPoll); };
   }, []);
 

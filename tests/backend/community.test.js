@@ -135,6 +135,29 @@ describe('moderation and administration', () => {
     expect(r.json.success).toBe(true); expect(before - row(tgt).reputation_points).toBeLessThanOrEqual(10);          // moderator cap
     expect((await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'delete_message' })).status).toBe(400);
   });
+
+  it('security review M4: a negative or non-numeric penalty cannot bypass the cap or add RP', async () => {
+    const mod = await user('qa_mod', 'moderator'), tgt = await user('qa_t'); const before = row(tgt).reputation_points;
+    for (const bad of [-1000000, 'abc', 0, -0.5]) {
+      const r = await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'spam_penalty', rp_penalty: bad });
+      expect(r.status).toBe(400);
+    }
+    expect(row(tgt).reputation_points).toBe(before);
+  });
+
+  it('security review M5: staff cannot delete a superior\'s message through another target, or directly', async () => {
+    const mod = await user('qa_mod', 'moderator'), adm = await user('qa_adm', 'admin'), tgt = await user('qa_t');
+    const sent = await send(adm, 'admin speaking');
+    const id = sent.json.message?.id || sent.json.message_id || db.dump('Message').find((m) => m.player_id === adm.id)?.id;
+    const before = row(tgt).reputation_points;
+    const r = await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'delete_message', message_id: id });
+    expect(r.status).toBe(400);
+    expect(db.dump('Message').find((m) => m.id === id).is_deleted).toBeFalsy();
+    expect(row(tgt).reputation_points).toBe(before);
+    const d = await call('chatDelete', { session_token: mod.token, message_id: id });
+    expect(d.status).toBe(403);
+    expect(db.dump('Message').find((m) => m.id === id).is_deleted).toBeFalsy();
+  });
 });
 
 describe('private messages: isolation, receipts, hiding', () => {

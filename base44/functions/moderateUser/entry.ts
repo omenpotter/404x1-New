@@ -44,7 +44,12 @@ Deno.serve(async (req) => {
 
         switch (action_type) {
             case 'spam_penalty': {
-                let penalty = rp_penalty || 10;
+                // Only a positive whole number counts; a negative or non-numeric value cannot
+                // bypass the per-role cap below.
+                let penalty = rp_penalty === undefined || rp_penalty === null ? 10 : Math.trunc(Number(rp_penalty));
+                if (!Number.isInteger(penalty) || penalty < 1) {
+                    return Response.json({ success: false, error: 'rp_penalty must be a positive whole number' }, { status: 400 });
+                }
                 if (moderator.user_role === 'moderator' && penalty > 10) penalty = 10;
                 else if (moderator.user_role === 'admin' && penalty > 20) penalty = 20;
 
@@ -99,6 +104,11 @@ Deno.serve(async (req) => {
                 const messageToDelete = await base44.asServiceRole.entities.Message.get(message_id);
                 if (!messageToDelete) {
                     return Response.json({ success: false, error: 'Message not found' }, { status: 404 });
+                }
+                // The hierarchy check above covered target_player_id only; the message's real
+                // author must be the target, otherwise a superior's message could be removed.
+                if (messageToDelete.player_id !== target_player_id) {
+                    return Response.json({ success: false, error: 'Message does not belong to the target player' }, { status: 400 });
                 }
                 await base44.asServiceRole.entities.Message.update(message_id, {
                     is_deleted: true,

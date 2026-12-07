@@ -103,6 +103,10 @@ async function drawGame(browser) {
   const fin = (await dump('ArenaMatch')).find((m) => m.id === m0.id);
   check('Draw recorded by the server as a draw (winner -2, ended draw), once', fin.status === 'finished' && fin.winner_index === -2 && fin.ended_reason === 'draw');
   check('A draw awards no RP and moves no balance', JSON.stringify((await dump('Player')).map((p) => [p.id, p.reputation_points])) === rpBefore);
+  // Polling hygiene: once the match is over the client stops asking for its state (the rematch watcher uses `mine`, not `state`).
+  const acts = []; A.page.on('request', (r) => { if (/\/functions\/arenaMatch/.test(r.url())) { try { acts.push(JSON.parse(r.postData() || '{}').action); } catch { /* ignore */ } } });
+  await A.page.waitForTimeout(6500);
+  check('After the match ends no further `state` polling happens (only the slower rematch watcher)', !acts.includes('state') && acts.filter((a) => a === 'mine').length <= 3, acts.join(','));
   await shot(A.page, 'duel-live-stalemate');
   await A.page.locator('.stalemate').screenshot({ path: path.join(OUT, 'screenshots', 'stalemate-screen.png') });
   await A.page.getByRole('button', { name: 'REMATCH' }).first().click();

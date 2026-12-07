@@ -5,12 +5,12 @@ import { LIFECYCLE } from '@/lib/networks';
 const FLAGS = [
   ['markets_enabled', 'Market data'],
   ['trading_links_enabled', 'Publish trading links'],
-  ['auth_enabled', 'Wallet authentication'],
+  ['auth_enabled', 'Wallet authentication (informational: sign-in is not gated by this flag)'],
   ['rewards_enabled', 'Token rewards'],
   ['prelaunch_enabled', 'Pre-launch page visible'],
 ];
 
-/** Capabilities that exist in configuration but not in code yet. The server refuses them. */
+/** Flags the server refuses to switch on for Solana: rewards have no implementation, and auth_enabled is informational (sign-in is never gated by it). */
 const NOT_IMPLEMENTED = { solana: ['auth_enabled', 'rewards_enabled'] };
 
 const TEXT_FIELDS = [

@@ -250,7 +250,8 @@ export async function fetchTreasury(wallet: string): Promise<{ ok: boolean; wall
   ]);
   if (!balance.ok) return { ok: false, wallet, sol: null, tokens: [], error: balance.error };
   const out = summarizeTreasury(balance.body, tokens.ok ? tokens.body : null);
-  return { ok: true, wallet, ...out, endpoint: balance.endpoint };
+  // The RPC URL can embed a provider API key, so it is never returned to callers.
+  return { ok: true, wallet, ...out };
 }
 
 export type DexPair = {

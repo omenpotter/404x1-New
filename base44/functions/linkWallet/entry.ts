@@ -126,22 +126,29 @@ export default async function (req: Request): Promise<Response> {
       }
 
       // Two accounts can hold a pending challenge for the same wallet and finish at the same instant; the checks above
-      // cannot see each other. So ownership is settled by a two-phase claim every contender runs identically:
-      //   1. mark my row 'claiming' (compare-and-set on 'pending'),
-      //   2. re-read every row for the wallet: a verified row owned by someone else, or a better-ranked claim (earlier
+      // cannot see each other. So ownership is settled by a two-phase claim every contender runs identically.
+      //
+      // SCHEMA COMPATIBILITY: LinkedWallet.status is an enum of exactly ['pending', 'verified'], and no status outside it may
+      // ever be written. A claim in progress is therefore NOT a third status: it is a 'pending' row whose single-use `nonce`
+      // has been cleared (the schema says the nonce is cleared once used) and whose challenge has not expired.
+      //   1. claim: compare-and-set on { status: 'pending', nonce: <the challenge nonce> } -> nonce '' (one winner per challenge),
+      //   2. re-read every row for the wallet: a verified row owned by someone else, or a better-ranked live claim (earlier
       //      challenge, then id), means I stand down,
       //   3. mark verified, then re-read once more and stand down if a better-ranked row now exists.
-      // Standing down is always safe (the user simply starts the link again); two owners is never possible.
+      // A claim that never finishes (crash) is a pending row with an empty nonce: it stops counting once its challenge
+      // expires, and its owner can start again (the start action removes their stale rows). Standing down is always safe;
+      // two verified owners are never accepted.
       const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
+      const liveClaim = (r: any) => r.status === 'pending' && !r.nonce && r.expires_at && new Date(r.expires_at).getTime() > Date.now();
       const contenders = async () => {
         const rows = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 20);
-        return (rows || []).filter((r: any) => r.id !== pending.id && r.player_id !== player.id && (r.status === 'claiming' || r.status === 'verified'));
+        return (rows || []).filter((r: any) => r.id !== pending.id && r.player_id !== player.id && (r.status === 'verified' || liveClaim(r)));
       };
-      const standDown = async (status: string) => {
+      const standDown = async (status: number) => {
         await base44.asServiceRole.entities.LinkedWallet.delete(pending.id).catch(() => {});
         return Response.json({ error: 'That wallet is already linked to another account' }, { status });
       };
-      const claim = await base44.asServiceRole.entities.LinkedWallet.updateMany({ id: pending.id, status: 'pending' }, { $set: { status: 'claiming' } });
+      const claim = await base44.asServiceRole.entities.LinkedWallet.updateMany({ id: pending.id, status: 'pending', nonce: pending.nonce }, { $set: { nonce: '' } });
       if (!Number(claim?.updated || 0)) return Response.json({ error: 'That challenge was already used. Start the link again' }, { status: 409 });
       const before = await contenders();
       if (before.some((r: any) => r.status === 'verified' || rank(r) < rank(pending))) return await standDown(409);

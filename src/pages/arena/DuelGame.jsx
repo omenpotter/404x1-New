@@ -8,6 +8,7 @@ import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
 import TutorialOffer from '@/components/arena/TutorialOffer';
 import StalemateScreen from '@/components/arena/StalemateScreen';
+import { nextPollDelay } from '@/arena/matchPolling';
 import '@/styles/arena.css';
 
 const OPPONENTS = [
@@ -48,7 +49,6 @@ export default function DuelGame() {
   const [inviteName, setInviteName] = useState('');
   const [invites, setInvites] = useState([]);
   const [onlineBusy, setOnlineBusy] = useState(false);
-  const pollRef = useRef(null);
 
   const reset = useCallback(() => {
     const size = preset.size;
@@ -211,12 +211,25 @@ export default function DuelGame() {
     }
   }, [phase]);
 
+  // Adaptive, visibility-aware polling (src/arena/matchPolling.js). The server still owns the clock and the result.
+  const matchRef = useRef(null);
+  matchRef.current = match;
+  const failuresRef = useRef(0);
   useEffect(() => {
-    if (!match?.id || opponent !== 'online') return;
-    if (pollRef.current) clearInterval(pollRef.current);
-    pollRef.current = setInterval(() => refreshMatch(match.id), 1500);
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, [match?.id, opponent, refreshMatch]);
+    if (!match?.id || opponent !== 'online') return undefined;
+    let stopped = false; let timer = null; const startedAt = Date.now();
+    const schedule = () => {
+      if (stopped) return;
+      const m = matchRef.current;
+      const delay = nextPollDelay({ status: m?.status, yourTurn: m?.your_turn, secondsLeft: m?.seconds_left, hidden: document.hidden, failures: failuresRef.current, waitedMs: Date.now() - startedAt });
+      if (delay === null) return; // finished, or hidden: resumes on visibilitychange
+      timer = setTimeout(async () => { const r = await refreshMatch(match.id); failuresRef.current = r ? 0 : failuresRef.current + 1; schedule(); }, delay);
+    };
+    const onVisible = () => { if (!document.hidden && !stopped) { clearTimeout(timer); refreshMatch(match.id).then((r) => { failuresRef.current = r ? 0 : failuresRef.current + 1; schedule(); }); } };
+    document.addEventListener('visibilitychange', onVisible);
+    schedule();
+    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
+  }, [match?.id, match?.status, match?.your_turn, opponent, refreshMatch]); // a turn change restarts the schedule at once (fast when the opponent is to move)
 
   useEffect(() => {
     if (opponent !== 'online') return;
@@ -232,10 +245,11 @@ export default function DuelGame() {
   useEffect(() => {
     if (opponent !== 'online' || (match && match.status !== 'finished' && match.status !== 'abandoned')) return undefined;
     const t = setInterval(() => {
+      if (document.hidden) return; // nothing to watch for in a hidden tab; it asks again on return
       arenaMatch('mine').then((res) => {
         if (res.match && res.match.status === 'active' && (!match || res.match.id !== match.id)) { setMatch(res.match); setPhase('playing'); }
       }).catch(() => {});
-    }, 3000);
+    }, 4000);
     return () => clearInterval(t);
   }, [opponent, match?.id, match?.status]);
 

@@ -61,6 +61,30 @@ function sorted(rows, sort) {
   return [...rows].sort((a, b) => { const x = getPath(a, key), y = getPath(b, key); return (x > y ? 1 : x < y ? -1 : 0) * (desc ? -1 : 1); });
 }
 
+
+// ---- schema enum guard -------------------------------------------------------------------------------------------------
+// The platform's entity schemas declare enums. This guard makes the fake store reject a write whose value is outside the declared
+// enum, so a function can never pass here while writing a value the real schema does not allow (e.g. a transient status).
+import fsSchema from 'node:fs';
+import pathSchema from 'node:path';
+const ENUMS = new Map();
+function enumsFor(name) {
+  if (ENUMS.has(name)) return ENUMS.get(name);
+  const out = {};
+  try {
+    const txt = fsSchema.readFileSync(pathSchema.resolve(process.cwd(), 'base44/entities', `${name}.jsonc`), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    for (const [k, v] of Object.entries(JSON.parse(txt).properties || {})) if (Array.isArray(v.enum)) out[k] = v.enum;
+  } catch { /* entity without a schema file (platform built-in): no guard */ }
+  ENUMS.set(name, out); return out;
+}
+function checkEnums(name, data) {
+  if (g.__b44noEnumGuard || !data) return;
+  const e = enumsFor(name);
+  const flat = {};
+  for (const [k, v] of Object.entries(data)) { if (k === '$set') Object.assign(flat, v); else if (!k.startsWith('$')) flat[k] = v; }
+  for (const [k, v] of Object.entries(flat)) if (e[k] && v !== undefined && v !== null && !e[k].includes(v)) throw new Error(`schema enum violation: ${name}.${k} = ${JSON.stringify(v)} is not one of ${JSON.stringify(e[k])}`);
+}
+
 function table(name) {
   const t = g.__b44db.tables; if (!t.has(name)) t.set(name, []); return t.get(name);
 }
@@ -71,12 +95,12 @@ function entity(name) {
     async filter(q = {}, sort = null, limit = 1000) { await tick(); const stale = (g.__b44staleMs && g.__b44staleMs[name]) || 0; return clone(sorted(table(name).filter((r) => matches(r, q) && (!stale || Date.now() - Date.parse(r.created_date) >= stale)), sort).slice(0, limit)); },
     async list(sort = null, limit = 1000) { await tick(); return clone(sorted(table(name), sort).slice(0, limit)); },
     async get(id) { await tick(); return clone(table(name).find((r) => r.id === id)) || null; },
-    async create(rec) { await tick(); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
-    async update(id, upd) { await tick(); const row = table(name).find((r) => r.id === id); if (!row) throw new Error(`${name} ${id} not found`); applyUpdate(row, upd); row.updated_date = now(); return clone(row); },
+    async create(rec) { await tick(); checkEnums(name, rec); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
+    async update(id, upd) { await tick(); checkEnums(name, upd); const row = table(name).find((r) => r.id === id); if (!row) throw new Error(`${name} ${id} not found`); applyUpdate(row, upd); row.updated_date = now(); return clone(row); },
     // Pessimistic mode (globalThis.__b44weak): only a plain-id filter has the documented write-time recheck. Any other filter
     // matches first and writes later, with no recheck, which is how a platform without a general atomicity guarantee may behave.
     async updateMany(q, upd) {
-      await tick();
+      await tick(); checkEnums(name, upd);
       g.__b44hook?.('updateMany', name, q, upd); // test hook: may throw to simulate an interrupted request
       if (g.__b44weak && typeof q.id !== 'string') { const hit = table(name).filter((r) => matches(r, q)); await tick(); await tick(); for (const row of hit) { applyUpdate(row, upd); row.updated_date = now(); } return { updated: hit.length }; }
       let n = 0; for (const row of table(name)) if (matches(row, q)) { applyUpdate(row, upd); row.updated_date = now(); n++; } return { updated: n }; },
