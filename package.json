@@ -17,7 +17,8 @@
     "audit:nocross": "vitest run --config vitest.audit.config.js",
     "qualify:local": "node tests/e2e/local-qualification.cjs",
     "audio:validate": "node scripts/validate-soundtrack.mjs",
-    "build:preview": "node scripts/build-preview-backend.mjs && VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview"
+    "check:build": "node scripts/check-clean-build.mjs",
+    "build:preview": "VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview"
   },
   "overrides": {
     "@babel/core": "^7.29.13",

@@ -65,12 +65,14 @@ function sorted(rows, sort) {
 // ---- schema enum guard -------------------------------------------------------------------------------------------------
 // The platform's entity schemas declare enums. This guard makes the fake store reject a write whose value is outside the declared
 // enum, so a function can never pass here while writing a value the real schema does not allow (e.g. a transient status).
-import fsSchema from 'node:fs';
-import pathSchema from 'node:path';
+// Node built-ins are fetched lazily so the same file still bundles for the browser (private demo build), where the guard is simply off.
+const nodeBuiltin = (n) => (typeof process !== 'undefined' && typeof process.getBuiltinModule === 'function' ? process.getBuiltinModule(n) : null);
+const fsSchema = nodeBuiltin('node:fs'), pathSchema = nodeBuiltin('node:path');
 const ENUMS = new Map();
 function enumsFor(name) {
   if (ENUMS.has(name)) return ENUMS.get(name);
   const out = {};
+  if (!fsSchema || !pathSchema) { ENUMS.set(name, out); return out; }
   try {
     const txt = fsSchema.readFileSync(pathSchema.resolve(process.cwd(), 'base44/entities', `${name}.jsonc`), 'utf8').replace(/^\s*\/\/.*$/gm, '');
     for (const [k, v] of Object.entries(JSON.parse(txt).properties || {})) if (Array.isArray(v.enum)) out[k] = v.enum;
