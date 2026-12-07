@@ -46,12 +46,18 @@ Deno.serve(async (req) => {
     }
 
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    // The run cap is a security boundary, so it fails closed: if it cannot be checked, no run (and no game session) is created.
+    let recent: number;
     try {
-      const recent = await base44.asServiceRole.entities.GameRun.count({ player_id: player.id, started_at: { $gte: hourAgo } });
-      if (recent >= MAX_RUNS_PER_HOUR) {
-        return Response.json({ success: false, error: 'Too many runs started. Try again shortly.' }, { status: 429, headers });
-      }
-    } catch { /* rate limiting is best effort; the run token is still single use */ }
+      recent = Number(await base44.asServiceRole.entities.GameRun.count({ player_id: player.id, started_at: { $gte: hourAgo } }));
+      if (!Number.isFinite(recent)) throw new Error('run count unavailable');
+    } catch (e) {
+      console.error('arenaStart: run-cap check failed', e?.message);
+      return Response.json({ success: false, error: 'The game service is busy. Please try again in a moment.', retryable: true }, { status: 503, headers });
+    }
+    if (recent >= MAX_RUNS_PER_HOUR) {
+      return Response.json({ success: false, error: 'Too many runs started. Try again shortly.' }, { status: 429, headers });
+    }
 
     const day = dayKey();
     const isDaily = daily === true;

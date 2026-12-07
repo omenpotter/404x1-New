@@ -108,7 +108,7 @@ function entity(name) {
       let n = 0; for (const row of table(name)) if (matches(row, q)) { applyUpdate(row, upd); row.updated_date = now(); n++; } return { updated: n }; },
     async delete(id) { await tick(); const t = table(name); const i = t.findIndex((r) => r.id === id); if (i >= 0) t.splice(i, 1); return { deleted: i >= 0 }; },
     async deleteMany(q) { await tick(); const t = table(name); let n = 0; for (let i = t.length - 1; i >= 0; i--) if (matches(t[i], q)) { t.splice(i, 1); n++; } return { deleted: n }; },
-    async count(q = {}) { await tick(); return table(name).filter((r) => matches(r, q)).length; }
+    async count(q = {}) { await tick(); if (g.__b44failCount?.[name]) throw new Error('injected count failure'); return table(name).filter((r) => matches(r, q)).length; }
   };
 }
 const entities = new Proxy({}, { get: (_, name) => entity(String(name)) });
