@@ -69,6 +69,8 @@ export async function inspectStoredImage(url: string): Promise<string | null> {
   try {
     // No redirect following (a storage host must not bounce us elsewhere) and a short timeout.
     const res = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(3000) });
+    // A redirect is refused: it would skip the size and type checks and could point anywhere.
+    if (res.status >= 300 && res.status < 400) return 'Image link must point directly at an uploaded file';
     if (!res.ok) return null;
 
     const bytes = Number(res.headers.get('content-length') || 0);
