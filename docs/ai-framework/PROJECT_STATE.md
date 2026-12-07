@@ -1,6 +1,6 @@
 # Project state (read first; update at the end of every milestone)
 
-**Project:** 404x1 / 404 ARENA (Vite + React on Base44). **Work branch:** `claude/sweet-rubin-3ssemn`. **Protected `main` baseline:** `c1ab188` (never modified).
+**Project:** 404x1 / 404 ARENA (Vite + React on Base44). **Work branch (current):** `claude/final-correction-1` (earlier: `claude/targeted-compat-1`, `claude/sweet-rubin-3ssemn`). `main` = `e5e65d0` (PR #1 merged by the owner). **Protected `main` baseline:** `c1ab188` (never modified).
 **Published site:** not updated by this work. **Nothing has been published, deployed or merged.**
 
 ## Milestone history
@@ -54,3 +54,6 @@
 - Campaign: levels replaced by `CAMPAIGN_V4` override table (`nocrossCampaignV4.ts`); generator `nocrossGen.ts`; independent solver `tests/audits/independentSolver.js`.
 - Audio: engine `src/arena/audio.js`; manifest `src/arena/soundtrackManifest.js`.
 - Private demo build: `npm run build:preview` (in-browser backend, synthetic data) — never part of the normal build.
+
+## Final correction milestone (branch `claude/final-correction-1`)
+689 tests · tsc 0 · eslint 0/0 · audit 0 · clean-checkout production + demo builds pass (`npm run check:build`) · live e2e 29 · guides 90 · No Cross keyboard 23 · duel 61. Details and owner decisions: `docs/multichain/FINAL_CORRECTION_MILESTONE.md`. Base44 reports the 23 additive fields and `RewardReceipt` present; Base44 checkpoints failed on `backend.generated.js` (fixed in this branch, **unverified until Base44 builds it**). No schema file changed; nothing merged, published, deployed or scheduled.
