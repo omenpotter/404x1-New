@@ -45,4 +45,10 @@ describe('framework files', () => {
     const pkg = JSON.parse(read('package.json')); const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).join(' ');
     expect(deps).not.toMatch(/rtk|headroom/i);
   });
+  it('documents the 15-step workflow, the report template and the owner-approval list', () => {
+    const q = read('docs/ai-framework/QUALITY_STANDARDS.md'); const sp = read('docs/ai-framework/SECURITY_POLICY.md');
+    expect(q).toMatch(/1 understand requirements/); expect(q).toMatch(/15 one consolidated report/); expect(q).toMatch(/actual token usage where available/);
+    expect(sp).toMatch(/database migrations and schema deployment/); expect(sp).toMatch(/transaction signing/);
+    expect(read('docs/ai-framework/MODEL_ROUTING.md')).toMatch(/Astra, Sol, Luna/);
+  });
 });

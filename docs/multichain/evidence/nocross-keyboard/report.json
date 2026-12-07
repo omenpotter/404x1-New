@@ -1,0 +1,124 @@
+{
+ "generatedAt": "2026-12-07T12:03:57.146Z",
+ "checks": [
+  {
+   "name": "The board is reachable with Tab and takes focus",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "The board is described for screen readers (keyboard instructions)",
+   "pass": true,
+   "detail": "Keyboard: arrow keys move the cursor. Enter or Space on a nu"
+  },
+  {
+   "name": "Focus announces the cursor cell (row, column, number)",
+   "pass": true,
+   "detail": "row 1, column 1, number 1"
+  },
+  {
+   "name": "axe: 0 violations on the No Cross page with keyboard support",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Enter on a number starts its path (announced)",
+   "pass": true,
+   "detail": "Path 1 started at row 1, column 1. Use the arrow keys to reach its partner."
+  },
+  {
+   "name": "A blocked cell is refused and announced",
+   "pass": true,
+   "detail": "Blocked cell."
+  },
+  {
+   "name": "Backspace steps the path back",
+   "pass": true,
+   "detail": "Stepped back to row 1, column 1."
+  },
+  {
+   "name": "Escape drops the path in progress",
+   "pass": true,
+   "detail": "Path dropped."
+  },
+  {
+   "name": "Nothing was connected by the aborted attempts",
+   "pass": true,
+   "detail": "0/4"
+  },
+  {
+   "name": "Reaching the partner connects the path (pair 1)",
+   "pass": true,
+   "detail": "1/4 Path 1 connected."
+  },
+  {
+   "name": "A cell used by another path is refused (pair 2 into pair 1)",
+   "pass": true,
+   "detail": "That cell is already used by another path."
+  },
+  {
+   "name": "Pair 2 connected by keyboard",
+   "pass": true,
+   "detail": "2/4"
+  },
+  {
+   "name": "Pair 3 connected by keyboard",
+   "pass": true,
+   "detail": "3/4"
+  },
+  {
+   "name": "The last pair completes the board and the completion screen appears",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "The submitted paths are exactly the keyboard solution (4 paths, every open cell covered)",
+   "pass": true,
+   "detail": "[3,3,2,7]"
+  },
+  {
+   "name": "No page errors during keyboard play",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop pointer: dragging still connects pairs (3/4)",
+   "pass": true,
+   "detail": "3/4"
+  },
+  {
+   "name": "desktop pointer: a full pointer solution still completes and submits",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop pointer: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile touch viewport: dragging still connects pairs (3/4)",
+   "pass": true,
+   "detail": "3/4"
+  },
+  {
+   "name": "mobile touch viewport: a full pointer solution still completes and submits",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile touch viewport: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Pointer input still works after the keyboard code was added (no completed path from a partial drag)",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "totals": {
+  "pass": 23,
+  "fail": 0
+ }
+}

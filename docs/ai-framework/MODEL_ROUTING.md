@@ -32,3 +32,6 @@ Agent files in `.codex/agents/*.toml` set **reasoning effort** per tier (low = l
 - No recursive delegation (specialists never spawn agents). One writer per file set; give disjoint paths when two write.
 - Explore once: the Explorer's summary is reused, nobody re-scans the repo.
 - Escalate to opus only for security-critical or irreversible decisions and final review.
+
+## Model names mentioned by the owner (Astra, Sol, Luna)
+These names appear in Base44's own model table (`gpt_6_astra`, `gpt_6_sol`, `gpt_6_luna`, for in-app InvokeLLM). Whether the Codex CLI in the owner's environment accepts them is **unverified**, so no Codex agent file sets a model: Codex agents set reasoning effort only (high = Chief-Architect-class work, medium = implementation, low = exploration) and use whatever model the owner's Codex is configured with. For Claude Code the verified aliases are `opus` (Chief Architect tier), `sonnet` (implementation) and `haiku` (exploration). To map Astra/Sol/Luna in Codex, the owner supplies the exact IDs from `codex` model listing and adds them to `.codex/agents/*.toml` as `model = "..."`; nothing is invented here.

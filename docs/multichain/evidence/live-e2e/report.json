@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T10:20:19.537Z",
+ "generatedAt": "2026-12-07T12:16:02.809Z",
  "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
  "checks": [
   {
@@ -30,7 +30,7 @@
   {
    "name": "Leaderboard lists the verified run",
    "pass": true,
-   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T10:20:35.142Z\"}]"
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T12:16:19.056Z\"}]"
   },
   {
    "name": "single-player pages: no page errors",
@@ -50,7 +50,7 @@
   {
    "name": "Help is a pure overlay: the online turn clock kept running while the guide was open",
    "pass": true,
-   "detail": "44s -> 41s"
+   "detail": "44s -> 40s"
   },
   {
    "name": "Turn enforcement: the waiting player's board is not clickable",

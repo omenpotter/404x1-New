@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T09:56:29.282Z",
+ "generatedAt": "2026-12-07T12:04:15.646Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -36,7 +36,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "61fps"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -61,7 +61,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "60fps"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -86,7 +86,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "45fps"
+   "detail": "48fps"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -151,7 +151,7 @@
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "62fps"
+   "detail": "60fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -166,7 +166,7 @@
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
-   "detail": "62fps"
+   "detail": "60fps"
   },
   {
    "name": "merge ENDLESS: server run started",

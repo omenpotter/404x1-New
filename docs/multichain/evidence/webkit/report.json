@@ -29,7 +29,7 @@
   {
    "name": "Merge: moves change the score in WebKit",
    "pass": true,
-   "detail": "0 -> 180"
+   "detail": "0 -> 160"
   },
   {
    "name": "Merge: no horizontal overflow",

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T10:24:59.477Z",
+ "generatedAt": "2026-12-07T12:11:51.269Z",
  "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
  "axe": [
   {
@@ -30,7 +30,7 @@
   {
    "page": "nocross",
    "violations": [],
-   "passes": 37
+   "passes": 38
   },
   {
    "page": "soundtrack",

@@ -101,6 +101,23 @@ for (const weak of [false, true]) {
   });
 }
 
+describe('economyReconcile safeguards and monitoring output', () => {
+  it('report: counts, oldest age and >24h markers, no writes; settle honours min_age_seconds; non-admins refused', async () => {
+    const a = await rich('qa_m1a', 100), b = await rich('qa_m1b', 0), adm = await admin();
+    globalThis.__b44hook = (op, name, q, upd) => { if (name === 'Player' && upd.$inc?.credit_version) throw new Error('crash'); };
+    await give(a, b, 10); globalThis.__b44hook = null;
+    const rep = await call('economyReconcile', { session_token: adm.token, action: 'report' });
+    expect(rep.json).toMatchObject({ success: true, count: 1, older_than_24h: 0, unreadable: 0 }); expect(rep.json.oldest_age_seconds).toBeLessThan(60);
+    expect(row(b).reputation_points).toBe(0);                                              // report wrote nothing
+    const young = await call('economyReconcile', { session_token: adm.token, action: 'settle', min_age_seconds: 120 });
+    expect(young.json).toMatchObject({ examined: 0, skipped_too_young: 1, settled: 0 }); expect(row(b).reputation_points).toBe(0);
+    const m = JSON.parse(row(a).economy_pending); m.created_at = new Date(Date.now() - 600_000).toISOString(); await E().Player.update(a.id, { economy_pending: JSON.stringify(m) });
+    const old = await call('economyReconcile', { session_token: adm.token, action: 'settle', min_age_seconds: 120 });
+    expect(old.json).toMatchObject({ examined: 1, settled: 1 }); expect(row(b).reputation_points).toBe(10);
+    const u = await newPlayer('qa_m1u'); expect((await call('economyReconcile', { session_token: u.token, action: 'settle' })).status).toBe(401);
+  });
+});
+
 describe('derived ledger rows can duplicate when reads lag; the admin dedupe removes them (no exactly-once claim for rows)', () => {
   it('concurrent reconcilers that cannot see each other\'s rows create duplicates; dedupe apply keeps one', async () => {
     const a = await rich('qa_d1a', 100), b = await rich('qa_d1b', 0), adm = await admin();

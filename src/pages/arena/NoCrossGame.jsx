@@ -32,6 +32,8 @@ export default function NoCrossGame() {
   const [progress, setProgress] = useState(() => loadProgress().nocross || {});
 
   const canvasRef = useRef(null);
+  const kbRef = useRef({ cursor: [0, 0], focused: false }); // keyboard cursor on the board
+  const [announce, setAnnounce] = useState('');
   const runRef = useRef(null);
   const pathsRef = useRef({});
   const orderRef = useRef([]);
@@ -141,6 +143,18 @@ export default function NoCrossGame() {
         else ctx.lineTo(x, y);
       });
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Keyboard cursor: a bright square ring, only while the board has keyboard focus.
+    if (kbRef.current.focused) {
+      const [kr, kc] = kbRef.current.cursor;
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(3, cell * 0.07);
+      ctx.shadowColor = '#4fe3ff';
+      ctx.shadowBlur = cell * 0.3;
+      ctx.strokeRect(kc * cell + cell * 0.06, kr * cell + cell * 0.06, cell * 0.88, cell * 0.88);
       ctx.restore();
     }
 
@@ -322,27 +336,30 @@ export default function NoCrossGame() {
     audio.sfx('ui_hover');
   };
 
-  const onPointerMove = (e) => {
+  /**
+   * Extend the path being drawn onto `cell`. ONE implementation for pointer drags and keyboard play, so the rules cannot differ:
+   * never a blocked or occupied cell, one orthogonal step at a time, stepping back onto the previous cell removes a step, and the
+   * path is committed the moment it reaches its own partner. Returns what happened (used for keyboard announcements).
+   */
+  const extendDrag = (cell) => {
     const drag = dragRef.current;
-    if (!drag || !puzzle) return;
-    const cell = cellFromEvent(e);
-    if (!cell) return;
+    if (!drag || !puzzle) return 'idle';
     // A drag can never enter a blocked cell: the rule is enforced here as well as on the server.
-    if ((puzzle.blocked || []).some(([r, c]) => r === cell[0] && c === cell[1])) return;
+    if ((puzzle.blocked || []).some(([r, c]) => r === cell[0] && c === cell[1])) return 'blocked';
     const last = drag.path[drag.path.length - 1];
-    if (last[0] === cell[0] && last[1] === cell[1]) return;
+    if (last[0] === cell[0] && last[1] === cell[1]) return 'same';
 
-    // Backtracking: dragging onto the previous cell removes the last step.
+    // Backtracking: moving onto the previous cell removes the last step.
     if (drag.path.length > 1) {
       const prev = drag.path[drag.path.length - 2];
       if (prev[0] === cell[0] && prev[1] === cell[1]) {
         drag.path.pop();
-        return;
+        return 'back';
       }
     }
     const adjacent = Math.abs(last[0] - cell[0]) + Math.abs(last[1] - cell[1]) === 1;
-    if (!adjacent) return;
-    if (isOccupied(cell, drag.pairId)) return;
+    if (!adjacent) return 'not-adjacent';
+    if (isOccupied(cell, drag.pairId)) return 'occupied';
 
     const pair = puzzle.pairs[drag.pairIndex];
     const isOtherEndpoint = (cell[0] === pair.a[0] && cell[1] === pair.a[1]) || (cell[0] === pair.b[0] && cell[1] === pair.b[1]);
@@ -354,11 +371,75 @@ export default function NoCrossGame() {
       dragRef.current = null;
       const snapshot = pathsRef.current;
       submitIfComplete(snapshot);
+      return 'connected';
+    }
+    if (drag.path.some(([r, c]) => r === cell[0] && c === cell[1])) return 'self';
+    drag.path.push(cell);
+    return 'extended';
+  };
+
+  const onPointerMove = (e) => {
+    if (!dragRef.current || !puzzle) return;
+    const cell = cellFromEvent(e);
+    if (!cell) return;
+    extendDrag(cell);
+  };
+
+  // ---- keyboard play on the real board -------------------------------------------------------------------------------
+  // Arrow keys move a visible cursor. Enter or Space on a number starts its path; while a path is active the arrow keys extend
+  // it (the same rules as dragging). Backspace steps back, Escape drops the path in progress. Everything a pointer can do.
+  const where = (cell) => `row ${cell[0] + 1}, column ${cell[1] + 1}`;
+  const describe = (cell) => {
+    if (!puzzle) return where(cell);
+    if ((puzzle.blocked || []).some(([r, c]) => r === cell[0] && c === cell[1])) return `${where(cell)}, blocked`;
+    const hit = endpointPairAt(cell);
+    if (hit) return `${where(cell)}, number ${hit.idx + 1}${pathsRef.current[hit.pair.id] ? ', connected' : ''}`;
+    for (const [key, path] of Object.entries(pathsRef.current)) {
+      const idx = puzzle.pairs.findIndex((pr) => pr.id === Number(key));
+      if (Array.isArray(path) && path.some(([r, c]) => r === cell[0] && c === cell[1])) return `${where(cell)}, path ${idx + 1}`;
+    }
+    return `${where(cell)}, empty`;
+  };
+  const onKeyDown = (e) => {
+    if (phase !== 'playing' || !puzzle || e.ctrlKey || e.metaKey || e.altKey) return;
+    const kb = kbRef.current;
+    const delta = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (delta) {
+      e.preventDefault();
+      const next = [Math.min(puzzle.size - 1, Math.max(0, kb.cursor[0] + delta[0])), Math.min(puzzle.size - 1, Math.max(0, kb.cursor[1] + delta[1]))];
+      if (next[0] === kb.cursor[0] && next[1] === kb.cursor[1]) { setAnnounce('Edge of the board.'); return; }
+      kb.cursor = next;
+      if (dragRef.current) {
+        const pairIndex = dragRef.current.pairIndex;
+        const res = extendDrag(next);
+        const msg = { blocked: 'Blocked cell.', occupied: 'That cell is already used by another path.', self: 'That cell is already part of this path.', 'not-adjacent': 'Not adjacent.', back: 'Stepped back.', connected: `Path ${pairIndex + 1} connected.`, extended: describe(next), same: describe(next), idle: describe(next) }[res];
+        setAnnounce(msg);
+        if (res === 'blocked' || res === 'occupied' || res === 'self') kb.cursor = dragRef.current ? dragRef.current.path[dragRef.current.path.length - 1] : next;
+      } else setAnnounce(describe(next));
       return;
     }
-    if (drag.path.some(([r, c]) => r === cell[0] && c === cell[1])) return;
-    drag.path.push(cell);
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const hit = endpointPairAt(kb.cursor);
+      if (dragRef.current) { dragRef.current = null; setAnnounce('Path dropped.'); return; }
+      if (!hit) { setAnnounce(`${describe(kb.cursor)}. Start a path on a numbered cell.`); return; }
+      dragRef.current = { pairId: hit.pair.id, pairIndex: hit.idx, path: [kb.cursor], anchor: kb.cursor, other: null };
+      audio.sfx('ui_hover');
+      setAnnounce(`Path ${hit.idx + 1} started at ${where(kb.cursor)}. Use the arrow keys to reach its partner.`);
+      return;
+    }
+    if (e.key === 'Backspace' && dragRef.current) {
+      e.preventDefault();
+      const d = dragRef.current;
+      if (d.path.length > 1) { d.path.pop(); kb.cursor = d.path[d.path.length - 1]; setAnnounce(`Stepped back to ${where(kb.cursor)}.`); } else { dragRef.current = null; setAnnounce('Path dropped.'); }
+      return;
+    }
+    if (e.key === 'Escape' && dragRef.current) { e.preventDefault(); dragRef.current = null; setAnnounce('Path dropped.'); return; }
+    if ((e.key === 'u' || e.key === 'U' || e.key === 'Backspace') && !dragRef.current) { e.preventDefault(); undo(); setAnnounce('Last path removed.'); }
   };
+  useEffect(() => {
+    if (puzzle?.pairs?.[0]) kbRef.current.cursor = [...puzzle.pairs[0].a];
+  }, [puzzle]);
 
   const onPointerUp = () => {
     dragRef.current = null;
@@ -501,8 +582,15 @@ export default function NoCrossGame() {
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
             aria-label={`No cross puzzle, ${size} by ${size}`}
+            aria-describedby="nc-kb-help"
             role="application"
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+            onFocus={() => { kbRef.current.focused = true; setAnnounce(describe(kbRef.current.cursor)); }}
+            onBlur={() => { kbRef.current.focused = false; }}
           />
+          <p id="nc-kb-help" className="sr-only">Keyboard: arrow keys move the cursor. Enter or Space on a number starts its path, then the arrow keys extend it to the matching number. Backspace steps back, Escape drops the path, U removes the last finished path.</p>
+          <div className="sr-only" role="status" aria-live="polite">{announce}</div>
           {phase === 'starting' && (
             <div className="game-overlay"><div className="game-overlay-card"><h2>GENERATING</h2><p>Building a validated puzzle…</p></div></div>
           )}

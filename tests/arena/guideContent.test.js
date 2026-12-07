@@ -121,3 +121,16 @@ describe('tutorial preference', () => {
     setTutorialState('nocross', 'completed'); expect(getTutorialState('nocross')).toBe('completed');
   });
 });
+
+describe('No Cross keyboard play on the real board', () => {
+  const src = fs.readFileSync(path.resolve('src/pages/arena/NoCrossGame.jsx'), 'utf8');
+  it('pointer and keyboard share ONE rule implementation (extendDrag) so they cannot diverge', () => {
+    expect((src.match(/const extendDrag = /g) || []).length).toBe(1);
+    expect(src).toMatch(/onPointerMove = \(e\) => \{[\s\S]*?extendDrag\(cell\)/);
+    expect(src).toMatch(/onKeyDown = \(e\) => \{[\s\S]*?extendDrag\(next\)/);
+  });
+  it('the board is focusable, described, has a live region, and the guide documents the keys', () => {
+    expect(src).toMatch(/tabIndex=\{0\}/); expect(src).toMatch(/aria-describedby="nc-kb-help"/); expect(src).toMatch(/role="status" aria-live="polite"/);
+    expect(GUIDES.nocross.common.controls.join(' ')).toMatch(/Keyboard: Tab to the board/);
+  });
+});

@@ -2,6 +2,28 @@
 
 **Status: awaiting the owner's recordings.** The app is already integrated (manifest, hash-checked loader, crossfade, loop, ducking, pause, volume controls, graceful fallback) and verified with a synthetic test tone. **No professional recording exists yet; the synthesised tracks in the app are temporary fallbacks and are not the final soundtrack.** Nothing has been purchased or generated.
 
+## 0. At a glance: the 14 tracks, required filenames and where each plays
+Two files per track, placed in `public/audio/` with exactly these names (OGG first, M4A for Safari): 48 kHz stereo, 90–150 s (target 120 s), seamless loop, −16 LUFS integrated, ≤ −1 dBTP, no fade-out, instrumental. The full per-track brief (instrumentation, mood, Suno style prompt, lyrics-box tags, loop note) follows in §3; filenames and titles here are verified against the manifest by `tests/arena/soundtrackPackage.test.js`.
+
+| # | Title | Files | Used in | Tempo | Key | Genre |
+|---|---|---|---|---|---|---|
+| 01 | System Awakening | `01-system-awakening.ogg` + `01-system-awakening.m4a` | Arena landing | 96 BPM | A minor | Dark synthwave |
+| 02 | Enter the Matrix | `02-enter-the-matrix.ogg` + `02-enter-the-matrix.m4a` | Arena lobby | 82 BPM | D minor | Ambient electronica |
+| 03 | Digital Serpent | `03-digital-serpent.ogg` + `03-digital-serpent.m4a` | Snake classic and endless | 128 BPM | E minor | Techno / EBM |
+| 04 | Critical Velocity | `04-critical-velocity.ogg` + `04-critical-velocity.m4a` | Snake survival | 150 BPM | F phrygian | Hard techno |
+| 05 | Labyrinth Protocol | `05-labyrinth-protocol.ogg` + `05-labyrinth-protocol.m4a` | Snake maze | 116 BPM | G dorian | Dark electro |
+| 06 | Infinite Numbers | `06-infinite-numbers.ogg` + `06-infinite-numbers.m4a` | Merge mini and classic | 74 BPM | C major 7 | Lo-fi ambient |
+| 07 | Quantum Fusion | `07-quantum-fusion.ogg` + `07-quantum-fusion.m4a` | Merge advanced and master | 88 BPM | F minor | Downtempo IDM |
+| 08 | Beyond Infinity | `08-beyond-infinity.ogg` + `08-beyond-infinity.m4a` | Merge endless | 92 BPM | A minor | Melodic house |
+| 09 | Zero Four Zero | `09-zero-four-zero.ogg` + `09-zero-four-zero.m4a` | 404 Signature classic and advanced | 100 BPM | D dorian | Midtempo electro-funk |
+| 10 | Strategic Warfare | `10-strategic-warfare.ogg` + `10-strategic-warfare.m4a` | 404 Signature sequence modes | 108 BPM | G phrygian | Dark electronica tension cue |
+| 11 | Final Move | `11-final-move.ogg` + `11-final-move.m4a` | 404 Signature master | 124 BPM | C dorian | Driving electro |
+| 12 | Neural Connections | `12-neural-connections.ogg` + `12-neural-connections.m4a` | No Cross daily | 80 BPM | B dorian | Minimal ambient techno |
+| 13 | Fractured Pathways | `13-fractured-pathways.ogg` + `13-fractured-pathways.m4a` | No Cross impossible | 86 BPM | C# harmonic minor | Dark ambient |
+| 14 | Perfect Harmony | `14-perfect-harmony.ogg` + `14-perfect-harmony.m4a` | No Cross campaign and endless | 70 BPM | E major pentatonic | Warm ambient |
+
+**Import, validate, activate (summary of §5):** copy the 28 files → `npm run audio:validate -- --hash` → paste each SHA-256 into the track's `sha256`, set `supplied: true`, set `loop.start`/`loop.end` → `npm run audio:validate` and `npm test` → open `/Arena/Soundtrack`, each track shows RECORDING → phone listening test → record acceptance. A track that fails stays on its procedural fallback. The synthesised tracks are temporary fallbacks, **not** studio recordings. Nothing has been purchased or generated.
+
 ## 1. What to deliver (all 14 tracks)
 - Two files per track: `NN-title.ogg` (Opus or Vorbis, about 192 kbps VBR) and `NN-title.m4a` (AAC-LC 192 kbps, for Safari). 48 kHz stereo.
 - Loudness **-16 LUFS integrated**, true peak **<= -1 dBTP**, no clipping, no fade-out at the end.

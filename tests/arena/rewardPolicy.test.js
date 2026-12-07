@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { rewardEvents, validatePolicy, simulate, rewardKey } from '../../base44/shared/arena/rewardPolicy.ts';
 import { GAMES, MODES } from '../../base44/shared/arena/rules.ts';
+import fs from 'node:fs';
 
 const P = (o) => validatePolicy(o).policy;
 const base = (over = {}) => ({ enabled: true, policy: P({ amounts: { 'run:snake:classic': 10 } }), eventKey: 'run:snake:classic', run: { verified: true, flagged: false, duration_ms: 60000 }, alreadyPaidKeys: new Set(), key: 'k', paidToday: 0, paidThisWeek: 0, minutesSinceLastAward: 1e9, ...over });
@@ -43,5 +44,12 @@ describe('reward policy engine (inert)', () => {
     expect(simulate(base({ policy: P({}) })).would_award).toBe(0);
     expect(rewardKey('p', 'achievement:x', 'run1')).toBe(rewardKey('p', 'achievement:x', 'run2'));
     expect(rewardKey('p', 'run:snake:classic', 'run1')).not.toBe(rewardKey('p', 'run:snake:classic', 'run2'));
+  });
+  it('the published 74-event table lists exactly the events in code, every amount UNASSIGNED', () => {
+    const doc = fs.readFileSync('docs/multichain/GAMING_RP_EVENT_TABLE.md', 'utf8'); const ev = rewardEvents();
+    expect(ev.length).toBe(74);
+    for (const e of ev) expect(doc, e.key).toContain('`' + e.key + '`');
+    const rows = doc.split('\n').filter((l) => /^\| \d+ \| `/.test(l)); expect(rows.length).toBe(74);
+    for (const r of rows) expect(r.trim().endsWith('| UNASSIGNED |')).toBe(true);
   });
 });
