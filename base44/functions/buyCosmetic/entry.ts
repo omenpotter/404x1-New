@@ -125,6 +125,6 @@ Deno.serve(async (req) => {
     }, { headers });
 
   } catch (error) {
-    return Response.json({ success: false, error: error.message }, { status: 500, headers });
+    console.error('buyCosmetic failed', error.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

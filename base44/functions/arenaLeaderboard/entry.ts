@@ -64,6 +64,6 @@ Deno.serve(async (req) => {
 
     return Response.json({ success: true, game, mode: mode || null, difficulty: difficulty || null, period, entries, personal }, { headers });
   } catch (e) {
-    return Response.json({ success: false, error: String(e?.message || e) }, { status: 500, headers });
+    console.error('arenaLeaderboard failed', String(e?.message || e)); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

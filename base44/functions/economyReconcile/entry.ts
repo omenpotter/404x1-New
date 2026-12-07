@@ -8,7 +8,7 @@ import { dedupeLedger, reconcilePending } from '../../shared/economy.ts';
  * marker, each of which is idempotent. Schedule it (a workflow every few minutes) so a transfer interrupted before its
  * recipient's credit completes even if the sender never acts again.
  *   { action: 'report' }                       -> counts, oldest pending age, markers older than 24 h (for monitoring), no writes
- *   { action: 'settle', limit?: 50, min_age_seconds?: 0 } -> run reconcilePending for each marker at least that old (use 120 on a
+ *   { action: 'settle', confirm: true, limit?: 50, min_age_seconds?: 0 } -> run reconcilePending for each marker at least that old (use 120 on a
  *                                                schedule so an in-flight request is never raced; races are safe but wasteful)
  *   { action: 'dedupe', entity, apply?: bool } -> duplicate ledger rows by operation_id (report unless apply === true)
  */
@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
       });
     }
     if (action === 'settle') {
+      // Mutating: an explicit confirmation, so a stray or malformed call can never write.
+      if (body.confirm !== true) return Response.json({ error: 'settle writes records; resend with confirm: true' }, { status: 400 });
       const minAge = Math.max(0, Number(body.min_age_seconds) || 0);
       const due = rows.filter((p: any) => minAge === 0 || (ageOf(p) ?? Infinity) >= minAge);
       let settled = 0; const stuck: string[] = [];
@@ -55,7 +57,8 @@ Deno.serve(async (req) => {
     }
     return Response.json({ error: 'Unknown action' }, { status: 400 });
   } catch (e) {
-    return Response.json({ error: String((e as Error)?.message || e) }, { status: 500 });
+    console.error('economyReconcile failed', (e as Error)?.message);
+    return Response.json({ error: 'Could not complete the request' }, { status: 500 });
   }
 });
 

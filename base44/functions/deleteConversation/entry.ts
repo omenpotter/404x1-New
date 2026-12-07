@@ -38,6 +38,6 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, hidden_for_self: true });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('deleteConversation failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

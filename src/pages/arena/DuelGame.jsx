@@ -217,15 +217,18 @@ export default function DuelGame() {
   const failuresRef = useRef(0);
   useEffect(() => {
     if (!match?.id || opponent !== 'online') return undefined;
-    let stopped = false; let timer = null; const startedAt = Date.now();
+    let stopped = false; let timer = null; let inflight = false; const startedAt = Date.now();
+    // Single in-flight request: a visibility refresh never overlaps a poll already on the wire.
+    const poll = async () => { if (inflight || stopped) return; inflight = true; try { const r = await refreshMatch(match.id); failuresRef.current = r ? 0 : failuresRef.current + 1; } finally { inflight = false; } schedule(); };
     const schedule = () => {
       if (stopped) return;
       const m = matchRef.current;
       const delay = nextPollDelay({ status: m?.status, yourTurn: m?.your_turn, secondsLeft: m?.seconds_left, hidden: document.hidden, failures: failuresRef.current, waitedMs: Date.now() - startedAt });
       if (delay === null) return; // finished, or hidden: resumes on visibilitychange
-      timer = setTimeout(async () => { const r = await refreshMatch(match.id); failuresRef.current = r ? 0 : failuresRef.current + 1; schedule(); }, delay);
+      clearTimeout(timer);
+      timer = setTimeout(poll, delay);
     };
-    const onVisible = () => { if (!document.hidden && !stopped) { clearTimeout(timer); refreshMatch(match.id).then((r) => { failuresRef.current = r ? 0 : failuresRef.current + 1; schedule(); }); } };
+    const onVisible = () => { if (!document.hidden && !stopped && !inflight) { clearTimeout(timer); poll(); } };
     document.addEventListener('visibilitychange', onVisible);
     schedule();
     return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };

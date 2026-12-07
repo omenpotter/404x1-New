@@ -11,6 +11,9 @@ Deno.serve(async (req) => {
   if (!target_player_id || !reason) {
     return Response.json({ success: false, error: 'target_player_id and reason are required' });
   }
+  if (typeof target_player_id !== 'string' || typeof reason !== 'string' || reason.length > 500) {
+    return Response.json({ success: false, error: 'reason must be text up to 500 characters' }, { status: 400 });
+  }
 
   try {
     const mod = await getSessionPlayer(base44, session_token);
@@ -39,6 +42,6 @@ Deno.serve(async (req) => {
 
     return Response.json({ success: true, message: `Warning issued to ${target.username}` });
   } catch (e) {
-    return Response.json({ success: false, error: e.message }, { status: 500 });
+    console.error('issueWarning failed', e.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });
   }
 });

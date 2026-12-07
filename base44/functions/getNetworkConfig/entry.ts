@@ -20,6 +20,6 @@ export default async function (req: Request): Promise<Response> {
       },
     });
   } catch (error) {
-    return Response.json({ ok: false, error: (error as Error).message }, { status: 500 });
+    console.error('getNetworkConfig failed', (error as Error).message); return Response.json({ ok: false, error: 'Could not complete the request' }, { status: 500 });
   }
 }

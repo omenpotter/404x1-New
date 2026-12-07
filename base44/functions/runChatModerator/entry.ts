@@ -258,6 +258,6 @@ Time: ${new Date().toISOString()}`
         return Response.json({ success: true, stats });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('runChatModerator failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

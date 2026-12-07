@@ -202,6 +202,6 @@ export default async function (req: Request): Promise<Response> {
 
     return Response.json({ error: 'Unknown action' }, { status: 400 });
   } catch (error) {
-    return Response.json({ error: (error as Error).message }, { status: 500 });
+    console.error('linkWallet failed', (error as Error).message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
   }
 }

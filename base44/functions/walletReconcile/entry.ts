@@ -40,6 +40,6 @@ Deno.serve(async (req) => {
     }
     return Response.json({ error: 'Unknown action' }, { status: 400 });
   } catch (e) {
-    return Response.json({ error: String((e as Error)?.message || e) }, { status: 500 });
+    console.error('walletReconcile failed', String((e as Error)?.message || e)); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
   }
 });

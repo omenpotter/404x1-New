@@ -39,6 +39,6 @@ Deno.serve(async (req) => {
 
         return Response.json({ success: true }, { headers });
     } catch (e) {
-        return Response.json({ error: e.message }, { status: 500 });
+        console.error('chatDelete failed', e.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

@@ -133,6 +133,6 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, action: 'added', rp_earned: { reactor: reactorRpGain, author: authorRpGain } });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('chatReact failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

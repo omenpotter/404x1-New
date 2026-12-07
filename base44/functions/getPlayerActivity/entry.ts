@@ -50,6 +50,6 @@ Deno.serve(async (req) => {
       rp_sent: rpSent,
     });
   } catch (e) {
-    return Response.json({ success: false, error: e.message }, { status: 500 });
+    console.error('getPlayerActivity failed', e.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });
   }
 });
