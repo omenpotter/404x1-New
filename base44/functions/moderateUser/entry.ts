@@ -3,7 +3,7 @@ import { getSessionPlayer } from '../../shared/session.ts';
 
 // Deducts up to `want` RP without ever taking a balance below zero; returns what was actually taken.
 // Conditional on the balance read, retried on a lost race.
-async function deductFloored(base44: any, playerId: string, want: number, extra: Record<string, unknown> = {}): Promise<number> {
+async function deductFloored(base44: any, playerId: string, want: number, extra: Record<string, unknown> = {}): Promise<number | null> {
     for (let i = 0; i < 4; i++) {
         const p = await base44.asServiceRole.entities.Player.get(playerId);
         const take = Math.min(want, Math.max(0, Math.floor(Number(p?.reputation_points) || 0)));
@@ -13,7 +13,7 @@ async function deductFloored(base44: any, playerId: string, want: number, extra:
         );
         if (r?.updated || (take === 0 && !Object.keys(extra).length)) return take;
     }
-    return 0;
+    return null; // lost every race: nothing was applied
 }
 
 Deno.serve(async (req) => {
@@ -76,7 +76,9 @@ Deno.serve(async (req) => {
                 else if (moderator.user_role === 'admin' && penalty > 20) penalty = 20;
 
                 // Taken in place (a concurrent reward survives) and never below zero.
-                const taken = await deductFloored(base44, target_player_id, penalty);
+                const takenOrNull = await deductFloored(base44, target_player_id, penalty);
+                if (takenOrNull === null) return Response.json({ success: false, error: 'The account changed at the same time; nothing was applied. Try again.' }, { status: 409 });
+                const taken = takenOrNull;
                 rpChange = -taken;
                 actionResult = { penalty_applied: taken };
                 break;
@@ -96,11 +98,13 @@ Deno.serve(async (req) => {
                 const muteUntil = new Date(Date.now() + muteDuration * 3600 * 1000);
 
                 // The mute itself always applies; the 10 RP cost is floored at the balance.
-                const taken = await deductFloored(base44, target_player_id, 10, {
+                const takenOrNull = await deductFloored(base44, target_player_id, 10, {
                     is_muted: true,
                     muted_until: muteUntil.toISOString(),
                     muted_by: moderator.id
                 });
+                if (takenOrNull === null) return Response.json({ success: false, error: 'The account changed at the same time; nothing was applied. Try again.' }, { status: 409 });
+                const taken = takenOrNull;
                 rpChange = -taken;
                 actionResult = { muted_until: muteUntil.toISOString(), penalty_applied: taken };
                 break;
@@ -137,7 +141,8 @@ Deno.serve(async (req) => {
                 if (!gone?.updated) {
                     return Response.json({ success: false, error: 'Message is already deleted' }, { status: 409 });
                 }
-                const taken = await deductFloored(base44, target_player_id, 5);
+                const takenOrNull = await deductFloored(base44, target_player_id, 5);
+                const taken = takenOrNull ?? 0; // the message is already deleted; a lost race only skips the RP cost
                 rpChange = -taken;
                 actionResult = { message_deleted: true, penalty_applied: taken };
                 break;

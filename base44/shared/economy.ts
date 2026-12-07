@@ -16,6 +16,7 @@ const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
 export type PendingWrite = { entity: string; data: Record<string, unknown> };
 export type PendingCredit = { player_id: string; amount: number };
 export const CREDIT_WINDOW = 50;                 // recent operation ids remembered per recipient
+export const CREDIT_FRESH_GRACE_MS = 120_000;    // a credit this young is a first attempt in practice: the eviction rule does not apply to it
 export const CREDIT_MAX_AGE_MS = 24 * 3600_000;  // beyond this a credit is NOT applied automatically (fail closed)
 
 /** The marker stored on the Player in the SAME conditional write as the debit. */
@@ -56,7 +57,10 @@ export async function applyCredit(entities: any, credit: PendingCredit, operatio
     //     minutes) cannot be re-credited by a delayed retry.
     const created = Date.parse(createdAt || '');
     if (!Number.isFinite(created) || Date.now() - created > CREDIT_MAX_AGE_MS) return 'stuck';
-    if (watermark > 0 && created <= watermark) return 'stuck';
+    // Not applied to a very young marker: that is the first attempt (an evicted id needs 50 later credits AND a retry), and holding
+    // it would let a busy or hostile recipient block a legitimate sender. Residual: a retry inside this grace plus 50 credits to the
+    // same recipient inside it could double-credit; it needs a crash between credit and marker clear (see RP_MUTATION_INVENTORY).
+    if (watermark > 0 && created <= watermark && Date.now() - created > CREDIT_FRESH_GRACE_MS) return 'stuck';
     const merged = [...ops, operationId];
     const evicted = merged.length > CREDIT_WINDOW;
     const next = formatCreditedOps(merged.slice(-CREDIT_WINDOW), evicted ? Date.now() : watermark);

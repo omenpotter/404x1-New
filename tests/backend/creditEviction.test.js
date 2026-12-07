@@ -16,7 +16,7 @@ describe('operation-id eviction cannot cause an automatic double credit (Phase 1
   });
   it('an op whose id was evicted (50+ newer credits within minutes) is held, not re-credited, even though it is far younger than 24 h', async () => {
     const r = await newPlayer('ev_rcv'); await E().Player.update(r.id, { reputation_points: 0 });
-    const t0 = new Date(Date.now() - 1000).toISOString();                 // the sender's marker: 1 s old
+    const t0 = new Date(Date.now() - 300_000).toISOString();              // the sender's marker: 5 minutes old (a retry, past the first-attempt grace)
     expect(await applyCredit(E(), { player_id: r.id, amount: 10 }, 'op-victim', t0)).toBe('applied');
     // a busy recipient: 60 other credits arrive and push the id out of the 50-entry window
     for (let i = 0; i < CREDIT_WINDOW + 10; i++) expect(await applyCredit(E(), { player_id: r.id, amount: 1 }, `op-${i}`, await fresh())).toBe('applied');
@@ -25,6 +25,14 @@ describe('operation-id eviction cannot cause an automatic double credit (Phase 1
     // the sender's marker was never cleared; a delayed reconcile retries the same operation
     expect(await applyCredit(E(), { player_id: r.id, amount: 10 }, 'op-victim', t0)).toBe('stuck');
     expect(rp(r)).toBe(before);
+  });
+  it('a first-time credit is never held by a busy recipient, even when others evict ids at the same moment', async () => {
+    const r = await newPlayer('ev_busy'); await E().Player.update(r.id, { reputation_points: 0 });
+    for (let i = 0; i < CREDIT_WINDOW + 5; i++) await applyCredit(E(), { player_id: r.id, amount: 1 }, `op-${i}`, await fresh());
+    const marks = await Promise.all([1, 2, 3, 4].map(async (n) => ({ n, created: await fresh() })));
+    const res = await Promise.all(marks.map((m) => applyCredit(E(), { player_id: r.id, amount: 10 }, `legit-${m.n}`, m.created)));
+    expect(res.every((x) => x === 'applied' || x === 'contended')).toBe(true);
+    expect(res.filter((x) => x === 'applied').length).toBeGreaterThanOrEqual(3);
   });
   it('a recent operation created after the last eviction still applies exactly once', async () => {
     const r = await newPlayer('ev_rc2'); await E().Player.update(r.id, { reputation_points: 0 });
