@@ -1,0 +1,83 @@
+import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { call, db, newPlayer, cleanup } from '../harness/backend.js';
+import { createClientFromRequest } from '../harness/fakeSdk.js';
+
+const Player = () => createClientFromRequest().asServiceRole.entities.Player;
+beforeEach(() => db.resetDb());
+afterAll(cleanup);
+const user = async (name, role = 'member', rp = 500) => { const p = await newPlayer(name); await Player().update(p.id, { is_verified: true, user_role: role, reputation_points: rp }); return p; };
+const rp = (p) => db.dump('Player').find((x) => x.id === p.id).reputation_points;
+const award = (su, to, body) => call('awardRp', { session_token: su.token, to_player_id: to.id, ...body });
+
+describe('awardRp: grants and adjustments (Phase 5A)', () => {
+  it('only a superuser; strict numeric validation', async () => {
+    const su = await user('ar_su', 'superuser'), adm = await user('ar_adm', 'admin'), t = await user('ar_t');
+    expect((await award(adm, t, { amount: 5 })).status).toBe(403);
+    for (const bad of [0, 1.5, 'abc', '1e3', '0x10', ' 5', NaN, Infinity, -Infinity, 1_000_001, -1_000_001, null, [5], {}, true]) {
+      const r = await award(su, t, { amount: bad, reason: 'valid reason' });
+      expect(r.status, JSON.stringify(bad)).toBe(400);
+    }
+    expect(rp(t)).toBe(500);
+  });
+  it('positive grants and negative adjustments are explicit and audited; adjustments need a reason and cannot go below zero', async () => {
+    const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
+    expect((await award(su, t, { amount: 50 })).json.new_rp_total).toBe(150);
+    expect((await award(su, t, { amount: -10 })).status).toBe(400);                                   // no reason
+    expect((await award(su, t, { amount: -10, reason: 'duplicate grant fix', grant_type: 'manual_award' })).status).toBe(400); // sign/type mismatch
+    expect((await award(su, t, { amount: -10, reason: 'duplicate grant fix' })).json.new_rp_total).toBe(140);
+    const tooBig = await award(su, t, { amount: -1000, reason: 'more than the balance' });
+    expect(tooBig.status).toBe(409);
+    expect(rp(t)).toBe(140);
+    const rows = db.dump('RpGrant');
+    expect(rows.map((r) => r.grant_type).sort()).toEqual(['admin_adjustment', 'admin_adjustment', 'manual_award']);
+    expect(rows.filter((r) => /applied$/.test(r.description)).length).toBe(2);
+    expect(rows.some((r) => /rejected$/.test(r.description))).toBe(true);
+  });
+  it('op_id makes retries idempotent; a pending operation is never re-applied automatically', async () => {
+    const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
+    const first = await award(su, t, { amount: 25, op_id: 'op-grant-0001' });
+    expect(first.json.success).toBe(true);
+    const retry = await award(su, t, { amount: 25, op_id: 'op-grant-0001' });
+    expect(retry.json.duplicate).toBe(true);
+    expect(rp(t)).toBe(125);
+    // simulate a crash between audit write and balance change: the row stays pending
+    const row = db.dump('RpGrant')[0];
+    await createClientFromRequest().asServiceRole.entities.RpGrant.update(row.id, { description: 'op:op-grant-0001 pending' });
+    const again = await award(su, t, { amount: 25, op_id: 'op-grant-0001' });
+    expect(again.status).toBe(409); expect(again.json.reason).toBe('operation_pending');
+    expect(rp(t)).toBe(125);
+    expect((await award(su, t, { amount: 25, op_id: 'short' })).status).toBe(400);
+  });
+  it('concurrent adjustments cannot overdraw', async () => {
+    const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
+    const rs = await Promise.all([1, 2, 3].map(() => award(su, t, { amount: -60, reason: 'concurrent test' })));
+    expect(rs.filter((r) => r.json.success).length).toBe(1);
+    expect(rp(t)).toBe(40);
+  });
+});
+
+describe('moderateUser input validation and balance floor (Phase 5B)', () => {
+  const mod = (m, t, body) => call('moderateUser', { session_token: m.token, target_player_id: t.id, ...body });
+  it('rejects bad action, penalty, duration and reason; never creates RP', async () => {
+    const m = await user('mu_mod', 'moderator'), t = await user('mu_t');
+    expect((await mod(m, t, { action_type: 'nuke' })).status).toBe(400);
+    for (const bad of [-5, 0, 'x', 0.2]) expect((await mod(m, t, { action_type: 'spam_penalty', rp_penalty: bad })).status).toBe(400);
+    for (const bad of [-1, 0, 'x']) expect((await mod(m, t, { action_type: 'mute', duration_hours: bad })).status, String(bad)).toBe(400);
+    expect((await mod(m, t, { action_type: 'mute', reason: 'x'.repeat(501) })).status).toBe(400);
+    expect(rp(t)).toBe(500);
+  });
+  it('penalties and mute costs never take the balance below zero, and the log records what was actually taken', async () => {
+    const m = await user('mu_mod', 'moderator'), t = await user('mu_t', 'member', 4);
+    const r = await mod(m, t, { action_type: 'spam_penalty', rp_penalty: 10 });
+    expect(r.json.rp_change).toBe(-4); expect(rp(t)).toBe(0);
+    const mu = await mod(m, t, { action_type: 'mute', duration_hours: 2, reason: 'spam' });
+    expect(mu.json.success).toBe(true); expect(mu.json.rp_change).toBe(0); expect(rp(t)).toBe(0);
+    expect(db.dump('Player').find((x) => x.id === t.id).is_muted).toBe(true);
+    expect(db.dump('ModerationLog').map((l) => l.rp_change)).toEqual([-4, 0]);
+  });
+  it('concurrent penalties cannot overdraw', async () => {
+    const m = await user('mu_mod', 'moderator'), t = await user('mu_t', 'member', 15);
+    await Promise.all([1, 2, 3].map(() => mod(m, t, { action_type: 'spam_penalty', rp_penalty: 10 })));
+    expect(rp(t)).toBe(0);
+  });
+});

@@ -5,28 +5,58 @@ import { getSessionPlayer } from '../../shared/session.ts';
 // corrupt the balance it is written into, and a mistyped amount is unrecoverable by hand.
 const MAX_GRANT = 1_000_000;
 
+const OP_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const GRANT_TYPES = ['manual_award', 'admin_adjustment'];
+
+/**
+ * Superuser grants (positive) and administrative adjustments (negative).
+ *  - Positive amounts are grants; negative amounts are adjustments and must say so (grant_type 'admin_adjustment') and give a reason.
+ *  - A balance never goes below zero: an adjustment larger than the balance is refused, not clamped silently.
+ *  - The audit row (RpGrant) is written FIRST as `op:<id> pending`, the balance is changed next, then the row is marked
+ *    `applied`. A crash therefore leaves a visible `pending` row to reconcile instead of an unaudited balance change.
+ *  - `op_id` makes retries idempotent: an `applied` op returns the earlier result; a `pending` op is never re-applied
+ *    automatically (it cannot be known whether the balance moved), it needs a superuser to reconcile it.
+ * Base44 has no multi-record transaction, so this is crash-recoverable and idempotent, not atomic.
+ */
 Deno.serve(async (req) => {
     try {
-        const body = await req.json();
-        const { session_token, to_player_id, reason, grant_type } = body;
+        const body = await req.json().catch(() => null);
+        if (!body || typeof body !== 'object') return Response.json({ success: false, error: 'Invalid request' }, { status: 400 });
+        const { session_token, to_player_id, reason } = body;
+        const grant_type = body.grant_type === undefined || body.grant_type === null ? undefined : body.grant_type;
 
-        if (!to_player_id || body.amount === undefined || body.amount === null) {
+        if (typeof to_player_id !== 'string' || !to_player_id || body.amount === undefined || body.amount === null) {
             return Response.json({ success: false, error: 'Missing required fields' }, { status: 400 });
         }
 
-        const amount = Number(body.amount);
-        if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > MAX_GRANT) {
+        // Strictly a JSON number or a plain integer string; no hex, exponent, whitespace or fractions.
+        const raw = body.amount;
+        const amount = typeof raw === 'number' ? raw : (typeof raw === 'string' && /^-?\d{1,7}$/.test(raw) ? Number(raw) : NaN);
+        if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount === 0 || Math.abs(amount) > MAX_GRANT) {
             return Response.json({
                 success: false,
                 error: `amount must be a whole number between -${MAX_GRANT} and ${MAX_GRANT}`
             }, { status: 400 });
         }
+        const type = grant_type ?? (amount > 0 ? 'manual_award' : 'admin_adjustment');
+        if (!GRANT_TYPES.includes(type)) return Response.json({ success: false, error: 'Invalid grant_type' }, { status: 400 });
+        if ((amount > 0) !== (type === 'manual_award')) {
+            return Response.json({ success: false, error: 'Positive amounts are manual_award grants; negative amounts are admin_adjustment' }, { status: 400 });
+        }
+        if (reason !== undefined && reason !== null && (typeof reason !== 'string' || reason.length > 300)) {
+            return Response.json({ success: false, error: 'reason must be text up to 300 characters' }, { status: 400 });
+        }
+        if (amount < 0 && !(typeof reason === 'string' && reason.trim().length >= 5)) {
+            return Response.json({ success: false, error: 'An adjustment needs a reason of at least 5 characters' }, { status: 400 });
+        }
+        const opId = body.op_id === undefined || body.op_id === null ? null : String(body.op_id);
+        if (opId !== null && !OP_ID.test(opId)) return Response.json({ success: false, error: 'op_id must be 8-64 letters, digits, - or _' }, { status: 400 });
 
         const base44 = createClientFromRequest(req);
 
         // Identify granter from session — never trust client-supplied from_player_id.
         const granter = await getSessionPlayer(base44, session_token);
-        if (!granter || granter.user_role !== 'superuser') {
+        if (!granter || granter.user_role !== 'superuser' || granter.is_banned === true) {
             return Response.json({ success: false, error: 'Only superuser can award RP' }, { status: 403 });
         }
 
@@ -39,28 +69,44 @@ Deno.serve(async (req) => {
             return Response.json({ success: false, error: 'Recipient not found' }, { status: 404 });
         }
 
-        // Applied as an increment, not as a balance read then written back: a concurrent
-        // award or game reward on the same player would otherwise be overwritten.
-        await base44.asServiceRole.entities.Player.updateMany(
-            { id: to_player_id },
-            { $inc: { reputation_points: amount } }
-        );
+        const marker = opId ? `op:${opId}` : null;
+        if (marker) {
+            const prior = (await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200) || [])
+                .find((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' ') && !g.description.endsWith(' rejected'));
+            if (prior) {
+                if (prior.description === `${marker} applied`) return Response.json({ success: true, duplicate: true, amount_awarded: prior.amount });
+                return Response.json({ success: false, error: 'This operation is pending and needs reconciliation; it will not be re-applied automatically', reason: 'operation_pending' }, { status: 409 });
+            }
+        }
 
-        const updated = await base44.asServiceRole.entities.Player.get(to_player_id);
-
-        await base44.asServiceRole.entities.RpGrant.create({
+        const audit = await base44.asServiceRole.entities.RpGrant.create({
             from_player_id: granter.id,
             from_username: granter.username,
             to_player_id,
             to_username: recipient.username,
             amount,
-            grant_type: grant_type || 'manual_award',
-            reason: reason || null
+            grant_type: type,
+            reason: reason || null,
+            description: `${marker || 'op:none'} pending`
         });
 
+        // Applied as a conditional increment, not as a balance read then written back: a concurrent award or game reward on
+        // the same player would otherwise be overwritten, and a negative adjustment cannot take the balance below zero.
+        const applied = await base44.asServiceRole.entities.Player.updateMany(
+            amount > 0 ? { id: to_player_id } : { id: to_player_id, reputation_points: { $gte: -amount } },
+            { $inc: { reputation_points: amount } }
+        );
+        if (!applied?.updated) {
+            await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker || 'op:none'} rejected` }).catch(() => {});
+            return Response.json({ success: false, error: 'Balance is too low for this adjustment' }, { status: 409 });
+        }
+        await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker || 'op:none'} applied` }).catch(() => {});
+
+        const updated = await base44.asServiceRole.entities.Player.get(to_player_id);
         return Response.json({ success: true, amount_awarded: amount, new_rp_total: updated?.reputation_points ?? null });
 
     } catch (err) {
-        return Response.json({ success: false, error: err.message }, { status: 500 });
+        console.error('awardRp failed', err?.message);
+        return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });
     }
 });
