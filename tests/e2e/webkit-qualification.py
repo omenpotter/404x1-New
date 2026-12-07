@@ -82,6 +82,20 @@ try:
     drv.get(BASE + '/Arena/Soundtrack'); time.sleep(2); shot('soundtrack')
     check('Soundtrack: 14 tracks listed with the approved titles', all(t in text() for t in ['SYSTEM AWAKENING', 'PERFECT HARMONY', 'FRACTURED PATHWAYS']) and text().count('PLAY') >= 14)
     check('Web Audio API available in this WebKit', drv.execute_script('return typeof (window.AudioContext || window.webkitAudioContext) === "function"'))
+
+    # How to Play + Merge tutorial in WebKit (dialog, tabs, keyboard-driven practice, no backend)
+    drv.get(BASE + '/Arena/Merge'); time.sleep(2)
+    drv.execute_script("localStorage.setItem('404arena:tutorial:merge:v1','skipped')"); drv.get(BASE + '/Arena/Merge'); time.sleep(2)
+    click('HOW TO PLAY'); time.sleep(1)
+    dlg = drv.find_elements(By.CSS_SELECTOR, '[role=dialog]')
+    check('How to Play: the guide dialog opens in WebKit with all four games and the Merge modes', len(dlg) == 1 and all(t in text() for t in ['404 SNAKE', '404 MERGE', '404 SIGNATURE', '404 NO CROSS', '8192', 'ENDLESS']))
+    shot('guide-merge')
+    ActionChains(drv).send_keys(Keys.ESCAPE).perform(); time.sleep(0.6)
+    check('How to Play: Escape closes the guide', len(drv.find_elements(By.CSS_SELECTOR, '[role=dialog]')) == 0)
+    click('TUTORIAL'); time.sleep(1)
+    ActionChains(drv).send_keys(Keys.ARROW_LEFT).perform(); time.sleep(1.4)
+    check('Tutorial: the Merge practice advances after a real LEFT move (WebKit)', 'STEP 2 /' in text(), text()[text().find('STEP'):text().find('STEP') + 40] if 'STEP' in text() else '')
+    shot('tutorial-merge')
 finally:
     drv.quit()
 failed = [c for c in checks if not c['pass']]

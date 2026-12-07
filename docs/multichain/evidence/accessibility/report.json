@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T16:45:06.140Z",
+ "generatedAt": "2026-12-07T10:24:59.477Z",
  "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
  "axe": [
   {
@@ -66,25 +66,25 @@
  "keyboard": [
   {
    "page": "arena",
-   "stops": 36,
-   "withoutName": 5,
+   "stops": 37,
+   "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "snake",
-   "stops": 27,
+   "stops": 31,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "merge",
-   "stops": 28,
+   "stops": 32,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "duel",
-   "stops": 32,
+   "stops": 36,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },

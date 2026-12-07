@@ -1,6 +1,6 @@
 # No Cross advanced campaign: qualified vs experimental long-path candidates
 
-Generated 2026-12-06T16:29:20.721Z by `tests/audits/nocrossCandidateCompare.audit.js`. Candidates are **experimental and not served in production**; the qualified campaign is unchanged and is the fallback for any level without a candidate.
+Generated 2026-12-07T10:31:44.161Z by `tests/audits/nocrossCandidateCompare.audit.js`. Candidates are **experimental and not served in production**; the qualified campaign is unchanged and is the fallback for any level without a candidate.
 
 ## Legendary (10×10)
 

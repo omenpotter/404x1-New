@@ -36,7 +36,7 @@ async function setup(browser, opts = {}) {
     const stops = []; const seen = new Set();
     for (let i = 0; i < 60; i++) {
       await page.keyboard.press('Tab');
-      const info = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); const name = (e.getAttribute('aria-label') || e.innerText || e.getAttribute('title') || e.getAttribute('alt') || '').trim().slice(0, 30); const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none'); return { tag: e.tagName, name, ring, visible: r.width > 0 && r.height > 0, key: e.tagName + name + Math.round(r.x) + Math.round(r.y) }; });
+      const info = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); const name = (e.getAttribute('aria-label') || e.innerText || (e.labels && e.labels[0] && e.labels[0].innerText) || e.getAttribute('title') || e.getAttribute('alt') || '').trim().slice(0, 30); const ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none'); return { tag: e.tagName, name, ring, visible: r.width > 0 && r.height > 0, key: e.tagName + name + Math.round(r.x) + Math.round(r.y) }; });
       if (!info) continue; if (seen.has(info.key)) break; seen.add(info.key); stops.push(info);
     }
     const noName = stops.filter((s) => !s.name); const noRing = stops.filter((s) => !s.ring);

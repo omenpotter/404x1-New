@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T09:41:34.714Z",
+ "generatedAt": "2026-12-07T09:56:29.282Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -61,7 +61,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "55fps"
+   "detail": "59fps"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -86,7 +86,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "42fps"
+   "detail": "45fps"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -136,7 +136,7 @@
   {
    "name": "merge CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "60fps"
+   "detail": "61fps"
   },
   {
    "name": "merge ADVANCED: server run started",
@@ -151,7 +151,7 @@
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "62fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -166,12 +166,27 @@
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
+   "detail": "62fps"
+  },
+  {
+   "name": "merge ENDLESS: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge ENDLESS: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 340"
+  },
+  {
+   "name": "merge ENDLESS: renders >= 30fps",
+   "pass": true,
    "detail": "61fps"
   },
   {
-   "name": "merge: driver",
-   "pass": false,
-   "detail": "TimeoutError: locator.click: Timeout 30000ms exceeded."
+   "name": "merge: no page errors",
+   "pass": true,
+   "detail": ""
   },
   {
    "name": "duel: match vs AI starts",
@@ -195,8 +210,8 @@
   },
   {
    "name": "nocross easy: 6x6, 7 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=7"
   },
   {
    "name": "nocross easy: no page errors",
@@ -205,8 +220,8 @@
   },
   {
    "name": "nocross medium: 7x7, 8 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=8"
   },
   {
    "name": "nocross medium: no page errors",
@@ -215,8 +230,8 @@
   },
   {
    "name": "nocross hard: 8x8, 8 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=8"
   },
   {
    "name": "nocross hard: no page errors",
@@ -225,8 +240,8 @@
   },
   {
    "name": "nocross expert: 9x9, 9 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=9"
   },
   {
    "name": "nocross expert: no page errors",
@@ -235,8 +250,8 @@
   },
   {
    "name": "nocross legendary: 10x10, 16 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=16"
   },
   {
    "name": "nocross legendary: no page errors",
@@ -245,8 +260,8 @@
   },
   {
    "name": "nocross impossible: 12x12, 19 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": false,
-   "detail": "no submit"
+   "pass": true,
+   "detail": "paths=19"
   },
   {
    "name": "nocross impossible: no page errors",
@@ -276,7 +291,7 @@
   "EXPERT"
  ],
  "totals": {
-  "pass": 43,
-  "fail": 7
+  "pass": 53,
+  "fail": 0
  }
 }

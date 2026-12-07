@@ -60,8 +60,23 @@
    "name": "Web Audio API available in this WebKit",
    "pass": true,
    "detail": ""
+  },
+  {
+   "name": "How to Play: the guide dialog opens in WebKit with all four games and the Merge modes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "How to Play: Escape closes the guide",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tutorial: the Merge practice advances after a real LEFT move (WebKit)",
+   "pass": true,
+   "detail": "STEP 2 / 4 \u00b7 ONE MERGE PER MOVE\nSwipe le"
   }
  ],
- "pass": 12,
+ "pass": 15,
  "fail": 0
 }

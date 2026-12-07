@@ -28,7 +28,7 @@ async function open(browser) {
 }
 const label = (m) => m.toUpperCase().replace(/_/g, ' ');
 async function cells(page) { return page.$$eval('.duel-cell', (els) => els.map((e) => ({ aria: e.getAttribute('aria-label'), disabled: e.disabled }))); }
-async function overTitle(page) { return page.evaluate(() => { const h = [...document.querySelectorAll('h3')].map((e) => e.innerText.trim()).find((t) => /VICTORY FOUND|DEFEAT|DRAW|MATCH ENDED/.test(t)); return h || null; }); }
+async function overTitle(page) { return page.evaluate(() => { const h = [...document.querySelectorAll('h3')].map((e) => e.innerText.trim()).find((t) => /VICTORY FOUND|DEFEAT|DRAW|STALEMATE|MATCH ENDED/.test(t)); return h === 'STALEMATE' ? 'DRAW' : h || null; }); }
 
 async function playMatch(browser, mode, level, tag) {
   const { ctx, page, st } = await open(browser);

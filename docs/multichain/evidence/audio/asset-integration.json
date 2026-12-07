@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-06T14:00:44.347Z",
+ "generatedAt": "2026-12-07T10:19:47.212Z",
  "note": "synthetic 330 Hz test tone via route interception; no recording shipped",
  "checks": [
   {
@@ -15,7 +15,7 @@
   {
    "name": "recording loops past its own length (sample-accurate loop flag, still sounding at 8+ s)",
    "pass": true,
-   "detail": "level=0.1033"
+   "detail": "level=0.1035"
   },
   {
    "name": "Music volume 0 silences the recording",
@@ -40,7 +40,7 @@
   {
    "name": "changing track crossfades away from the recording back to another voice",
    "pass": true,
-   "detail": "level=0.03"
+   "detail": "level=0.0284"
   },
   {
    "name": "a file whose SHA-256 does not match the manifest is never played (synth fallback stays)",
@@ -60,15 +60,15 @@
    "isRecording": true,
    "loop": true,
    "fileSeconds": 4,
-   "levelAfterLoopPoint": 0.1033,
+   "levelAfterLoopPoint": 0.1035,
    "stillLooping": true,
-   "level": 0.1035,
+   "level": 0.1034,
    "musicZero": 0,
    "muted": 0,
    "duckDb": -6.2,
    "pausedDb": -12,
    "crossfadedAway": true,
-   "afterSwitchLevel": 0.03,
+   "afterSwitchLevel": 0.0284,
    "requests": 1
   },
   "bad": {
