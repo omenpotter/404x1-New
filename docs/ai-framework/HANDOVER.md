@@ -27,6 +27,11 @@
 - The gameplay harness caught a real UI defect (fixed tutorial banner covering controls): keep harness exit codes strict.
 - Docs host unreachable again; platform facts come from the Base44 MCP skill pages (`read_base44_skill`) and the owner's notes.
 
+## Engineering freeze notes
+- Owner handover set: `docs/multichain/{BASE44_SUPPORT_REQUEST_COPYABLE,SCHEMA_CHANGES_FOR_APPROVAL,ECONOMY_RECONCILE_RUNBOOK,GAMING_RP_EVENT_TABLE,SOUNDTRACK_PRODUCTION_HANDOVER}.md`. Event table and soundtrack package have consistency tests.
+- No Cross board keyboard: `extendDrag` is the single rule path (pointer + keyboard); do not fork it. Harness: `tests/e2e/nocross-keyboard-qualification.cjs`.
+- Preview verification recipe: build with `VITE_PREVIEW_COMMIT=$(git rev-parse --short HEAD) npm run build:preview`, publish with `publish_files` mode replace, drive it with the artifact emulator (`look-node.md`); wait for lazy chunks before clicking.
+
 ## Rollback
 Milestone 4 start: tag `checkpoint-claude-qual-4` (`49dbc57`).
 `git checkout main` is untouched. Branch checkpoints: tags `recovery-c1ab188-pre-qualification`, `checkpoint-claude-qual-1` (`f6e2af1`), `checkpoint-claude-qual-2` (`ed95d9f`). Revert a milestone with `git revert <range>` or `git checkout <tag> -- <path>`. Remove the framework: delete `AGENTS.md`, `CLAUDE.md`, `.claude/agents`, `.codex`, `docs/ai-framework`.

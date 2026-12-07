@@ -32,6 +32,10 @@
 - `base44/shared/walletOwnership.ts`, `economy.ts`; docs `DATA_INTEGRITY_ARCHITECTURE.md`, `PLATFORM_PROBE_RUNBOOK.md`. Rule: only the documented primitive (plain-id conditional `updateMany`); pessimistic fake mode `globalThis.__b44weak` in `tests/harness/fakeSdk.js`.
 - Checkpoint: `49dbc57` is on the remote (tags cannot be pushed through the proxy).
 
+| Engineering freeze | `8866c94` (+ docs) | 629 tests; No Cross keyboard play (23-check harness); reconcile monitoring safeguards; handover documents (support request, schema inventory, reconcile runbook, 74-event table, 14-track package) |
+
+**STATUS: ENGINEERING FREEZE.** Only targeted defect corrections, security remediation, soundtrack integration and final qualification are in scope. No general development.
+
 ## Integrity / guides additions
 - Economy: `base44/shared/economy.ts` (pending marker, `applyCredit`, `reconcilePending`, `dedupeLedger`); functions `economyReconcile`, `walletReconcile`; `base44/shared/rewards/rewardExecutor.ts` (unarmed); `docs/multichain/DATA_INTEGRITY_ARCHITECTURE.md` §6, `SCHEMA_CHANGES_FOR_APPROVAL.md`.
 - UI: `src/arena/guides/*`, `src/components/arena/{HowToPlay,GameHelp,TutorialOffer,StalemateScreen,GuideIllustrations}.jsx`, `tutorials/*`; docs `GUIDES_AND_TUTORIALS.md`. Game pages are eager; guide/tutorials lazy.

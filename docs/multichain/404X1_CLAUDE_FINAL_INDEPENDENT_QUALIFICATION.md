@@ -7,6 +7,43 @@ Statuses: **PASS** executed and verified · **FAIL** · **BLOCKED** genuinely un
 
 
 
+
+# ENGINEERING FREEZE AND FINAL HANDOVER (newest; read this block first)
+
+Branch `claude/sweet-rubin-3ssemn` · freeze start `2fe88d0` · code head `8866c94` (reports committed after it) · `main` `c1ab188` untouched · recovery commit `49dbc57` remote. The general milestone is closed. Nothing was enabled, scheduled, deployed, seeded, purchased or published; no production record was touched; Test Data stayed off.
+
+## F1. Owner handover materials (all in `docs/multichain/`)
+| Material | File |
+|---|---|
+| 27-question Base44 support request, copy-ready | `BASE44_SUPPORT_REQUEST_COPYABLE.md` |
+| Additive schema inventory (23 fields, 6 entities + `RewardReceipt`), compatibility, migration, rollback, deploy order | `SCHEMA_CHANGES_FOR_APPROVAL.md` |
+| `economyReconcile` schedule, safeguards, monitoring, failure handling, manual procedures (not activated) | `ECONOMY_RECONCILE_RUNBOOK.md` |
+| 74-event gaming RP table, amounts all UNASSIGNED | `GAMING_RP_EVENT_TABLE.md` (generated from code; a test fails if it drifts) |
+| 14-track soundtrack package with Suno prompts and filenames | `SOUNDTRACK_PRODUCTION_HANDOVER.md` §0 and §3 (a test checks titles, filenames and prompts against the manifest) |
+
+## F2. New code in the freeze (targeted)
+- **No Cross keyboard play on the real board** (`NoCrossGame.jsx`): the board is focusable and described; arrow keys move a visible cursor; Enter/Space on a number starts its path; arrows extend it; Backspace steps back; Escape drops; `U` removes the last finished path; every step is announced in a polite live region. Pointer and touch are unchanged: **one shared `extendDrag` implementation** serves both, so rules cannot diverge. 23-check browser harness `tests/e2e/nocross-keyboard-qualification.cjs` (Tab reachability, description, refusals for blocked/occupied cells, step back, escape, a complete keyboard solution submitting exactly 4 paths covering 15 cells, desktop-pointer and mobile-touch-viewport regression, axe 0) plus 2 static tests. The guide documents the keys.
+- **`economyReconcile` monitoring safeguards:** `report` now returns count, oldest pending age, markers older than 24 h and unreadable markers (read-only); `settle` accepts `min_age_seconds`. 1 new test.
+- **Defects found by verifying the published preview in the real viewer and fixed:** the first-visit tutorial banner stayed visible after a skip from inside the tutorial (now hides at once; new harness check); toggling the preview-only candidate switch left an empty board until START (now reloads the level).
+- **Framework v1.0 requirements added** (the framework itself was already installed and tested): the 15-step workflow, the consolidated-report template and the owner-approval list for sensitive operations in `QUALITY_STANDARDS.md`/`SECURITY_POLICY.md`, and a note on the Astra/Sol/Luna names (listed in Base44's own model table; **not** configured for Codex because the Codex model IDs are unverified). `tests/framework.test.js` now has 5 checks.
+
+## F3. Results (executed; affected suites re-run, nothing else repeated)
+Automated tests **629 / 629** (57 files; was 622) · `tsc` 0 · ESLint 0 / 0 warnings · build ok · `npm audit` 0. Chromium after the keyboard change: No Cross keyboard **23**, gameplay **53** (includes pointer-drag solutions on all tiers), No Cross modes **90**, guides and tutorials **90**, responsive 24 layouts clean, axe 0, accessibility-tree harness pass, live end-to-end **28**; WebKitGTK **15/15**. Campaign/audits, performance and soak were not repeated (no related code changed); their last results stand.
+
+## F4. Private preview — verified in the actual artifact viewer (`8866c94`)
+Link unchanged: https://claude.ai/artifact/LTSjvxjHjcyGkSTVYypg5i. Verified there, by driving the page: **all four games** reachable with HOW TO PLAY and TUTORIAL; **guides for all 19 modes** with illustrated examples; **all four tutorials** open at step 1; the **STALEMATE** draw screen (STALEMATE / NO WINNER FOUND / Two minds. Equal power., REMATCH, RETURN TO ARENA) after a full local 2P board; Signature offers 7 modes and No Cross 3; **advanced candidates**: toggle ON loads a Legendary candidate (11 pairs) and an Impossible candidate (14 pairs); No Cross keyboard focus announces the cursor. Every feature uses the simulated backend (the chip says so). Not shown on a real phone (BLOCKED).
+
+## F5. Agents, models, tokens, expenditure
+This freeze used no specialist agents (all work was targeted and done directly by the primary Chief-Architect session, `claude-sonnet-5-5`). Earlier in this engagement: `independent-reviewer` and `security-auditor` (opus tier) ran concurrently (~41k and ~47k tokens) and a `web-fetch` agent (~10k). Total session token usage is not exposed to me, so none is reported and no savings are claimed. **Additional expenditure: none.**
+
+## F6. Remaining blockers and owner decisions
+Base44 answers to the 27 questions (or approval of the Test Data runbook); approve and apply the additive schema on main; deploy functions and create the `economyReconcile` workflow only afterwards; reward amounts and the activation milestone; soundtrack recordings; long-path candidate acceptance; gameplay/visual/guide acceptance; publication. Firefox declined (not bypassed); Safari/iOS, real phones, screen readers and wallet extensions remain untested.
+
+## F7. Rollback
+Revert individual freeze commits (`git revert <sha>`), or `git checkout 2fe88d0 -- <path>` / `49dbc57` for earlier states. Delete the preview artifact to remove it. Nothing outside this repository changed.
+
+---
+
 # INTEGRITY-REMEDIATION, DRAW HANDLING AND GUIDES MILESTONE (newest; read this block first)
 
 Repository `omenpotter/404x1-New` · branch `claude/sweet-rubin-3ssemn` · start `441c2cc` · code head `5940b0a` (this report is committed after it) · `main` `c1ab188` untouched (verified on the remote). **Recovery commit `49dbc57` is available remotely** (GitHub API, and an ancestor of the branch). Tag pushes are not supported through the proxy; not retried. Nothing was published, deployed, merged, seeded or enabled. **Additional expenditure: none.**
