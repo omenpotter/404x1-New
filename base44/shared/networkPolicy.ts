@@ -22,3 +22,25 @@ export const FLAG_SCOPE: Record<string, 'identity-informational' | 'enforced-mar
   rewards_enabled: 'refused-unimplemented',
   treasury_actions_enabled: 'enforced-admin-only',
 };
+
+/**
+ * The seven capabilities that must never be conflated, with where each is decided today. `gate` is what actually enforces it
+ * server-side; "none" means available to everyone by design. Asserted in tests/backend/networkPolicy.test.js.
+ */
+export const CAPABILITIES = {
+  community_wallet_authentication: { gate: 'none (signature + single-use nonce + fresh timestamp + exact 404x1 template)', chain_gated: false, default: 'on' },
+  wallet_linking:                 { gate: 'none (server challenge, signature, expiry, exclusive ownership; one ed25519 key = one identity)', chain_gated: false, default: 'on' },
+  token_market:                   { gate: 'NetworkConfig.markets_enabled + verified mint (solanaStatus, solanaMarket)', chain_gated: true, default: 'off' },
+  trading_links:                  { gate: 'NetworkConfig.trading_links_enabled + host allow-list', chain_gated: true, default: 'off' },
+  creator_rewards:                { gate: 'refused by adminNetworkConfig; no payout code exists', chain_gated: true, default: 'off' },
+  gaming_rp:                      { gate: 'ArenaRewardPolicy.enabled forced false; executor inert; update_policy refuses enabled=true', chain_gated: false, default: 'off' },
+  treasury_operations:            { gate: 'admin/superuser only, read-only balances; no signing or transfer code exists', chain_gated: true, default: 'read-only' },
+} as const;
+
+/**
+ * Canonical identity: X1 and Solana share the SVM ed25519 key format, so the 32-byte public key (base58) IS the cryptographic
+ * identity. Accounts are keyed by it chain-agnostically; the chain label on a link (x1 | solana | evm) is ecosystem metadata only.
+ * Existing accounts and links are never merged or rewritten automatically: a second account that claims an already-owned key is
+ * refused, and an ambiguous ownership (two verified owners) fails closed.
+ */
+export const CANONICAL_IDENTITY = 'ed25519 public key (base58), chain-agnostic; chain label is metadata' as const;

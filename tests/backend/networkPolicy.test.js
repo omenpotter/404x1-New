@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { call, login, newWallet, sign, nonce, destroyWallet, authMessage, db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
-import { FLAG_SCOPE } from '../../base44/shared/networkPolicy.ts';
+import { FLAG_SCOPE, CAPABILITIES } from '../../base44/shared/networkPolicy.ts';
 
 const E = () => createClientFromRequest().asServiceRole.entities;
 beforeEach(async () => {
@@ -100,5 +100,15 @@ describe('sign-in proof must be the exact 404x1 template (security review M1)', 
     const okMsg = authMessage(); const ok = await call('authWallet', { wallet_address: w.address, message: okMsg, signature: sign(w, okMsg), username: 'm1_ok' });
     expect(ok.json.success || ok.json.needs_username).toBeTruthy();
     destroyWallet(w);
+  });
+});
+
+describe('capability separation is written down and defaults are safe', () => {
+  it('lists the seven capabilities; only authentication and linking are on by default and neither is chain gated', () => {
+    expect(Object.keys(CAPABILITIES).sort()).toEqual(['community_wallet_authentication', 'creator_rewards', 'gaming_rp', 'token_market', 'trading_links', 'treasury_operations', 'wallet_linking']);
+    const on = Object.entries(CAPABILITIES).filter(([, v]) => v.default === 'on').map(([k]) => k).sort();
+    expect(on).toEqual(['community_wallet_authentication', 'wallet_linking']);
+    expect(CAPABILITIES.community_wallet_authentication.chain_gated).toBe(false);
+    expect(CAPABILITIES.wallet_linking.chain_gated).toBe(false);
   });
 });
