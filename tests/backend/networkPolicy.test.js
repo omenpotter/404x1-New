@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { call, login, newWallet, sign, authMessage, db, newPlayer, cleanup } from '../harness/backend.js';
+import { call, login, newWallet, sign, nonce, destroyWallet, authMessage, db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
 import { FLAG_SCOPE } from '../../base44/shared/networkPolicy.ts';
 
@@ -79,5 +79,26 @@ describe('signature, replay and cross-chain ownership', () => {
   });
   it('unauthenticated link requests are refused', async () => {
     expect((await call('linkWallet', { action: 'challenge', wallet_address: newWallet().address, chain: 'solana' })).status).toBe(401);
+  });
+});
+
+describe('sign-in proof must be the exact 404x1 template (security review M1)', () => {
+  it('foreign text and a link challenge containing Timestamp/Nonce are not sign-in proofs', async () => {
+    const w = newWallet();
+    const n = nonce();
+    for (const msg of [
+      `Welcome to some-other-dapp\nTimestamp: ${new Date().toISOString()}\nNonce: ${n}`,
+      `404x1 wallet link challenge\nTimestamp: ${new Date().toISOString()}\nNonce: ${n}`,
+      `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${n}\nextra line`,
+      `404x1 Authentication\nTimestamp: yesterday\nNonce: ${n}`,
+    ]) {
+      const r = await call('authWallet', { wallet_address: w.address, message: msg, signature: sign(w, msg), username: 'm1_probe' });
+      expect(r.json.success).toBeFalsy();
+      expect(r.json.error).toMatch(/Invalid message format/);
+    }
+    expect(db.dump('Player').length).toBe(0);
+    const okMsg = authMessage(); const ok = await call('authWallet', { wallet_address: w.address, message: okMsg, signature: sign(w, okMsg), username: 'm1_ok' });
+    expect(ok.json.success || ok.json.needs_username).toBeTruthy();
+    destroyWallet(w);
   });
 });

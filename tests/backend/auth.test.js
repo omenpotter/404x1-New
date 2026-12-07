@@ -23,9 +23,9 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
     const a = newWallet(), b = newWallet();
     const msg = authMessage();
     expect((await login(a, 'qa_a', { message: msg, signature: sign(b, msg) })).json.error).toMatch(/Invalid wallet signature/);
-    expect((await login(a, 'qa_a', { message: msg + ' ', signature: sign(a, msg) })).json.error).toMatch(/Invalid wallet signature/);
+    expect((await login(a, 'qa_a', { message: msg + ' ', signature: sign(a, msg) })).json.error).toMatch(/Invalid (wallet signature|message format)/);
     const noNonce = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}`;
-    expect((await login(a, 'qa_a', { message: noNonce, signature: sign(a, noNonce) })).json.error).toMatch(/out of date|Signature format/);
+    expect((await login(a, 'qa_a', { message: noNonce, signature: sign(a, noNonce) })).json.error).toMatch(/out of date|Signature format|Invalid message format/);
     expect((await login(a, 'qa_a', { message: 'hello', signature: sign(a, 'hello') })).json.error).toMatch(/Invalid message format/);
     expect(db.dump('Player').length).toBe(0);
   });

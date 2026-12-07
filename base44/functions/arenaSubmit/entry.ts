@@ -108,14 +108,26 @@ Deno.serve(async (req) => {
     } else if (run.game === 'nocross') {
       let puzzle = null;
       if (run.mode === 'campaign') {
-        // The level and variant were fixed server-side when the run started; the payload cannot pick another puzzle.
-        let storedLevel = 0;
-        try { storedLevel = Number(JSON.parse(run.metrics_json || '{}').level) || 0; } catch { storedLevel = 0; }
-        const lvl = Math.min(100, Math.max(1, Math.floor(storedLevel || Number(payload?.level) || 1)));
-        // The variant was fixed server-side when the run started (never read from the payload).
-        let variant = '';
-        try { variant = JSON.parse(run.metrics_json || '{}').variant || ''; } catch { variant = ''; }
-        const candidate = variant === 'candidate' && Deno.env.get('NOCROSS_CANDIDATE_PREVIEW') === '1' ? candidatePuzzle(run.difficulty, lvl) : null;
+        // The level and variant were fixed server-side when the run started. The payload is never consulted for either:
+        // a run without a valid stored level cannot be completed (it is flagged, not guessed at).
+        let stored: any = {};
+        try { stored = JSON.parse(run.metrics_json || '{}') || {}; } catch { stored = {}; }
+        const lvl = stored.level;
+        const variant = stored.variant === undefined || stored.variant === null ? '' : stored.variant;
+        const validLevel = typeof lvl === 'number' && Number.isInteger(lvl) && lvl >= 1 && lvl <= 100;
+        const validVariant = variant === '' || variant === 'candidate';
+        if (!validLevel || !validVariant || !NOCROSS_SIZES[run.difficulty]) {
+          await base44.asServiceRole.entities.GameRun.updateMany({ id: run.id, status: 'open' }, { $set: { status: 'flagged' } });
+          return Response.json({ success: false, error: 'Run has no valid stored puzzle', reason: 'invalid_stored_run' }, { status: 422, headers });
+        }
+        if (variant === 'candidate' && Deno.env.get('NOCROSS_CANDIDATE_PREVIEW') !== '1') {
+          // The run was started on a candidate puzzle that this deployment no longer serves; never substitute the qualified one.
+          return Response.json({ success: false, error: 'This puzzle variant is not available', reason: 'variant_unavailable' }, { status: 409, headers });
+        }
+        const candidate = variant === 'candidate' ? candidatePuzzle(run.difficulty, lvl) : null;
+        if (variant === 'candidate' && !candidate) {
+          return Response.json({ success: false, error: 'This puzzle variant is not available', reason: 'variant_unavailable' }, { status: 409, headers });
+        }
         puzzle = candidate || campaignPuzzle(run.difficulty, lvl);
         secondary = lvl;
       } else if (run.mode === 'daily') {
