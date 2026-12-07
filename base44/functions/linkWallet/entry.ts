@@ -168,7 +168,7 @@ export default async function (req: Request): Promise<Response> {
           target_player_id: String(player.id),
           target_username: String(player.username),
           action_type: 'wallet_link',
-          reason: `Linked ${pending.chain} wallet ${wallet}`,
+          reason: `Linked ${pending.chain} wallet ${String(wallet).slice(0, 4)}…${String(wallet).slice(-4)}`,
         });
       } catch { /* the audit record must never block a verified link */ }
       return Response.json({
@@ -194,7 +194,7 @@ export default async function (req: Request): Promise<Response> {
           target_player_id: String(player.id),
           target_username: String(player.username),
           action_type: 'wallet_unlink',
-          reason: `Unlinked ${row.chain} wallet ${row.wallet_address}`,
+          reason: `Unlinked ${row.chain} wallet ${String(row.wallet_address).slice(0, 4)}…${String(row.wallet_address).slice(-4)}`,
         });
       } catch { /* audit best effort */ }
       return Response.json({ ok: true, wallets: mine.filter((r: any) => r.id !== row.id).map(publicRow) });

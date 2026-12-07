@@ -57,16 +57,15 @@ Deno.serve(async (req) => {
     const todayLabel = now.toISOString().slice(0, 10);
 
     // STEP 1: Get all staff
-    const allPlayers = await base44.asServiceRole.entities.Player.list('-created_date', 500);
-    const staff = allPlayers.filter(p => ['moderator', 'admin', 'superuser'].includes(p.user_role));
+    // Staff are selected by role in the query (the old unfiltered list(500) silently skipped staff beyond the newest 500 players).
+    const staff = (await base44.asServiceRole.entities.Player.filter({ user_role: { $in: ['moderator', 'admin', 'superuser'] } }, '-created_date', 500)) || [];
 
     if (staff.length === 0) {
       return Response.json({ success: true, message: 'No staff found', rewarded: [] });
     }
 
     // STEP 2: Get last 24h ModerationLog entries
-    const allLogs   = await base44.asServiceRole.entities.ModerationLog.list('-created_date', 1000);
-    const recentLogs = allLogs.filter(l => l.created_date >= yesterday);
+    const recentLogs = (await base44.asServiceRole.entities.ModerationLog.filter({ created_date: { $gte: yesterday } }, '-created_date', 1000)) || [];
 
     // STEP 3: Calculate + award RP per staff member
     const report = [];
@@ -166,6 +165,10 @@ Deno.serve(async (req) => {
           report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
           continue;
         }
+      }
+      if (existingAudit && existingAudit.amount !== rp) {
+        // A reused pending row records what will actually be paid now.
+        await base44.asServiceRole.entities.RpGrant.update(audit.id, { amount: rp, reason: `Daily reward ${todayLabel}: ${breakdown.join(' | ')}` }).catch(() => {});
       }
       const paid = await base44.asServiceRole.entities.Player.updateMany(
         { id: member.id, staff_reward_date: { $ne: todayLabel } },

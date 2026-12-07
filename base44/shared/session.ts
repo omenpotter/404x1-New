@@ -157,7 +157,7 @@ export async function authorizeCronOrAdmin(base44: any, body: any) {
     return { ok: true, mode: 'cron' as const, caller: null };
   }
   const caller = await getSessionPlayer(base44, body?.session_token);
-  if (caller && ['admin', 'superuser'].includes(caller.user_role)) {
+  if (caller && ['admin', 'superuser'].includes(caller.user_role) && caller.is_banned !== true) {
     return { ok: true, mode: 'admin' as const, caller };
   }
   // Platform-identity admins reach these runners from the dashboard and from the

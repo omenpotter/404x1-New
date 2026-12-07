@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
 
     const player = await getSessionPlayer(base44, session_token);
     const platformAdmin = await base44.auth.me().catch(() => null);
-    const isAdmin = (player && ['admin', 'superuser'].includes(player.user_role)) || platformAdmin?.role === 'admin';
+    const isAdmin = (player && ['admin', 'superuser'].includes(player.user_role) && player.is_banned !== true) || platformAdmin?.role === 'admin';
     if (!isAdmin) return Response.json({ success: false, error: 'Forbidden' }, { status: 403, headers });
 
     // Read-only actions never create records. Mutating actions: invalidate, update_policy, seed_achievements.
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'invalidate') {
-      if (!body.run_id) return Response.json({ success: false, error: 'run_id required' }, { status: 400, headers });
+      if (typeof body.run_id !== 'string' || !body.run_id) return Response.json({ success: false, error: 'run_id required' }, { status: 400, headers });
       const reason = String(body.reason || 'Invalidated by staff').slice(0, 300);
       const updated = await base44.asServiceRole.entities.GameRun.updateMany(
         { id: body.run_id, status: 'submitted' },

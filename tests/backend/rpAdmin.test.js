@@ -81,3 +81,37 @@ describe('moderateUser input validation and balance floor (Phase 5B)', () => {
     expect(rp(t)).toBe(0);
   });
 });
+
+describe('re-audit follow-ups (D1, D2, D3, D7, V1)', () => {
+  const mod = (m, t, body) => call('moderateUser', { session_token: m.token, target_player_id: t.id, ...body });
+  it('D2: deleting an already-deleted message costs nothing and is refused', async () => {
+    const m = await user('fu_mod', 'moderator'), t = await user('fu_t', 'member', 100);
+    await Player().update(t.id, { is_verified: true });
+    const sent = await call('chatSend', { session_token: t.token, message: 'delete me please' });
+    const id = sent.json.message.id;
+    const first = await mod(m, t, { action_type: 'delete_message', message_id: id });
+    expect(first.json.success).toBe(true);
+    const before = rp(t);
+    for (let i = 0; i < 3; i++) expect((await mod(m, t, { action_type: 'delete_message', message_id: id })).status).toBe(409);
+    expect(rp(t)).toBe(before);
+  });
+  it('D3: the mute log records the capped hours', async () => {
+    const m = await user('fu_mod', 'moderator'), t = await user('fu_t');
+    await mod(m, t, { action_type: 'mute', duration_hours: 9999 });
+    expect(db.dump('ModerationLog').find((l) => l.action_type === 'mute').duration_hours).toBe(24);
+  });
+  it('D1/D7: invalidate needs a string run id; a banned admin is refused', async () => {
+    const adm = await user('fu_adm', 'admin');
+    expect((await call('arenaAdmin', { session_token: adm.token, action: 'invalidate', run_id: { $ne: '' } })).status).toBe(400);
+    await Player().update(adm.id, { is_banned: true });
+    expect((await call('arenaAdmin', { session_token: adm.token, action: 'overview' })).status).toBe(403);
+  });
+  it('V1: staff activity view carries no credentials, nonces or economy bookkeeping', async () => {
+    const m = await user('fu_mod', 'moderator'), t = await user('fu_t');
+    await Player().update(t.id, { economy_pending: '{"x":1}', credited_ops: 'a,b', last_auth_nonce: 'abc', verification_challenge_id: 'c1' });
+    const r = await call('getPlayerActivity', { session_token: m.token, player_id: t.id });
+    const p = r.json.player;
+    for (const k of ['session_token', 'wallet_address', 'economy_pending', 'credited_ops', 'last_auth_nonce', 'verification_challenge_id']) expect(p[k], k).toBeUndefined();
+    expect(p.username).toBe('fu_t');
+  });
+});

@@ -61,6 +61,7 @@ Deno.serve(async (req) => {
         }
 
         let rpChange = 0;
+        let loggedHours: number | null = null;
         let actionResult = {};
 
         switch (action_type) {
@@ -91,6 +92,7 @@ Deno.serve(async (req) => {
                 else if (moderator.user_role === 'admin' && muteDuration > 168) muteDuration = 168;
 
                 muteDuration = Math.min(muteDuration, 24 * 365);
+                loggedHours = muteDuration;
                 const muteUntil = new Date(Date.now() + muteDuration * 3600 * 1000);
 
                 // The mute itself always applies; the 10 RP cost is floored at the balance.
@@ -127,10 +129,14 @@ Deno.serve(async (req) => {
                 if (messageToDelete.player_id !== target_player_id) {
                     return Response.json({ success: false, error: 'Message does not belong to the target player' }, { status: 400 });
                 }
-                await base44.asServiceRole.entities.Message.update(message_id, {
-                    is_deleted: true,
-                    deleted_by: moderator.id
-                });
+                // The deletion is the claim: an already-deleted message costs the target nothing and pays nobody again.
+                const gone = await base44.asServiceRole.entities.Message.updateMany(
+                    { id: message_id, is_deleted: { $ne: true } },
+                    { $set: { is_deleted: true, deleted_by: moderator.id } }
+                );
+                if (!gone?.updated) {
+                    return Response.json({ success: false, error: 'Message is already deleted' }, { status: 409 });
+                }
                 const taken = await deductFloored(base44, target_player_id, 5);
                 rpChange = -taken;
                 actionResult = { message_deleted: true, penalty_applied: taken };
@@ -153,7 +159,7 @@ Deno.serve(async (req) => {
             rp_change: rpChange,
             reason: reason || null,
             message_id: message_id || null,
-            duration_hours: action_type === 'mute' ? Number(duration_hours) || 24 : null
+            duration_hours: loggedHours
         }).catch((e: any) => {
             console.error('moderation audit write failed', moderator.id, target_player_id, action_type, e?.message);
             auditWarning = 'audit_row_missing';

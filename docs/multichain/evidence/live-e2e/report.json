@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T15:43:38.413Z",
+ "generatedAt": "2026-12-07T16:35:27.200Z",
  "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
  "checks": [
   {
@@ -30,7 +30,7 @@
   {
    "name": "Leaderboard lists the verified run",
    "pass": true,
-   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T15:44:09.068Z\"}]"
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T16:35:56.347Z\"}]"
   },
   {
    "name": "single-player pages: no page errors",
