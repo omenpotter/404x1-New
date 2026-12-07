@@ -18,6 +18,10 @@
 - Base44 docs: read through the Base44 MCP (`read_base44_skill`, API catalog `describe_api`), not the blocked docs host. Platform isolation/atomicity remain unanswered: `docs/multichain/BASE44_SUPPORT_REQUEST.md`.
 - Browser regression order: `bash scripts/e2e-env.sh` (kill stale `vite`/`harness` first), then gameplay, duel, nocross-modes, responsive, a11y, a11y-semantics, header, audio, live; WebKit: `xvfb-run -a python3 tests/e2e/webkit-qualification.py`. Do not use `pkill -f vite` while vitest runs (it matches `vitest`).
 
+## Data-integrity validation log
+- Tag pushes fail through the proxy; recover milestone starts by SHA (`49dbc57`).
+- Live Base44 probe not run: see `docs/multichain/PLATFORM_PROBE_RUNBOOK.md` for the exact blocked preconditions and the runbook.
+
 ## Rollback
 Milestone 4 start: tag `checkpoint-claude-qual-4` (`49dbc57`).
 `git checkout main` is untouched. Branch checkpoints: tags `recovery-c1ab188-pre-qualification`, `checkpoint-claude-qual-1` (`f6e2af1`), `checkpoint-claude-qual-2` (`ed95d9f`). Revert a milestone with `git revert <range>` or `git checkout <tag> -- <path>`. Remove the framework: delete `AGENTS.md`, `CLAUDE.md`, `.claude/agents`, `.codex`, `docs/ai-framework`.

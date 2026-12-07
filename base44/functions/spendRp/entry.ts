@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { LEGACY_FRAME_GLOW } from '../../shared/cosmetics.ts';
+import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
 
 const ACTION_COSTS = {
   highlight_message: { base: 25, per_week: false },
@@ -79,24 +80,13 @@ Deno.serve(async (req) => {
       perkFields.profile_frame_expires_at = expiresAt;
     }
 
-    // Deduct and apply the perk in one conditional write: the balance only moves if the unlocked
-    // RP still covers the cost, so parallel purchases cannot spend the same RP twice.
-    const mutation: Record<string, unknown> = { $inc: { reputation_points: -cost } };
-    if (Object.keys(perkFields).length > 0) mutation.$set = perkFields;
-
-    const debit = await base44.asServiceRole.entities.Player.updateMany(
-      { id: player.id, reputation_points: { $gte: (player.locked_rp || 0) + cost } },
-      mutation
-    );
-    if (!debit.updated) {
-      return Response.json({ error: 'Insufficient spendable RP' }, { status: 400, headers });
-    }
-
-    const updatedPlayer = await base44.asServiceRole.entities.Player.get(player.id);
-
-    // The debit above already happened; the ledger row is the audit trail. A transient failure here
-    // must not leave a charge without a record, so retry before giving up (and log if it still fails).
+    // One authoritative record, one conditional write. The balance, the economy version, the operation id and a PENDING
+    // ledger marker change together (filter: plain id + version + enough spendable RP, which Base44 re-checks at write
+    // time). The RpSpend row is then written from the marker, and any later request finishes it if this one is interrupted.
+    const operationId = typeof body.operation_id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.operation_id) ? body.operation_id : crypto.randomUUID();
+    const clientOp = operationId === body.operation_id;
     const ledgerRow = {
+      operation_id: operationId,
       player_id: player.id,
       player_username: player.username,
       action,
@@ -105,18 +95,45 @@ Deno.serve(async (req) => {
       duration_weeks: weeks,
       expires_at: expiresAt
     };
-    let ledgerWritten = false;
-    for (let attempt = 0; attempt < 3 && !ledgerWritten; attempt++) {
-      try {
-        // A create that succeeded but threw (timeout) must not be written twice: look for it before retrying.
-        if (attempt > 0) {
-          const prior = await base44.asServiceRole.entities.RpSpend.filter({ player_id: player.id, action, cost, expires_at: expiresAt ?? null }, '-created_date', 1).catch(() => []);
-          if ((prior || []).some((r: any) => Date.now() - Date.parse(r.created_date || 0) < 120000)) { ledgerWritten = true; break; }
-        }
-        await base44.asServiceRole.entities.RpSpend.create(ledgerRow); ledgerWritten = true;
+    const summary = { success: true, action, cost, burned_rp: burnedRp, expires_at: expiresAt };
+
+    let current: any = player;
+    let debited = false;
+    for (let attempt = 0; attempt < MAX_DEBIT_ATTEMPTS && !debited; attempt++) {
+      if (current.economy_pending) {
+        await reconcilePending(base44.asServiceRole.entities, player.id).catch(() => false);
+        current = (await base44.asServiceRole.entities.Player.filter({ id: player.id }, null, 1))?.[0] || current;
+        // Never overwrite an unsettled marker: it holds a ledger row nobody has written yet. Fail closed after the bounded retries.
+        if (current.economy_pending) continue;
       }
-      catch (e) { if (attempt === 2) console.error('RpSpend ledger write failed after debit', player.id, action, cost, (e as Error)?.message); }
+      // Retry of an operation that already succeeded: return its result, charge nothing.
+      if (clientOp && current.economy_last_op === operationId) {
+        let prior: any = summary;
+        try { prior = JSON.parse(current.economy_last_result || '{}'); } catch { prior = summary; }
+        return Response.json({ ...prior, success: true, duplicate: true, new_rp_balance: current.reputation_points }, { headers });
+      }
+      if ((current.reputation_points || 0) - (current.locked_rp || 0) < cost) {
+        return Response.json({ error: 'Insufficient spendable RP' }, { status: 400, headers });
+      }
+      const mutation: Record<string, unknown> = {
+        $inc: { reputation_points: -cost, economy_version: 1 },
+        $set: { ...perkFields, economy_pending: pendingMarker(operationId, [{ entity: 'RpSpend', data: ledgerRow }]), economy_last_op: clientOp ? operationId : '', economy_last_result: JSON.stringify(summary) }
+      };
+      const debit = await base44.asServiceRole.entities.Player.updateMany(
+        { id: player.id, ...versionFilter(current), reputation_points: { $gte: (current.locked_rp || 0) + cost } },
+        mutation
+      );
+      if (debit?.updated) { debited = true; break; }
+      // Lost a race (version moved) or the balance fell: re-read and decide again. Bounded.
+      current = (await base44.asServiceRole.entities.Player.filter({ id: player.id }, null, 1))?.[0] || current;
     }
+    if (!debited) {
+      return Response.json({ error: 'The purchase could not be completed because your account changed at the same time. Nothing was charged. Please try again.' }, { status: 409, headers });
+    }
+
+    // Write the ledger row from the marker. A failure leaves the marker in place: the next economy request completes it.
+    await reconcilePending(base44.asServiceRole.entities, player.id).catch((e: any) => console.error('RpSpend reconcile deferred', player.id, e?.message));
+    const updatedPlayer = (await base44.asServiceRole.entities.Player.filter({ id: player.id }, null, 1))?.[0] || current;
 
     return Response.json({
       success: true,

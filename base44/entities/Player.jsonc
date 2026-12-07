@@ -136,6 +136,26 @@
       "default": 0,
       "description": "RP that is locked and cannot be converted or spent. Used for 404 holders."
     },
+    "staff_reward_date": {
+      "type": "string",
+      "description": "YYYY-MM-DD of the last daily staff reward paid. The payment claim: one conditional write by plain id. Additive, optional."
+    },
+    "economy_version": {
+      "type": "number",
+      "description": "Bumped by every conditional economy write (spendRp). Absent on older rows, which count as 0. Additive, optional."
+    },
+    "economy_pending": {
+      "type": "string",
+      "description": "JSON of a ledger row (RpSpend) not yet written for the last debit. Empty when settled. Finished by the next economy request."
+    },
+    "economy_last_op": {
+      "type": "string",
+      "description": "operation_id of the last client-keyed economy operation; a retry with the same id is answered without charging."
+    },
+    "economy_last_result": {
+      "type": "string",
+      "description": "JSON summary of the last client-keyed operation, returned on a duplicate retry."
+    },
     "conversion_week_start": {
       "type": "string",
       "format": "date-time",

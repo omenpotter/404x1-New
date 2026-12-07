@@ -1,9 +1,37 @@
 # 404x1 — Claude Final Independent Qualification (engineering-completion milestone; earlier sections are the live-qualification milestone)
 
-Branch `claude/sweet-rubin-3ssemn` · `main` baseline `c1ab188` (untouched) · previous milestones `ed95d9f`, `49dbc57` · engineering-completion code head `4486894` · preview built from `4486894` · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
+Branch `claude/sweet-rubin-3ssemn` · `main` baseline `c1ab188` (untouched) · previous milestones `ed95d9f`, `49dbc57` · engineering-completion code head `4486894` · preview built from `4486894` (data-integrity milestone on top: see the first block) · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
 Statuses: **PASS** executed and verified · **FAIL** · **BLOCKED** genuinely unavailable · **OWNER** subjective or reserved decision.
 **No 9.5/10 or 10/10 rating is claimed.** See §14.
 
+
+
+# PLATFORM-QUALIFICATION AND DATA-INTEGRITY MILESTONE (newest; read first)
+
+Branch `claude/sweet-rubin-3ssemn`. Start `b6cecfb`. `main` = `c1ab188` (verified on the remote). Your brief was **cut off in section 7** ("...economy record containing,"); I completed everything visible, including the RP debit/ledger problem, and did not guess the rest.
+
+## N1. Checkpoint — PASS (by commit), tag push BLOCKED
+Remote branch head equals local (`b6cecfb`). The previous milestone's start commit **`49dbc57` exists on the remote** (verified through the GitHub API) and is an ancestor of the branch head: recover with `git checkout 49dbc57`. A **named tag could not be created remotely**: `git push` of tags is cut by the proxy ("remote end hung up") and the REST write to `git/refs` is refused, so `checkpoint-claude-qual-4` exists only locally. I did not use another branch name without your permission.
+
+## N2. Live Base44 qualification — **BLOCKED, stopped as instructed** (`PLATFORM_PROBE_RUNBOOK.md`)
+Docs pages unreachable again; I used your documented findings as premises and added none. Verified read-only: app and branch (`main` only, version `c1ab188`). **Could not verify** (so nothing was enabled, created, written or seeded): the original `dev_environment_enabled` value (the API returns the app document truncated), how Test Data is *selected* (not in the API catalogue), that a function would run against Test Data (no catalogued way to invoke a function; no admin token), no-forwarding-to-production, and schema scope (`ProbeCounter` would be an extra entity on main). I never called the seed endpoint. The probe is now v2 and **proves isolation from inside the function before it writes** (production Player count supplied, the function must see 0), then runs the requested contention rounds with versions, filters and response shapes recorded; validated on the fake only.
+
+## N3. Documented guarantee audit — PASS
+All 38 conditional writes: 36 filter by plain `id` (the documented re-check), 2 by `id:{$in}` (idempotent flags). **No protection relies on non-id atomicity.** A pessimistic fake store (non-id `updateMany` non-atomic) was added; every protection test passes in both modes.
+
+## N4. Defects found and fixed (new)
+1. **Wallet ownership: concurrent first sign-ins of one wallet created two accounts and two sessions** (reproduced; old handler fails 3 tests in each store mode). Now fail-closed: more than one claimant of a wallet (primary or linked) authenticates nobody (`WALLET_OWNERSHIP_AMBIGUOUS`); registration re-reads claimants before and after the session and an outranked row removes only itself. 2. **RP debit/ledger gap** in `spendRp` and `buyCosmetic`: one conditional write now carries balance, version, ownership/perk, operation id and a pending ledger marker; ledger rows are derived and completed exactly once by the next request; an unsettled marker is never overwritten; retry with a client `operation_id` charges once; `409` when contended. 3. **Daily staff reward claim** relied on read-after-write consistency of a create-and-rank scheme: replaced by a plain-id conditional claim on the member record. 4. Test-harness race: concurrent first calls could break handler loading (fixed). Remaining by design (documented, not changed): `chatAwardRp` two-player transfer (fails safe: may destroy, never mint, RP) and `convertRp` ledger (off).
+
+## N5. Results (executed)
+Tests **523 / 523** (49 files; was 488). `tsc` 0 · ESLint 0 / 0 warnings · build ok · `npm audit` 0. New: data-integrity 12, economy 20, probe 5 (each scenario in default **and** pessimistic store). Live isolated end-to-end **22/22** with the new login; accessibility-tree harness pass. Unchanged and not re-run this milestone: 700/700 campaign, 200 candidates, Daily/Endless 96/96, WebKit, performance, preview. Gaming RP: still disabled (rewardPolicy engine untouched).
+
+## N6. Migration and rollback — plan only (`DATA_INTEGRITY_ARCHITECTURE.md` §3)
+Additive optional Player/RpSpend/CosmeticOwnership fields (main-only schema change; yours to make); no production rewrite; rollback = redeploy previous functions, extra fields ignored; an unsettled `economy_pending` can be settled by hand. Read-only report of existing duplicate-wallet rows recommended before launch.
+
+## N7. What you must decide / unblock
+(a) How to select Test Data for a branch preview and a way to invoke an admin function (or run the runbook yourself); (b) whether the probe's `ProbeCounter` entity may exist on main; (c) deploy the additive schema fields; (d) `chatAwardRp` transfer marker (approve) and `convertRp` adoption; (e) send `BASE44_SUPPORT_REQUEST.md` questions on actors as a serialising primitive for wallet registration; (f) the rest of section 7.
+
+---
 
 # ENGINEERING-COMPLETION MILESTONE (read this block first; sections 1–20 below are the previous milestone, still valid unless corrected here)
 

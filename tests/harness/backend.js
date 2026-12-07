@@ -18,8 +18,12 @@ export const db = fake;
 const secrets = new WeakMap(); // key material lives only here, in memory
 
 /** Load a function handler by name. */
-export async function load(name) {
-  if (cache.has(name)) return cache.get(name);
+export function load(name) {
+  // Memoise the PROMISE: concurrent first calls must not race on the global Deno.serve capture.
+  if (!cache.has(name)) cache.set(name, loadOnce(name));
+  return cache.get(name);
+}
+async function loadOnce(name) {
   const entry = name.includes('/') ? path.join(ROOT, name, 'entry.ts') : path.join(ROOT, 'base44/functions', name, 'entry.ts');
   const res = buildSync({
     entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm', target: 'node20', logLevel: 'silent',
@@ -37,7 +41,6 @@ export async function load(name) {
   globalThis.Deno = { serve: (fn) => { handler = fn; }, env: { get: (k) => (globalThis.__env || {})[k] } };
   const mod = await import(pathToFileURL(file).href + `?t=${Date.now()}${Math.random()}`);
   if (!handler) handler = mod.default;
-  cache.set(name, handler);
   return handler;
 }
 

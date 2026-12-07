@@ -2,6 +2,10 @@
   "name": "CosmeticOwnership",
   "type": "object",
   "properties": {
+    "operation_id": {
+      "type": "string",
+      "description": "Idempotency key of the purchase that produced this row. Not enforced unique by the platform; the writer de-duplicates by rank."
+    },
     "player_id": {
       "type": "string",
       "description": "Owner. Always set by the server from the session, never from the request body."

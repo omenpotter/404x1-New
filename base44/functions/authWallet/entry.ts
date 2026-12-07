@@ -4,6 +4,7 @@ import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
 import { isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
+import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
 // (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
@@ -84,19 +85,14 @@ Deno.serve(async (req) => {
 
         const base44 = createClientFromRequest(req);
 
-        // O(1) indexed lookup
-        const existingPlayers = await base44.asServiceRole.entities.Player.filter({ wallet_address }, null, 1);
-        let existing = existingPlayers.length > 0 ? existingPlayers[0] : null;
-
-        // A wallet the owner verified and linked to an account signs in to THAT account. Without this a linked
-        // Phantom/Solflare/Backpack wallet would register a second, separate identity for the same person.
-        if (!existing) {
-            const linked = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address, status: 'verified' }, null, 1);
-            if (linked && linked.length > 0) {
-                const owner = await base44.asServiceRole.entities.Player.filter({ id: linked[0].player_id }, null, 1);
-                if (owner && owner.length > 0) existing = owner[0];
-            }
+        // Who claims this wallet (primary or verified linked)? More than one claimant is ambiguous ownership:
+        // fail closed, authenticate nobody. A linked wallet signs in to the account that owns it.
+        const owners = await walletOwners(base44.asServiceRole.entities, wallet_address);
+        if (owners.ambiguous) {
+            console.error('authWallet: ambiguous wallet ownership', wallet_address.slice(0, 6), owners.ids.length);
+            return new Response(JSON.stringify({ success: false, code: 'WALLET_OWNERSHIP_AMBIGUOUS', error: AMBIGUOUS_MESSAGE }), { status: 200, headers });
         }
+        let existing = owners.players[0] || null;
 
         if (existing && !isFresh(String(message), Date.now(), true)) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
@@ -205,7 +201,25 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ success: false, error: 'Username already taken. Please choose another.' }), { status: 200, headers });
         }
 
+        // The same wallet may have been registered by a concurrent request under another username. Re-read the
+        // claimants: only the best-ranked row survives; an outranked row removes ITS OWN record and fails.
+        const standDownIfOutranked = async () => {
+            const now = await walletOwners(base44.asServiceRole.entities, wallet_address);
+            if (now.players.length > 1 && now.players.some((o: any) => o.id !== p.id && claimRank(o) < claimRank(p))) {
+                await base44.asServiceRole.entities.Player.delete(p.id).catch(() => {});
+                return true;
+            }
+            return false;
+        };
+        if (await standDownIfOutranked()) {
+            return new Response(JSON.stringify({ success: false, error: 'Another sign-in for this wallet was in progress. Please try again.' }), { status: 200, headers });
+        }
+
         const session = await issueSession(base44, p.id);
+
+        if (await standDownIfOutranked()) {
+            return new Response(JSON.stringify({ success: false, error: 'Another sign-in for this wallet was in progress. Please try again.' }), { status: 200, headers });
+        }
 
         return new Response(JSON.stringify({
             success: true,

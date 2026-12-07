@@ -17,12 +17,18 @@
 - Backend (real handlers, in-memory DB, synthetic data): auth, linking, multiplayer, community, cosmetics, RP safety.
 - Gaming RP: disabled; no Arena path awards RP. Solana markets/trading/rewards: off. No wallets or keys persisted; no transactions.
 
+| Data integrity | (this commit) | 523 tests; fail-closed wallet ownership; single-record economy (version + pending marker) for spendRp/buyCosmetic; staff reward claim on the member record; probe v2 with in-function isolation canary; live Base44 run BLOCKED (preconditions unverifiable) |
+
 ## Engineering-completion additions
 - Platform: `docs/multichain/BASE44_SUPPORT_REQUEST.md` (send once), `DATABASE_ATOMICITY_ANALYSIS.md`, `tools/platform-probe/` (run only on an isolated Base44 app).
 - Candidates: `base44/shared/arena/nocrossCandidateV5.ts` (never read in production; env `NOCROSS_CANDIDATE_PREVIEW=1` + `variant:'candidate'` fixed at run start). Regenerate: `tests/audits/nocrossCandidate.audit.js` then `node scripts/emit-candidates.mjs`; compare: `nocrossCandidateCompare.audit.js`.
 - Rewards: `base44/shared/arena/rewardPolicy.ts`, admin actions `reward_inventory`/`reward_simulate`; award executor intentionally absent (`docs/multichain/GAMING_RP_CONFIGURATION_HANDOVER.md`).
 - Lazy loading: only Markets/Admin/Soundtrack. Lazy-loading the game pages changed Snake SURVIVAL timing in the gameplay harness; do not repeat without re-running it.
 - Framework: `tests/framework.test.js`; portable bundle `tools/framework-package/export.sh`.
+
+## Data-integrity additions
+- `base44/shared/walletOwnership.ts`, `economy.ts`; docs `DATA_INTEGRITY_ARCHITECTURE.md`, `PLATFORM_PROBE_RUNBOOK.md`. Rule: only the documented primitive (plain-id conditional `updateMany`); pessimistic fake mode `globalThis.__b44weak` in `tests/harness/fakeSdk.js`.
+- Checkpoint: `49dbc57` is on the remote (tags cannot be pushed through the proxy).
 
 ## Open items / external dependencies
 - Professional soundtrack: owner to supply (`docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`).

@@ -131,11 +131,20 @@ Deno.serve(async (req) => {
 
       rp = Math.min(rp, cfg.daily_cap);
 
-      // The check above cannot stop two overlapping runs that both read before either wrote,
-      // so the grant record itself is the claim: it is written first, the earliest record for
-      // the day wins, and every other run deletes its own row without paying anything. The
-      // balance is only touched after the claim is confirmed.
-      const claim = await base44.asServiceRole.entities.RpGrant.create({
+      // The check above cannot stop two overlapping runs that both read before either wrote. Base44 has no unique
+      // constraint, so a "create a claim row and keep the earliest" scheme depends on read-after-write behaviour it does
+      // not document. The claim therefore lives on the member's own record: ONE conditional write by plain id that Base44
+      // re-checks at write time, paying only if today's reward has not been recorded there. The RpGrant row is the
+      // derived audit record, written afterwards.
+      const paid = await base44.asServiceRole.entities.Player.updateMany(
+        { id: member.id, staff_reward_date: { $ne: todayLabel } },
+        { $inc: { reputation_points: rp }, $set: { staff_reward_date: todayLabel } }
+      );
+      if (!paid?.updated) {
+        report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
+        continue;
+      }
+      await base44.asServiceRole.entities.RpGrant.create({
         from_player_id: member.id,
         from_username:  'SYSTEM',
         to_player_id:   member.id,
@@ -143,32 +152,7 @@ Deno.serve(async (req) => {
         amount:         rp,
         grant_type:     'daily_staff_reward',
         reason:         `Daily reward ${todayLabel}: ${breakdown.join(' | ')}`
-      });
-
-      const todaysGrants = await base44.asServiceRole.entities.RpGrant.filter(
-        { to_player_id: member.id, grant_type: 'daily_staff_reward', created_date: { $gte: `${todayLabel}T00:00:00.000Z` } },
-        'created_date',
-        25
-      );
-      const earliest = (todaysGrants || []).slice().sort((a: any, b: any) => {
-        const at = new Date(a.created_date || 0).getTime();
-        const bt = new Date(b.created_date || 0).getTime();
-        if (at !== bt) return at - bt;
-        return String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0;
-      })[0];
-
-      if (!earliest || earliest.id !== claim.id) {
-        await base44.asServiceRole.entities.RpGrant.delete(claim.id).catch(() => {});
-        report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
-        continue;
-      }
-
-      // Increment in place: writing back a balance read before the loop would erase any
-      // RP the member earned in the meantime.
-      await base44.asServiceRole.entities.Player.updateMany(
-        { id: member.id },
-        { $inc: { reputation_points: rp } }
-      );
+      }).catch((e: any) => console.error('RpGrant audit row failed after payment', member.id, todayLabel, e?.message));
 
       report.push({
         username:   member.username,

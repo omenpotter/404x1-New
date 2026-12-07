@@ -1,0 +1,28 @@
+# Data-integrity architecture (Base44 constraints: no transactions, locks or unique constraints)
+
+**Design rule.** Rely only on the documented primitive: `updateMany` filtered by a record's **plain id** re-checks its conditions at write time. Put every decision that must be exactly-once on **one record**, change it with **one** plain-id conditional write, treat every other row as a **derived** record that a later request can complete, and **fail closed** when ownership or state is ambiguous. No in-memory locks. Application-generated ids are never assumed unique.
+
+## 1. Audit of every conditional write (38 `updateMany` call sites)
+36 filter by a plain `id` (documented re-check). 2 filter by `id: {$in: [...]}` (`getPrivateHistory` delivered-flag, `privateReadReceipt` read-flag): idempotent flag writes, no money or identity, not relied on for exclusivity. **No protection depends on a non-id filter's atomicity.** Pessimistic-store tests (`globalThis.__b44weak`: non-id `updateMany` is non-atomic) pass for every protection below.
+
+## 2. Findings and changes
+| Area | Before | Now |
+|---|---|---|
+| **Wallet ownership** | login took the first row for a wallet; concurrent first sign-ins of one wallet under different usernames created **two accounts and issued two sessions** (reproduced; the old handler fails 3 new tests) | `shared/walletOwnership.ts`: every claimant (primary or verified link) is looked up; **more than one → nobody authenticates** (`WALLET_OWNERSHIP_AMBIGUOUS`); a new account re-reads claimants before and after issuing its session, and an outranked row deletes only its own record |
+| **RP debit + ledger (`spendRp`)** | debit, then a separate ledger write: a failure left a charge without a row | one plain-id write changes balance, `economy_version`, perk, last operation and a **pending marker**; `RpSpend` is derived by `reconcilePending` (keyed by `operation_id`, duplicate removed by rank); an unsettled marker is never overwritten; bounded retries; `409` fail-closed; optional client `operation_id` makes a retry charge once |
+| **Permanent cosmetics (`buyCosmetic`)** | ownership+balance atomic; `CosmeticOwnership` and `RpSpend` rows best-effort | same marker mechanism; item ownership in `cosmetic_slugs` stays the authoritative record; both rows derived and completed exactly once |
+| **Daily staff reward** | claim by creating an `RpGrant` row and keeping the earliest (needs read-after-write consistency, undocumented) | claim lives on the member record: one plain-id conditional write `{id, staff_reward_date != today}`; `RpGrant` is the audit row |
+| Auth nonce, link claim, matches, invites, rematches, weekly caps, chat RP caps | plain-id CAS | unchanged (already within the documented primitive); the **wallet link** two-phase claim still reads `LinkedWallet` rows, so it is backed by the new fail-closed login check |
+| `convertRp` (conversion currently off), `chatAwardRp` (two-player transfer), `awardRp` | debit/credit then ledger row; a transfer interrupted between debit and credit **destroys** RP (never mints) | **not changed** (see §4) |
+
+## 3. Compatibility, migration and rollback (nothing executed in production)
+All new Player fields (`economy_version`, `economy_pending`, `economy_last_op`, `economy_last_result`, `staff_reward_date`) and `operation_id` on `RpSpend`/`CosmeticOwnership` are **additive and optional**; absent values mean "0 / empty", so existing rows work unchanged (`versionFilter` accepts a missing version). Deployment order: (1) schema additions (main-only per your notes, so this is an owner/main change); (2) functions; (3) none else. Rollback: redeploy the previous functions; the extra fields are ignored by old code; a non-empty `economy_pending` left by new code can be settled by hand (create the rows named in the JSON, then clear the field) — `docs/ai-framework/HANDOVER.md` has the checkpoint. Production migration is **not needed**; no data is rewritten. **Reconciliation of existing ambiguous wallets** (read-only report first): `Player` rows sharing a `wallet_address` or a verified `LinkedWallet` pointing at a different account.
+
+## 4. What Base44 cannot provide, and the supported alternative
+- **Exclusive wallet ownership** cannot be enforced by the database (no unique constraint). The app now fails closed on ambiguity but cannot *prevent* a duplicate row; prevention would need a serialising primitive. Candidate: a Base44 **actor** (`base44-platform-actors`, the platform's shared-session primitive) as a single writer for registration/linking; not evaluated because its guarantees are undocumented here. Until then the residual risk is "rare duplicate rows → affected wallet locked until support reconciles", not takeover.
+- **Two-record transfers** (`chatAwardRp`): without transactions the safe direction is already chosen (debit first, so a crash loses RP but never mints it). Closing it needs a credit marker on the sender's record using the same `reconcilePending` mechanism (extend `writes` with a Player credit); not done because the visible request did not cover it and it touches live chat RP. `convertRp` has the same ledger gap as `spendRp` and can adopt `pendingMarker` directly.
+- **Concurrent upserts duplicate**; the app does not use upsert.
+- A bounded retry can surface `409 busy` under heavy same-account contention; that is the intended fail-closed behaviour.
+
+## 5. Evidence
+`tests/backend/dataIntegrity.test.js` (12) and `economyIntegrity.test.js` (20) run every scenario on the default store **and** the pessimistic store; the old handlers fail the wallet tests (mutation-checked). `tests/backend/platformProbe.test.js` (5) validates the probe. All against the in-memory fake, not Base44.
