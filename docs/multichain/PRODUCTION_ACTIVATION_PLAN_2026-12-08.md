@@ -25,7 +25,7 @@ Owner approval is required before any stage below runs. No secret value appears 
 | Serving backend version | not independently attributable | see Part 3.2 |
 | Visibility / auth | public without login; no login method enabled; MFA off | platform state |
 | Custom domain | `404x1.xyz` added 2026-03-10, DNS **unverified**, last checked 2026-03-10 | platform state |
-| Secrets present | `CRON_SECRET`, `LAUNCH_DATE`, `STRESS_TEST_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. No `AUTH_CHALLENGE_SECRET` | platform state (names only) |
+| Secrets present | `CRON_SECRET`, `LAUNCH_DATE`, `STRESS_TEST_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `AUTH_CHALLENGE_SECRET` (set 2026-12-08) | platform state (names only) |
 | Security scan | out of date (app changed since it ran), 0 open findings | platform state |
 | SEO check | 99/100, grade A, 0 failures, 1 warning | platform state |
 
@@ -151,7 +151,9 @@ table and the exact rollback blocks: `docs/multichain/RLS_CHANGES_FOR_APPROVAL.m
 - **Validation:** sign-in succeeds; a challenge signed before the secret existed fails as expired or bad proof (expected,
   ≤ 5 minutes); existing sessions are unaffected.
 - **Rollback:** delete the secret; the code falls back to `CRON_SECRET` immediately.
-- **Approval required:** yes. **No secret was created, read or modified in this pass.**
+- **Approval required:** yes. **STATUS: DONE 2026-12-08.** The owner set the secret through the secure card; the builder never
+  saw the value. Sign-in under the dedicated key, key preference and the fail-closed key change are covered by tests. Stage
+  S5 is complete; only its smoke sign-in remains, and it runs as part of the publication smoke test.
 
 ### F. Coordinated legacy authentication cutover
 

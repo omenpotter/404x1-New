@@ -55,12 +55,22 @@ the same refusal instead of debiting again.
 Preserved unchanged: 20 transfers per account pair per day, 5 paid reactions per reactor-author pair per day, the
 200-character reason bound, idempotent credits, and the durable pending-marker recovery.
 
-### E. Dedicated `AUTH_CHALLENGE_SECRET` — requested, awaiting the owner's value
+### E. Dedicated `AUTH_CHALLENGE_SECRET` — set by the owner, active
 
-A secure entry card has been raised. The owner pastes a value of at least 256 bits (32 random bytes, e.g.
-`openssl rand -hex 32`); the platform stores it encrypted and it never appears in chat, logs, source code or GitHub.
-`challengeSecret()` already prefers it and falls back to `CRON_SECRET`, so **no code change is required** and no redeploy is
-needed. `CRON_SECRET` and the existing workflows are untouched, and no secret was created, read or modified by this pass.
+The owner set the secret through the secure card. The value was never seen, printed or stored by the builder: it exists only
+in the platform's encrypted secret store, and `AUTH_CHALLENGE_SECRET` now appears in the app's secret list by name.
+
+`challengeSecret()` already preferred it, so no code change and no redeploy were required. The signing key is a
+domain-separated subkey of it (`404x1/auth-challenge/v1`), so the cron key and the sign-in key are never the same raw key.
+`CRON_SECRET` and the workflows are untouched.
+
+Evidence added with the change: key resolution is now tested directly (the dedicated secret wins over the cron secret, the
+cron secret is used when the dedicated one is absent, `null` when neither exists); a full sign-in is proven to work with
+only `AUTH_CHALLENGE_SECRET` configured; and a challenge signed under one key is refused once the key changes, which is the
+intended fail-closed behaviour for a challenge in flight at the moment of the switch (at most five minutes, and existing
+sessions are unaffected because a session token is not a challenge).
+
+Rollback is a single delete: remove the secret and the code falls back to `CRON_SECRET` immediately.
 
 ### F. Legacy authentication cutover — prepared, deliberately not executed
 
@@ -75,9 +85,11 @@ challenge yet. Closing it now would break sign-in for every user on the live sit
 
 ## 2. Exact remaining owner interaction
 
-1. **`AUTH_CHALLENGE_SECRET`** — paste a 64-hex-character value into the secure card. Nothing else is needed.
+1. ~~`AUTH_CHALLENGE_SECRET`~~ — **done.** Set by the owner; the app now signs every challenge with it.
 2. **`LEGACY_SIGNIN_MODE=closed`** — only after the frontend publication is verified. Not now.
 3. **Publish** — still withheld by the owner's instruction; the live site remains the 2026-11-23 build.
+
+Nothing else in Stage 5 needs an owner action.
 
 ---
 
@@ -85,8 +97,8 @@ challenge yet. Closing it now would break sign-in for every user on the live sit
 
 | Check | Result |
 |---|---|
-| Tests | **789 passing, 76 files, 0 failures**, 36 s |
-| TypeScript | 0 errors |
+| Tests | **792 passing, 76 files, 0 failures** |
+| TypeScript | 0 errors (`npm run typecheck`, the project's own `tsc -p jsconfig.json`) |
 | ESLint | 0 problems |
 | Dependency audit | 0 vulnerabilities |
 | Production build | passes from a fresh copy |
@@ -98,6 +110,8 @@ a completed transfer, the guard rolls over at UTC midnight instead of adding to 
 existed rolls over on its first credit, a credit counts once however often it is retried, the guarded write holds for the
 whole day, and the 20-transfer pair cap still binds first. `tests/backend/schemaCompat.test.js` now asserts the activated
 rules against the entity files, and that `RpAward.update`, `RpAward.delete` and `Score.delete` stayed superuser-only.
+Three further tests in `tests/backend/authChallenge.test.js` cover the dedicated secret: resolution preference and fallback,
+a complete sign-in with only `AUTH_CHALLENGE_SECRET` configured, and refusal of a challenge once the signing key changes.
 
 One test was corrected, not the code: the concurrent double-challenge test in `tests/backend/authReplay.test.js` assumed a
 challenge that loses the compare-and-set is consumed. It is refused but never consumed, so it may legitimately be redeemed

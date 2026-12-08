@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { call, sign, newWallet, newPlayer, db, cleanup } from '../harness/backend.js';
+import { challengeSecret } from '../../base44/shared/authChallenge.ts';
 
 // Synthetic wallets only. The secret is a fixed test value in memory; nothing here touches Base44.
 globalThis.__env = { CRON_SECRET: 'test-only-cron-secret-0123456789' };
@@ -103,6 +104,42 @@ describe('server-issued sign-in challenge', () => {
     const legacy = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${'cd'.repeat(16)}`;
     const r = await call('authWallet', { wallet_address: w.address, username: 'ch_erin', message: legacy, signature: sign(w, legacy) });
     expect(r.json.success).toBe(true);
+  });
+
+  it('prefers the dedicated AUTH_CHALLENGE_SECRET over the shared cron secret', async () => {
+    const saved = globalThis.__env;
+    globalThis.__env = { CRON_SECRET: 'cron-value', AUTH_CHALLENGE_SECRET: 'dedicated-value' };
+    expect(challengeSecret()).toBe('dedicated-value');
+    globalThis.__env = { CRON_SECRET: 'cron-value' };
+    expect(challengeSecret()).toBe('cron-value');
+    globalThis.__env = {};
+    expect(challengeSecret()).toBe(null);
+    globalThis.__env = saved;
+  });
+
+  it('signs in with only the dedicated secret configured, no cron secret present', async () => {
+    const saved = globalThis.__env;
+    globalThis.__env = { AUTH_CHALLENGE_SECRET: 'dedicated-only-key-0123456789' };
+    const w = newWallet();
+    const c = await challenge(w);
+    const message = c.json.message;
+    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_grace', message, signature: sign(w, message) });
+    globalThis.__env = saved;
+    expect(r.json.success).toBe(true);
+    expect(db.dump('Player')[0].last_auth_nonce).toContain(message.match(/Nonce: ([0-9a-f]{32})/)[1]);
+  });
+
+  it('a challenge signed with one key is refused once the signing key changes', async () => {
+    const saved = globalThis.__env;
+    globalThis.__env = { AUTH_CHALLENGE_SECRET: 'dedicated-key-one' };
+    const w = newWallet();
+    const c = await challenge(w);
+    globalThis.__env = { AUTH_CHALLENGE_SECRET: 'dedicated-key-two' };
+    const message = c.json.message;
+    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_heidi', message, signature: sign(w, message) });
+    globalThis.__env = saved;
+    expect(r.json.success).toBe(false);
+    expect(r.json.error).toMatch(/not issued by 404x1/);
   });
 
   it('fails closed when no signing secret is configured', async () => {

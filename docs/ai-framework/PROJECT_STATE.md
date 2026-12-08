@@ -20,8 +20,9 @@ merged, migrated or scheduled; no entity, workflow or permission file changed. N
 
 ## Owner policy approval (8 December 2026) — implemented in this milestone
 Owner: Riyazuddin Khan Behelvi, Founder and CEO, ARKBS Labs. Approved policies 1-12; policy 13 (dedicated
-`AUTH_CHALLENGE_SECRET`) is **OWNER APPROVAL PENDING** and was not implemented — the existing secret architecture
-(domain-separated subkey of `CRON_SECRET`) is unchanged and is **not** production-qualified.
+`AUTH_CHALLENGE_SECRET`) was approved and, on 8 December 2026, the owner set the secret itself through the secure card.
+Challenges are now signed with a domain-separated subkey of that dedicated secret, with `CRON_SECRET` kept only as the
+fallback when it is absent. The value was never seen by the builder and is not in the repository.
 
 | Policy | Status | Where |
 |---|---|---|
