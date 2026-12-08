@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { audio } from '@/arena/audio';
 import { SOUNDTRACK, SOUNDTRACK_COUNT } from '@/arena/soundtrack';
+import { ALBUM } from '@/arena/soundtrackManifest';
 import SoundtrackTrack from '@/components/arena/SoundtrackTrack';
 import '@/styles/arena.css';
 
@@ -26,18 +27,23 @@ export default function Soundtrack() {
     <div className="arena-shell snd-shell">
       <section className="arena-section">
         <div className="arena-section-head">
-          <h2 role="heading" aria-level={1}>SOUNDTRACK // {SOUNDTRACK_COUNT} COMPOSITIONS</h2>
+          <h2 role="heading" aria-level={1}>SOUNDTRACK // {SOUNDTRACK_COUNT} TRACKS</h2>
           <div className="snd-actions">
             {playing && <button type="button" className="abtn abtn-sm" onClick={stop}>STOP</button>}
             <Link to="/Arena" className="abtn abtn-sm">BACK TO ARENA</Link>
           </div>
         </div>
 
+        <dl className="snd-album">
+          <div><dt>ALBUM</dt><dd>{ALBUM.title}</dd></div>
+          <div><dt>ARTIST</dt><dd>{ALBUM.artist}</dd></div>
+          <div><dt>PUBLISHER</dt><dd>{ALBUM.publisher}</dd></div>
+        </dl>
+
         <p className="snd-intro">
-          Every track below is composed in code and synthesised live in the browser: chord progression,
-          bassline, arpeggio, pad and percussion are defined per track and scheduled sample-accurately.
-          Nothing is sampled or streamed, and each loop is four bars long, so a track repeats without a seam.
-          Play each one on its own to judge it.
+          The album is {ALBUM.tracks} original recordings by {ALBUM.artist}. Each track is assigned to the modes it was
+          written for, and a mode always plays the same track, so the music is part of how a game feels rather than
+          background filler. Play any track below to hear what that mode sounds like.
         </p>
 
         <ul className="snd-list">
@@ -53,10 +59,10 @@ export default function Soundtrack() {
         </ul>
 
         <p className="snd-note">
-          What this is, plainly: procedural game loops built from oscillators and filtered noise, mixed
-          through a single compressor and a short feedback delay. They are original and they are produced
-          for these games, but they are not studio recordings with tracked instruments, and they should be
-          judged as loops rather than as released music.
+          What you are hearing, plainly: the recorded masters have not been delivered to the site yet, so every track
+          currently plays its procedural composition, synthesised live in the browser from the same chords, bassline,
+          arpeggio and percussion the recording was written from. It is the intended arrangement, not the final mix. As
+          soon as the {ALBUM.tracks} masters are added, the engine plays them instead with no code change.
         </p>
       </section>
     </div>

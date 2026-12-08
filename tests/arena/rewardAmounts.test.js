@@ -70,7 +70,11 @@ describe('Stage 7 approved reward configuration', () => {
     expect(CAMPAIGN_LEVELS_PER_TIER).toBe(100);
     expect(APPROVED_TOTALS.daily_challenge).toBe(50);
     const est = estimatedOneTimeIssuance();
-    expect(est.one_time_total).toBe(3950 + 20500 + 50);
+    // Corrected in the consolidated milestone: the daily challenge is RECURRING (it pays again every UTC day), so it is
+    // not part of the lifetime one-time ceiling. Achievements 3,950 + campaign 20,500 = 24,450; the daily 50 is separate.
+    expect(est.one_time_total).toBe(3950 + 20500);
+    expect(est.one_time_total).toBe(24450);
+    expect(est.daily_challenge).toBe(50);
     expect(est.recurring_per_day_cap).toBe(500);
     expect(est.recurring_per_week_cap).toBe(2500);
   });

@@ -1,186 +1,144 @@
-# 404 ARENA — Professional Soundtrack Production Handover
+# 404 ARENA — Original Game Soundtrack: delivery and integration handover
 
-**Status: awaiting the owner's recordings.** The app is already integrated (manifest, hash-checked loader, crossfade, loop, ducking, pause, volume controls, graceful fallback) and verified with a synthetic test tone. **No professional recording exists yet; the synthesised tracks in the app are temporary fallbacks and are not the final soundtrack.** Nothing has been purchased or generated.
+Album: **404 ARENA — Original Game Soundtrack** · Artist: **ARKBS Labs** · Publisher: **404X1** · 12 tracks.
 
-## 0. At a glance: the 14 tracks, required filenames and where each plays
-Two files per track, placed in `public/audio/` with exactly these names (OGG first, M4A for Safari): 48 kHz stereo, 90–150 s (target 120 s), seamless loop, −16 LUFS integrated, ≤ −1 dBTP, no fade-out, instrumental. The full per-track brief (instrumentation, mood, Suno style prompt, lyrics-box tags, loop note) follows in §3; filenames and titles here are verified against the manifest by `tests/arena/soundtrackPackage.test.js`.
+Status: **0 of 12 masters are present in this repository.** No audio file of any format exists under `public/audio/`.
+Until a master is delivered and its manifest entry is flipped, the Arena plays the procedural composition for that track
+(the intended arrangement, synthesised live), so no mode is ever silent and nothing is misrepresented as a recording.
 
-| # | Title | Files | Used in | Tempo | Key | Genre |
-|---|---|---|---|---|---|---|
-| 01 | System Awakening | `01-system-awakening.ogg` + `01-system-awakening.m4a` | Arena landing | 96 BPM | A minor | Dark synthwave |
-| 02 | Enter the Matrix | `02-enter-the-matrix.ogg` + `02-enter-the-matrix.m4a` | Arena lobby | 82 BPM | D minor | Ambient electronica |
-| 03 | Digital Serpent | `03-digital-serpent.ogg` + `03-digital-serpent.m4a` | Snake classic and endless | 128 BPM | E minor | Techno / EBM |
-| 04 | Critical Velocity | `04-critical-velocity.ogg` + `04-critical-velocity.m4a` | Snake survival | 150 BPM | F phrygian | Hard techno |
-| 05 | Labyrinth Protocol | `05-labyrinth-protocol.ogg` + `05-labyrinth-protocol.m4a` | Snake maze | 116 BPM | G dorian | Dark electro |
-| 06 | Infinite Numbers | `06-infinite-numbers.ogg` + `06-infinite-numbers.m4a` | Merge mini and classic | 74 BPM | C major 7 | Lo-fi ambient |
-| 07 | Quantum Fusion | `07-quantum-fusion.ogg` + `07-quantum-fusion.m4a` | Merge advanced and master | 88 BPM | F minor | Downtempo IDM |
-| 08 | Beyond Infinity | `08-beyond-infinity.ogg` + `08-beyond-infinity.m4a` | Merge endless | 92 BPM | A minor | Melodic house |
-| 09 | Zero Four Zero | `09-zero-four-zero.ogg` + `09-zero-four-zero.m4a` | 404 Signature classic and advanced | 100 BPM | D dorian | Midtempo electro-funk |
-| 10 | Strategic Warfare | `10-strategic-warfare.ogg` + `10-strategic-warfare.m4a` | 404 Signature sequence modes | 108 BPM | G phrygian | Dark electronica tension cue |
-| 11 | Final Move | `11-final-move.ogg` + `11-final-move.m4a` | 404 Signature master | 124 BPM | C dorian | Driving electro |
-| 12 | Neural Connections | `12-neural-connections.ogg` + `12-neural-connections.m4a` | No Cross daily | 80 BPM | B dorian | Minimal ambient techno |
-| 13 | Fractured Pathways | `13-fractured-pathways.ogg` + `13-fractured-pathways.m4a` | No Cross impossible | 86 BPM | C# harmonic minor | Dark ambient |
-| 14 | Perfect Harmony | `14-perfect-harmony.ogg` + `14-perfect-harmony.m4a` | No Cross campaign and endless | 70 BPM | E major pentatonic | Warm ambient |
+The 14-track plan is **superseded**. "Beyond Infinity" and "Final Move" are retired: they are removed from the manifest and
+from the engine, and their modes now use Infinite Numbers (Merge endless) and Strategic Warfare (404 Signature master).
+No replacement music was generated, and the approved recordings must not be recomposed or restructured.
 
-**Import, validate, activate (summary of §5):** copy the 28 files → `npm run audio:validate -- --hash` → paste each SHA-256 into the track's `sha256`, set `supplied: true`, set `loop.start`/`loop.end` → `npm run audio:validate` and `npm test` → open `/Arena/Soundtrack`, each track shows RECORDING → phone listening test → record acceptance. A track that fails stays on its procedural fallback. The synthesised tracks are temporary fallbacks, **not** studio recordings. Nothing has been purchased or generated.
+## 1. Required files
 
-## 1. What to deliver (all 14 tracks)
-- Two files per track: `NN-title.ogg` (Opus or Vorbis, about 192 kbps VBR) and `NN-title.m4a` (AAC-LC 192 kbps, for Safari). 48 kHz stereo.
-- Loudness **-16 LUFS integrated**, true peak **<= -1 dBTP**, no clipping, no fade-out at the end.
-- Length **90-150 s** of music that **loops seamlessly**: the end must flow into the start at a bar line with the reverb tail wrapped (render two passes and keep the second, or crossfade the tail into the head).
-- Instrumental only. No vocals, no samples of existing music, no recognisable melodies from other works.
-- Optional stems (drums / bass / harmony / lead) per track.
+Each track needs the owner's MP3 master, plus the optimised web formats once they are prepared. The engine tries
+**OGG → M4A → MP3** in that order and stops at the first the browser can decode, so the MP3 fallback alone is enough to ship.
 
-## 2. Producing the tracks with Suno (or any generator you license)
-1. Use a plan whose terms grant **commercial use and ownership/licence for game distribution**; keep the receipts. Check the current terms before relying on them.
-2. For each track paste the **Style prompt** (kept under 200 characters to fit the style box). Put `[Instrumental]` in the lyrics box with the structure tags below, or use the "Instrumental" toggle.
-3. Structure tags for a loopable 2-minute piece: `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro that returns to the intro texture]`. Generate several takes; choose the one whose ending feels most like its beginning.
-4. Extend/regenerate until you have 90-150 s; export WAV. Never ship a take with vocals or a clear melody lift.
-5. Master (see section 4), cut the loop, encode, name, and place the files as described in section 5.
+| # | Track | File base name | Formats | Tempo | Plays in |
+|---|---|---|---|---|---|
+| 01 | System Awakening | `01-system-awakening` | `.ogg` `.m4a` `.mp3` | 96 BPM | Arena main menu |
+| 02 | Enter the Matrix | `02-enter-the-matrix` | `.ogg` `.m4a` `.mp3` | 82 BPM | Arena lobby and game selection |
+| 03 | Digital Serpent | `03-digital-serpent` | `.ogg` `.m4a` `.mp3` | 128 BPM | Snake classic, Snake endless |
+| 04 | Critical Velocity | `04-critical-velocity` | `.ogg` `.m4a` `.mp3` | 150 BPM | Snake survival |
+| 05 | Labyrinth Protocol | `05-labyrinth-protocol` | `.ogg` `.m4a` `.mp3` | 116 BPM | Snake maze |
+| 06 | Infinite Numbers | `06-infinite-numbers` | `.ogg` `.m4a` `.mp3` | 74 BPM | Merge mini, classic, endless |
+| 07 | Quantum Fusion | `07-quantum-fusion` | `.ogg` `.m4a` `.mp3` | 88 BPM | Merge advanced, master |
+| 08 | Zero Four Zero | `08-zero-four-zero` | `.ogg` `.m4a` `.mp3` | 100 BPM | 404 Signature classic, advanced |
+| 09 | Strategic Warfare | `09-strategic-warfare` | `.ogg` `.m4a` `.mp3` | 108 BPM | 404 Signature master, sequence mini/classic/master/legendary |
+| 10 | Neural Connections | `10-neural-connections` | `.ogg` `.m4a` `.mp3` | 80 BPM | No Cross daily challenge |
+| 11 | Fractured Pathways | `11-fractured-pathways` | `.ogg` `.m4a` `.mp3` | 86 BPM | No Cross campaign, Impossible |
+| 12 | Perfect Harmony | `12-perfect-harmony` | `.ogg` `.m4a` `.mp3` | 70 BPM | No Cross campaign Beginner–Legendary, No Cross endless |
 
-## 3. The 14 tracks
 ### 01. System Awakening
-- **File:** `01-system-awakening.ogg` + `01-system-awakening.m4a` · **Used in:** Arena landing · **Tempo:** 96 BPM · **Key:** A minor · **Genre:** Dark synthwave · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** sub bass, analogue pads, pulse kit, plucked minor-pentatonic riff
-- **Mood / brief:** A system booting: slow cinematic build that settles into a confident forward-leaning groove.
-- **Suno style prompt:** `dark synthwave, 96 bpm, A minor, sub bass, analogue pads, pulsing kick, plucked minor pentatonic lead, slow cinematic build, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/01-system-awakening.ogg`, `public/audio/01-system-awakening.m4a`, `public/audio/01-system-awakening.mp3`.
+Dark synthwave, A minor, 96 BPM. Sub bass, analogue pads, pulse kit, plucked minor-pentatonic riff.
 
 ### 02. Enter the Matrix
-- **File:** `02-enter-the-matrix.ogg` + `02-enter-the-matrix.m4a` · **Used in:** Arena lobby · **Tempo:** 82 BPM · **Key:** D minor · **Genre:** Ambient electronica · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** wide pads, swung arpeggio, very light percussion
-- **Mood / brief:** A waiting room: spacious, calm, unassertive; must sit under menu clicks.
-- **Suno style prompt:** `ambient electronica, 82 bpm, D minor, wide evolving pads, soft swung arpeggio, minimal percussion, spacious reverb, calm, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/02-enter-the-matrix.ogg`, `public/audio/02-enter-the-matrix.m4a`, `public/audio/02-enter-the-matrix.mp3`.
+Ambient electronica, D minor, 82 BPM. Wide pads, swung arpeggio.
 
 ### 03. Digital Serpent
-- **File:** `03-digital-serpent.ogg` + `03-digital-serpent.m4a` · **Used in:** Snake classic and endless · **Tempo:** 128 BPM · **Key:** E minor · **Genre:** Techno / EBM · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** four-on-the-floor kick, sixteenth-note arpeggio, acid bass
-- **Mood / brief:** Steady mechanical drive that never breaks the pulse; hypnotic.
-- **Suno style prompt:** `driving techno EBM, 128 bpm, E minor, four on the floor kick, sixteenth note arpeggio, acid bass line, hypnotic, steady pulse, no breakdown, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/03-digital-serpent.ogg`, `public/audio/03-digital-serpent.m4a`, `public/audio/03-digital-serpent.mp3`.
+Techno / EBM, E minor, 128 BPM. Four-on-the-floor, 16th arp, acid bass.
 
 ### 04. Critical Velocity
-- **File:** `04-critical-velocity.ogg` + `04-critical-velocity.m4a` · **Used in:** Snake survival · **Tempo:** 150 BPM · **Key:** F phrygian · **Genre:** Hard techno · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** tight kit, chromatic stabs, driving bass
-- **Mood / brief:** Urgent and relentless, pressure rising; the fastest track in the set.
-- **Suno style prompt:** `hard techno, 150 bpm, F phrygian, tight punchy drums, chromatic synth stabs, driving rolling bass, urgent, relentless, dark, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/04-critical-velocity.ogg`, `public/audio/04-critical-velocity.m4a`, `public/audio/04-critical-velocity.mp3`.
+Hard techno, F phrygian, 150 BPM. Tight kit, chromatic stabs.
 
 ### 05. Labyrinth Protocol
-- **File:** `05-labyrinth-protocol.ogg` + `05-labyrinth-protocol.m4a` · **Used in:** Snake maze · **Tempo:** 116 BPM · **Key:** G dorian · **Genre:** Dark electro · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** open arpeggio, wide reverb, pulse kit
-- **Mood / brief:** Winding corridors: tense but not frantic, always slightly unsettled.
-- **Suno style prompt:** `dark electro, 116 bpm, G dorian, open wide arpeggio, deep reverb, pulse kit, winding tense atmosphere, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/05-labyrinth-protocol.ogg`, `public/audio/05-labyrinth-protocol.m4a`, `public/audio/05-labyrinth-protocol.mp3`.
+Dark electro, G dorian, 116 BPM. Open arpeggio, wide reverb.
 
 ### 06. Infinite Numbers
-- **File:** `06-infinite-numbers.ogg` + `06-infinite-numbers.m4a` · **Used in:** Merge mini and classic · **Tempo:** 74 BPM · **Key:** C major 7 · **Genre:** Lo-fi ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** seventh-chord pads, plucked arpeggios, soft glitch textures, no drums
-- **Mood / brief:** Slow, considered arithmetic; warm and unhurried.
-- **Suno style prompt:** `lo-fi ambient, 74 bpm, C major seventh chords, soft pads, plucked arpeggios, gentle glitch textures, no drums, calm, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/06-infinite-numbers.ogg`, `public/audio/06-infinite-numbers.m4a`, `public/audio/06-infinite-numbers.mp3`.
+Lo-fi ambient, C major 7, 74 BPM. Seventh-chord pads, no drums.
 
 ### 07. Quantum Fusion
-- **File:** `07-quantum-fusion.ogg` + `07-quantum-fusion.m4a` · **Used in:** Merge advanced and master · **Tempo:** 88 BPM · **Key:** F minor · **Genre:** Downtempo IDM · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** jazz-leaning 7th chords, soft kit, climbing arpeggio, shimmer
-- **Mood / brief:** Particles combining: rising shimmer, intricate but gentle.
-- **Suno style prompt:** `downtempo IDM, 88 bpm, F minor, jazzy seventh chords, soft kit, climbing arpeggio, shimmering textures, intricate, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+Files: `public/audio/07-quantum-fusion.ogg`, `public/audio/07-quantum-fusion.m4a`, `public/audio/07-quantum-fusion.mp3`.
+Downtempo IDM, F minor, 88 BPM. Jazz-leaning sevenths, soft kit.
 
-### 08. Beyond Infinity
-- **File:** `08-beyond-infinity.ogg` + `08-beyond-infinity.m4a` · **Used in:** Merge endless · **Tempo:** 92 BPM · **Key:** A minor · **Genre:** Melodic house · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** pulse kit, rising arpeggio, evolving layers
-- **Mood / brief:** Feels like it could run forever; gradual evolution, no climax.
-- **Suno style prompt:** `melodic house, 92 bpm, A minor, pulse kick, rising arpeggio, slowly evolving layers, endless hypnotic progression, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### 08. Zero Four Zero
+Files: `public/audio/08-zero-four-zero.ogg`, `public/audio/08-zero-four-zero.m4a`, `public/audio/08-zero-four-zero.mp3`.
+Midtempo electro-funk, D dorian, 100 BPM. Simple bass, clear backbeat.
 
-### 09. Zero Four Zero
-- **File:** `09-zero-four-zero.ogg` + `09-zero-four-zero.m4a` · **Used in:** 404 Signature classic and advanced · **Tempo:** 100 BPM · **Key:** D dorian · **Genre:** Midtempo electro-funk · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** simple bass movement, clear backbeat, short synth hooks
-- **Mood / brief:** Confident duel groove with playful menace.
-- **Suno style prompt:** `midtempo electro funk, 100 bpm, D dorian, groovy bass, crisp backbeat, short synth hooks, confident playful menace, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### 09. Strategic Warfare
+Files: `public/audio/09-strategic-warfare.ogg`, `public/audio/09-strategic-warfare.m4a`, `public/audio/09-strategic-warfare.mp3`.
+Dark electronica, G phrygian, 108 BPM. Soft kit, unresolved chords.
 
-### 10. Strategic Warfare
-- **File:** `10-strategic-warfare.ogg` + `10-strategic-warfare.m4a` · **Used in:** 404 Signature sequence modes · **Tempo:** 108 BPM · **Key:** G phrygian · **Genre:** Dark electronica tension cue · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** soft kit, unresolved chords, low drones
-- **Mood / brief:** Two moves ahead: patient, uneasy, never resolves.
-- **Suno style prompt:** `dark electronica tension, 108 bpm, G phrygian, soft kit, unresolved minor chords, low drones, patient uneasy, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### 10. Neural Connections
+Files: `public/audio/10-neural-connections.ogg`, `public/audio/10-neural-connections.m4a`, `public/audio/10-neural-connections.mp3`.
+Minimal ambient techno, B dorian, 80 BPM. Five-note figure.
 
-### 11. Final Move
-- **File:** `11-final-move.ogg` + `11-final-move.m4a` · **Used in:** 404 Signature master · **Tempo:** 124 BPM · **Key:** C dorian · **Genre:** Driving electro · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** dense arpeggio, driving kit, bass, highest energy
-- **Mood / brief:** Match point: everything on the line; the most intense track in the duel set.
-- **Suno style prompt:** `driving electro, 124 bpm, C dorian, dense arpeggio, powerful kick, pumping bass, high energy, match point tension, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### 11. Fractured Pathways
+Files: `public/audio/11-fractured-pathways.ogg`, `public/audio/11-fractured-pathways.m4a`, `public/audio/11-fractured-pathways.mp3`.
+Dark ambient, C# harmonic minor, 86 BPM. Dissonant intervals.
 
-### 12. Neural Connections
-- **File:** `12-neural-connections.ogg` + `12-neural-connections.m4a` · **Used in:** No Cross daily · **Tempo:** 80 BPM · **Key:** B dorian · **Genre:** Minimal ambient techno · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** five-note figure, gentle bed, soft kick
-- **Mood / brief:** Thinking music that disappears behind concentration.
-- **Suno style prompt:** `minimal ambient techno, 80 bpm, B dorian, repeating five note figure, soft kick, gentle pads, focused, non-distracting, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### 12. Perfect Harmony
+Files: `public/audio/12-perfect-harmony.ogg`, `public/audio/12-perfect-harmony.m4a`, `public/audio/12-perfect-harmony.mp3`.
+Warm ambient, E major pentatonic, 70 BPM. Heavy pad, no drums.
 
-### 13. Fractured Pathways
-- **File:** `13-fractured-pathways.ogg` + `13-fractured-pathways.m4a` · **Used in:** No Cross impossible · **Tempo:** 86 BPM · **Key:** C# harmonic minor · **Genre:** Dark ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** dissonant intervals, pulse kit, glassy textures
-- **Mood / brief:** Unsettled and branching; the hardest puzzles.
-- **Suno style prompt:** `dark ambient electronica, 86 bpm, C sharp harmonic minor, dissonant intervals, pulse kit, glassy fractured textures, unsettled, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+### Campaign difficulty assignments
 
-### 14. Perfect Harmony
-- **File:** `14-perfect-harmony.ogg` + `14-perfect-harmony.m4a` · **Used in:** No Cross campaign and endless · **Tempo:** 70 BPM · **Key:** E major pentatonic · **Genre:** Warm ambient · **Duration:** 120 s target (90–150 s) · **Format:** OGG + M4A, 48 kHz stereo · **Loudness:** −16 LUFS, ≤ −1 dBTP
-- **Instrumentation:** heavy warm pad, swung arpeggio, no drums
-- **Mood / brief:** Resolution and calm; the quietest track on the platform.
-- **Suno style prompt:** `warm ambient, 70 bpm, E major pentatonic, lush warm pads, gentle swung arpeggio, no drums, resolved and peaceful, instrumental, loopable`
-- **Lyrics box:** `[Instrumental]` then `[Intro] [Build] [Main Theme] [Variation] [Main Theme] [Outro]`
-- **Loop:** cut on a bar line; loop point seconds go in the manifest (`loop.start`, `loop.end`).
+beginner, easy, medium, hard, expert and legendary all use **Perfect Harmony** (`nocross_relax`). **Impossible** uses
+**Fractured Pathways** (`nocross_expert`). Daily challenge uses **Neural Connections** (`nocross_focus`). No Cross endless
+uses **Perfect Harmony**.
 
-## 4. Mastering and loop checklist (free tools)
-- Measure loudness: `ffmpeg -i in.wav -af loudnorm=I=-16:TP=-1:LRA=11:print_format=summary -f null -` then apply the measured values for a two-pass normalise.
-- Find the loop: at the track tempo one bar = `240 / BPM` seconds. Choose `loop.start` and `loop.end` an exact number of bars apart; confirm by looping the file in an editor (Audacity: Generate > Loop) and listening for clicks, level jumps and a reverb gap.
-- Encode: `ffmpeg -i master.wav -c:a libvorbis -q:a 6 NN-title.ogg` (or `-c:a libopus -b:a 192k`), and `ffmpeg -i master.wav -c:a aac -b:a 192k NN-title.m4a`.
-- Reject a file that clips, has a noise floor change at the loop point, or sounds like another well-known piece.
+## 2. What has NOT been verified
 
-## 5. Integration steps (nothing else in the app changes)
-1. Copy the 28 files into `public/audio/` (names exactly as above).
-2. `npm run audio:validate -- --hash` prints the SHA-256 of every file; paste them into the track's `sha256` in `src/arena/soundtrackManifest.js`, set `supplied: true`, and set `loop.start` / `loop.end` in seconds.
-3. `npm run audio:validate` (names, sizes, hashes) and `npm test` must pass; open `/Arena/Soundtrack` and confirm each track shows **RECORDING**.
-4. Listen on a phone with the app's Master, Music and SFX sliders, Mute and pause; confirm the crossfade between tracks and the seamless loop.
-5. Owner acceptance of each track is recorded in the final report; a track that fails stays on its procedural fallback.
+No master has been inspected, so **none** of the following is claimed anywhere in this repository:
 
-## 6. Track to screen map (owner-confirmable)
-| # | Title | Screens |
-|---|---|---|
-| 1 | System Awakening | Arena landing |
-| 2 | Enter the Matrix | Arena lobby |
-| 3 | Digital Serpent | Snake classic and endless |
-| 4 | Critical Velocity | Snake survival |
-| 5 | Labyrinth Protocol | Snake maze |
-| 6 | Infinite Numbers | Merge mini and classic |
-| 7 | Quantum Fusion | Merge advanced and master |
-| 8 | Beyond Infinity | Merge endless |
-| 9 | Zero Four Zero | 404 Signature classic and advanced |
-| 10 | Strategic Warfare | 404 Signature sequence modes |
-| 11 | Final Move | 404 Signature master |
-| 12 | Neural Connections | No Cross daily |
-| 13 | Fractured Pathways | No Cross impossible |
-| 14 | Perfect Harmony | No Cross campaign and endless |
+duration · codec · sample rate · channel count · integrated loudness · true peak · clipping · silent lead-in or tail ·
+corrupt frames · loop seam quality · file size · SHA-256.
 
-## 7. What the app guarantees once files are present
-Procedural fallback for any missing or invalid file; hash-verified decoding; same-origin files only; 16 MB cap per file; sample-accurate looping; 1.4 s equal-power crossfade; ducking under win/lose/achievement stingers; music lowered under the pause screen; suspended while the tab is hidden; starts only after a user gesture (mobile autoplay compliance). See `ARENA_SOUNDTRACK_PRODUCTION_PACKAGE.md` for the integration test evidence.
+The target specification for the delivered files is stereo, 48 kHz, about −16 LUFS integrated, −1 dBTP maximum true peak,
+90–150 seconds, and a loop whose boundaries sit on a bar line. Those are targets, not measurements.
+
+## 3. Preparation pipeline (run where the masters live)
+
+Requires FFmpeg. Do not transcode a lossy file more than once; always start from the MP3 master.
+
+```bash
+# 1. Inspect the master before touching it (record the output as evidence)
+ffprobe -v error -show_entries format=duration,size,bit_rate:stream=codec_name,sample_rate,channels \
+        -of json "System Awakening.mp3"
+
+# 2. Measure loudness and true peak (two-pass loudnorm)
+ffmpeg -i "System Awakening.mp3" -af loudnorm=I=-16:TP=-1.0:LRA=11:print_format=json -f null - 2>&1 | tail -20
+
+# 3. Render the normalised, web-ready formats from the master
+ffmpeg -i "System Awakening.mp3" -af loudnorm=I=-16:TP=-1.0:LRA=11 \
+       -c:a libvorbis -q:a 5 "01-system-awakening.ogg"
+ffmpeg -i "System Awakening.mp3" -af loudnorm=I=-16:TP=-1.0:LRA=11 \
+       -c:a aac -b:a 192k -ar 48000 "01-system-awakening.m4a"
+
+# 4. Hash exactly what will be served
+node scripts/validate-soundtrack.mjs --hash
+```
+
+Repeat per track with its file base name from §1. Keep the original MP3 masters outside `public/` where the repository
+allows it, and never overwrite a master with a transcode.
+
+## 4. Activating a delivered track
+
+1. Put the file(s) in `public/audio/` with the exact base name from §1.
+2. In `src/arena/soundtrackManifest.js`, set that entry's `supplied: true` and paste the SHA-256 of each delivered format
+   into `sha256`, e.g. `{ ogg: '…64 hex…', m4a: '…64 hex…' }`. Set `loop.start` / `loop.end` to the measured bar-line
+   boundaries if the loop is not the whole file.
+3. Run `node scripts/validate-soundtrack.mjs --hash` and `npx vitest run tests/arena/soundtrackManifest.test.js`.
+4. The engine switches to the recording automatically; the library page's SOURCE field changes from
+   PROCEDURAL FALLBACK to RECORDING. No code change is needed per track.
+
+If a file is missing, corrupt, oversized (>16 MB) or fails its hash, the engine discards it and keeps playing the
+procedural composition: a failed download never breaks a game.
+
+## 5. Playback behaviour already implemented
+
+Automatic per-mode selection from one assignment map · continuous scheduling with a 1.4 s equal-power crossfade between
+tracks · no restart when the same track continues · one audio instance per track with an asset cache · no overlapping
+playback · cleanup on navigation · independent music and SFX buses with independent volume and mute · preferences persisted
+locally · autoplay refusal handled by resuming on the first user gesture · pause when the tab is hidden (only if this engine
+was what suspended it) · procedural fallback when a recording is unavailable.
+
+Not claimed: gapless looping across all browsers. The scheduler is seamless; a decoded recording loops at the boundaries
+recorded in the manifest, and a seam is only as good as those boundaries.

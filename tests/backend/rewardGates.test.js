@@ -69,7 +69,8 @@ describe('financial gates', () => {
     const status = await call('arenaAdmin', { session_token: admin.token, action: 'reward_status' });
     expect(status.json).toMatchObject({ payouts_enabled: false, financial_gate: 'HOLD', configured_events: 74, activation_ready: false });
     expect(status.json.policy).toMatchObject({ enabled: false, paused: false, daily_cap: 500, weekly_cap: 2500 });
-    expect(status.json.estimated.one_time_total).toBe(24500);
+    expect(status.json.estimated.one_time_total).toBe(24450); // achievements 3,950 + campaign 20,500; the daily challenge is recurring
+    expect(status.json.estimated.daily_challenge).toBe(50);
     expect(status.json.history.length).toBeGreaterThan(0);
     expect(status.json.history[status.json.history.length - 1]).toMatchObject({ action: 'configure', by: 'gate_owner' });
     expect(db.dump('Player').find((x) => x.id === owner.id).reputation_points).toBe(0);

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
-import { claimReward, durablePaid, deferEntitlement, DEFERRED_LIMIT, RECENT_WINDOW } from '../../base44/shared/rewards/rewardExecutor.ts';
+import { claimReward, durablePaid, deferEntitlement, DEFERRED_REVIEW_THRESHOLD, ONCE_LIMIT, RECENT_WINDOW } from '../../base44/shared/rewards/rewardExecutor.ts';
 import { validatePolicy } from '../../base44/shared/arena/rewardPolicy.ts';
 
 beforeEach(() => { db.resetDb(); globalThis.__env = {}; });
@@ -69,14 +69,54 @@ describe('durable reward identity', () => {
     expect(db.dump('RewardReceipt').filter((r) => r.status === 'deferred').length).toBe(1);
   });
 
-  it('the deferral backlog is bounded and stops accepting new entitlements when full', async () => {
+  it('never refuses a legitimate entitlement because of queue capacity, and flags it for review instead', async () => {
     const p = await mk('dur_f');
-    for (let i = 0; i < DEFERRED_LIMIT; i++) {
+    for (let i = 0; i < DEFERRED_REVIEW_THRESHOLD; i++) {
       await E().RewardReceipt.create({ reward_key: `seed-${i}`, event_key: 'achievement:merge_512', player_id: p.id, amount: 50, status: 'deferred' });
     }
     const out = await deferEntitlement(E(), { key: 'new-key', eventKey: 'achievement:merge_4096', playerId: p.id, subject: 'merge_4096', amount: 250, reason: 'cap', now: Date.now() });
-    expect(out).toEqual({ created: false, reason: 'deferred backlog full' });
-    expect(db.dump('RewardReceipt').filter((r) => r.status === 'deferred').length).toBe(DEFERRED_LIMIT);
+    expect(out).toEqual({ created: true, review: true }); // recorded, discoverable, nothing paid
+    expect(db.dump('RewardReceipt').filter((r) => r.status === 'deferred').length).toBe(DEFERRED_REVIEW_THRESHOLD + 1);
+    // still idempotent on the entitlement identity
+    expect((await deferEntitlement(E(), { key: 'new-key', eventKey: 'achievement:merge_4096', playerId: p.id, subject: 'merge_4096', amount: 250, reason: 'cap', now: Date.now() })).created).toBe(false);
+    expect(db.dump('RewardReceipt').filter((r) => r.status === 'deferred').length).toBe(DEFERRED_REVIEW_THRESHOLD + 1);
+    expect(row(p).reputation_points).toBe(1000); // a deferred entitlement is never presented as paid
+  });
+
+  it('a full once-ever fast-path list defers the entitlement instead of forfeiting or over-paying it', async () => {
+    const policy = validatePolicy({ amounts: { 'achievement:merge_512': 50 } }).policy;
+    const p = await mk('dur_once');
+    const once = Array.from({ length: ONCE_LIMIT }, (_, i) => `p|achievement:seed${i}`);
+    await E().Player.update(p.id, { reward_once: once });
+    const out = await claim(policy, p, { eventKey: 'achievement:merge_512', subject: 'merge_512', run: undefined });
+    expect(out).toMatchObject({ status: 'deferred', amount: 50 });
+    expect(row(p).reputation_points).toBe(1000);
+    expect(db.dump('RewardReceipt').find((r) => r.status === 'deferred')).toMatchObject({ event_key: 'achievement:merge_512' });
+  });
+
+  it('refuses replay after more than 1,000 later reward events, for every identity type', async () => {
+    const policy = validatePolicy({ amounts: {
+      'run:snake:classic': 1, 'achievement:merge_512': 50, 'campaign:medium': 15, 'daily:nocross': 50, 'duel_win:classic': 15
+    } }).policy;
+    const p = await mk('dur_long');
+    const origins = [
+      { eventKey: 'run:snake:classic', subject: 'long-run', run: GOOD },
+      { eventKey: 'achievement:merge_512', subject: 'merge_512', run: GOOD },
+      { eventKey: 'campaign:medium', subject: '12', run: GOOD },
+      { eventKey: 'daily:nocross', subject: '2026-12-08', run: GOOD },
+      { eventKey: 'duel_win:classic', subject: 'match-1', run: GOOD, rated: true, opponentIsSameAccount: false, opponentIsBot: false }
+    ];
+    for (const o of origins) expect((await claim(policy, p, o)).status, o.eventKey).toBe('granted');
+    const before = db.dump('RewardReceipt').filter((r) => r.status === 'granted').length;
+    for (let i = 0; i < 1001; i++) expect((await claim(policy, p, { subject: `filler-${i}` })).status).toBe('granted');
+    const after = db.dump('RewardReceipt').filter((r) => r.status === 'granted').length;
+    expect(after).toBe(before + 1001);
+    const balance = row(p).reputation_points;
+    expect(String(row(p).reward_recent || '').split(',').filter(Boolean).length).toBeLessThanOrEqual(RECENT_WINDOW);
+    // every original identity is long out of the bounded window, and still cannot pay again
+    for (const o of origins) expect((await claim(policy, p, o)).status, o.eventKey).toBe('duplicate');
+    expect(db.dump('RewardReceipt').filter((r) => r.status === 'granted').length).toBe(after);
+    expect(row(p).reputation_points).toBe(balance);
   });
 
   it('50 concurrent mixed attempts across five players never exceed a cap and conserve the balance', async () => {

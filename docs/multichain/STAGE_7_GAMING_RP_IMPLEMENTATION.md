@@ -26,7 +26,9 @@ Configuration is not activation. Everything an owner approved has been built; no
 - `APPROVED_DAILY_CAP = 500`, `APPROVED_WEEKLY_CAP = 2500`, applied collectively across all games and all events.
 - `approvedPolicy()` builds the configuration through the same validator an administrator's table must pass.
 - `APPROVED_TOTALS` / `estimatedOneTimeIssuance()` derive the totals from the table: achievements **3,950 RP**,
-  campaign first clears **20,500 RP** (100 levels × 7 tiers), daily **50 RP**, one-time ceiling **24,500 RP**.
+  campaign first clears **20,500 RP** (100 levels × 7 tiers), daily **50 RP**, one-time ceiling **24,450 RP**.
+  Corrected in the later consolidated milestone: the daily challenge recurs every UTC day, so it is reported on its own
+  line and excluded from the lifetime ceiling (the earlier 24,500 figure included it).
 - `PROPOSED_SETTINGS`: 5-minute per-mode cooldown, per-game minimum run durations (snake 15 s, merge 20 s, duel 20 s,
   No Cross 30 s) and 1.0 multipliers. These are **proposals**, flagged `approved: false`, and are **not** written into the
   stored policy (it ships with cooldown 0 and minimum duration 0).

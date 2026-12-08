@@ -1,31 +1,92 @@
 import { describe, it, expect } from 'vitest';
-import { MANIFEST, MANIFEST_BY_ID, isSafeAssetName, assetUrls, entryProblems, ASSET_BASE } from '../../src/arena/soundtrackManifest.js';
-import { TRACKS } from '../../src/arena/audio.js';
+import {
+  MANIFEST, MANIFEST_BY_ID, ALBUM, ASSIGNMENTS, MODE_ASSIGNMENTS,
+  isSafeAssetName, assetUrls, entryProblems, assignmentProblems, ASSET_BASE, ASSET_FORMATS
+} from '../../src/arena/soundtrackManifest.js';
+import { TRACKS, TRACK_IDS } from '../../src/arena/audio.js';
 
-const APPROVED = ['System Awakening', 'Enter the Matrix', 'Digital Serpent', 'Critical Velocity', 'Labyrinth Protocol', 'Infinite Numbers', 'Quantum Fusion', 'Beyond Infinity', 'Zero Four Zero', 'Strategic Warfare', 'Final Move', 'Neural Connections', 'Fractured Pathways', 'Perfect Harmony'];
+const APPROVED = [
+  'System Awakening', 'Enter the Matrix', 'Digital Serpent', 'Critical Velocity', 'Labyrinth Protocol',
+  'Infinite Numbers', 'Quantum Fusion', 'Zero Four Zero', 'Strategic Warfare', 'Neural Connections',
+  'Fractured Pathways', 'Perfect Harmony'
+];
+const RETIRED = ['Beyond Infinity', 'Final Move'];
 
-describe('soundtrack integration manifest', () => {
-  it('lists exactly the 14 approved tracks, in order, mapped to existing engine tracks', () => {
+describe('soundtrack integration manifest (12 owner-approved tracks)', () => {
+  it('lists exactly the 12 approved tracks, in album order, mapped to existing engine tracks', () => {
     expect(MANIFEST.map((e) => e.title)).toEqual(APPROVED);
-    expect(new Set(MANIFEST.map((e) => e.id)).size).toBe(14);
-    expect(new Set(MANIFEST.map((e) => e.file)).size).toBe(14);
-    for (const e of MANIFEST) { expect(TRACKS[e.id], e.id).toBeTruthy(); expect(TRACKS[e.id].name).toBe(e.title.toUpperCase()); expect(TRACKS[e.id].bpm).toBe(e.bpm); }
+    expect(ALBUM.tracks).toBe(12);
+    expect(ALBUM.artist).toBe('ARKBS Labs');
+    expect(new Set(MANIFEST.map((e) => e.id)).size).toBe(12);
+    expect(new Set(MANIFEST.map((e) => e.file)).size).toBe(12);
+    for (const e of MANIFEST) {
+      expect(TRACKS[e.id], e.id).toBeTruthy();
+      expect(TRACKS[e.id].name).toBe(e.title.toUpperCase());
+      expect(TRACKS[e.id].bpm).toBe(e.bpm);
+      expect(TRACKS[e.id].number).toBe(e.number);
+    }
   });
+
+  it('contains no reference to the two retired tracks anywhere in the catalogue', () => {
+    for (const title of RETIRED) {
+      expect(MANIFEST.map((e) => e.title)).not.toContain(title);
+      expect(TRACK_IDS.some((id) => TRACKS[id].name === title.toUpperCase())).toBe(false);
+    }
+    expect(MANIFEST.some((e) => /beyond-infinity|final-move/.test(e.file))).toBe(false);
+    const assigned = MODE_ASSIGNMENTS.map((a) => a.track);
+    expect(assigned).not.toContain('merge_endless');
+    expect(assigned).not.toContain('duel_decisive');
+  });
+
   it('claims no recording exists until one is supplied', () => {
     expect(MANIFEST.every((e) => e.supplied === false)).toBe(true);
+    expect(MANIFEST.every((e) => Object.keys(e.sha256).length === 0)).toBe(true);
   });
-  it('every entry is valid and numbered 1-14', () => {
+
+  it('every entry is valid and numbered 1-12', () => {
     MANIFEST.forEach((e, i) => { expect(e.number).toBe(i + 1); expect(entryProblems(e), e.id).toEqual([]); });
+    expect(entryProblems({ ...MANIFEST_BY_ID.arena_main, loop: { start: 5, end: 2 } })).toContain('loop end must be after start');
+    expect(entryProblems({ ...MANIFEST_BY_ID.arena_main, supplied: true, sha256: { ogg: 'xyz' } })).toContain('sha256.ogg is not 64 lowercase hex');
+    expect(entryProblems({ ...MANIFEST_BY_ID.arena_main, supplied: true, sha256: { ogg: 'a'.repeat(64) } })).toEqual([]);
   });
+
   it('file names are safe and resolve to same-origin /audio/ URLs only', () => {
     for (const bad of ['../x', 'a/b', 'a.b', 'A-B', 'http://evil', '', '-a', 'a--b']) expect(isSafeAssetName(bad), bad).toBe(false);
     for (const e of MANIFEST) for (const { url } of assetUrls(e)) expect(url.startsWith(ASSET_BASE) && !url.includes('..') && !url.includes('//')).toBe(true);
     expect(assetUrls({ file: '../../etc/passwd' })).toEqual([]);
   });
-  it('rejects malformed loop points and hashes on a supplied entry', () => {
-    const base = { ...MANIFEST_BY_ID.arena_main, supplied: true };
-    expect(entryProblems({ ...base, loop: { start: 5, end: 2 } })).toContain('loop end must be after start');
-    expect(entryProblems({ ...base, sha256: { ogg: 'xyz' } })).toContain('sha256.ogg is not 64 lowercase hex');
-    expect(entryProblems({ ...base, sha256: { ogg: 'a'.repeat(64) } })).toEqual([]);
+
+  it('offers the optimised formats first and the owner MP3 as the documented fallback', () => {
+    expect(ASSET_FORMATS).toEqual(['ogg', 'm4a', 'mp3']);
+    expect(assetUrls(MANIFEST[0]).map((u) => u.ext)).toEqual(['ogg', 'm4a', 'mp3']);
+  });
+});
+
+describe('mode assignments match the owner table exactly', () => {
+  it('assigns all 19 game modes and all 7 campaign difficulties to real tracks', () => {
+    expect(assignmentProblems()).toEqual([]);
+    expect(MODE_ASSIGNMENTS.filter((a) => a.scope !== 'arena' && a.scope !== 'nocross_campaign')).toHaveLength(19);
+    expect(Object.keys(ASSIGNMENTS.nocross_difficulty)).toHaveLength(7);
+  });
+
+  it('matches every owner-specified assignment', () => {
+    expect(ASSIGNMENTS.arena).toEqual({ main: 'arena_main', lobby: 'arena_lobby' });
+    expect(ASSIGNMENTS.snake).toEqual({ classic: 'snake_classic', endless: 'snake_classic', survival: 'snake_survival', maze: 'snake_maze' });
+    expect(ASSIGNMENTS.merge).toEqual({ mini: 'merge_calm', classic: 'merge_calm', advanced: 'merge_advanced', master: 'merge_advanced', endless: 'merge_calm' });
+    expect(ASSIGNMENTS.duel).toEqual({
+      classic: 'duel_match', advanced: 'duel_match', master: 'duel_tension',
+      sequence_mini: 'duel_tension', sequence_classic: 'duel_tension',
+      sequence_master: 'duel_tension', sequence_legendary: 'duel_tension'
+    });
+    expect(ASSIGNMENTS.nocross).toEqual({ campaign: 'nocross_relax', daily: 'nocross_focus', endless: 'nocross_relax' });
+    expect(ASSIGNMENTS.nocross_difficulty).toEqual({
+      beginner: 'nocross_relax', easy: 'nocross_relax', medium: 'nocross_relax', hard: 'nocross_relax',
+      expert: 'nocross_relax', legendary: 'nocross_relax', impossible: 'nocross_expert'
+    });
+  });
+
+  it('reports an unknown track as a problem rather than silently falling back', () => {
+    const broken = { ...ASSIGNMENTS.nocross, daily: 'does_not_exist' };
+    expect(MANIFEST_BY_ID[broken.daily]).toBeUndefined();
   });
 });

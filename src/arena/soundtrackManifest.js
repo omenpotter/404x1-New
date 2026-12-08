@@ -1,44 +1,87 @@
-// Integration manifest for the 14 professionally produced soundtrack files.
+// Integration manifest for the 404 ARENA — Original Game Soundtrack (owner-approved, 12 recordings).
 //
-// Nothing here claims a recording exists. `supplied` is false for every track until the owner provides the asset,
-// puts the files in public/audio/ and flips the flag; until then the engine plays the procedural composition for
-// that track as the graceful fallback. See docs/multichain/ARENA_SOUNDTRACK_PRODUCTION_PACKAGE.md for the brief.
+// Album: 404 ARENA — Original Game Soundtrack · Artist: ARKBS Labs · Publisher: 404X1
+//
+// NOTHING HERE CLAIMS A RECORDING IS PRESENT. `supplied` is false for every track until the owner's MP3 masters are
+// placed in public/audio/ under the file names below and the flag is flipped; until then the engine plays the
+// procedural composition for that track as the graceful fallback, so the game is never silent.
+//
+// The 14-track plan is superseded. "Beyond Infinity" and "Final Move" are retired: they are not in this file, not in
+// the engine, and no mode references them. Their modes now use Infinite Numbers (Merge endless) and Strategic
+// Warfare (404 Signature master), exactly as the owner specified.
 //
 // Files are served from the app's own origin only (never a remote URL), by allow-listed names, with an optional
-// SHA-256 per file that the player verifies before decoding.
+// SHA-256 per format that the player verifies before decoding.
+
+export const ALBUM = Object.freeze({
+  title: '404 ARENA — Original Game Soundtrack',
+  artist: 'ARKBS Labs',
+  publisher: '404X1',
+  tracks: 12
+});
 
 export const ASSET_BASE = '/audio/';
-export const ASSET_FORMATS = ['ogg', 'm4a']; // preference order; the first the browser can decode wins
+// Playback preference order: the optimised web formats first, the owner's original MP3 as the documented fallback.
+export const ASSET_FORMATS = ['ogg', 'm4a', 'mp3'];
 export const MAX_ASSET_BYTES = 16 * 1024 * 1024; // a 150 s stereo OGG at ~192 kbps is about 3.6 MB; this is generous
 export const TARGET_LUFS = -16;
 export const TARGET_TRUE_PEAK_DB = -1;
 
+/**
+ * The single authoritative mode → track map. Every game page and the library page read this through `trackFor`,
+ * so a mode can never disagree with the library about which track it uses.
+ */
+export const ASSIGNMENTS = Object.freeze({
+  arena: { main: 'arena_main', lobby: 'arena_lobby' },
+  snake: { classic: 'snake_classic', endless: 'snake_classic', survival: 'snake_survival', maze: 'snake_maze' },
+  merge: { mini: 'merge_calm', classic: 'merge_calm', advanced: 'merge_advanced', master: 'merge_advanced', endless: 'merge_calm' },
+  duel: {
+    classic: 'duel_match', advanced: 'duel_match', master: 'duel_tension',
+    sequence_mini: 'duel_tension', sequence_classic: 'duel_tension',
+    sequence_master: 'duel_tension', sequence_legendary: 'duel_tension'
+  },
+  nocross: { campaign: 'nocross_relax', daily: 'nocross_focus', endless: 'nocross_relax' },
+  // Campaign difficulty selects the track; only Impossible leaves Perfect Harmony.
+  nocross_difficulty: {
+    beginner: 'nocross_relax', easy: 'nocross_relax', medium: 'nocross_relax', hard: 'nocross_relax',
+    expert: 'nocross_relax', legendary: 'nocross_relax', impossible: 'nocross_expert'
+  }
+});
+
 const t = (id, number, title, file, usage, bpm, key, genre, instruments, mood) => ({
   id, number, title, file, usage, bpm, key, genre, instruments, mood,
   durationSec: { min: 90, max: 150 },
-  loop: { start: 0, end: null }, // seconds; null end = end of file. Set to the bar-line cut points of the supplied master.
+  loop: { start: 0, end: null }, // seconds; null end = end of file. Set to the measured bar-line cut points of the master.
   supplied: false,
-  sha256: {} // e.g. { ogg: '<64 hex>', m4a: '<64 hex>' } once the files are delivered
+  sha256: {} // e.g. { ogg: '<64 hex>', m4a: '<64 hex>', mp3: '<64 hex>' } once the files are delivered
 });
 
 export const MANIFEST = [
-  t('arena_main', 1, 'System Awakening', '01-system-awakening', 'Arena landing', 96, 'A minor', 'Dark synthwave', 'sub bass, analogue pads, pulse kit, plucked minor-pentatonic riff', 'slow cinematic build, a system booting'),
-  t('arena_lobby', 2, 'Enter the Matrix', '02-enter-the-matrix', 'Arena lobby', 82, 'D minor', 'Ambient electronica', 'wide pads, swung arpeggio, almost no drums', 'waiting-room calm, spacious'),
+  t('arena_main', 1, 'System Awakening', '01-system-awakening', 'Arena main menu', 96, 'A minor', 'Dark synthwave', 'sub bass, analogue pads, pulse kit, plucked minor-pentatonic riff', 'slow cinematic build, a system booting'),
+  t('arena_lobby', 2, 'Enter the Matrix', '02-enter-the-matrix', 'Arena lobby and game selection', 82, 'D minor', 'Ambient electronica', 'wide pads, swung arpeggio, almost no drums', 'waiting-room calm, spacious'),
   t('snake_classic', 3, 'Digital Serpent', '03-digital-serpent', 'Snake classic and endless', 128, 'E minor', 'Techno / EBM', 'four-on-the-floor kick, 16th arp, acid bass', 'steady mechanical drive, hypnotic'),
   t('snake_survival', 4, 'Critical Velocity', '04-critical-velocity', 'Snake survival', 150, 'F phrygian', 'Hard techno', 'tight kit, chromatic stabs, driving bass', 'urgent, pressure rising'),
   t('snake_maze', 5, 'Labyrinth Protocol', '05-labyrinth-protocol', 'Snake maze', 116, 'G dorian', 'Dark electro', 'open arpeggio, wide reverb, pulse kit', 'winding corridors, tense'),
-  t('merge_calm', 6, 'Infinite Numbers', '06-infinite-numbers', 'Merge mini and classic', 74, 'C major 7', 'Lo-fi ambient', 'seventh-chord pads, plucked arps, soft glitch textures, no drums', 'slow considered arithmetic'),
+  t('merge_calm', 6, 'Infinite Numbers', '06-infinite-numbers', 'Merge mini, classic and endless', 74, 'C major 7', 'Lo-fi ambient', 'seventh-chord pads, plucked arps, soft glitch textures, no drums', 'slow considered arithmetic'),
   t('merge_advanced', 7, 'Quantum Fusion', '07-quantum-fusion', 'Merge advanced and master', 88, 'F minor', 'Downtempo IDM', 'jazz-leaning 7th chords, soft kit, climbing arpeggio', 'particles combining, shimmer'),
-  t('merge_endless', 8, 'Beyond Infinity', '08-beyond-infinity', 'Merge endless', 92, 'A minor', 'Melodic house', 'pulse kit, rising arp, evolving layers', 'could run forever'),
-  t('duel_match', 9, 'Zero Four Zero', '09-zero-four-zero', '404 Signature classic and advanced', 100, 'D dorian', 'Midtempo electro-funk', 'simple bass movement, clear backbeat', 'confident duel groove'),
-  t('duel_tension', 10, 'Strategic Warfare', '10-strategic-warfare', '404 Signature sequence modes', 108, 'G phrygian', 'Dark electronica tension cue', 'soft kit, unresolved chords', 'two moves ahead, uneasy'),
-  t('duel_decisive', 11, 'Final Move', '11-final-move', '404 Signature master', 124, 'C dorian', 'Driving electro', 'dense arpeggio, driving kit, highest energy', 'match point'),
-  t('nocross_focus', 12, 'Neural Connections', '12-neural-connections', 'No Cross daily', 80, 'B dorian', 'Minimal ambient techno', 'five-note figure, gentle bed', 'thinking music that disappears behind concentration'),
-  t('nocross_expert', 13, 'Fractured Pathways', '13-fractured-pathways', 'No Cross impossible', 86, 'C# harmonic minor', 'Dark ambient', 'dissonant intervals, pulse kit', 'unsettled, branching'),
-  t('nocross_relax', 14, 'Perfect Harmony', '14-perfect-harmony', 'No Cross campaign and endless', 70, 'E major pentatonic', 'Warm ambient', 'heavy pad, swung arp, no drums', 'resolution and calm')
+  t('duel_match', 8, 'Zero Four Zero', '08-zero-four-zero', '404 Signature classic and advanced', 100, 'D dorian', 'Midtempo electro-funk', 'simple bass movement, clear backbeat', 'confident duel groove'),
+  t('duel_tension', 9, 'Strategic Warfare', '09-strategic-warfare', '404 Signature master and all sequence modes', 108, 'G phrygian', 'Dark electronica tension cue', 'soft kit, unresolved chords', 'two moves ahead, uneasy'),
+  t('nocross_focus', 10, 'Neural Connections', '10-neural-connections', 'No Cross daily challenge', 80, 'B dorian', 'Minimal ambient techno', 'five-note figure, gentle bed', 'thinking music that disappears behind concentration'),
+  t('nocross_expert', 11, 'Fractured Pathways', '11-fractured-pathways', 'No Cross campaign, Impossible', 86, 'C# harmonic minor', 'Dark ambient', 'dissonant intervals, pulse kit', 'unsettled, branching'),
+  t('nocross_relax', 12, 'Perfect Harmony', '12-perfect-harmony', 'No Cross campaign (Beginner to Legendary) and endless', 70, 'E major pentatonic', 'Warm ambient', 'heavy pad, swung arp, no drums', 'resolution and calm')
 ];
 
 export const MANIFEST_BY_ID = Object.fromEntries(MANIFEST.map((e) => [e.id, e]));
+
+/** Every mode assignment as a flat list, for tests and the validator. 19 game modes plus the two Arena screens. */
+export const MODE_ASSIGNMENTS = Object.freeze([
+  ...Object.entries(ASSIGNMENTS.arena).map(([mode, track]) => ({ scope: 'arena', mode, track })),
+  ...Object.entries(ASSIGNMENTS.snake).map(([mode, track]) => ({ scope: 'snake', mode, track })),
+  ...Object.entries(ASSIGNMENTS.merge).map(([mode, track]) => ({ scope: 'merge', mode, track })),
+  ...Object.entries(ASSIGNMENTS.duel).map(([mode, track]) => ({ scope: 'duel', mode, track })),
+  ...Object.entries(ASSIGNMENTS.nocross).map(([mode, track]) => ({ scope: 'nocross', mode, track })),
+  ...Object.entries(ASSIGNMENTS.nocross_difficulty).map(([mode, track]) => ({ scope: 'nocross_campaign', mode, track }))
+]);
 
 const SAFE_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -69,5 +112,17 @@ export function entryProblems(entry) {
       if (h !== undefined && !/^[0-9a-f]{64}$/.test(h)) out.push(`sha256.${ext} is not 64 lowercase hex`);
     }
   }
+  return out;
+}
+
+/** Problems with the assignment map itself (empty array = valid). */
+export function assignmentProblems() {
+  const out = [];
+  for (const { scope, mode, track } of MODE_ASSIGNMENTS) {
+    if (!MANIFEST_BY_ID[track]) out.push(`${scope}/${mode} points at unknown track ${track}`);
+  }
+  const modes = MODE_ASSIGNMENTS.filter((a) => a.scope !== 'arena' && a.scope !== 'nocross_campaign');
+  if (modes.length !== 19) out.push(`expected 19 game mode assignments, found ${modes.length}`);
+  if (Object.keys(ASSIGNMENTS.nocross_difficulty).length !== 7) out.push('expected 7 campaign difficulty assignments');
   return out;
 }

@@ -1,25 +1,42 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { MANIFEST } from '../../src/arena/soundtrackManifest.js';
+import { MANIFEST, ASSIGNMENTS, MODE_ASSIGNMENTS, ALBUM } from '../../src/arena/soundtrackManifest.js';
 
 const doc = fs.readFileSync('docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md', 'utf8');
 
-describe('soundtrack production package agrees with the manifest', () => {
-  it('lists all 14 tracks with the manifest titles and the exact required filenames (ogg + m4a)', () => {
-    expect(MANIFEST.length).toBe(14);
+describe('soundtrack handover agrees with the manifest', () => {
+  it('lists all 12 tracks with their manifest titles and required file names', () => {
+    expect(MANIFEST.length).toBe(12);
+    expect(doc).toContain(ALBUM.title);
+    expect(doc).toContain(ALBUM.artist);
     for (const t of MANIFEST) {
-      const base = t.file.replace(/\.(ogg|m4a)$/, '');
       expect(doc, t.title).toContain(t.title);
-      expect(doc, t.file).toContain(`${base}.ogg`); expect(doc, t.file).toContain(`${base}.m4a`);
+      expect(doc, t.file).toContain(`${t.file}.mp3`);
+      expect(doc, t.file).toContain(`${t.file}.ogg`);
+      expect(doc, t.file).toContain(`${t.file}.m4a`);
       const section = doc.split(/\n### /).find((s) => s.startsWith(`${String(t.number).padStart(2, '0')}.`));
       expect(section, `section ${t.number}`).toBeTruthy();
-      expect(section).toMatch(/\*\*Suno style prompt:\*\* `[^`]{20,200}`/); // fits the style box
-      expect(section).toContain(`${t.bpm} BPM`.replace('undefined', ''));
+      expect(section).toContain(`${t.bpm} BPM`);
     }
   });
-  it('prompts are instrumental and request loopable output', () => {
-    const prompts = [...doc.matchAll(/\*\*Suno style prompt:\*\* `([^`]+)`/g)].map((m) => m[1]);
-    expect(prompts.length).toBe(14);
-    for (const p of prompts) { expect(p).toMatch(/instrumental/); expect(p).toMatch(/loopable/); }
+
+  it('states plainly that no master is present, and claims no measurement', () => {
+    expect(doc).toMatch(/0 of 12 masters are present/);
+    expect(doc).toMatch(/What has NOT been verified/);
+    for (const claim of ['integrated loudness', 'true peak', 'loop seam', 'sha-256']) expect(doc.toLowerCase()).toContain(claim);
+  });
+
+  it('records the retired tracks and the assignment table', () => {
+    expect(doc).toContain('Beyond Infinity');
+    expect(doc).toContain('Final Move');
+    expect(doc).toMatch(/retired/i);
+    for (const a of MODE_ASSIGNMENTS.filter((x) => x.scope === 'nocross_campaign')) expect(doc.toLowerCase()).toContain(a.mode);
+    expect(ASSIGNMENTS.nocross_difficulty.impossible).toBe('nocross_expert');
+  });
+
+  it('gives the preparation commands rather than an unverified result', () => {
+    expect(doc).toContain('ffprobe');
+    expect(doc).toContain('loudnorm=I=-16:TP=-1.0');
+    expect(doc).toContain('node scripts/validate-soundtrack.mjs --hash');
   });
 });

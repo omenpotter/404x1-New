@@ -204,13 +204,15 @@ export const APPROVED_TOTALS = Object.freeze({
 });
 
 /**
- * Estimated ceiling on ONE-TIME issuance for a single player: every achievement plus every campaign level plus one
- * daily challenge. Recurring events (runs, records, rated wins) have no natural ceiling and are bounded only by the
- * daily and weekly caps, so they are reported separately rather than guessed at.
+ * Estimated ceiling on ONE-TIME issuance for a single player: every achievement plus every campaign first clear.
+ * The daily challenge is RECURRING (it pays again on every UTC day), so it is reported on its own line and is
+ * deliberately NOT part of the one-time ceiling. Runs, records and rated wins have no natural ceiling either; they
+ * are bounded only by the collective caps, so they are reported as caps rather than guessed at.
  */
-export function estimatedOneTimeIssuance(): { one_time_total: number; recurring_per_day_cap: number; recurring_per_week_cap: number } {
+export function estimatedOneTimeIssuance(): { one_time_total: number; daily_challenge: number; recurring_per_day_cap: number; recurring_per_week_cap: number } {
   return {
-    one_time_total: APPROVED_TOTALS.achievements + APPROVED_TOTALS.campaign_per_full_clear + APPROVED_TOTALS.daily_challenge,
+    one_time_total: APPROVED_TOTALS.achievements + APPROVED_TOTALS.campaign_per_full_clear,
+    daily_challenge: APPROVED_TOTALS.daily_challenge,
     recurring_per_day_cap: APPROVED_DAILY_CAP,
     recurring_per_week_cap: APPROVED_WEEKLY_CAP
   };

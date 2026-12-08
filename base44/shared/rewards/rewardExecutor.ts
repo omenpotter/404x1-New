@@ -15,7 +15,8 @@
 //               (at-least-once, de-duplicated by rank, plus the admin dedupe).
 //  * deferred   a once-ever event that lands on a reached cap is recorded as a DEFERRED entitlement (no balance change,
 //               no expiry, bounded per player) instead of being silently forfeited.
-//  * fail closed unknown event, missing amount, unverified evidence, an unsettled marker, a full backlog or a lost race
+//  * fail closed unknown event, missing amount, unverified evidence, an unsettled marker or a lost race. Queue capacity
+//    is NEVER a refusal: a once-ever entitlement that cannot be paid is recorded as deferred and stays recoverable.
 //               all end with NO grant.
 import { rewardEvents, rewardKey, rewardAmount, simulate, type PolicyInput } from '../arena/rewardPolicy.ts';
 import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../economy.ts';
@@ -23,7 +24,16 @@ import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } fr
 export const EXECUTOR_ARMED = false; // never flipped in this repository; activation is an owner-approved, separate milestone
 export const RECENT_WINDOW = 40;
 export const ONCE_LIMIT = 1500;
-export const DEFERRED_LIMIT = 20;     // per player; a full backlog stops new deferrals rather than growing without bound
+/**
+ * Review threshold for a player's unpaid once-ever entitlements. This is NOT a cap and must never refuse an entitlement:
+ * a legitimate player can clear all 700 campaign levels and unlock all 21 achievements, and queue capacity is not a
+ * reason to destroy eligibility. Deferred rows are separate RewardReceipt records (never one hot player field), their
+ * number is inherently bounded by the number of once-ever events (721), and each carries a durable reward key, so the
+ * only thing this number does is flag the account for administrative review.
+ */
+export const DEFERRED_REVIEW_THRESHOLD = 20;
+/** @deprecated kept so older callers and tests read the same constant; it no longer limits anything. */
+export const DEFERRED_LIMIT = DEFERRED_REVIEW_THRESHOLD;
 
 export type Evidence = { verified: boolean; flagged: boolean; duration_ms: number };
 export type ClaimInput = {
@@ -71,15 +81,19 @@ export async function durablePaid(entities: any, key: string): Promise<boolean |
   } catch { return null; }
 }
 
-/** Record a once-ever entitlement that could not be paid yet. No balance change, no expiry, bounded per player. */
+/**
+ * Record a once-ever entitlement that cannot be paid yet. No balance change, no expiry, and NO capacity refusal: the
+ * entitlement is its own durable RewardReceipt row keyed by `reward_key`, so it stays discoverable and recoverable
+ * however many of them a player has. `review` simply tells the operator that this account now holds more unpaid
+ * entitlements than the review threshold.
+ */
 export async function deferEntitlement(
   entities: any,
   input: { key: string; eventKey: string; playerId: string; subject: string; amount: number; reason: string; now: number }
-): Promise<{ created: boolean; reason?: string }> {
+): Promise<{ created: boolean; reason?: string; review?: boolean }> {
   const existing = await entities.RewardReceipt.filter({ reward_key: input.key }, null, 2).catch(() => []);
   if ((existing || []).length > 0) return { created: false, reason: 'already recorded' };
-  const mine = await entities.RewardReceipt.filter({ player_id: input.playerId, status: 'deferred' }, null, DEFERRED_LIMIT + 1).catch(() => []);
-  if ((mine || []).length >= DEFERRED_LIMIT) return { created: false, reason: 'deferred backlog full' };
+  const mine = await entities.RewardReceipt.filter({ player_id: input.playerId, status: 'deferred' }, null, DEFERRED_REVIEW_THRESHOLD + 1).catch(() => []);
   await entities.RewardReceipt.create({
     reward_key: input.key,
     event_key: input.eventKey,
@@ -90,7 +104,7 @@ export async function deferEntitlement(
     deferred_reason: input.reason.slice(0, 200),
     deferred_at: new Date(input.now).toISOString()
   });
-  return { created: true };
+  return { created: true, ...((mine || []).length >= DEFERRED_REVIEW_THRESHOLD ? { review: true } : {}) };
 }
 
 export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<ClaimOut> {
@@ -143,7 +157,14 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
       }
       return { status: 'blocked', blocked: sim.blocked.length ? sim.blocked : ['nothing to award'] };
     }
-    if (isOnce(input.eventKey) && once.size >= ONCE_LIMIT) return { status: 'blocked', blocked: ['once-ever list full: reconcile with an admin'] };
+    if (isOnce(input.eventKey) && once.size >= ONCE_LIMIT) {
+      // The bounded fast-path array is full. Never forfeit the entitlement and never pay without its atomic guard:
+      // record it durably as deferred instead, so an operator can reconcile the account and settle it later.
+      const amount = fullAmount(deps.policy, input.eventKey, input.difficulty);
+      const d = await deferEntitlement(entities, { key, eventKey: input.eventKey, playerId: p.id, subject: input.subject, amount, reason: 'once-ever list full; admin reconciliation required', now });
+      if (d.created) return { status: 'deferred', key, amount };
+      return { status: 'blocked', blocked: [`once-ever list full; deferral not recorded (${d.reason})`] };
+    }
     const amount = sim.would_award;
     const nextRecent = isOnce(input.eventKey) ? recent : [...recent, key].slice(-RECENT_WINDOW);
     const marker = pendingMarker(operationId, [{ entity: 'RewardReceipt', data: {

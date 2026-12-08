@@ -92,8 +92,10 @@ unarmed and the financial gate is HOLD, so nothing is paid.
 
 - Achievements: **3,950 RP** for a player who unlocks all 21.
 - Campaign first clears: **20,500 RP** across all 700 canonical levels (100 levels × each of 7 tiers).
-- Daily challenge: **50 RP** per eligible UTC day.
-- One-time total per player (achievements + campaign + one daily): **24,500 RP** before the collective caps.
+- Daily challenge: **50 RP** per eligible UTC day. **Recurring**, so it is not part of a lifetime ceiling.
+- One-time total per player (achievements + campaign first clears): **24,450 RP** before the collective caps.
+- Corrected in the consolidated milestone: an earlier version of this table added one daily challenge to the lifetime
+  figure and reported 24,500. The daily challenge repeats every UTC day and is therefore excluded from the ceiling.
 
 ## Eligibility summary per trigger
 

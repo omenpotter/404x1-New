@@ -463,7 +463,7 @@ export default function NoCrossGame() {
       setPhase('playing');
       rememberPlay('nocross', mode, difficulty);
       audio.init();
-      audio.play(trackFor('nocross', mode === 'daily' ? 'daily' : difficulty === 'impossible' ? 'expert' : 'campaign'));
+      audio.play(trackFor('nocross', mode === 'daily' ? 'daily' : mode === 'endless' ? 'endless' : difficulty));
       audio.sfx('start');
     } catch (e) {
       setError(e.message);

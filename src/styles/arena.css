@@ -589,6 +589,10 @@
 
 /* Owner soundtrack review. One card per composition, each playable on its own. */
 .snd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.snd-album { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 14px 0 0; padding: 12px 16px; border: 1px solid rgba(0, 255, 136, 0.16); background: rgba(0, 20, 12, 0.35); }
+.snd-album div { display: flex; flex-direction: column; gap: 2px; }
+.snd-album dt { font-size: 10px; letter-spacing: 0.12em; color: var(--text-dim); }
+.snd-album dd { margin: 0; font-size: 12.5px; color: #c9e8d7; }
 .snd-intro {
   max-width: 72ch;
   margin: 12px 0 0;

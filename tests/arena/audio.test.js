@@ -3,9 +3,12 @@ import { TRACKS, TRACK_IDS, trackFor } from '../../src/arena/audio.js';
 import { DEFAULT_SETTINGS } from '../../src/arena/settings.js';
 
 describe('original soundtrack catalogue', () => {
-  it('ships at least fourteen distinct tracks', () => {
-    expect(TRACK_IDS.length).toBeGreaterThanOrEqual(14);
+  it('ships exactly the twelve approved tracks', () => {
+    expect(TRACK_IDS.length).toBe(12);
     expect(new Set(TRACK_IDS).size).toBe(TRACK_IDS.length);
+    // Retired by the owner: their modes now use other tracks.
+    expect(TRACK_IDS).not.toContain('merge_endless');
+    expect(TRACK_IDS).not.toContain('duel_decisive');
   });
 
   it('gives every track a real composition, not a placeholder', () => {
@@ -28,10 +31,10 @@ describe('original soundtrack catalogue', () => {
     const merge = new Set(TRACK_IDS.filter((id) => id.startsWith('merge_')));
     const duel = new Set(TRACK_IDS.filter((id) => id.startsWith('duel_')));
     const nocross = new Set(TRACK_IDS.filter((id) => id.startsWith('nocross_')));
-    expect(snake.size).toBeGreaterThanOrEqual(3);
-    expect(merge.size).toBeGreaterThanOrEqual(3);
-    expect(duel.size).toBeGreaterThanOrEqual(3);
-    expect(nocross.size).toBeGreaterThanOrEqual(3);
+    expect(snake.size).toBe(3);
+    expect(merge.size).toBe(2);   // Infinite Numbers carries mini/classic/endless, Quantum Fusion the rest
+    expect(duel.size).toBe(2);    // Zero Four Zero for classic/advanced, Strategic Warfare for the rest
+    expect(nocross.size).toBe(3);
   });
 
   it('maps every game and mode to a real track', () => {
@@ -51,12 +54,12 @@ describe('original soundtrack catalogue', () => {
 });
 
 describe('every track is reachable', () => {
-  it('plays all fourteen tracks somewhere in the Arena', () => {
+  it('plays all twelve tracks somewhere in the Arena', () => {
     const modes = {
       snake: ['classic', 'endless', 'survival', 'maze'],
       merge: ['mini', 'classic', 'advanced', 'master', 'endless'],
       duel: ['classic', 'advanced', 'master', 'sequence_mini', 'sequence_classic', 'sequence_master', 'sequence_legendary'],
-      nocross: ['campaign', 'daily', 'endless', 'expert'],
+      nocross: ['campaign', 'daily', 'endless', 'impossible'],
       arena: ['home', 'lobby']
     };
     const reached = new Set();

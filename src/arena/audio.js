@@ -5,7 +5,7 @@
 // Nothing is downloaded, nothing is licensed from anyone else, and every loop is seamless because
 // the scheduler never stops.
 
-import { MANIFEST_BY_ID, MAX_ASSET_BYTES, assetUrls } from '@/arena/soundtrackManifest';
+import { ASSIGNMENTS, MANIFEST_BY_ID, MAX_ASSET_BYTES, assetUrls } from '@/arena/soundtrackManifest';
 
 const A4 = 440;
 
@@ -54,38 +54,28 @@ export const TRACKS = {
     bpm: 88, root: 'F', mode: [0, 2, 3, 5, 7, 8, 10], chords: [[0, 3, 7, 10], [2, 5, 8, 12], [-3, 0, 5, 8], [0, 3, 8, 10]],
     bass: [0, 0, 8, 8, 5, 5, 3, 3], arp: [0, 3, 7, 10, 12, 10, 7, 3], drums: 'soft', pad: 0.7, cutoff: 1200, swing: 0.1
   },
-  merge_endless: {
-    name: 'BEYOND INFINITY', workingTitle: 'NO CEILING', number: 8,
-    bpm: 92, root: 'A', mode: [0, 2, 3, 7, 9, 10], chords: [[0, 3, 7], [3, 7, 10], [-2, 3, 5], [2, 7, 9]],
-    bass: [0, 0, 3, 3, 7, 7, 10, 10], arp: [0, 7, 9, 12, 9, 7], drums: 'pulse', pad: 0.55, cutoff: 1500, swing: 0.06
-  },
   duel_match: {
-    name: 'ZERO FOUR ZERO', workingTitle: 'VICTORY FOUND', number: 9,
+    name: 'ZERO FOUR ZERO', workingTitle: 'VICTORY FOUND', number: 8,
     bpm: 100, root: 'D', mode: [0, 2, 3, 5, 7, 9, 10], chords: [[0, 3, 7], [-2, 3, 5], [-4, 0, 3], [-5, 2, 7]],
     bass: [0, 0, 7, 0, -2, -2, 5, -2], arp: [0, 3, 7, 10, 7, 3], drums: 'pulse', pad: 0.6, cutoff: 1600, swing: 0.04
   },
   duel_tension: {
-    name: 'STRATEGIC WARFARE', workingTitle: 'TWO MOVES AHEAD', number: 10,
+    name: 'STRATEGIC WARFARE', workingTitle: 'TWO MOVES AHEAD', number: 9,
     bpm: 108, root: 'G', mode: [0, 1, 3, 5, 7, 8], chords: [[0, 3, 7], [1, 5, 8], [-2, 3, 6], [0, 3, 8]],
     bass: [0, 0, 6, 6, 1, 1, 8, 8], arp: [0, 1, 3, 7, 8, 7], drums: 'soft', pad: 0.5, cutoff: 1400, swing: 0
   },
-  duel_decisive: {
-    name: 'FINAL MOVE', workingTitle: 'MATCH POINT', number: 11,
-    bpm: 124, root: 'C', mode: [0, 2, 3, 5, 7, 10, 11], chords: [[0, 3, 7, 10], [-2, 3, 7, 10], [-4, 0, 5, 8], [-5, 2, 7, 11]],
-    bass: [0, 0, 0, 3, -2, -2, 5, 5], arp: [0, 3, 7, 10, 12, 10, 7, 3], drums: 'drive', pad: 0.45, cutoff: 2100, swing: 0
-  },
   nocross_relax: {
-    name: 'PERFECT HARMONY', workingTitle: 'CONNECT', number: 14,
+    name: 'PERFECT HARMONY', workingTitle: 'CONNECT', number: 12,
     bpm: 70, root: 'E', mode: [0, 2, 4, 7, 9], chords: [[0, 4, 7, 9], [-3, 2, 5, 9], [-5, 0, 4, 7], [2, 5, 9, 12]],
     bass: [0, 0, 7, 7, -3, -3, 2, 2], arp: [0, 4, 7, 9, 7, 4], drums: 'none', pad: 0.95, cutoff: 800, swing: 0.16
   },
   nocross_focus: {
-    name: 'NEURAL CONNECTIONS', workingTitle: 'PATHFINDER', number: 12,
+    name: 'NEURAL CONNECTIONS', workingTitle: 'PATHFINDER', number: 10,
     bpm: 80, root: 'B', mode: [0, 2, 3, 5, 7, 9], chords: [[0, 3, 7], [2, 5, 9], [-3, 0, 5], [0, 5, 7]],
     bass: [0, 0, 5, 5, 3, 3, 7, 7], arp: [0, 3, 5, 7, 9, 7, 5, 3], drums: 'soft', pad: 0.75, cutoff: 1000, swing: 0.12
   },
   nocross_expert: {
-    name: 'FRACTURED PATHWAYS', workingTitle: 'NO CROSSING', number: 13,
+    name: 'FRACTURED PATHWAYS', workingTitle: 'NO CROSSING', number: 11,
     bpm: 86, root: 'C#', mode: [0, 1, 4, 6, 7, 9, 11], chords: [[0, 4, 7, 11], [1, 4, 9, 11], [-2, 3, 6, 10], [0, 5, 7, 11]],
     bass: [0, 0, 6, 6, 1, 1, 9, 9], arp: [0, 4, 6, 11, 9, 6], drums: 'pulse', pad: 0.6, cutoff: 1250, swing: 0.1
   }
@@ -591,27 +581,15 @@ class ArenaAudio {
 
 export const audio = new ArenaAudio();
 
+/**
+ * The one authoritative mode → track resolver. It reads ASSIGNMENTS from the manifest, so the game pages and the
+ * soundtrack library cannot disagree. No Cross is the only game where a second axis matters: a campaign difficulty
+ * selects the track (only Impossible leaves Perfect Harmony).
+ */
 export function trackFor(game, mode) {
-  if (game === 'snake') {
-    if (mode === 'survival') return 'snake_survival';
-    if (mode === 'maze') return 'snake_maze';
-    return 'snake_classic';
-  }
-  if (game === 'merge') {
-    if (mode === 'endless') return 'merge_endless';
-    if (mode === 'master' || mode === 'advanced') return 'merge_advanced';
-    return 'merge_calm';
-  }
-  if (game === 'duel') {
-    if (mode.startsWith('sequence')) return 'duel_tension';
-    if (mode === 'master') return 'duel_decisive';
-    return 'duel_match';
-  }
   if (game === 'nocross') {
-    if (mode === 'daily') return 'nocross_focus';
-    if (mode === 'expert') return 'nocross_expert';
-    return 'nocross_relax';
+    if (mode === 'campaign' || mode === 'daily' || mode === 'endless') return ASSIGNMENTS.nocross[mode];
+    return ASSIGNMENTS.nocross_difficulty[mode] || ASSIGNMENTS.nocross.campaign;
   }
-  if (game === 'arena') return mode === 'lobby' ? 'arena_lobby' : 'arena_main';
-  return 'arena_main';
+  return (ASSIGNMENTS[game] && ASSIGNMENTS[game][mode]) || ASSIGNMENTS.arena.main;
 }

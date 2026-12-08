@@ -36,7 +36,8 @@ Expect: `configured_events: 74`, `rewards_enabled: false`, `policy.policy_versio
 POST /functions/arenaAdmin   { action: "reward_status" }
 POST /functions/arenaAdmin   { action: "reward_inventory" }
 ```
-Expect: 74 events, each amount equal to the owner's table; totals 3,950 / 20,500 / 24,500.
+Expect: 74 events, each amount equal to the owner's table; totals 3,950 achievements / 20,500 campaign / 24,450 one-time
+ceiling, with the 50 RP daily challenge reported separately because it recurs every UTC day.
 
 ## 4. Open the compile-time gates (code change, one PR)
 
