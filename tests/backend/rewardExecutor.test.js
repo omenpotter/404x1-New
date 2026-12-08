@@ -13,7 +13,8 @@ const pol = (o) => validatePolicy(o).policy;
 const mk = async (name, rp = 1000) => { const p = await newPlayer(name); await E().Player.update(p.id, { reputation_points: rp, is_verified: true }); return p; };
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const GOOD = { verified: true, flagged: false, duration_ms: 60000 };
-const deps = (policy, over = {}) => ({ entities: E(), armed: true, enabled: true, policy, ...over });
+// Stage 7 adds the financial gate as a required dependency: a claim must carry gate:true as well as armed/enabled.
+const deps = (policy, over = {}) => ({ entities: E(), armed: true, enabled: true, gate: true, policy, ...over });
 const claim = (policy, p, over = {}, d = {}) => claimReward(deps(policy, d), { eventKey: 'run:snake:classic', playerId: p.id, subject: 'run1', run: GOOD, ...over });
 
 describe('reward executor: disabled in the product', () => {
@@ -23,14 +24,21 @@ describe('reward executor: disabled in the product', () => {
     const hits = [];
     const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ts|js|jsx)$/.test(f.name) && !/rewardExecutor\.ts$/.test(f.name) && /rewardExecutor/.test(fs.readFileSync(p, 'utf8'))) hits.push(p); } };
     for (const r of roots) walk(path.resolve(r));
-    expect(hits.filter((h) => !/generated/.test(h))).toEqual([]);
+    // Stage 7 wires gameplay through the reward hook, which is the ONLY sanctioned importer; it returns before touching a
+    // record while the gates are closed. Everything else must still stay away from the executor.
+    expect(hits.filter((h) => !/generated/.test(h)).map((h) => path.relative(process.cwd(), h))).toEqual([
+      path.join('base44', 'shared', 'rewards', 'rewardHook.ts')
+    ]);
   });
   it('unarmed or unenabled: returns "disabled" without a single read or write', async () => {
     const p = await mk('qa_rx0'); let touched = 0;
     const spy = new Proxy({}, { get: () => new Proxy({}, { get: () => () => { touched++; return []; } }) });
     const policy = pol({ amounts: { 'run:snake:classic': 10 } });
-    expect(await claimReward({ entities: spy, armed: false, enabled: true, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
-    expect(await claimReward({ entities: spy, armed: true, enabled: false, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
+    expect(await claimReward({ entities: spy, armed: false, enabled: true, gate: true, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
+    expect(await claimReward({ entities: spy, armed: true, enabled: false, gate: true, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
+    // the financial gate on its own closes it too, and it is checked before anything is touched
+    expect(await claimReward({ entities: spy, armed: true, enabled: true, gate: false, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
+    expect(await claimReward({ entities: spy, armed: true, enabled: true, policy }, { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r', run: GOOD })).toEqual({ status: 'disabled' });
     expect(touched).toBe(0); expect(row(p).reputation_points).toBe(1000);
   });
   it('a real game submission awards nothing (RP-disabled verification, end to end)', async () => {

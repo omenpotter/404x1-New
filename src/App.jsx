@@ -25,6 +25,7 @@ import MergeGame from '@/pages/arena/MergeGame';
 import DuelGame from '@/pages/arena/DuelGame';
 import NoCrossGame from '@/pages/arena/NoCrossGame';
 const Soundtrack = lazy(() => import('@/pages/arena/Soundtrack'));
+const Rewards = lazy(() => import('@/pages/arena/Rewards'));
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -140,6 +141,11 @@ const AuthenticatedApp = () => {
       <Route path="/Arena/Soundtrack" element={
         <LayoutWrapper currentPageName="Arena">
           <Soundtrack />
+        </LayoutWrapper>
+      } />
+      <Route path="/Arena/Rewards" element={
+        <LayoutWrapper currentPageName="Arena">
+          <Rewards />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

@@ -1,23 +1,88 @@
 {
   "name": "RewardReceipt",
   "type": "object",
-  "description": "Durable receipt of a gaming reward grant. DERIVED from the player's pending marker; not enforced unique by the platform (duplicates are removed by rank / the admin dedupe). Unused while gaming rewards are disabled.",
+  "description": "Durable record of a gaming reward. A 'granted' row is the durable reward identity (one row per reward_key, never reused); a 'deferred' row is a once-ever entitlement that hit an earning cap and has NOT been paid. Rows are derived from the player's pending marker and are not enforced unique by the platform (duplicates are removed by rank / the admin dedupe).",
   "properties": {
-    "operation_id": { "type": "string", "description": "reward:<reward_key>; deterministic idempotency key." },
-    "reward_key": { "type": "string" },
-    "event_key": { "type": "string" },
-    "player_id": { "type": "string" },
-    "subject": { "type": "string", "description": "Run id, match id, level, day or achievement slug the reward was granted for." },
-    "amount": { "type": "number" },
-    "difficulty": { "type": "string" },
-    "granted_at": { "type": "string" },
-    "status": { "type": "string", "enum": ["granted"] }
+    "operation_id": {
+      "type": "string",
+      "description": "reward:<reward_key>; deterministic idempotency key. Absent on deferred rows, which never touched a balance."
+    },
+    "reward_key": {
+      "type": "string",
+      "description": "Durable reward identity: player|event|subject. The same key can never pay twice."
+    },
+    "event_key": {
+      "type": "string"
+    },
+    "player_id": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Run id, match id, level, day or achievement slug the reward was granted for."
+    },
+    "amount": {
+      "type": "number",
+      "description": "Full configured value of the event. For a deferred row this is what is owed, not what was paid."
+    },
+    "difficulty": {
+      "type": "string"
+    },
+    "granted_at": {
+      "type": "string",
+      "description": "When the balance was credited. Empty on deferred rows."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "granted",
+        "deferred"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "description": "granted = paid and settled; deferred = owed but unpaid because an earning cap was reached. A deferred row is never presented to a player as paid."
+    },
+    "deferred_reason": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "deferred_at": {
+      "type": "string"
+    },
+    "released_at": {
+      "type": "string",
+      "description": "Reserved for a future, separately approved settlement workflow. Never set automatically."
+    }
   },
-  "required": ["reward_key", "event_key", "player_id", "amount"],
+  "required": [
+    "reward_key",
+    "event_key",
+    "player_id",
+    "amount",
+    "status"
+  ],
   "rls": {
-    "create": { "user_condition": { "role": "admin" } },
-    "read": { "user_condition": { "role": "admin" } },
-    "update": { "user_condition": { "role": "superuser" } },
-    "delete": { "user_condition": { "role": "superuser" } }
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "superuser"
+      }
+    }
   }
 }

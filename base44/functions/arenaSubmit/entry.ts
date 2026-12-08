@@ -8,6 +8,7 @@ import { replaySnake } from '../../shared/arena/snake.ts';
 import { campaignPuzzle, candidatePuzzle, dailyPuzzle, endlessPuzzle, validatePaths } from '../../shared/arena/nocross.ts';
 import { ACHIEVEMENT_DEFS, addRun, dailyStreak, emptyStats, newlyEarned } from '../../shared/arena/achievements.ts';
 import { dayKey } from '../../shared/arena/rules.ts';
+import { evaluateRunRewards } from '../../shared/rewards/rewardHook.ts';
 
 const NOCROSS_BASE: Record<string, number> = {
   beginner: 100,
@@ -236,6 +237,22 @@ Deno.serve(async (req) => {
       }
     } catch { /* achievement evaluation must never fail a valid run */ }
 
+    // Reward evaluation. Every input here is a server fact: the stored run, the server-computed personal best, the
+    // achievements this request just unlocked and the level/daily key fixed when the run started. While payouts are
+    // closed (always, in this deployment) this returns the events the run WOULD earn and touches no record at all.
+    const rewards = await evaluateRunRewards(base44, {
+      playerId: player.id,
+      game: run.game,
+      mode: run.mode,
+      difficulty: run.difficulty,
+      runId: run.id,
+      personalBest,
+      achievements: unlocked,
+      campaignLevel: run.game === 'nocross' && run.mode === 'campaign' ? secondary : null,
+      dailyDay: run.game === 'nocross' && run.mode === 'daily' ? (run.daily_date || dayKey()) : null,
+      assisted: run.game === 'nocross' ? metrics?.assisted === true : false
+    }).catch(() => ({ state: 'unavailable' as const, events: [], credited_rp: 0, deferred: 0, blocked: [] }));
+
     const betterCount = await base44.asServiceRole.entities.GameRun.count({
       game: run.game,
       mode: run.mode,
@@ -255,8 +272,14 @@ Deno.serve(async (req) => {
       personal_best: personalBest,
       rank: (betterCount || 0) + 1,
       achievements: unlocked,
-      reward_eligible: false,
-      rp_awarded: 0
+      reward_eligible: rewards.state === 'active',
+      rp_awarded: rewards.credited_rp,
+      rewards: {
+        state: rewards.state,
+        configured_events: rewards.events,
+        deferred: rewards.deferred,
+        credited_rp: rewards.credited_rp
+      }
     }, { headers });
   } catch (e) {
     console.error('arenaSubmit failed', String(e?.message || e)); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });

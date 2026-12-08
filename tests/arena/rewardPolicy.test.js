@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rewardEvents, validatePolicy, simulate, rewardKey } from '../../base44/shared/arena/rewardPolicy.ts';
+import { rewardEvents, validatePolicy, simulate, rewardKey, approvedAmounts } from '../../base44/shared/arena/rewardPolicy.ts';
 import { GAMES, MODES } from '../../base44/shared/arena/rules.ts';
 import fs from 'node:fs';
 
@@ -14,7 +14,9 @@ describe('reward policy engine (inert)', () => {
     expect(MODES.snake.length + MODES.merge.length + MODES.duel.length + MODES.nocross.length).toBe(19);
     expect(keys.filter((k) => k.startsWith('achievement:')).length).toBeGreaterThan(10);
   });
-  it('ships no amounts and refuses unknown, negative, fractional and oversized values', () => {
+  it('ships the 74 approved amounts and refuses unknown, negative, fractional and oversized values', () => {
+    // Stage 7: the catalogue is no longer empty. `validatePolicy({})` (an admin posting nothing) still means "no amounts".
+    expect(Object.keys(rewardEvents())).toHaveLength(74);
     expect(validatePolicy({}).policy.amounts).toEqual({});
     for (const bad of [{ 'nope': 1 }, { 'run:snake:classic': -1 }, { 'run:snake:classic': 1.5 }, { 'run:snake:classic': 1e9 }]) expect(validatePolicy({ amounts: bad }).ok).toBe(false);
     expect(validatePolicy({ daily_cap: 10, weekly_cap: 5 }).ok).toBe(false);
@@ -45,11 +47,16 @@ describe('reward policy engine (inert)', () => {
     expect(rewardKey('p', 'achievement:x', 'run1')).toBe(rewardKey('p', 'achievement:x', 'run2'));
     expect(rewardKey('p', 'run:snake:classic', 'run1')).not.toBe(rewardKey('p', 'run:snake:classic', 'run2'));
   });
-  it('the published 74-event table lists exactly the events in code, every amount UNASSIGNED', () => {
+  // Superseded requirement (Stage 7): the table used to assert every amount was UNASSIGNED. The owner has now approved all
+  // 74 amounts, so the same test asserts the published table carries exactly the approved value for every event.
+  it('the published 74-event table lists exactly the events in code with their approved amounts', () => {
     const doc = fs.readFileSync('docs/multichain/GAMING_RP_EVENT_TABLE.md', 'utf8'); const ev = rewardEvents();
     expect(ev.length).toBe(74);
     for (const e of ev) expect(doc, e.key).toContain('`' + e.key + '`');
     const rows = doc.split('\n').filter((l) => /^\| \d+ \| `/.test(l)); expect(rows.length).toBe(74);
-    for (const r of rows) expect(r.trim().endsWith('| UNASSIGNED |')).toBe(true);
+    for (const r of rows) {
+      const key = r.match(/`([^`]+)`/)[1];
+      expect(r.trim().endsWith(`| ${approvedAmounts()[key]} |`), r).toBe(true);
+    }
   });
 });

@@ -9,23 +9,53 @@
     "enabled": {
       "type": "boolean",
       "default": false,
-      "description": "Master switch. Disabled by default and only the owner may change it."
+      "description": "Master switch. Disabled by default. The admin endpoint refuses to set it; activation is a separate owner-approved milestone."
+    },
+    "paused": {
+      "type": "boolean",
+      "default": false,
+      "description": "Emergency pause. While true no reward operation of any kind may run, even if every other gate is open. Owner-controlled."
+    },
+    "policy_version": {
+      "type": "number",
+      "default": 1,
+      "description": "Incremented by every financially relevant configuration change, so a pending operation can be attributed to the policy it was evaluated under."
     },
     "amounts_json": {
       "type": "string",
-      "description": "JSON of per-game, per-mode and per-achievement amounts. Empty while unset."
+      "description": "JSON of the configured per-event amounts (Stage 7: all 74 owner-approved events). Empty while unset."
     },
     "daily_cap": {
       "type": "number",
-      "default": 0
+      "default": 500,
+      "description": "Collective daily earning cap in RP, across all games and all events. Owner-approved: 500."
     },
     "weekly_cap": {
       "type": "number",
-      "default": 0
+      "default": 2500,
+      "description": "Collective weekly earning cap in RP, across all games and all events. Owner-approved: 2500."
     },
     "cooldown_minutes": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "description": "Minimum minutes between reward grants. 0 until the proposed 5-minute per-mode cooldown is confirmed by the owner."
+    },
+    "min_run_ms": {
+      "type": "number",
+      "default": 0,
+      "description": "Minimum accepted run duration before a run-based event can pay. 0 until proposed per-mode minimums are confirmed by the owner."
+    },
+    "difficulty_multipliers_json": {
+      "type": "string",
+      "description": "JSON of per-difficulty multipliers. Empty means 1.0 (the approved initial configuration)."
+    },
+    "stacking_json": {
+      "type": "string",
+      "description": "JSON of the reward stacking policy (evaluation order, deferral behaviour). Empty while the proposal awaits owner confirmation."
+    },
+    "history_json": {
+      "type": "string",
+      "description": "JSON array (newest last, max 50) of financially relevant changes: actor, timestamp, action, before, after and reason."
     },
     "notes": {
       "type": "string",

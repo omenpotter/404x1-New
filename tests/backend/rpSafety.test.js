@@ -45,10 +45,13 @@ describe('gaming RP is disabled: no Arena pathway can award, spend or convert RP
     expect(db.dump('RpAward').length).toBe(0);
   });
 
-  it('the reward policy defaults to disabled with no amounts, and the admin endpoint refuses to enable it', async () => {
+  // Superseded requirement (Stage 7): the policy used to carry no amounts. All 74 are now configured and the caps are
+  // 500 / 2,500, so this test asserts the new approved configuration while keeping every "cannot enable" guarantee.
+  it('the reward policy is configured but disabled, and the admin endpoint refuses to enable it', async () => {
     const adm = await newPlayer('qa_admin'); await Player().update(adm.id, { user_role: 'admin', is_verified: true });
     const pol = await call('arenaAdmin', { session_token: adm.token, action: 'reward_policy' });
-    expect(pol.json.policy).toMatchObject({ key: 'game_rewards', enabled: false, amounts_json: '{}', daily_cap: 0, weekly_cap: 0 });
+    expect(pol.json.policy).toMatchObject({ key: 'game_rewards', enabled: false, daily_cap: 500, weekly_cap: 2500 });
+    expect(Object.keys(JSON.parse(pol.json.policy.amounts_json).amounts).length).toBe(74);
     const en = await call('arenaAdmin', { session_token: adm.token, action: 'update_policy', enabled: true, amounts_json: '{"snake":100}' });
     expect(en.status).toBe(409);
     const after = await call('arenaAdmin', { session_token: adm.token, action: 'reward_policy' });

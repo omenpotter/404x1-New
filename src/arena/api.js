@@ -39,6 +39,9 @@ export const arenaStart = (game, mode, difficulty, extra = {}) =>
 
 export const arenaSubmit = (token, payload) => call('arenaSubmit', { token, payload });
 
+/** Reward catalogue and this player's own earning progress. Read-only: it cannot award RP. */
+export const arenaRewards = () => call('arenaRewards', {});
+
 export const arenaLeaderboard = (game, opts = {}) => call('arenaLeaderboard', { game, ...opts });
 
 export const arenaProfile = (username) => call('arenaProfile', username ? { username } : {});

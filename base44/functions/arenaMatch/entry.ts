@@ -2,6 +2,7 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import * as E from '../../shared/arena/matchEngine.ts';
+import { evaluateMatchRewards } from '../../shared/rewards/rewardHook.ts';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -48,12 +49,35 @@ Deno.serve(async (req) => {
     const ctx = (): E.Ctx => ({ store, now: Date.now(), player: { id: player.id, username: player.username }, roomCode });
     const reply = (r: E.Reply) => Response.json(r.body, { status: r.status, headers });
 
+    // Reward evaluation runs only after the server settled the match, and only for the requesting player. It is
+    // contained: a reward failure must never affect gameplay. While payouts are closed it writes nothing at all.
+    const settled = async (r: E.Reply) => {
+      const m = r.body?.match;
+      if (m && m.status === 'finished') {
+        // The winner may not be the caller (surrender, timeout, leave), so both seats are evaluated. Every fact comes
+        // from the stored match, never from this request, and a draw (winner_index -2) evaluates nobody.
+        const ids = [player.id];
+        const winner = Array.isArray(m.players) && m.winner_index >= 0 ? m.players[m.winner_index]?.id : null;
+        if (winner && !ids.includes(winner)) ids.push(winner);
+        for (const id of ids) {
+          await evaluateMatchRewards(base44, {
+            playerId: id,
+            matchId: m.id,
+            mode: m.mode,
+            rated: m.rated === true,
+            won: m.winner_index >= 0 && m.players?.[m.winner_index]?.id === id
+          }).catch(() => null);
+        }
+      }
+      return reply(r);
+    };
+
     if (action === 'create' || action === 'quick') return reply(await E.createOrQuick(ctx(), action, body));
     if (action === 'join') return reply(await E.join(ctx(), body));
     if (action === 'state') return reply(await E.state(ctx(), body));
-    if (action === 'move') return reply(await E.move(ctx(), body));
-    if (action === 'surrender') return reply(await E.surrender(ctx(), body));
-    if (action === 'leave') return reply(await E.leave(ctx(), body));
+    if (action === 'move') return settled(await E.move(ctx(), body));
+    if (action === 'surrender') return settled(await E.surrender(ctx(), body));
+    if (action === 'leave') return settled(await E.leave(ctx(), body));
     if (action === 'rematch') return reply(await E.rematch(ctx(), body));
     if (action === 'history') return reply(await E.history(ctx()));
     if (action === 'mine') return reply(await E.mine(ctx()));

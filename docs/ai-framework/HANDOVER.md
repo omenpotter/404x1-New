@@ -56,3 +56,18 @@ consolidated record, verdicts, platform questions and publication runbook are in
 ## Rollback
 Milestone 4 start: tag `checkpoint-claude-qual-4` (`49dbc57`).
 `git checkout main` is untouched. Branch checkpoints: tags `recovery-c1ab188-pre-qualification`, `checkpoint-claude-qual-1` (`f6e2af1`), `checkpoint-claude-qual-2` (`ed95d9f`). Revert a milestone with `git revert <range>` or `git checkout <tag> -- <path>`. Remove the framework: delete `AGENTS.md`, `CLAUDE.md`, `.claude/agents`, `.codex`, `docs/ai-framework`.
+
+## Stage 7 notes (gaming RP economy)
+
+- Amounts and caps live in `base44/shared/arena/rewardPolicy.ts` only. Never edit an amount outside a written owner approval;
+  `tests/arena/rewardAmounts.test.js` transcribes the approved table independently and will fail on any drift.
+- Payout protection is five independent gates (`rewardGates.ts` + `EXECUTOR_ARMED` + stored `enabled` + pause + 74-event
+  configuration). Do not add a sixth way to enable anything, and do not add a request-driven activation path.
+- `rewardHook.ts` is the ONLY sanctioned importer of `rewardExecutor.ts`; `tests/backend/rewardExecutor.test.js` enforces it.
+  Keep the closed path free of I/O: it must return before touching `base44`.
+- The durable duplicate identity is the `RewardReceipt` row keyed by `reward_key`. The bounded `reward_once` / `reward_recent`
+  arrays are only the atomic fast path — never rely on them alone for a financial guarantee.
+- Two tests were changed deliberately in Stage 7 (documented inline): the published table now asserts approved amounts instead
+  of `UNASSIGNED`, and the executor importer allowlist is the hook. Do not "restore" the old expectations.
+- Concurrency evidence is in-memory only. Financial qualification stays HOLD until `GAMING_RP_FINANCIAL_QUALIFICATION.md` §5
+  is satisfied; do not describe fixture results as production proof.

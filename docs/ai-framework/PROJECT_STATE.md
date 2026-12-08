@@ -122,3 +122,21 @@ approval).
 
 ## Final correction milestone (branch `claude/final-correction-1`)
 689 tests · tsc 0 · eslint 0/0 · audit 0 · clean-checkout production + demo builds pass (`npm run check:build`) · live e2e 29 · guides 90 · No Cross keyboard 23 · duel 61. Details and owner decisions: `docs/multichain/FINAL_CORRECTION_MILESTONE.md`. Base44 reports the 23 additive fields and `RewardReceipt` present; Base44 checkpoints failed on `backend.generated.js` (fixed in this branch, **unverified until Base44 builds it**). No schema file changed; nothing merged, published, deployed or scheduled.
+
+## Stage 7 — gaming RP economy (8 December 2026)
+
+- **Configuration:** all **74** owner-approved amounts in `base44/shared/arena/rewardPolicy.ts` (`OWNER_APPROVED_AMOUNTS`,
+  frozen) with collective caps **500 RP/day / 2,500 RP/week**; live `game_rewards` row configured, `enabled: false`.
+  Derived totals: achievements 3,950, campaign 20,500, one-time ceiling 24,500.
+- **Modules:** `base44/shared/rewards/{rewardGates,rewardStack,rewardExecutor,rewardHook,rewardPolicyStore}.ts`. The hook is the
+  only importer of the executor and returns before any I/O while the gates are closed.
+- **Wiring:** `arenaSubmit` (after the run claim) and `arenaMatch` (after settlement, both seats). Response gains an additive
+  `rewards { state, configured_events, deferred, credited_rp }`.
+- **Admin:** `arenaAdmin` actions `reward_status`, `reward_configure` (owner only, validated, versioned, audited),
+  `reward_pause`, `reward_resume`, `reward_deferred`, `reward_activate` (always 409).
+- **Player:** `/Arena/Rewards` (linked from the Arena hero) + `arenaRewards` read-only function.
+- **Schema additions (fields only):** `ArenaRewardPolicy.{paused, policy_version, min_run_ms, difficulty_multipliers_json,
+  stacking_json, history_json}`; `RewardReceipt.{deferred_reason, deferred_at, released_at}` and the `deferred` status value.
+- **Status:** 825 tests / 81 files, tsc 0, eslint 0, production + demo builds pass. **Financial qualification HOLD; payouts
+  disabled; no RPX anything; nothing published.** Docs: `docs/multichain/STAGE_7_GAMING_RP_IMPLEMENTATION.md` (+ financial
+  qualification, activation and rollback runbooks, `RPX_ECONOMY_COMPATIBILITY.md`).
