@@ -3,9 +3,9 @@
 Names here match `src/arena/soundtrackManifest.js` exactly (`NN-title.mp3`), and the manifest carries each file's
 SHA-256, which the player verifies before decoding.
 
-**Present:** tracks 03 to 12 (ten MP3 masters, delivered 8 December 2026).
-**Outstanding:** `01-system-awakening.mp3` and `02-enter-the-matrix.mp3`. Those two modes keep the procedural
-composition until the masters arrive, so nothing is ever silent and nothing is misrepresented as a recording.
+**Present:** all 12 MP3 masters (delivered 8 December 2026). Nothing is outstanding. The procedural composition is only
+the fallback for a file that is missing, oversized or fails its hash, so nothing is ever silent and nothing is
+misrepresented as a recording.
 
 Nothing in this folder has been measured for loudness, true peak, clipping or loop seam, and no loop point has been set
 beyond the end of the file.

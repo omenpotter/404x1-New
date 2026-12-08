@@ -21,7 +21,7 @@ describe('soundtrack handover agrees with the manifest', () => {
   });
 
   it('states plainly which masters are present, and claims no measurement', () => {
-    expect(doc).toMatch(/10 of 12 masters are present/);
+    expect(doc).toMatch(/all 12 masters are present/);
     expect(doc).toMatch(/What has NOT been verified/);
     for (const claim of ['integrated loudness', 'true peak', 'loop seam', 'sha-256']) expect(doc.toLowerCase()).toContain(claim);
   });

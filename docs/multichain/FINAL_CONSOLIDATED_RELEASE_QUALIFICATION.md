@@ -13,7 +13,7 @@ was touched.
 | Area | Status |
 |---|---|
 | Overall engineering | **Complete** for the authorised scope |
-| Soundtrack integration | **12/12 manifest entries, 19/19 modes assigned, 10/12 masters present and playing** (tracks 01 and 02 outstanding) |
+| Soundtrack integration | **12/12 manifest entries, 19/19 modes assigned, 12/12 masters present and playing** (nothing outstanding) |
 | Gaming RP engineering | **Complete**, 74/74 configured, payouts disabled |
 | Gameplay qualification | Suite-verified; **no browser/device run** in this environment |
 | Security | Stage 5 protections intact, replay closed, gates verified |
@@ -42,8 +42,8 @@ simulation tests for the proposed cooldown and per-game minimum durations.
 
 | # | Track | Master present | Playback formats available | Duration | Loudness / true peak | Loop bounds | SHA-256 |
 |---|---|---|---|---|---|---|---|
-| 01 | System Awakening | **No** | none (OGG/M4A/MP3 slot ready) | unknown | not measured | 0 → end of file | none |
-| 02 | Enter the Matrix | **No** | none | unknown | not measured | 0 → end | none |
+| 01 | System Awakening | Yes (MP3) | MP3 | 102.86 s | not measured | 0 → end | verified |
+| 02 | Enter the Matrix | Yes (MP3) | MP3 | 119.93 s | not measured | 0 → end | verified |
 | 03 | Digital Serpent | Yes (MP3) | MP3 | 118.85 s | not measured | 0 → end | verified |
 | 04 | Critical Velocity | Yes (MP3) | MP3 | 135.22 s | not measured | 0 → end | verified |
 | 05 | Labyrinth Protocol | Yes (MP3) | MP3 | 126.86 s | not measured | 0 → end | verified |
@@ -55,14 +55,14 @@ simulation tests for the proposed cooldown and per-game minimum durations.
 | 11 | Fractured Pathways | Yes (MP3) | MP3 | 120.05 s | not measured | 0 → end | verified |
 | 12 | Perfect Harmony | Yes (MP3) | MP3 | 120.05 s | not measured | 0 → end | verified |
 
-Ten masters (29.1 MB) are in `public/audio/` and marked `supplied: true` with the SHA-256 the player verifies before
-decoding; those ten play their recording. Tracks 01 and 02 have no master, keep `supplied: false`, and play their
-procedural composition. Measured for the ten: **duration, sample rate (48 kHz, from the frame headers), frame count, file
-size and SHA-256**. Measured nowhere, and therefore claimed nowhere: **loudness, true peak, clipping, silence, frame
-integrity and loop seam**; no loop point has been set beyond the end of the file.
+All twelve masters (35,075,260 bytes) are in `public/audio/` and marked `supplied: true` with the SHA-256 the player
+verifies before decoding; every mode now plays its recording. Measured for the twelve: **duration, sample rate (48 kHz,
+from the frame headers), frame count, file size and SHA-256**. Measured nowhere, and therefore claimed nowhere:
+**loudness, true peak, clipping, silence, frame integrity and loop seam**; no loop point has been set beyond the end of
+the file.
 
 What was required and is impossible here: FFmpeg is not present, so the −16 LUFS / −1 dBTP preparation and the
-dual-format OGG/M4A delivery could not be performed; the ten MP3s ship exactly as supplied, unprocessed and unmeasured.
+dual-format OGG/M4A delivery could not be performed; the twelve MP3s ship exactly as supplied, unprocessed and unmeasured.
 The exact commands and targets are written out in `SOUNDTRACK_PRODUCTION_HANDOVER.md` §3–§4. Replacing a master requires
 no code change beyond its hash and measured duration.
 
@@ -221,8 +221,8 @@ Run on a desktop browser, a tablet and a phone, signed in, before publication:
 | Security | 9.2 | Replay closed, gates independent, owner-only financial actions; no live-browser proof |
 | Financial integrity | 8.5 | Durable identities, no forfeiture, conservation tested; platform atomicity unverified |
 | Gameplay | 9.3 | All four games and 19 modes covered; bot-proof impossible and stated |
-| Soundtrack integration | 9.0 | 12/12 wired, 19/19 assigned, **10/12 masters delivered, hashed and playing**; tracks 01 and 02 pending |
-| Audio experience | 7.5 | Ten real masters in the two games and the library; Arena menu and lobby still synthesised; nothing listened to, so no mix verdict |
+| Soundtrack integration | 9.5 | 12/12 wired, 19/19 assigned, **12/12 masters delivered, hashed and playing** |
+| Audio experience | 8.0 | Twelve real masters in every mode and the library; nothing listened to in a browser, so no mix verdict |
 | Community experience | 9.2 | Regression green, no live run |
 | Administrative experience | 9.0 | Complete controls and audit; JSON endpoint rather than a screen |
 | Player experience | 9.0 | Honest rewards page, album metadata, clear inactive state |
@@ -232,7 +232,7 @@ Run on a desktop browser, a tablet and a phone, signed in, before publication:
 | Maintainability | 9.4 | Small modules, generated catalogue, derived totals |
 | Release readiness | 9.0 engineering / **HOLD financial** | Publication is the owner's call; payouts are not ready |
 
-Categories below 9.5 are below it for a stated technical reason (two masters outstanding, no browser, no platform financial
+Categories below 9.5 are below it for a stated technical reason (no browser or device run, no platform financial
 guarantees), not for lack of effort. The overall engineering result meets the 9.5 minimum; financial readiness does not,
 and is reported separately rather than averaged in.
 

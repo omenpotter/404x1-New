@@ -38,14 +38,13 @@ describe('soundtrack integration manifest (12 owner-approved tracks)', () => {
     expect(assigned).not.toContain('duel_decisive');
   });
 
-  it('claims a recording only for the ten delivered masters, each with a verified hash and a measured duration', () => {
-    const supplied = MANIFEST.filter((e) => e.supplied).map((e) => e.id);
-    expect(supplied).toEqual([
-      'snake_classic', 'snake_survival', 'snake_maze', 'merge_calm', 'merge_advanced',
-      'duel_match', 'duel_tension', 'nocross_focus', 'nocross_expert', 'nocross_relax'
+  it('claims a recording for all twelve delivered masters, each with a verified hash and a measured duration', () => {
+    expect(MANIFEST.filter((e) => e.supplied).map((e) => e.id)).toEqual([
+      'arena_main', 'arena_lobby', 'snake_classic', 'snake_survival', 'snake_maze', 'merge_calm',
+      'merge_advanced', 'duel_match', 'duel_tension', 'nocross_focus', 'nocross_expert', 'nocross_relax'
     ]);
-    // The two Arena screens have no master yet: they must keep the procedural voice and claim nothing.
-    expect(MANIFEST.filter((e) => !e.supplied).map((e) => e.id)).toEqual(['arena_main', 'arena_lobby']);
+    // Nothing is left on the procedural voice: every entry claims its recording.
+    expect(MANIFEST.filter((e) => !e.supplied)).toEqual([]);
     for (const e of MANIFEST.filter((x) => x.supplied)) {
       expect(Object.keys(e.sha256), e.id).toEqual(['mp3']);
       expect(e.sha256.mp3, e.id).toMatch(/^[0-9a-f]{64}$/);

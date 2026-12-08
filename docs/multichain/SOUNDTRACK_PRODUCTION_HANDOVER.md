@@ -2,16 +2,16 @@
 
 Album: **404 ARENA — Original Game Soundtrack** · Artist: **ARKBS Labs** · Publisher: **404X1** · 12 tracks.
 
-Status: **10 of 12 masters are present in this repository** (owner MP3s delivered 8 December 2026, copied to
-`public/audio/` and marked `supplied: true` in the manifest). For those ten the player fetches the MP3, verifies its
-SHA-256 against the manifest and only then decodes and loops it. **System Awakening (01) and Enter the Matrix (02) are
-still outstanding**: those two keep the procedural composition, so the Arena menu and lobby are never silent and are never
+Status: **all 12 masters are present in this repository** (owner MP3s delivered 8 December 2026, copied to
+`public/audio/` and marked `supplied: true` in the manifest). For each one the player fetches the MP3, verifies its
+SHA-256 against the manifest and only then decodes and loops it. The procedural composition remains in the engine solely
+as the fallback for a file that is missing, oversized or fails its hash, so the Arena is never silent and nothing is
 misrepresented as a recording.
 
 | # | Track | File present | Measured duration | Bytes | SHA-256 (full value in the manifest) |
 |---|---|---|---|---|---|
-| 01 | System Awakening | **not delivered** | — | — | — |
-| 02 | Enter the Matrix | **not delivered** | — | — | — |
+| 01 | System Awakening | `01-system-awakening.mp3` | 102.86 s | 2,496,496 | `6bce3e08…3f211fa3` |
+| 02 | Enter the Matrix | `02-enter-the-matrix.mp3` | 119.93 s | 2,699,825 | `ba57db54…ce8638c87` |
 | 03 | Digital Serpent | `03-digital-serpent.mp3` | 118.85 s | 2,796,702 | `ed5b2ee5…d40b7ff` |
 | 04 | Critical Velocity | `04-critical-velocity.mp3` | 135.22 s | 3,257,626 | `8db60b7a…1e5bf8f0` |
 | 05 | Labyrinth Protocol | `05-labyrinth-protocol.mp3` | 126.86 s | 3,156,719 | `aebd9bf5…d2dea2c0c2` |
@@ -24,7 +24,7 @@ misrepresented as a recording.
 | 12 | Perfect Harmony | `12-perfect-harmony.mp3` | 120.05 s | 2,806,097 | `82737f3e…cc1702` |
 
 Durations are derived from the delivered files' own MPEG frame headers (all 48 kHz); file sizes and hashes are of the
-exact bytes in `public/audio/`. Loop points are left at the file end for all ten (`loop.end: null`), because a musical
+exact bytes in `public/audio/`. Loop points are left at the file end for all twelve (`loop.end: null`), because a musical
 bar-line cut has to be chosen by ear and has not been.
 
 The 14-track plan is **superseded**. "Beyond Infinity" and "Final Move" are retired: they are removed from the manifest and
@@ -107,7 +107,7 @@ uses **Perfect Harmony**.
 
 ## 2. What has NOT been verified
 
-The ten delivered masters were read by their frame headers, so **duration, sample rate, frame count, file size and
+The twelve delivered masters were read by their frame headers, so **duration, sample rate, frame count, file size and
 SHA-256 are measured** and recorded above. Everything below is still **not** measured, and no part of the repository
 claims it:
 

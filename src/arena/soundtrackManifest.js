@@ -2,10 +2,10 @@
 //
 // Album: 404 ARENA — Original Game Soundtrack · Artist: ARKBS Labs · Publisher: 404X1
 //
-// TEN OF THE TWELVE MASTERS ARE DELIVERED (owner MP3s, 8 December 2026) and are listed in DELIVERED below with the
-// measured duration and the SHA-256 of the exact file. The player verifies that hash before decoding. System Awakening
-// and Enter the Matrix have not been delivered, so `supplied` stays false for those two and the engine plays the
-// procedural composition for them as the graceful fallback, so the Arena is never silent.
+// ALL TWELVE MASTERS ARE DELIVERED (owner MP3s, 8 December 2026) and are listed in DELIVERED below with the measured
+// duration and the SHA-256 of the exact file. The player verifies that hash before decoding. The procedural composition
+// stays in the engine only as the fallback for a file that is missing, oversized or fails its hash, so the Arena is
+// never silent and a failed download never breaks a game.
 //
 // The 14-track plan is superseded. "Beyond Infinity" and "Final Move" are retired: they are not in this file, not in
 // the engine, and no mode references them. Their modes now use Infinite Numbers (Merge endless) and Strategic
@@ -78,6 +78,8 @@ const CATALOGUE = [
  * no loudness, no true peak, no loop-seam measurement, because none of those has been measured.
  */
 const DELIVERED = Object.freeze({
+  arena_main: { sec: 102.86, sha256: '6bce3e08e9e9aee6fa4fde71ec970dc2dd5973b27aac70b1b93bb96b3f211fa3' },
+  arena_lobby: { sec: 119.93, sha256: 'ba57db5436a9a63b1c462c3196c39a052e698f07a37666b818c8ae7ce8638c87' },
   snake_classic: { sec: 118.85, sha256: 'ed5b2ee595de22b5fe8091a48d47f478c72ff067338b3212a74dbf720d40b7ff' },
   snake_survival: { sec: 135.22, sha256: '8db60b7ad40d388ef4d413fa45bd87192e12b9d82174959d0db6d3311e5bf8f0' },
   snake_maze: { sec: 126.86, sha256: 'aebd9bf5da305b305f26842c6d63e5c25844c2e54cd49212d18b30d2dea2c0c2' },

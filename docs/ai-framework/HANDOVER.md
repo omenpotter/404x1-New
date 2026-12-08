@@ -7,8 +7,8 @@ production, demo and clean-checkout builds pass.** Nothing is published, no payo
 
 - Full report: `docs/multichain/FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`. Publication steps (not executed):
   `docs/multichain/PUBLICATION_RUNBOOK.md`.
-- Soundtrack is the owner's **12** tracks; **10 masters are in `public/audio/`** and play (verified by hash), tracks 01
-  and 02 are outstanding and fall back to the procedural composition. Pipeline: `docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`.
+- Soundtrack is the owner's **12** tracks; **all 12 masters are in `public/audio/`** and play (verified by hash); the
+  procedural composition is only the fallback for a missing or mismatched file. Pipeline: `docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`.
 - Gaming RP: 74/74 configured, `enabled: false`, 0 receipts, one-time ceiling **24,450**.
 - Still true from earlier milestones: financial qualification **HOLD**; legacy sign-in **not** closed; Solana prelaunch;
   RPX not implemented. The three reserved owner milestones (publication, Solana launch, RPX) are untouched.
