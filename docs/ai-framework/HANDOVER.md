@@ -1,7 +1,11 @@
 # Handover
 
-## Current resume point (2026-12-08)
-`main` = `fe92327`; Builder checkpoint `6b179f8a2f3fe862213d9e21` built clean; production still `edd63c9` (2026-11-23). Verified read-only, nothing changed, published or scheduled. Read the "Current baseline" block at the top of `PROJECT_STATE.md` before any work. Two release blockers stand: the server-issued sign-in challenge (not implemented) and the optional `awardRp` `op_id`.
+## Current resume point (2026-12-08, milestone 2)
+`main` = `fe92327`; Builder checkpoint `6b179f8a2f3fe862213d9e21` built clean; production still `edd63c9` (2026-11-23).
+Local branch `release/candidate-security-closure` adds the server-issued sign-in challenge and the mandatory `awardRp`
+operation id (700 tests, `tsc` 0). The branch is **local only**: `git push` is blocked in this environment, so the owner
+must push it before a PR. Two owner decisions gate the next step: add `AUTH_CHALLENGE_SECRET`, and set
+`LEGACY_SIGNIN_SUNSET` to the publish time. Details: `docs/multichain/RELEASE_CANDIDATE_SECURITY_CLOSURE.md`.
 
 ## Resume in a fresh session
 1. `git fetch && git checkout claude/sweet-rubin-3ssemn`; `npm ci`.

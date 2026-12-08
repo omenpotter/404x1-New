@@ -12,7 +12,7 @@ const award = (su, to, body) => call('awardRp', { session_token: su.token, to_pl
 describe('awardRp: grants and adjustments (Phase 5A)', () => {
   it('only a superuser; strict numeric validation', async () => {
     const su = await user('ar_su', 'superuser'), adm = await user('ar_adm', 'admin'), t = await user('ar_t');
-    expect((await award(adm, t, { amount: 5 })).status).toBe(403);
+    expect((await award(adm, t, { amount: 5, op_id: 'op-auth-check-1' })).status).toBe(403);
     for (const bad of [0, 1.5, 'abc', '1e3', '0x10', ' 5', NaN, Infinity, -Infinity, 1_000_001, -1_000_001, null, [5], {}, true]) {
       const r = await award(su, t, { amount: bad, reason: 'valid reason' });
       expect(r.status, JSON.stringify(bad)).toBe(400);
@@ -21,11 +21,11 @@ describe('awardRp: grants and adjustments (Phase 5A)', () => {
   });
   it('positive grants and negative adjustments are explicit and audited; adjustments need a reason and cannot go below zero', async () => {
     const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
-    expect((await award(su, t, { amount: 50 })).json.new_rp_total).toBe(150);
+    expect((await award(su, t, { amount: 50, op_id: 'op-grant-0100' })).json.new_rp_total).toBe(150);
     expect((await award(su, t, { amount: -10 })).status).toBe(400);                                   // no reason
     expect((await award(su, t, { amount: -10, reason: 'duplicate grant fix', grant_type: 'manual_award' })).status).toBe(400); // sign/type mismatch
-    expect((await award(su, t, { amount: -10, reason: 'duplicate grant fix' })).json.new_rp_total).toBe(140);
-    const tooBig = await award(su, t, { amount: -1000, reason: 'more than the balance' });
+    expect((await award(su, t, { amount: -10, reason: 'duplicate grant fix', op_id: 'op-adj-1011' })).json.new_rp_total).toBe(140);
+    const tooBig = await award(su, t, { amount: -1000, reason: 'more than the balance', op_id: 'op-adj-0102' });
     expect(tooBig.status).toBe(409);
     expect(rp(t)).toBe(140);
     const rows = db.dump('RpGrant');
@@ -50,9 +50,25 @@ describe('awardRp: grants and adjustments (Phase 5A)', () => {
   });
   it('concurrent adjustments cannot overdraw', async () => {
     const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
-    const rs = await Promise.all([1, 2, 3].map(() => award(su, t, { amount: -60, reason: 'concurrent test' })));
+    const rs = await Promise.all([1, 2, 3].map((i) => award(su, t, { amount: -60, reason: 'concurrent test', op_id: `op-conc-000${i}` })));
     expect(rs.filter((r) => r.json.success).length).toBe(1);
     expect(rp(t)).toBe(40);
+  });
+  it('op_id is mandatory: a grant without one is refused and the balance does not move', async () => {
+    const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
+    for (const missing of [undefined, null, '', '   ', 42]) {
+      const r = await award(su, t, { amount: 10, op_id: missing });
+      expect(r.status, String(missing)).toBe(400);
+    }
+    expect(rp(t)).toBe(100);
+    expect(db.dump('RpGrant').length).toBe(0);
+  });
+  it('simultaneous retries of one operation move the balance exactly once', async () => {
+    const su = await user('ar_su', 'superuser'), t = await user('ar_t', 'member', 100);
+    const rs = await Promise.all(Array.from({ length: 6 }, () => award(su, t, { amount: 25, op_id: 'op-same-0001' })));
+    expect(rs.filter((r) => r.json.success && !r.json.duplicate).length).toBe(1);
+    expect(rp(t)).toBe(125);
+    expect(db.dump('RpGrant').filter((g) => /^op:op-same-0001 /.test(g.description)).length).toBe(1);
   });
 });
 

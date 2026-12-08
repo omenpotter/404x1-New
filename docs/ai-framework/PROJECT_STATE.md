@@ -9,7 +9,14 @@
 - **Published production:** `last_deployed_git_commit_hash` = `edd63c9f07440b3c095fd420f2e4916afc27bbc4`, `last_deployed_at` 2026-11-23T09:41:40, `last_deploy_occurrence_id: null`. The merge has not reached users.
 - **Schemas:** `git diff e5e65d0..fe92327 -- base44/entities base44/workflows` is empty. Live `LinkedWallet.status` enum is still `["pending","verified"]` (no `claiming`).
 - **Gaming RP:** `ArenaRewardPolicy(game_rewards)` `enabled: false`, `amounts_json: "{}"`, caps 0. **Test Data:** off (`dev_environment_enabled: false`). **Workflows:** 4, all inactive; no reconcile workflow exists. **Networks:** X1 live/verified, Solana prelaunch/unverified, flags unchanged.
-- **Release blockers:** (1) sign-in still uses a client-generated nonce in `WalletModal.jsx` recorded server-side by compare-and-set; no server-issued challenge, unlike `linkWallet` which has one. (2) `awardRp` `op_id` is optional, so an administrative adjustment without one has no durable idempotency claim. (3) Platform guarantees (distributed CAS, retries, Test Data routing under `asServiceRole`, workflow secrets/overlap, Actor exclusivity) remain unconfirmed.
+- **Release blockers (updated 2026-12-08, milestone 2):** (1) ~~client-generated sign-in nonce~~ **corrected**: `authChallenge` issues an HMAC-proven, wallet/origin/purpose-bound challenge; the legacy client message remains only until `LEGACY_SIGNIN_SUNSET` (owner sets it to the publish time). (2) ~~optional `awardRp` `op_id`~~ **corrected**: `op_id` is mandatory, `op:none` removed, concurrent duplicates resolved by earliest-row claim. (3) Platform guarantees (distributed CAS, retries, Test Data routing under `asServiceRole`, workflow secrets/overlap, Actor exclusivity) remain unconfirmed.
+
+## Milestone: release candidate and security closure (branch `release/candidate-security-closure`)
+700 tests passed / 65 files (includes clean-checkout production + demo builds) · `tsc` 0 errors · new
+`tests/backend/authChallenge.test.js` (8) and `awardRp` mandatory-op tests (+2). New: `base44/shared/authChallenge.ts`,
+`base44/functions/authChallenge/entry.ts`, `docs/multichain/RELEASE_CANDIDATE_SECURITY_CLOSURE.md`. Nothing published,
+merged, migrated or scheduled; no entity, workflow or permission file changed. Not executed here: ESLint/build
+(platform runs them), Chromium/WebKit harnesses, `git push` (blocked in this environment).
 
 ## Milestone history
 | Milestone | Head | Result |

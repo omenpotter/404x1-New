@@ -4,6 +4,7 @@ import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
 import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
+import { challengeSecret, legacySigninClosed, parseChallenge, verifyChallenge } from '../../shared/authChallenge.ts';
 import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
@@ -59,34 +60,51 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ success: false, error: 'Wallet signature required' }), { status: 200, headers });
         }
 
-        // Only the exact sign-in template is a sign-in proof (link challenges and foreign text are refused).
-        if (!isAuthMessage(String(message))) {
+        // A signature is a sign-in proof only when the server asked for it. Two formats are accepted:
+        //   1. a server-issued challenge: bound to this wallet, this application's origin, the sign-in purpose and a
+        //      short expiry, carrying an HMAC proof the caller cannot mint;
+        //   2. the legacy client-composed message, accepted only until LEGACY_SIGNIN_SUNSET because the published
+        //      frontend does not request a challenge yet. Delete that branch once the new client is live.
+        const rawMessage = String(message);
+        let nonce = '';
+
+        const challenge = parseChallenge(rawMessage);
+        if (challenge) {
+            const checked = await verifyChallenge({ secret: challengeSecret(), message: rawMessage, wallet: wallet_address });
+            if (!checked.ok) {
+                const error = {
+                    origin_not_allowed: 'This sign-in was started on another site. Connect from 404x1 to continue.',
+                    wallet_mismatch: 'This signature was issued for a different wallet.',
+                    expired: 'Your sign-in expired — please connect again.',
+                    not_yet_valid: 'This sign-in is not valid yet — please connect again.',
+                    bad_proof: 'This sign-in request was not issued by 404x1. Please connect again.',
+                    secret_missing: 'Sign-in is temporarily unavailable. Please try again shortly.'
+                }[checked.reason] || 'Invalid message format';
+                if (checked.reason === 'secret_missing') console.error('authWallet: no challenge signing secret configured');
+                return new Response(JSON.stringify({ success: false, error }), { status: 200, headers });
+            }
+            nonce = checked.nonce || '';
+        } else if (isAuthMessage(rawMessage)) {
+            if (legacySigninClosed()) {
+                return new Response(JSON.stringify({ success: false, error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
+            }
+            const msgTime = messageTime(rawMessage);
+            if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
+                return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
+            }
+            const nonceMatch = rawMessage.match(/Nonce: ([0-9a-fA-F]{16,64})/);
+            if (!nonceMatch) {
+                return new Response(JSON.stringify({ success: false, error: 'Signature format is out of date — refresh the page and connect again' }), { status: 200, headers });
+            }
+            nonce = nonceMatch[1].toLowerCase();
+        } else {
             return new Response(JSON.stringify({ success: false, error: 'Invalid message format' }), { status: 200, headers });
         }
 
-        // Validate message freshness
-        const tsMatch = String(message).match(/Timestamp: (.+)/);
-        if (!tsMatch) {
-            return new Response(JSON.stringify({ success: false, error: 'Invalid message format' }), { status: 200, headers });
-        }
-        const msgTime = messageTime(String(message));
-        if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
-            return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
-        }
-
-        if (!verifySignature(wallet_address, String(message), String(signature))) {
+        // The signature must cover exactly the text that was validated above.
+        if (!verifySignature(wallet_address, rawMessage, String(signature))) {
             return new Response(JSON.stringify({ success: false, error: 'Invalid wallet signature' }), { status: 200, headers });
         }
-
-        // A signed message is a single-use credential. Without the nonce, anything that
-        // captured one could replay it for the rest of its 30-minute window and mint a
-        // fresh session for that wallet. The nonce is inside the signed text, so the caller
-        // cannot invent one; the wallet has to sign it.
-        const nonceMatch = String(message).match(/Nonce: ([0-9a-fA-F]{16,64})/);
-        if (!nonceMatch) {
-            return new Response(JSON.stringify({ success: false, error: 'Signature format is out of date — refresh the page and connect again' }), { status: 200, headers });
-        }
-        const nonce = nonceMatch[1].toLowerCase();
 
         const base44 = createClientFromRequest(req);
 
@@ -100,7 +118,8 @@ Deno.serve(async (req) => {
         }
         let existing = owners.players[0] || null;
 
-        if (existing && !isFresh(String(message), Date.now(), true)) {
+        // A challenge already carries its own expiry, checked above; the legacy window still needs its freshness rule.
+        if (existing && !challenge && !isFresh(rawMessage, Date.now(), true)) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
         }
 

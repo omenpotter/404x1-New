@@ -3,24 +3,18 @@ import { base44 } from '@/api/base44Client';
 
 function saveUser(u) { localStorage.setItem('404x1_user', JSON.stringify(u)); }
 
-// A signed message is single-use: the server records its nonce and refuses a second
-// submission, so a captured signature cannot be replayed to mint another session.
-function newNonce() {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+// The server issues the sign-in text; the wallet signs it. The challenge is bound to this wallet, this origin, the
+// sign-in purpose and a short expiry, and its nonce is single-use, so a captured signature cannot be replayed.
+async function requestChallenge(address) {
+  const res = await base44.functions.invoke('authChallenge', { wallet_address: address });
+  const data = res.data;
+  if (!data?.success || !data.message) throw new Error(data?.error || 'Could not start sign-in. Please try again.');
+  return data;
 }
 
-// Ask the connected wallet to sign a timestamped, nonce-bearing auth message.
-// Solana signatures are returned as hex; EVM signatures are 0x-prefixed hex.
-async function signAuthMessage(walletType, address) {
-  const message = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${newNonce()}`;
+async function signMessage(walletType, address, message) {
   if (walletType === 'metamask') {
-    const signature = await window.ethereum.request({
-      method: 'personal_sign',
-      params: [message, address]
-    });
-    return { message, signature };
+    return window.ethereum.request({ method: 'personal_sign', params: [message, address] });
   }
   const msgBytes = new TextEncoder().encode(message);
   let signResult;
@@ -34,8 +28,13 @@ async function signAuthMessage(walletType, address) {
     signResult = await window.solflare.signMessage(msgBytes, 'utf8');
   }
   if (!signResult?.signature) throw new Error('Wallet signature failed');
-  const sigHex = Array.from(signResult.signature).map(b => b.toString(16).padStart(2, '0')).join('');
-  return { message, signature: sigHex };
+  return Array.from(signResult.signature).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function signChallenge(walletType, address) {
+  const { message } = await requestChallenge(address);
+  const signature = await signMessage(walletType, address, message);
+  return { message, signature };
 }
 
 function detectWallets() {
@@ -106,7 +105,7 @@ export default function WalletModal() {
 
       setTempWalletAddress(address);
       // Require a wallet signature to prove ownership before authing.
-      const { message, signature } = await signAuthMessage(walletType, address);
+      const { message, signature } = await signChallenge(walletType, address);
       setAuthWalletType(walletType);
       setAuthSignature(signature);
       setAuthMessage(message);
@@ -139,10 +138,10 @@ export default function WalletModal() {
       // Reuse the signature from connect if still fresh; otherwise re-sign.
       let sig = authSignature;
       let msg = authMessage;
-      const tsMatch = msg.match(/Timestamp: (.+)/);
-      const msgTime = tsMatch ? new Date(tsMatch[1]).getTime() : 0;
-      if (!sig || !msg || Date.now() - msgTime > 25 * 60 * 1000) {
-        const fresh = await signAuthMessage(authWalletType, tempWalletAddress);
+      const expMatch = msg.match(/Expires: (.+)/);
+      const expiresAt = expMatch ? new Date(expMatch[1]).getTime() : 0;
+      if (!sig || !msg || !expiresAt || expiresAt - Date.now() < 60 * 1000) {
+        const fresh = await signChallenge(authWalletType, tempWalletAddress);
         sig = fresh.signature;
         msg = fresh.message;
         setAuthSignature(sig);

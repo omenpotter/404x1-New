@@ -49,8 +49,12 @@ Deno.serve(async (req) => {
         if (amount < 0 && !(typeof reason === 'string' && reason.trim().length >= 5)) {
             return Response.json({ success: false, error: 'An adjustment needs a reason of at least 5 characters' }, { status: 400 });
         }
-        const opId = body.op_id === undefined || body.op_id === null ? null : String(body.op_id);
-        if (opId !== null && !OP_ID.test(opId)) return Response.json({ success: false, error: 'op_id must be 8-64 letters, digits, - or _' }, { status: 400 });
+        // Every administrative adjustment carries a durable operation id. Without one, a retry after a lost response
+        // would apply the same grant a second time and nothing could tell the two attempts apart.
+        const opId = typeof body.op_id === 'string' ? body.op_id : (typeof body.op_id === 'number' ? String(body.op_id) : null);
+        if (!opId || !OP_ID.test(opId)) {
+            return Response.json({ success: false, error: 'op_id is required: 8-64 letters, digits, - or _' }, { status: 400 });
+        }
 
         const base44 = createClientFromRequest(req);
 
@@ -69,14 +73,15 @@ Deno.serve(async (req) => {
             return Response.json({ success: false, error: 'Recipient not found' }, { status: 404 });
         }
 
-        const marker = opId ? `op:${opId}` : null;
-        if (marker) {
-            const prior = (await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200) || [])
-                .find((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' ') && !g.description.endsWith(' rejected'));
-            if (prior) {
-                if (prior.description === `${marker} applied`) return Response.json({ success: true, duplicate: true, amount_awarded: prior.amount });
-                return Response.json({ success: false, error: 'This operation is pending and needs reconciliation; it will not be re-applied automatically', reason: 'operation_pending' }, { status: 409 });
-            }
+        const marker = `op:${opId}`;
+        const sameOp = (rows: any[]) => (rows || []).filter((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' ') && !g.description.endsWith(' rejected'));
+
+        const prior = sameOp(await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200))[0];
+        if (prior) {
+            if (prior.description === `${marker} applied`) return Response.json({ success: true, duplicate: true, amount_awarded: prior.amount });
+            // 'pending' is the uncertain state: the balance may or may not have moved. It is never re-applied
+            // automatically; a superuser reconciles it from the audit row.
+            return Response.json({ success: false, error: 'This operation is pending and needs reconciliation; it will not be re-applied automatically', reason: 'operation_pending' }, { status: 409 });
         }
 
         const audit = await base44.asServiceRole.entities.RpGrant.create({
@@ -87,8 +92,22 @@ Deno.serve(async (req) => {
             amount,
             grant_type: type,
             reason: reason || null,
-            description: `${marker || 'op:none'} pending`
+            description: `${marker} pending`
         });
+
+        // Two simultaneous retries of one operation both pass the check above, because the platform has no unique index.
+        // So every claimant re-reads the rows for this operation: the earliest row wins, each later claimant removes its
+        // own row and answers from the winner's state. Only the winner ever moves a balance.
+        const rank = (row: any) => `${String(new Date(row.created_date || 0).getTime()).padStart(15, '0')}|${row.id}`;
+        const winner = sameOp(await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200))
+            .sort((a: any, b: any) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0))[0];
+        if (winner && winner.id !== audit.id) {
+            await base44.asServiceRole.entities.RpGrant.delete(audit.id).catch(() => {});
+            if (winner.description === `${marker} applied`) {
+                return Response.json({ success: true, duplicate: true, amount_awarded: winner.amount });
+            }
+            return Response.json({ success: false, error: 'This operation is still being applied; it will not be re-applied automatically', reason: 'operation_pending' }, { status: 409 });
+        }
 
         // Applied as a conditional increment, not as a balance read then written back: a concurrent award or game reward on
         // the same player would otherwise be overwritten, and a negative adjustment cannot take the balance below zero.
@@ -97,10 +116,10 @@ Deno.serve(async (req) => {
             { $inc: { reputation_points: amount } }
         );
         if (!applied?.updated) {
-            await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker || 'op:none'} rejected` }).catch(() => {});
+            await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker} rejected` }).catch(() => {});
             return Response.json({ success: false, error: 'Balance is too low for this adjustment' }, { status: 409 });
         }
-        await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker || 'op:none'} applied` }).catch(() => {});
+        await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker} applied` }).catch(() => {});
 
         const updated = await base44.asServiceRole.entities.Player.get(to_player_id);
         return Response.json({ success: true, amount_awarded: amount, new_rp_total: updated?.reputation_points ?? null });

@@ -1,0 +1,117 @@
+import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { call, sign, newWallet, newPlayer, db, cleanup } from '../harness/backend.js';
+
+// Synthetic wallets only. The secret is a fixed test value in memory; nothing here touches Base44.
+globalThis.__env = { CRON_SECRET: 'test-only-cron-secret-0123456789' };
+const ORIGIN = 'http://localhost:5173';
+
+beforeEach(() => db.resetDb());
+afterAll(cleanup);
+
+const challenge = (wallet, origin = 'http://localhost:5173') =>
+  call('authChallenge', { wallet_address: wallet.address }, { origin });
+
+/** Request a challenge, sign it, and return what a browser would post to authWallet. */
+async function signIn(wallet, username) {
+  const c = await challenge(wallet);
+  if (!c.json?.success) throw new Error(`challenge failed: ${JSON.stringify(c.json)}`);
+  const message = c.json.message;
+  return call('authWallet', { wallet_address: wallet.address, message, signature: sign(wallet, message), ...(username ? { username } : {}) });
+}
+
+describe('server-issued sign-in challenge', () => {
+  beforeEach(() => db.resetDb());
+  afterAll(cleanup);
+
+  it('binds the challenge to the wallet, this origin, the sign-in purpose and a short expiry', async () => {
+    const w = newWallet();
+
+    const r = await challenge(w);
+    expect(r.json.success).toBe(true);
+    expect(r.json.message).toContain(`Wallet: ${w.address}`);
+    expect(r.json.message).toContain('Origin: http://localhost:5173');
+    expect(r.json.message).toContain('Purpose: sign-in');
+    expect(r.json.message).toMatch(/Nonce: [0-9a-f]{32}/);
+    expect(r.json.message).toMatch(/Proof: [0-9a-f]{64}/);
+    const ttl = Date.parse(r.json.expires_at) - Date.now();
+    expect(ttl).toBeGreaterThan(4 * 60 * 1000);
+    expect(ttl).toBeLessThanOrEqual(5 * 60 * 1000 + 1000);
+  });
+
+  it('a signed challenge registers a new wallet and records the server nonce', async () => {
+    const w = newWallet();
+    const c = await challenge(w);
+    const message = c.json.message;
+    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_alice', message, signature: sign(w, message) });
+    expect(r.json.success).toBe(true);
+    const nonce = message.match(/Nonce: ([0-9a-f]{32})/)[1];
+    expect(db.dump('Player')[0].last_auth_nonce).toContain(nonce);
+  });
+
+  it('rejects an invented challenge, a tampered proof, another wallet and a foreign origin', async () => {
+    const a = newWallet(), b = newWallet();
+    const c = await challenge(a);
+    const good = c.json.message;
+
+    const forged = good.replace(/Proof: [0-9a-f]{64}/, `Proof: ${'a'.repeat(64)}`);
+    expect((await call('authWallet', { wallet_address: a.address, message: forged, signature: sign(a, forged) })).json.error)
+      .toMatch(/not issued by 404x1/);
+
+    // the same challenge text submitted for a different wallet is refused before any signature work
+    expect((await call('authWallet', { wallet_address: b.address, message: good, signature: sign(b, good) })).json.error)
+      .toMatch(/different wallet/);
+
+    // a challenge cannot even be requested from an origin this app does not serve
+    const evil = await challenge(a, 'https://evil.example');
+    expect(evil.json.success).toBe(false);
+    expect(evil.json.error).toMatch(/not authorised/);
+  });
+
+  it('is single-use: a replayed challenge mints nothing', async () => {
+    const p = await newPlayer('ch_bob');
+    const c = await challenge(p.wallet);
+    const message = c.json.message, signature = sign(p.wallet, message);
+    expect((await call('authWallet', { wallet_address: p.wallet.address, message, signature })).json.success).toBe(true);
+    const replay = await call('authWallet', { wallet_address: p.wallet.address, message, signature });
+    expect(replay.json.success).toBe(false);
+    expect(replay.json.error).toMatch(/already been used/);
+  });
+
+  it('concurrent replay of one challenge mints exactly one session', async () => {
+    const p = await newPlayer('ch_carol');
+    const c = await challenge(p.wallet);
+    const message = c.json.message, signature = sign(p.wallet, message);
+    const rs = await Promise.all(Array.from({ length: 10 }, () =>
+      call('authWallet', { wallet_address: p.wallet.address, message, signature })));
+    expect(rs.filter((r) => r.json.success).length).toBe(1);
+  });
+
+  it('an expired challenge is refused', async () => {
+    const w = newWallet();
+    const c = await challenge(w);
+    const message = c.json.message;
+    // Simulate the clock moving past the expiry by shifting both timestamps inside the signed text and re-signing:
+    // the proof no longer matches, so this also proves the timestamps are inside the signed material.
+    const stale = message.replace(/Expires: (\S+)/, `Expires: ${new Date(Date.now() - 1000).toISOString()}`);
+    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_dave', message: stale, signature: sign(w, stale) });
+    expect(r.json.success).toBe(false);
+    expect(r.json.error).toMatch(/not issued by 404x1|expired/);
+  });
+
+  it('the legacy client-composed message still works during the transition window', async () => {
+    const w = newWallet();
+    const legacy = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${'cd'.repeat(16)}`;
+    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_erin', message: legacy, signature: sign(w, legacy) });
+    expect(r.json.success).toBe(true);
+  });
+
+  it('fails closed when no signing secret is configured', async () => {
+    const w = newWallet();
+    const saved = globalThis.__env;
+    globalThis.__env = {};
+    const r = await challenge(w);
+    globalThis.__env = saved;
+    expect(r.json.success).toBe(false);
+    expect(r.json.error).toMatch(/temporarily unavailable/);
+  });
+});
