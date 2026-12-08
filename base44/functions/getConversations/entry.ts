@@ -2,6 +2,18 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { isVisibleTo } from '../../shared/conversations.ts';
 
+// V8: hidden_for is per-participant private state and is never returned; description is an internal note.
+const CONVERSATION_PUBLIC_FIELDS = [
+    'id', 'participant_ids', 'participant_usernames', 'last_message', 'last_message_at',
+    'last_message_sender_id', 'created_date', 'updated_date',
+];
+
+const pickConversation = (conv: any) => {
+    const out: Record<string, unknown> = {};
+    for (const f of CONVERSATION_PUBLIC_FIELDS) if (conv[f] !== undefined) out[f] = conv[f];
+    return out;
+};
+
 Deno.serve(async (req) => {
     try {
         const body = await req.json();
@@ -30,7 +42,7 @@ Deno.serve(async (req) => {
             const other_username = (conv.participant_usernames || [])[otherIdx] || 'Unknown';
             const other_player_id = (conv.participant_ids || [])[otherIdx] || null;
 
-            return { ...conv, other_username, other_player_id };
+            return { ...pickConversation(conv), other_username, other_player_id };
         });
 
         return Response.json({ success: true, conversations: enriched });

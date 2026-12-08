@@ -4,6 +4,20 @@ import { normalizeImageUrl } from '../../shared/images.ts';
 
 const MAX_PAGE = 200;
 
+// V6 and V8: built-in columns (created_by_id can be an email address) and hidden_for never leave with a row.
+const MESSAGE_FIELDS = [
+    'id', 'conversation_id', 'sender_id', 'sender_username', 'content', 'message_type', 'image_url',
+    'is_deleted', 'is_edited', 'edited_at', 'delivered_to', 'read_by', 'created_date', 'updated_date',
+];
+const CONVERSATION_FIELDS = ['id', 'participant_ids', 'participant_usernames', 'last_message', 'last_message_at', 'created_date'];
+
+const pick = (row: any, fields: string[]) => {
+    const out: Record<string, unknown> = {};
+    if (!row) return out;
+    for (const f of fields) if (row[f] !== undefined) out[f] = row[f];
+    return out;
+};
+
 Deno.serve(async (req) => {
     try {
         const body = await req.json();
@@ -64,11 +78,11 @@ Deno.serve(async (req) => {
             success: true,
             // Message images are re-checked on the way out too, so a row written before
             // the upload policy existed cannot make a reader's browser call a third party.
-            messages: page.map(m => ({ ...m, image_url: normalizeImageUrl(m.image_url) })),
+            messages: page.map(m => ({ ...pick(m, MESSAGE_FIELDS), image_url: normalizeImageUrl(m.image_url) })),
             total,
             has_more: rows.length === limit,
             next_before: page.length ? page[0].created_date : null,
-            conversation
+            conversation: pick(conversation, CONVERSATION_FIELDS)
         });
 
     } catch (error) {

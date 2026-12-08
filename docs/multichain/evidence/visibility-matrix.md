@@ -61,5 +61,21 @@ The rows above were written before the approval. Where they say OWNER DECISION, 
 | — | Operational health is administrative only | `getSystemHealth/entry.ts` |
 | — | A lower authority cannot lift a higher authority's sanction | `moderateUser/entry.ts` |
 
-Still open from this matrix: V1 (allowlist instead of denylist for `getPlayerActivity`), V2, V4 (wallet addresses in
-`ModerationLog.reason`), V6 (raw row spreads and built-in `created_by`), V8 (`hidden_for`), V9, V12.
+## Second pass (same day) — implementation, not recommendation
+
+| Row | Correction | State |
+|---|---|---|
+| V1 | `getPlayerActivity` builds the player from an explicit allowlist (`PLAYER_PUBLIC_FIELDS`). A field added to the Player schema later is not exposed until deliberately added | FIXED, test written |
+| V2 | `recent_messages` is built from `MESSAGE_PUBLIC_FIELDS`; moderation flags are added only for staff | FIXED, test written |
+| V6 | `RpAward` rows reduced to `id, from_player_id, to_player_id, amount, reason, created_date`; `PrivateMessage` and `Conversation` responses drop every built-in column | FIXED, test written |
+| V8 | `hidden_for` and `description` removed from `getConversations` and from the `getPrivateHistory` conversation object | FIXED, test written |
+| V4 | Already corrected: `linkWallet` writes a 4+4 character abbreviation, never the full address | FIXED earlier |
+| V9 | Already corrected: non-string leaderboard filters rejected with 400 | FIXED earlier |
+| V12 | Generic 500 messages in place on the audited handlers | FIXED |
+
+No V-row remains open. Coverage lives in `tests/backend/exposure.test.js`. That file was **written but not executed**
+in the pass that produced it, because the execution sandbox was unavailable; the last green run (705 tests) predates
+it. Treat it as unverified until the next suite run.
+
+Still open, outside the V-rows: cross-account RP farming limits (needs durable counters) and the shared challenge
+signing root (owner decision).

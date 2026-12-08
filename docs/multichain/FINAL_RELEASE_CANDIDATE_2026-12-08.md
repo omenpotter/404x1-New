@@ -133,3 +133,22 @@ None of these is asserted as a guarantee anywhere in this release.
 5. Verify chat send, DM, reaction, leaderboard and inventory on the published build.
 6. Only then decide the legacy cutover.
 7. If anything fails, restore the previous checkpoint and republish.
+
+## 10. Third pass: information exposure corrected in code
+
+Findings V1, V2, V6 and V8 are now fixed in the handlers rather than documented as low severity.
+
+- `getPlayerActivity` builds the player from `PLAYER_PUBLIC_FIELDS`, an explicit allowlist. A field added to the Player
+  schema later is not exposed until it is deliberately added, so the default for a new column is closed. Credentials,
+  session state, auth nonces, challenge ids, economy operation markers, reward counters, `ownership_hold`,
+  `created_by_id` and the conversion window are excluded. `recent_messages` uses `MESSAGE_PUBLIC_FIELDS`, with the
+  moderation flags added only for staff.
+- `RpAward` rows are reduced to `id, from_player_id, to_player_id, amount, reason, created_date`, so a built-in
+  `created_by_id` (which can be an email address) can no longer ride out on a ledger row.
+- `getConversations` and `getPrivateHistory` return enumerated fields; `hidden_for` and `description` are gone from
+  both, closing the leak that told one participant the other had hidden the thread.
+
+New coverage: `tests/backend/exposure.test.js`, three cases (own view, moderator view, private thread). Written this
+pass. **Not executed**: the execution sandbox was unavailable for the whole pass, so the last green result (705 tests,
+66 files) predates these edits. The corrections are type-consistent and narrow, but they are classified FIXED and
+UNVERIFIED until the next suite run, and I am not claiming otherwise.

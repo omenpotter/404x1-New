@@ -4,6 +4,39 @@ import { normalizeImageUrl } from '../../shared/images.ts';
 // Resolves permanent cosmetics and timed perks into the appearance the profile renders.
 import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
 
+// V1: an explicit allowlist, not a denylist. A field added to the Player schema later is NOT exposed
+// here until it is deliberately added to this list, so a future sensitive column cannot leak by default.
+const PLAYER_PUBLIC_FIELDS = [
+  'id', 'created_date', 'updated_date',
+  'username', 'bio', 'user_role', 'is_verified',
+  'reputation_points', 'total_score', 'games_played', 'messages_sent', 'high_score',
+  'last_message_at', 'last_seen', 'is_typing', 'typing_since',
+  'daily_rp_date', 'daily_rp_messages', 'daily_rp_reactions', 'daily_rp_games',
+  'is_muted', 'muted_until', 'muted_by', 'is_banned', 'banned_by', 'banned_reason',
+  'verified_locked_until', 'verification_attempts',
+  // Conversion window internals stay out: policy 1 keeps economy bookkeeping away from moderators.
+  'locked_rp', 'rpx_balance', 'total_rp_converted',
+  'is_404_holder', 'highlight_expires_at',
+  'username_color', 'username_color_expires_at', 'profile_frame', 'profile_frame_expires_at',
+  'cosmetic_slugs', 'equipped_frame', 'equipped_color', 'appearance_updated_at',
+  'is_stress_test',
+];
+// V2: the message fields a profile may render, without the moderation flags.
+const MESSAGE_PUBLIC_FIELDS = [
+  'id', 'player_id', 'username', 'message', 'is_reply', 'reply_to_message_id', 'reply_to_username',
+  'reply_to_message', 'has_image', 'image_url', 'is_deleted', 'is_pinned', 'reaction_count', 'created_date',
+];
+const MESSAGE_STAFF_FIELDS = ['is_flagged', 'flagged_by', 'deleted_by'];
+// V6: built-in and internal columns (created_by_id can be an email address) never leave with a ledger row.
+const RP_ROW_FIELDS = ['id', 'from_player_id', 'to_player_id', 'amount', 'reason', 'created_date'];
+
+const pick = (row: any, fields: string[]) => {
+  const out: Record<string, unknown> = {};
+  if (!row) return out;
+  for (const f of fields) if (row[f] !== undefined) out[f] = row[f];
+  return out;
+};
+
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   const { player_id, session_token } = await req.json();
@@ -31,17 +64,9 @@ Deno.serve(async (req) => {
       canSeeEconomy ? base44.asServiceRole.entities.RpAward.filter({ from_player_id: player_id }, '-created_date', 10) : Promise.resolve([]),
     ]);
 
-    // Strip sensitive fields before returning — never expose session_token
-    const player = players[0] || null;
-    if (player) {
-      // Staff need conduct and profile data, not credentials or the economy's internal bookkeeping.
-      for (const k of ['session_token', 'session_expires_at', 'wallet_address', 'last_auth_nonce', 'last_auth_nonce_at',
-        'verification_challenge_id', 'verification_attempts', 'verified_locked_until', 'economy_pending', 'economy_last_op',
-        'economy_last_result', 'economy_version', 'credit_version', 'credited_ops', 'reward_once', 'reward_recent', 'reward_day',
-        'reward_day_total', 'reward_week', 'reward_week_total', 'reward_last_at', 'conversion_week_start', 'conversion_week_rp',
-        'ownership_hold', 'created_by', 'created_by_id']) delete (player as any)[k];
-    }
-
+    // Only allowlisted fields are returned: no credentials, no auth state, no economy bookkeeping.
+    const rawPlayer = players[0] || null;
+    const player = rawPlayer ? pick(rawPlayer, PLAYER_PUBLIC_FIELDS) : null;
     const cosmeticRows = await base44.asServiceRole.entities.Cosmetic.list('sort_order', 200).catch(() => []);
     const appearance = player
       ? appearancePublic(player, (cosmeticRows || []).map(publicCosmetic).filter(Boolean))
@@ -52,9 +77,12 @@ Deno.serve(async (req) => {
       player,
       appearance,
       // Same rule as chat history: only app-owned storage images are emitted for display.
-      recent_messages: messages.map(m => ({ ...m, image_url: normalizeImageUrl(m.image_url) })),
-      rp_received: rpReceived,
-      rp_sent: rpSent,
+      recent_messages: (messages || []).map(m => ({
+        ...pick(m, isStaff ? [...MESSAGE_PUBLIC_FIELDS, ...MESSAGE_STAFF_FIELDS] : MESSAGE_PUBLIC_FIELDS),
+        image_url: normalizeImageUrl(m.image_url),
+      })),
+      rp_received: (rpReceived || []).map(r => pick(r, RP_ROW_FIELDS)),
+      rp_sent: (rpSent || []).map(r => pick(r, RP_ROW_FIELDS)),
       ...(canSeeEconomy ? {} : { rp_history_restricted: true }),
     });
   } catch (e) {

@@ -54,8 +54,18 @@ Prepared for approval, not activated: `Player.is_stress_test` (`SCHEMA_CHANGE_PL
 RLS tightening (`RLS_CHANGES_FOR_APPROVAL.md`, with caller audit showing zero direct frontend writes). Consolidated
 record: `FINAL_RELEASE_CANDIDATE_2026-12-08.md`.
 
-Still open: `getPlayerActivity` allowlist (V1), `hidden_for` (V8), built-in `created_by` on raw row spreads (V6, platform
-qualification), cross-account RP farming limits (Sybil), and the authentication secret (owner approval).
+## Third pass — exposure corrections in code
+
+V1, V2, V6 and V8 are implemented, not recommended: explicit allowlists in `getPlayerActivity`, `getConversations` and
+`getPrivateHistory`, with ledger rows reduced to their public fields. `hidden_for` and `description` no longer leave a
+conversation response. Regression coverage added as `tests/backend/exposure.test.js`.
+
+**Execution caveat:** the sandbox was unavailable for this pass, so no suite, type check, lint or build could be run.
+The last green result (705 tests / 66 files, TypeScript 0, ESLint clean, 0 vulnerabilities) predates these edits. The
+new test file and the three handler changes are therefore FIXED AND UNVERIFIED, not verified.
+
+Still open: cross-account RP farming limits (Sybil, needs durable counters) and the authentication secret (owner
+approval).
 
 ## Milestone history
 | Milestone | Head | Result |
