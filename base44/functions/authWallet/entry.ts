@@ -3,7 +3,7 @@ import { holdPlayers, issueSession } from '../../shared/session.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
-import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
+import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, readMark, challengeConsumed, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
 import { challengeSecret, legacySigninClosed, parseChallenge, verifyChallenge } from '../../shared/authChallenge.ts';
 import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
 
@@ -67,6 +67,9 @@ Deno.serve(async (req) => {
         //      frontend does not request a challenge yet. Delete that branch once the new client is live.
         const rawMessage = String(message);
         let nonce = '';
+        // Issue time of a server-issued challenge. It is the server's clock, so it can serve as the account's
+        // monotonic mark; the legacy message has only a client timestamp and is left at 0.
+        let challengeIssuedMs = 0;
 
         const challenge = parseChallenge(rawMessage);
         if (challenge) {
@@ -84,6 +87,7 @@ Deno.serve(async (req) => {
                 return new Response(JSON.stringify({ success: false, error }), { status: 200, headers });
             }
             nonce = checked.nonce || '';
+            challengeIssuedMs = Date.parse(challenge.issued) || 0;
         } else if (isAuthMessage(rawMessage)) {
             if (legacySigninClosed()) {
                 return new Response(JSON.stringify({ success: false, error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
@@ -124,7 +128,11 @@ Deno.serve(async (req) => {
         }
 
         if (existing) {
-            if (nonceSeen(existing.last_auth_nonce, nonce)) {
+            // Two independent facts refuse a second use: the nonce is still in the bounded history, or the challenge is
+            // not newer than the newest one this account has already redeemed. The second test does not depend on the
+            // history at all, so a signature replayed after enough later logins to push it out of the window is still
+            // refused for as long as the challenge itself would be valid.
+            if (nonceSeen(existing.last_auth_nonce, nonce) || challengeConsumed(existing.last_auth_nonce, challengeIssuedMs)) {
                 return new Response(JSON.stringify({ success: false, error: 'This signature has already been used — connect again' }), { status: 200, headers });
             }
             // A signature is single-use, and that has to be settled by the write, not by the
@@ -134,6 +142,9 @@ Deno.serve(async (req) => {
             // able to authenticate.
             // Compare-and-set on the exact previous history string: of two simultaneous replays only one write matches.
             const previous = typeof existing.last_auth_nonce === 'string' ? existing.last_auth_nonce : null;
+            // The mark only ever moves forward, so a legacy sign-in never lowers it and a replayed challenge can never
+            // raise it back into validity.
+            const markMs = Math.max(readMark(previous), challengeIssuedMs);
             const nonceClaim = await base44.asServiceRole.entities.Player.updateMany(
                 {
                     id: existing.id,
@@ -142,7 +153,7 @@ Deno.serve(async (req) => {
                         : [{ last_auth_nonce: previous }]
                 },
                 { $set: {
-                    last_auth_nonce: recordNonce(previous, nonce),
+                    last_auth_nonce: recordNonce(previous, nonce, { markMs }),
                     last_auth_nonce_at: new Date().toISOString(),
                     last_seen: new Date().toISOString()
                 } }
@@ -207,7 +218,8 @@ Deno.serve(async (req) => {
                 last_seen: new Date().toISOString(),
                 is_verified: false,
                 verification_attempts: 0,
-                last_auth_nonce: nonce,
+                // Seeded exactly like an existing account's row, so the first redeemed challenge sets the same mark.
+                last_auth_nonce: recordNonce(null, nonce, { markMs: challengeIssuedMs }),
                 last_auth_nonce_at: new Date().toISOString()
             });
         } catch (createErr) {
