@@ -60,7 +60,7 @@ was requested or obtained.
 3. A staging qualification run of the executor against the real database, with the caps set low, on accounts that cannot
    convert RP.
 4. Owner confirmation of the proposed cooldown, minimum durations and stacking order.
-5. Owner decision on deferral policy (no expiry is proposed; a capped backlog is implemented).
+5. Owner decision on deferral policy (see §7: no expiry, no capacity refusal, operator-driven settlement).
 6. A separate, explicit activation approval naming the milestone.
 
 Until all six hold, `FINANCIAL_GATE` stays `HOLD` and `EXECUTOR_ARMED` stays `false`.
@@ -74,3 +74,46 @@ Until all six hold, `FINANCIAL_GATE` stays `HOLD` and `EXECUTOR_ARMED` stays `fa
   design.
 - A compromised administrator account with owner rights could alter the table. The audit trail records who, when, before,
   after and why, and every change is versioned — but the platform has no second-approver mechanism.
+
+## 7. Deferral policy — corrected in the consolidated milestone
+
+**The 20-entry backlog limit was removed as a refusal.** It is now `DEFERRED_REVIEW_THRESHOLD`: a number that flags an
+account for review and nothing else. Rationale and the resulting policy, for owner approval:
+
+- **What a deferred entitlement is.** A once-ever event (achievement or campaign first clear) that was legitimately earned
+  but could not be paid because the daily or weekly cap was already reached. It is a `RewardReceipt` row with
+  `status: 'deferred'`, its own durable `reward_key`, the full configured amount, a reason and a timestamp. Nothing is
+  credited, so it never appears as paid.
+- **Why capacity may not refuse it.** A completionist can legitimately hold 721 once-ever entitlements (21 achievements +
+  700 campaign levels). A 20-entry queue would have destroyed 701 legitimate claims. The old behaviour was a silent
+  forfeiture and is now impossible: the entitlement is always recorded.
+- **Why the record count is still bounded.** Deferred rows are separate records, not one growing field on the player.
+  Their number per player is capped by the number of once-ever events (721) plus any future once-ever event types, so the
+  hot record (the player row) never grows, and the receipt collection grows only with genuinely earned entitlements.
+- **No expiry.** No deferred row is ever deleted or aged out. `released_at` exists and is never set automatically.
+- **No automatic settlement.** Nothing pays a deferred row: `claimReward` refuses a duplicate `reward_key`, and no
+  settlement path exists. Paying them requires a separately approved workflow.
+- **Fast-path list full.** If a player's bounded `reward_once` array reaches its 1,500-entry guard, a new once-ever event is
+  **deferred** rather than refused or paid without its atomic guard. An operator reconciles the account, and the
+  entitlement is still there afterwards.
+- **Operator view.** `arenaAdmin` action `reward_deferred` lists a player's unpaid entitlements; `reward_status` reports the
+  count. Neither can pay them.
+
+Recommended owner decision: approve this as the permanent policy (no expiry, no automatic settlement, operator-driven
+reconciliation), and treat a settlement workflow as its own future milestone with its own qualification.
+
+## 8. Anti-collusion controls — prepared, disabled
+
+`base44/shared/rewards/collusionGuards.ts` assesses match facts and returns advisory signals only. `enabled: false` and
+`review_only: true`; with the policy off, `assessCollusion` reports `active: false` and `recommend_review: false` even when
+it computes a signal, so no caller can treat a heuristic as enforcement. Recommended starting thresholds for owner review:
+
+| Control | Proposed default | Rationale |
+|---|---|---|
+| Repeated opponent | ≥ 5 rated wins against one opponent in 24 h | Friends play repeatedly; five rated wins in a day is the point where the pattern stops looking casual |
+| Short rated wins | ≥ 50 % of rated wins under 20 s (from ≥ 4 wins) | A real duel rarely resolves that fast, four times over |
+| Surrender share | ≥ 50 % of rated results ending in surrender | Surrender farming is the cheapest way to hand over RP |
+| Reciprocal results | ≥ 3 wins each way with the same opponent | Alternating wins is the classic wash-trade pattern |
+
+None of these bans anyone, blocks matchmaking, or changes a reward. They produce a review indicator for an operator. The
+distinction is deliberate: **matchmaking is not a financial control.**

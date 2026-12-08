@@ -1,6 +1,19 @@
 # Handover
 
-## Current resume point (2026-12-08, milestone 2)
+## Current resume point (2026-12-08, consolidated release qualification)
+
+`main`, baseline `584e1be`. **843 tests / 83 files passing, 0 failed, 0 skipped · `tsc` 0 · `eslint` 0 · `npm audit` 0 ·
+production, demo and clean-checkout builds pass.** Nothing is published, no payout is enabled, no chain action was taken.
+
+- Full report: `docs/multichain/FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`. Publication steps (not executed):
+  `docs/multichain/PUBLICATION_RUNBOOK.md`.
+- Soundtrack is the owner's **12** tracks; masters are **not** in the repository (0/12), so the procedural fallback plays.
+  Delivery pipeline: `docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`.
+- Gaming RP: 74/74 configured, `enabled: false`, 0 receipts, one-time ceiling **24,450**.
+- Still true from earlier milestones: financial qualification **HOLD**; legacy sign-in **not** closed; Solana prelaunch;
+  RPX not implemented. The three reserved owner milestones (publication, Solana launch, RPX) are untouched.
+
+## Superseded resume point (2026-12-08, milestone 2 — kept as history)
 `main` = `fe92327`; Builder checkpoint `6b179f8a2f3fe862213d9e21` built clean; production still `edd63c9` (2026-11-23).
 Local branch `release/candidate-security-closure` adds the server-issued sign-in challenge and the mandatory `awardRp`
 operation id (700 tests, `tsc` 0). The branch is **local only**: `git push` is blocked in this environment, so the owner
@@ -71,3 +84,22 @@ Milestone 4 start: tag `checkpoint-claude-qual-4` (`49dbc57`).
   of `UNASSIGNED`, and the executor importer allowlist is the hook. Do not "restore" the old expectations.
 - Concurrency evidence is in-memory only. Financial qualification stays HOLD until `GAMING_RP_FINANCIAL_QUALIFICATION.md` §5
   is satisfied; do not describe fixture results as production proof.
+
+## Consolidated milestone notes
+
+- **Soundtrack has one assignment map.** `ASSIGNMENTS` in `src/arena/soundtrackManifest.js` is the only mode→track table;
+  `trackFor` reads it, and the library page derives its "PLAYS IN" labels from it. Adding a mode means adding one line
+  there, not editing a page. `tests/arena/soundtrackManifest.test.js` transcribes the owner's table independently.
+- **Twelve tracks, not fourteen.** `merge_endless` (Beyond Infinity) and `duel_decisive` (Final Move) were deleted from the
+  engine as well as the manifest. Do not reintroduce them; Merge endless uses `merge_calm` and Signature master uses
+  `duel_tension`.
+- **No master is present.** Never set `supplied: true` without the file and its hash; `node scripts/validate-soundtrack.mjs
+  --hash` prints what to paste. Do not describe a procedural loop as a recording, and do not claim loudness or loop quality
+  that was not measured.
+- **Deferral never refuses.** `DEFERRED_REVIEW_THRESHOLD` (20) is a review flag; `deferEntitlement` always records the
+  entitlement. If a player's `reward_once` array hits `ONCE_LIMIT`, the event is deferred, never paid without its atomic
+  guard and never forfeited. Do not restore a "backlog full" refusal.
+- **One-time ceiling is 24,450.** Achievements 3,950 + campaign 20,500. The 50 RP daily challenge recurs and is reported
+  separately; adding it to the ceiling is the error corrected in this milestone.
+- **Anti-collusion is prepared and off.** `collusionGuards.ts` returns advisory signals and `enabled: false`. Wiring it to a
+  payout, a ban or matchmaking without written owner approval would create an unapproved financial policy.

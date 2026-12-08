@@ -140,3 +140,23 @@ approval).
 - **Status:** 825 tests / 81 files, tsc 0, eslint 0, production + demo builds pass. **Financial qualification HOLD; payouts
   disabled; no RPX anything; nothing published.** Docs: `docs/multichain/STAGE_7_GAMING_RP_IMPLEMENTATION.md` (+ financial
   qualification, activation and rollback runbooks, `RPX_ECONOMY_COMPATIBILITY.md`).
+
+## Consolidated release qualification (8 December 2026)
+
+Baseline `584e1be`. **843 tests / 83 files, 0 failed, 0 skipped · tsc 0 · eslint 0 · audit 0 · production, demo and
+clean-checkout builds pass.** Nothing published, no payout enabled, no chain action.
+
+- **Soundtrack:** the album is now the owner's **12** tracks. `Beyond Infinity` and `Final Move` are retired from the
+  manifest and the synthesizer; their modes use Infinite Numbers (Merge endless) and Strategic Warfare (Signature master).
+  `ASSIGNMENTS` in `src/arena/soundtrackManifest.js` is the single mode→track map (19 modes + 7 campaign difficulties,
+  asserted by test). Formats resolve OGG → M4A → MP3. **0/12 masters exist in the repository**, so every entry is
+  `supplied: false` and the procedural composition plays; no duration, loudness, peak, loop or hash is claimed. Delivery
+  pipeline and activation steps: `SOUNDTRACK_PRODUCTION_HANDOVER.md`.
+- **Gaming RP:** one-time ceiling corrected to **24,450** (daily challenge excluded as recurring). `DEFERRED_LIMIT` is now
+  `DEFERRED_REVIEW_THRESHOLD` — a review flag, never a refusal; a full `reward_once` list defers instead of forfeiting.
+  Replay proven after **1,001** later rewards for run, achievement, campaign, daily and rated-win identities.
+  `collusionGuards.ts` prepared and disabled. Proposed cooldown/minimums exercised only in simulation.
+- **Live state verified read-only:** `game_rewards` 74 amounts, `enabled: false`, caps 500/2,500, cooldown 0, min 0,
+  version 2, 1 history entry, **0 receipts**, no player reward totals.
+- **Not done, by design:** publication, legacy-auth cutover, Solana launch, RPX. Browser/device and screen-reader runs
+  remain unavailable here; the manual checklist is §9 of `FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`.
