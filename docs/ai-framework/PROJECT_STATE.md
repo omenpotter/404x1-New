@@ -1,7 +1,15 @@
 # Project state (read first; update at the end of every milestone)
 
-**Project:** 404x1 / 404 ARENA (Vite + React on Base44). **Work branch (current):** `claude/final-correction-1` (earlier: `claude/targeted-compat-1`, `claude/sweet-rubin-3ssemn`). `main` = `e5e65d0` (PR #1 merged by the owner). **Protected `main` baseline:** `c1ab188` (never modified).
-**Published site:** not updated by this work. **Nothing has been published, deployed or merged.**
+**Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
+
+## Current baseline (verified 2026-12-08, read-only)
+- **Repo:** `omenpotter/404x1-New`. `main` = `fe92327bdf9fa040755eec6b7d57947954953da0`, working tree clean, no active work branch.
+- **Builder source:** `last_git_commit_hash` = `fe92327…` (synced 2026-12-08 06:11 UTC, GitHub sync).
+- **Checkpoint `6b179f8a2f3fe862213d9e21`:** `preview_status: ready`, `build_error: null`, built in 36 s. The `backend.generated.js` failure is resolved by the `previewIsolation` plugin in `vite.config.js` (non-demo builds redirect to `src/preview/install.stub.js`).
+- **Published production:** `last_deployed_git_commit_hash` = `edd63c9f07440b3c095fd420f2e4916afc27bbc4`, `last_deployed_at` 2026-11-23T09:41:40, `last_deploy_occurrence_id: null`. The merge has not reached users.
+- **Schemas:** `git diff e5e65d0..fe92327 -- base44/entities base44/workflows` is empty. Live `LinkedWallet.status` enum is still `["pending","verified"]` (no `claiming`).
+- **Gaming RP:** `ArenaRewardPolicy(game_rewards)` `enabled: false`, `amounts_json: "{}"`, caps 0. **Test Data:** off (`dev_environment_enabled: false`). **Workflows:** 4, all inactive; no reconcile workflow exists. **Networks:** X1 live/verified, Solana prelaunch/unverified, flags unchanged.
+- **Release blockers:** (1) sign-in still uses a client-generated nonce in `WalletModal.jsx` recorded server-side by compare-and-set; no server-issued challenge, unlike `linkWallet` which has one. (2) `awardRp` `op_id` is optional, so an administrative adjustment without one has no durable idempotency claim. (3) Platform guarantees (distributed CAS, retries, Test Data routing under `asServiceRole`, workflow secrets/overlap, Actor exclusivity) remain unconfirmed.
 
 ## Milestone history
 | Milestone | Head | Result |

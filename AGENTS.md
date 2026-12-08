@@ -4,7 +4,7 @@ Shared by Claude Code and Codex. Keep this file short; detail lives in `docs/ai-
 
 ## Project
 Vite + React app on Base44 (backend functions in `base44/functions/*/entry.ts`, shared rules in `base44/shared/`). Four games (Snake, Merge, Signature/duel, No Cross), 19 modes, X1 + Solana wallet sign-in, community chat, RP economy, cosmetics.
-Work branch: `claude/sweet-rubin-3ssemn`. **Never modify `main` (baseline `c1ab188`). Never publish, deploy to production, or merge.**
+Current `main` = `fe92327` (owner merged PR #1 and the final-correction milestone; Base44 Builder checkpoint built clean on 2026-12-08). Published production stays on `edd63c9` (2026-11-23). No work branch is active. **Develop on branches only. Never publish, deploy to production, merge, change schemas or enable rewards without explicit owner approval.**
 
 ## Commands
 `npm test` · `npx tsc -p jsconfig.json` · `npx eslint .` · `npm run build` · `npm audit` · `npm run audit:nocross` (slow campaign audits) · `npm run audio:validate` · browser harnesses in `tests/e2e/*.cjs` (need `CHROME_PATH`).

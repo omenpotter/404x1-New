@@ -1,5 +1,8 @@
 # Handover
 
+## Current resume point (2026-12-08)
+`main` = `fe92327`; Builder checkpoint `6b179f8a2f3fe862213d9e21` built clean; production still `edd63c9` (2026-11-23). Verified read-only, nothing changed, published or scheduled. Read the "Current baseline" block at the top of `PROJECT_STATE.md` before any work. Two release blockers stand: the server-issued sign-in challenge (not implemented) and the optional `awardRp` `op_id`.
+
 ## Resume in a fresh session
 1. `git fetch && git checkout claude/sweet-rubin-3ssemn`; `npm ci`.
 2. Read `AGENTS.md`, `docs/ai-framework/PROJECT_STATE.md`, then `docs/multichain/404X1_CLAUDE_FINAL_INDEPENDENT_QUALIFICATION.md`.
