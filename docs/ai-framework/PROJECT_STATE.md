@@ -149,9 +149,10 @@ clean-checkout builds pass.** Nothing published, no payout enabled, no chain act
 - **Soundtrack:** the album is now the owner's **12** tracks. `Beyond Infinity` and `Final Move` are retired from the
   manifest and the synthesizer; their modes use Infinite Numbers (Merge endless) and Strategic Warfare (Signature master).
   `ASSIGNMENTS` in `src/arena/soundtrackManifest.js` is the single mode→track map (19 modes + 7 campaign difficulties,
-  asserted by test). Formats resolve OGG → M4A → MP3. **0/12 masters exist in the repository**, so every entry is
-  `supplied: false` and the procedural composition plays; no duration, loudness, peak, loop or hash is claimed. Delivery
-  pipeline and activation steps: `SOUNDTRACK_PRODUCTION_HANDOVER.md`.
+  asserted by test). Formats resolve OGG → M4A → MP3. **10/12 masters are delivered** (owner MP3s, 8 December 2026) in
+  `public/audio/`, marked `supplied: true` with a measured duration and a SHA-256 the player verifies before decoding;
+  tracks 01 (System Awakening) and 02 (Enter the Matrix) are outstanding and still play the procedural composition. No
+  loudness, peak or loop-seam value is claimed. Delivery pipeline: `SOUNDTRACK_PRODUCTION_HANDOVER.md`.
 - **Gaming RP:** one-time ceiling corrected to **24,450** (daily challenge excluded as recurring). `DEFERRED_LIMIT` is now
   `DEFERRED_REVIEW_THRESHOLD` — a review flag, never a refusal; a full `reward_once` list defers instead of forfeiting.
   Replay proven after **1,001** later rewards for run, achievement, campaign, daily and rated-win identities.

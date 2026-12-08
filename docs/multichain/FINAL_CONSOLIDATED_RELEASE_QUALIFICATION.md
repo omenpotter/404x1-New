@@ -13,7 +13,7 @@ was touched.
 | Area | Status |
 |---|---|
 | Overall engineering | **Complete** for the authorised scope |
-| Soundtrack integration | **12/12 manifest entries, 19/19 modes assigned, 0/12 masters present** (owner action required) |
+| Soundtrack integration | **12/12 manifest entries, 19/19 modes assigned, 10/12 masters present and playing** (tracks 01 and 02 outstanding) |
 | Gaming RP engineering | **Complete**, 74/74 configured, payouts disabled |
 | Gameplay qualification | Suite-verified; **no browser/device run** in this environment |
 | Security | Stage 5 protections intact, replay closed, gates verified |
@@ -27,7 +27,8 @@ was touched.
 from the manifest and from the synthesizer, and their modes now use *Infinite Numbers* (Merge endless) and *Strategic
 Warfare* (404 Signature master). One authoritative assignment map (`ASSIGNMENTS`) now drives both the game pages and the
 library, so a mode and the library cannot disagree. The engine resolves OGG → M4A → MP3. The library page shows the album,
-artist (ARKBS Labs), publisher (404X1) and all 12 tracks, and states plainly that the masters are not on the site yet.
+artist (ARKBS Labs), publisher (404X1) and all 12 tracks, and labels each track as a recording only when its master is
+delivered: ten now are, tracks 01 and 02 are not.
 
 **Gaming RP.** One-time ceiling corrected to **24,450** (the daily challenge recurs, so it is no longer counted in it).
 Deferred entitlements can no longer be refused for queue capacity: the 20-entry number is now a review threshold only, and
@@ -41,28 +42,29 @@ simulation tests for the proposed cooldown and per-game minimum durations.
 
 | # | Track | Master present | Playback formats available | Duration | Loudness / true peak | Loop bounds | SHA-256 |
 |---|---|---|---|---|---|---|---|
-| 01 | System Awakening | No | none (OGG/M4A/MP3 slot ready) | unknown | not measured | 0 → end of file | none |
-| 02 | Enter the Matrix | No | none | unknown | not measured | 0 → end | none |
-| 03 | Digital Serpent | No | none | unknown | not measured | 0 → end | none |
-| 04 | Critical Velocity | No | none | unknown | not measured | 0 → end | none |
-| 05 | Labyrinth Protocol | No | none | unknown | not measured | 0 → end | none |
-| 06 | Infinite Numbers | No | none | unknown | not measured | 0 → end | none |
-| 07 | Quantum Fusion | No | none | unknown | not measured | 0 → end | none |
-| 08 | Zero Four Zero | No | none | unknown | not measured | 0 → end | none |
-| 09 | Strategic Warfare | No | none | unknown | not measured | 0 → end | none |
-| 10 | Neural Connections | No | none | unknown | not measured | 0 → end | none |
-| 11 | Fractured Pathways | No | none | unknown | not measured | 0 → end | none |
-| 12 | Perfect Harmony | No | none | unknown | not measured | 0 → end | none |
+| 01 | System Awakening | **No** | none (OGG/M4A/MP3 slot ready) | unknown | not measured | 0 → end of file | none |
+| 02 | Enter the Matrix | **No** | none | unknown | not measured | 0 → end | none |
+| 03 | Digital Serpent | Yes (MP3) | MP3 | 118.85 s | not measured | 0 → end | verified |
+| 04 | Critical Velocity | Yes (MP3) | MP3 | 135.22 s | not measured | 0 → end | verified |
+| 05 | Labyrinth Protocol | Yes (MP3) | MP3 | 126.86 s | not measured | 0 → end | verified |
+| 06 | Infinite Numbers | Yes (MP3) | MP3 | 129.89 s | not measured | 0 → end | verified |
+| 07 | Quantum Fusion | Yes (MP3) | MP3 | 119.90 s | not measured | 0 → end | verified |
+| 08 | Zero Four Zero | Yes (MP3) | MP3 | 119.45 s | not measured | 0 → end | verified |
+| 09 | Strategic Warfare | Yes (MP3) | MP3 | 120.02 s | not measured | 0 → end | verified |
+| 10 | Neural Connections | Yes (MP3) | MP3 | 120.05 s | not measured | 0 → end | verified |
+| 11 | Fractured Pathways | Yes (MP3) | MP3 | 120.05 s | not measured | 0 → end | verified |
+| 12 | Perfect Harmony | Yes (MP3) | MP3 | 120.05 s | not measured | 0 → end | verified |
 
-No MP3, OGG or M4A file exists anywhere in this environment, and nothing was uploaded to the app. `public/audio/`
-contains only its README. Every manifest entry therefore has `supplied: false` and the engine plays that track's
-procedural composition. **No duration, codec, sample rate, channel count, loudness, true peak, clipping, silence, frame
-integrity, loop seam or hash is claimed anywhere**, because none was measured.
+Ten masters (29.1 MB) are in `public/audio/` and marked `supplied: true` with the SHA-256 the player verifies before
+decoding; those ten play their recording. Tracks 01 and 02 have no master, keep `supplied: false`, and play their
+procedural composition. Measured for the ten: **duration, sample rate (48 kHz, from the frame headers), frame count, file
+size and SHA-256**. Measured nowhere, and therefore claimed nowhere: **loudness, true peak, clipping, silence, frame
+integrity and loop seam**; no loop point has been set beyond the end of the file.
 
-What was required and is impossible here: FFmpeg is not present and the masters are not present, so the −16 LUFS / −1 dBTP
-preparation and the 24-file dual-format delivery could not be performed. The exact commands, targets and activation
-procedure are written out in `SOUNDTRACK_PRODUCTION_HANDOVER.md` §3–§4. Adding a master requires no code change beyond
-`supplied: true` and its hash.
+What was required and is impossible here: FFmpeg is not present, so the −16 LUFS / −1 dBTP preparation and the
+dual-format OGG/M4A delivery could not be performed; the ten MP3s ship exactly as supplied, unprocessed and unmeasured.
+The exact commands and targets are written out in `SOUNDTRACK_PRODUCTION_HANDOVER.md` §3–§4. Replacing a master requires
+no code change beyond its hash and measured duration.
 
 ### 3.2 Assignments (verified by test)
 
@@ -144,8 +146,9 @@ Nothing in this section was verified in a real browser: see §9.
 
 - Production JS: **991,705 B total** across chunks; largest chunk 746,558 B, React vendor 180,133 B. CSS 153,730 B. Fonts
   115 KB total (4 WOFF2 + 1 WOFF). `dist` is 1.6 MB.
-- Audio payload: **0 B** today (no masters). Once delivered, 12 × (OGG ≈ 3 MB + M4A ≈ 3 MB) ≈ 70 MB total on disk, but
-  per-session cost is one track at a time, fetched on demand and cached, so it does not affect first load.
+- Audio payload: **29.1 MB** of delivered MP3 masters on disk, and **0 B** in the initial bundle. Per session the cost is
+  one track at a time, fetched on demand and cached, so first load is unaffected. Adding the OGG/M4A web formats would
+  roughly triple the disk figure; it changes no bundle size.
 - Reward evaluation while disabled: one pure function call, zero reads, zero writes, proven by a counting spy.
 - No new dependency, no new network request, no polling change, and no audio in the initial bundle.
 
@@ -218,8 +221,8 @@ Run on a desktop browser, a tablet and a phone, signed in, before publication:
 | Security | 9.2 | Replay closed, gates independent, owner-only financial actions; no live-browser proof |
 | Financial integrity | 8.5 | Durable identities, no forfeiture, conservation tested; platform atomicity unverified |
 | Gameplay | 9.3 | All four games and 19 modes covered; bot-proof impossible and stated |
-| Soundtrack integration | 8.0 | 12/12 wired and 19/19 assigned, but **0/12 masters and zero audio measurements** |
-| Audio experience | 6.0 | Procedural fallback only; nothing listened to |
+| Soundtrack integration | 9.0 | 12/12 wired, 19/19 assigned, **10/12 masters delivered, hashed and playing**; tracks 01 and 02 pending |
+| Audio experience | 7.5 | Ten real masters in the two games and the library; Arena menu and lobby still synthesised; nothing listened to, so no mix verdict |
 | Community experience | 9.2 | Regression green, no live run |
 | Administrative experience | 9.0 | Complete controls and audit; JSON endpoint rather than a screen |
 | Player experience | 9.0 | Honest rewards page, album metadata, clear inactive state |
@@ -229,7 +232,7 @@ Run on a desktop browser, a tablet and a phone, signed in, before publication:
 | Maintainability | 9.4 | Small modules, generated catalogue, derived totals |
 | Release readiness | 9.0 engineering / **HOLD financial** | Publication is the owner's call; payouts are not ready |
 
-Categories below 9.5 are below it for a stated technical reason (no masters, no browser, no platform financial
+Categories below 9.5 are below it for a stated technical reason (two masters outstanding, no browser, no platform financial
 guarantees), not for lack of effort. The overall engineering result meets the 9.5 minimum; financial readiness does not,
 and is reported separately rather than averaged in.
 

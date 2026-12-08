@@ -2,9 +2,30 @@
 
 Album: **404 ARENA — Original Game Soundtrack** · Artist: **ARKBS Labs** · Publisher: **404X1** · 12 tracks.
 
-Status: **0 of 12 masters are present in this repository.** No audio file of any format exists under `public/audio/`.
-Until a master is delivered and its manifest entry is flipped, the Arena plays the procedural composition for that track
-(the intended arrangement, synthesised live), so no mode is ever silent and nothing is misrepresented as a recording.
+Status: **10 of 12 masters are present in this repository** (owner MP3s delivered 8 December 2026, copied to
+`public/audio/` and marked `supplied: true` in the manifest). For those ten the player fetches the MP3, verifies its
+SHA-256 against the manifest and only then decodes and loops it. **System Awakening (01) and Enter the Matrix (02) are
+still outstanding**: those two keep the procedural composition, so the Arena menu and lobby are never silent and are never
+misrepresented as a recording.
+
+| # | Track | File present | Measured duration | Bytes | SHA-256 (full value in the manifest) |
+|---|---|---|---|---|---|
+| 01 | System Awakening | **not delivered** | — | — | — |
+| 02 | Enter the Matrix | **not delivered** | — | — | — |
+| 03 | Digital Serpent | `03-digital-serpent.mp3` | 118.85 s | 2,796,702 | `ed5b2ee5…d40b7ff` |
+| 04 | Critical Velocity | `04-critical-velocity.mp3` | 135.22 s | 3,257,626 | `8db60b7a…1e5bf8f0` |
+| 05 | Labyrinth Protocol | `05-labyrinth-protocol.mp3` | 126.86 s | 3,156,719 | `aebd9bf5…d2dea2c0c2` |
+| 06 | Infinite Numbers | `06-infinite-numbers.mp3` | 129.89 s | 3,065,763 | `99d30c59…8667ef6d` |
+| 07 | Quantum Fusion | `07-quantum-fusion.mp3` | 119.90 s | 2,985,567 | `c4b3172b…fc370343` |
+| 08 | Zero Four Zero | `08-zero-four-zero.mp3` | 119.45 s | 2,889,162 | `8c082336…6f94ef50` |
+| 09 | Strategic Warfare | `09-strategic-warfare.mp3` | 120.02 s | 2,947,722 | `9dbc63a5…6d946b8614` |
+| 10 | Neural Connections | `10-neural-connections.mp3` | 120.05 s | 2,869,147 | `23d40c5c…0c074997` |
+| 11 | Fractured Pathways | `11-fractured-pathways.mp3` | 120.05 s | 3,004,434 | `3d4cfaa6…d9d996eb` |
+| 12 | Perfect Harmony | `12-perfect-harmony.mp3` | 120.05 s | 2,806,097 | `82737f3e…cc1702` |
+
+Durations are derived from the delivered files' own MPEG frame headers (all 48 kHz); file sizes and hashes are of the
+exact bytes in `public/audio/`. Loop points are left at the file end for all ten (`loop.end: null`), because a musical
+bar-line cut has to be chosen by ear and has not been.
 
 The 14-track plan is **superseded**. "Beyond Infinity" and "Final Move" are retired: they are removed from the manifest and
 from the engine, and their modes now use Infinite Numbers (Merge endless) and Strategic Warfare (404 Signature master).
@@ -86,10 +107,13 @@ uses **Perfect Harmony**.
 
 ## 2. What has NOT been verified
 
-No master has been inspected, so **none** of the following is claimed anywhere in this repository:
+The ten delivered masters were read by their frame headers, so **duration, sample rate, frame count, file size and
+SHA-256 are measured** and recorded above. Everything below is still **not** measured, and no part of the repository
+claims it:
 
-duration · codec · sample rate · channel count · integrated loudness · true peak · clipping · silent lead-in or tail ·
-corrupt frames · loop seam quality · file size · SHA-256.
+integrated loudness (LUFS) · true peak (dBTP) · clipping · stereo image and mono compatibility · silent lead-in or tail ·
+corrupt or truncated frames · loop seam quality · bar-line loop points · musical content, arrangement or mastering
+quality. No one has listened to any of these files through the app.
 
 The target specification for the delivered files is stereo, 48 kHz, about −16 LUFS integrated, −1 dBTP maximum true peak,
 90–150 seconds, and a loop whose boundaries sit on a bar line. Those are targets, not measurements.
