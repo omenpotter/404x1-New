@@ -2,6 +2,10 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 
 const DAILY_REACTION_RP_CAP = 20;
+// Coordinated farming guard: RP earned from one reactor toward one author per day. Two accounts that only react to each
+// other could otherwise collect the full daily cap every day; past this pair cap the reaction still registers, it just
+// stops paying either side. Counted from the Reaction rows themselves, so no schema change is needed.
+const PAIR_DAILY_RP_CAP = 5;
 
 Deno.serve(async (req) => {
     try {
@@ -102,9 +106,16 @@ Deno.serve(async (req) => {
             { $inc: { reaction_count: 1 } }
         );
 
+        // Coordinated farming guard: reactions between the same two accounts per day. The row just created is included,
+        // so a reactor who has reached the pair cap still reacts, it simply earns nothing and pays the author nothing.
+        const pairToday = (await base44.asServiceRole.entities.Reaction.filter(
+            { from_player_id: user_id, to_player_id: message.player_id, created_date: { $gte: `${today}T00:00:00.000Z` } },
+            'created_date', PAIR_DAILY_RP_CAP + 10)) || [];
+        const pairCapped = pairToday.length > PAIR_DAILY_RP_CAP;
+
         // The daily cap is enforced by the write condition, so parallel reactions can neither
         // exceed it nor grow a balance from a stale read.
-        const reactorClaim = await base44.asServiceRole.entities.Player.updateMany(
+        const reactorClaim = pairCapped ? { updated: 0 } : await base44.asServiceRole.entities.Player.updateMany(
             { id: user_id, daily_rp_date: today, daily_rp_reactions: { $lte: DAILY_REACTION_RP_CAP - 1 } },
             { $inc: { reputation_points: 1, daily_rp_reactions: 1 } }
         );
@@ -123,7 +134,7 @@ Deno.serve(async (req) => {
                     { $set: { daily_rp_date: today, daily_rp_reactions: 0 } }
                 );
             }
-            const authorClaim = await base44.asServiceRole.entities.Player.updateMany(
+            const authorClaim = pairCapped ? { updated: 0 } : await base44.asServiceRole.entities.Player.updateMany(
                 { id: message.player_id, daily_rp_date: today, daily_rp_reactions: { $lte: DAILY_REACTION_RP_CAP - 1 } },
                 { $inc: { reputation_points: 1, daily_rp_reactions: 1 } }
             );

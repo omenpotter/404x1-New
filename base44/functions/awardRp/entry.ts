@@ -74,15 +74,20 @@ Deno.serve(async (req) => {
         }
 
         const marker = `op:${opId}`;
-        const sameOp = (rows: any[]) => (rows || []).filter((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' ') && !g.description.endsWith(' rejected'));
+        // Exact-description lookups. The previous check read the newest 200 grants for this pair, so once a pair had
+        // received 200 later grants the marker was evicted and a delayed retry of an old operation would apply twice.
+        // An exact match on the stored state is bounded by the operation itself, not by how much has happened since.
+        const opRows = async (state: string) => (await base44.asServiceRole.entities.RpGrant.filter(
+            { from_player_id: granter.id, to_player_id, description: `${marker} ${state}` }, '-created_date', 5)) || [];
 
-        const prior = sameOp(await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200))[0];
-        if (prior) {
-            if (prior.description === `${marker} applied`) return Response.json({ success: true, duplicate: true, amount_awarded: prior.amount });
+        const appliedRow = (await opRows('applied'))[0];
+        if (appliedRow) return Response.json({ success: true, duplicate: true, amount_awarded: appliedRow.amount });
+        if ((await opRows('pending')).length) {
             // 'pending' is the uncertain state: the balance may or may not have moved. It is never re-applied
             // automatically; a superuser reconciles it from the audit row.
             return Response.json({ success: false, error: 'This operation is pending and needs reconciliation; it will not be re-applied automatically', reason: 'operation_pending' }, { status: 409 });
         }
+        // A 'rejected' row is deliberately not treated as a claim: the adjustment failed and may be retried.
 
         const audit = await base44.asServiceRole.entities.RpGrant.create({
             from_player_id: granter.id,
@@ -99,7 +104,7 @@ Deno.serve(async (req) => {
         // So every claimant re-reads the rows for this operation: the earliest row wins, each later claimant removes its
         // own row and answers from the winner's state. Only the winner ever moves a balance.
         const rank = (row: any) => `${String(new Date(row.created_date || 0).getTime()).padStart(15, '0')}|${row.id}`;
-        const winner = sameOp(await base44.asServiceRole.entities.RpGrant.filter({ from_player_id: granter.id, to_player_id }, '-created_date', 200))
+        const winner = (await opRows('pending'))
             .sort((a: any, b: any) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0))[0];
         if (winner && winner.id !== audit.id) {
             await base44.asServiceRole.entities.RpGrant.delete(audit.id).catch(() => {});

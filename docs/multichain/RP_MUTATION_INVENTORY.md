@@ -24,3 +24,42 @@ Read-only echoes (not mutations): `gameLeaderboard`, `gameStats`, `getInventory`
 **Not changed in production:** no balance was edited, no gaming reward amounts were assigned, no scheduled workflow was activated. All tests run against the in-memory harness.
 
 **Guarantees we do not claim:** exactly-once across instances, database-level uniqueness, cross-record atomicity, read-after-write consistency. Each depends on Base44 behaviour listed in `REMAINING_PLATFORM_BLOCKERS.md`.
+
+---
+
+# Reconciliation, 8 December 2026 (supersedes the counts above)
+
+The two counts were never in conflict; they counted different things. Verified by reading every body, not by test names.
+
+| Count | What it counted | Composition |
+|---|---|---|
+| **14** | rows in the table above | 11 rows that can move a balance + 1 disabled writer (`rewardExecutor`) + 2 rows that are not balance mutations (row 9 role-only promotion, row 14 `authWallet` zero-init) |
+| **11** | balance-changing paths (last audit) | the same 11 rows, excluding the disabled writer and the two non-mutations |
+| **12** | files on disk containing a balance write | 10 functions (`awardRp`, `moderateUser`, `runDailyStaffRewards`, `buyCosmetic`, `spendRp`, `convertRp`, `chatAwardRp`, `chatSend`, `chatReact`, `authWallet`) + `shared/economy.ts` + `shared/rewards/rewardExecutor.ts` |
+
+So the three "missing" paths are: one disabled writer (`rewardExecutor.ts`, refused unless `ArenaRewardPolicy.enabled`),
+one shared helper counted separately from its callers (`economy.ts`, used by `chatAwardRp`/`spendRp`/`buyCosmetic`/
+`convertRp`), and two duplicate classifications of non-mutations. **No overlooked writer exists.**
+
+Read-only mentions confirmed by reading the bodies: `runChatAdmin` (reports on balances), `gameStats`, `gameLeaderboard`,
+`playerSearch`, `getInventory`, `shared/cosmetics.ts` (reads the balance to price a purchase). `authWallet` writes 0 only
+when it creates an account.
+
+**New finding:** `gameSubmit` is retired (HTTP 410, writes nothing), and no function creates a `Score` row any more. The
+RLS proposal for `Score` is therefore inert rather than risky, and the change document's writer list is out of date on
+this one name.
+
+## Corrections made in this pass
+
+1. **`awardRp` operation-marker eviction.** The duplicate check read the newest 200 `RpGrant` rows for the
+   granter/recipient pair. After 200 later grants the marker left that window, so a delayed retry of an old operation
+   would apply twice. Replaced with exact-state lookups (`op:<id> applied` / `op:<id> pending`), bounded by the operation
+   itself. A `rejected` row still permits a retry. Regression: 205 grants then a retry of the first (test asserts the
+   balance does not move).
+2. **`chatAwardRp` pair cap.** 20 transfers per pair per day, derived from the `RpAward` ledger rows (no schema change);
+   the 21st is refused with 429 rather than silently ignored. Advisory under concurrency, which is stated in code.
+3. **`chatAwardRp` reason bound.** The reason is stored and shown in the ledger; it is now trimmed and capped at 200
+   characters instead of trusted from the client (a 5,000-character reason was previously stored whole).
+4. **`chatReact` pair cap.** 5 paid reactions per reactor/author pair per day, derived from the `Reaction` rows. Past the
+   cap the reaction still registers and still shows, it simply pays neither side. Removal still takes back exactly what
+   the reactor earned and never the author's share.

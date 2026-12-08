@@ -2,6 +2,11 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
 
+// Cross-account farming guard: transfers between the same two accounts per day. Derived from the RpAward ledger rows
+// rather than a new counter, so it needs no schema change. Advisory under concurrency (Base44 has no unique index).
+const PAIR_DAILY_TRANSFERS = 20;
+const REASON_MAX = 200;
+
 Deno.serve(async (req) => {
     try {
         const { session_token, to_user_id, amount, reason, operation_id } = await req.json();
@@ -37,6 +42,16 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Player not found' }, { status: 404 });
         }
 
+        const todayStart = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+        const pairToday = (await base44.asServiceRole.entities.RpAward.filter(
+            { from_player_id: fromPlayer.id, to_player_id: to_user_id, created_date: { $gte: todayStart } },
+            '-created_date', PAIR_DAILY_TRANSFERS + 1)) || [];
+        if (pairToday.length >= PAIR_DAILY_TRANSFERS) {
+            return Response.json({ error: `You have already sent ${PAIR_DAILY_TRANSFERS} transfers to this player today` }, { status: 429 });
+        }
+        // reason is stored and shown in the ledger: bounded here rather than trusted from the client.
+        const safeReason = typeof reason === 'string' ? reason.trim().slice(0, REASON_MAX) : '';
+
         // A transfer touches two records and Base44 has no cross-record transaction. So it is made DURABLE and RESUMABLE:
         // ONE plain-id conditional write on the sender's record debits the balance and stores the whole transfer (recipient,
         // amount, operation id, the audit row) as a pending marker. The recipient credit is idempotent on the recipient's own
@@ -46,7 +61,7 @@ Deno.serve(async (req) => {
         const clientOp = typeof operation_id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(operation_id);
         const operationId = clientOp ? operation_id : crypto.randomUUID();
         const marker = pendingMarker(operationId,
-            [{ entity: 'RpAward', data: { from_player_id: fromPlayer.id, to_player_id: to_user_id, amount: amt, reason: reason || 'No reason provided' } }],
+            [{ entity: 'RpAward', data: { from_player_id: fromPlayer.id, to_player_id: to_user_id, amount: amt, reason: safeReason || 'No reason provided' } }],
             [{ player_id: to_user_id, amount: amt }]);
         const summary = { success: true, message: 'RP awarded successfully' };
 
