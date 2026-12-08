@@ -57,16 +57,15 @@ Deno.serve(async (req) => {
     const todayLabel = now.toISOString().slice(0, 10);
 
     // STEP 1: Get all staff
-    const allPlayers = await base44.asServiceRole.entities.Player.list('-created_date', 500);
-    const staff = allPlayers.filter(p => ['moderator', 'admin', 'superuser'].includes(p.user_role));
+    // Staff are selected by role in the query (the old unfiltered list(500) silently skipped staff beyond the newest 500 players).
+    const staff = (await base44.asServiceRole.entities.Player.filter({ user_role: { $in: ['moderator', 'admin', 'superuser'] } }, '-created_date', 500)) || [];
 
     if (staff.length === 0) {
       return Response.json({ success: true, message: 'No staff found', rewarded: [] });
     }
 
     // STEP 2: Get last 24h ModerationLog entries
-    const allLogs   = await base44.asServiceRole.entities.ModerationLog.list('-created_date', 1000);
-    const recentLogs = allLogs.filter(l => l.created_date >= yesterday);
+    const recentLogs = (await base44.asServiceRole.entities.ModerationLog.filter({ created_date: { $gte: yesterday } }, '-created_date', 1000)) || [];
 
     // STEP 3: Calculate + award RP per staff member
     const report = [];
@@ -87,9 +86,12 @@ Deno.serve(async (req) => {
       const paidToday = await base44.asServiceRole.entities.RpGrant.filter(
         { to_player_id: member.id, grant_type: 'daily_staff_reward', created_date: { $gte: `${todayLabel}T00:00:00.000Z` } },
         '-created_date',
-        1
+        10
       );
-      if ((paidToday || []).length > 0) {
+      // A `pending` audit row (interrupted payout) does not count as paid: the guarded write below settles it exactly once.
+      // Legacy rows without a marker (written before this change) do count.
+      const settled = (paidToday || []).some((g: any) => !(typeof g.description === 'string' && g.description.startsWith('staff:')) || g.description.endsWith(' applied'));
+      if (settled) {
         report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
         continue;
       }
@@ -131,28 +133,58 @@ Deno.serve(async (req) => {
 
       rp = Math.min(rp, cfg.daily_cap);
 
-      // The check above cannot stop two overlapping runs that both read before either wrote. Base44 has no unique
-      // constraint, so a "create a claim row and keep the earliest" scheme depends on read-after-write behaviour it does
-      // not document. The claim therefore lives on the member's own record: ONE conditional write by plain id that Base44
-      // re-checks at write time, paying only if today's reward has not been recorded there. The RpGrant row is the
-      // derived audit record, written afterwards.
-      const paid = await base44.asServiceRole.entities.Player.updateMany(
-        { id: member.id, staff_reward_date: { $ne: todayLabel } },
-        { $inc: { reputation_points: rp }, $set: { staff_reward_date: todayLabel } }
-      );
-      if (!paid?.updated) {
+      // Order: (1) audit row `pending`, (2) ONE conditional write by plain id that Base44 re-checks at write time and that pays
+      // only if today's reward is not yet recorded on the member's own record, (3) audit row `applied`. A crash after (1)
+      // leaves a visible pending row and no payment; the next run finds it, pays through the same guarded write and settles
+      // it. A crash after (2) leaves a payment and a pending row (never an unaudited payment); the marker on the member
+      // makes the next run skip them and settle the row. Base44 has no multi-record transaction: this is recoverable, not atomic.
+      const marker = `staff:${todayLabel}`;
+      const existingAudit = (await base44.asServiceRole.entities.RpGrant.filter({ to_player_id: member.id, grant_type: 'daily_staff_reward' }, '-created_date', 20) || [])
+        .find((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' '));
+      if (existingAudit?.description === `${marker} applied`) {
         report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
         continue;
       }
-      await base44.asServiceRole.entities.RpGrant.create({
+      const audit = existingAudit || await base44.asServiceRole.entities.RpGrant.create({
         from_player_id: member.id,
         from_username:  'SYSTEM',
         to_player_id:   member.id,
         to_username:    member.username,
         amount:         rp,
         grant_type:     'daily_staff_reward',
-        reason:         `Daily reward ${todayLabel}: ${breakdown.join(' | ')}`
-      }).catch((e: any) => console.error('RpGrant audit row failed after payment', member.id, todayLabel, e?.message));
+        reason:         `Daily reward ${todayLabel}: ${breakdown.join(' | ')}`,
+        description:    `${marker} pending`
+      });
+      if (!existingAudit) {
+        // Overlapping runs each wrote a pending row; only the earliest proceeds, the others remove theirs and stand down.
+        const rows = (await base44.asServiceRole.entities.RpGrant.filter({ to_player_id: member.id, grant_type: 'daily_staff_reward' }, 'created_date', 20) || [])
+          .filter((g: any) => typeof g.description === 'string' && g.description.startsWith(marker + ' '))
+          .sort((x: any, y: any) => String(x.created_date).localeCompare(String(y.created_date)) || String(x.id).localeCompare(String(y.id)));
+        if (rows[0] && rows[0].id !== audit.id) {
+          await base44.asServiceRole.entities.RpGrant.deleteMany({ id: audit.id }).catch(() => {});
+          report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
+          continue;
+        }
+      }
+      if (existingAudit && existingAudit.amount !== rp) {
+        // A reused pending row records what will actually be paid now.
+        await base44.asServiceRole.entities.RpGrant.update(audit.id, { amount: rp, reason: `Daily reward ${todayLabel}: ${breakdown.join(' | ')}` }).catch(() => {});
+      }
+      const paid = await base44.asServiceRole.entities.Player.updateMany(
+        { id: member.id, staff_reward_date: { $ne: todayLabel } },
+        { $inc: { reputation_points: rp }, $set: { staff_reward_date: todayLabel } }
+      );
+      if (!paid?.updated) {
+        // Either already paid (settle the row) or lost a race with another run; both mean no second payment.
+        const fresh = await base44.asServiceRole.entities.Player.get(member.id);
+        if (fresh?.staff_reward_date === todayLabel) {
+          await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker} applied` }).catch((e: any) => console.error('staff audit settle failed', member.id, e?.message));
+        }
+        report.push({ username: member.username, role, rp_awarded: 0, reason: 'Already rewarded today' });
+        continue;
+      }
+      await base44.asServiceRole.entities.RpGrant.update(audit.id, { description: `${marker} applied` })
+        .catch((e: any) => console.error('staff audit settle failed after payment', member.id, todayLabel, e?.message));
 
       report.push({
         username:   member.username,
@@ -192,6 +224,6 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     await sendTelegram(`❌ Daily staff rewards error: ${escapeHtml(error.message)}`);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('runDailyStaffRewards failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
   }
 });

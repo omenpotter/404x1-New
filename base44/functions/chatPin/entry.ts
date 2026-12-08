@@ -38,6 +38,6 @@ Deno.serve(async (req) => {
 
         return Response.json({ success: true }, { headers });
     } catch (e) {
-        return Response.json({ error: e.message }, { status: 500 });
+        console.error('chatPin failed', e.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

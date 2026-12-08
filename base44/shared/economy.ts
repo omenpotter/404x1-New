@@ -16,11 +16,24 @@ const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
 export type PendingWrite = { entity: string; data: Record<string, unknown> };
 export type PendingCredit = { player_id: string; amount: number };
 export const CREDIT_WINDOW = 50;                 // recent operation ids remembered per recipient
+export const CREDIT_FRESH_GRACE_MS = 120_000;    // a credit this young is a first attempt in practice: the eviction rule does not apply to it
 export const CREDIT_MAX_AGE_MS = 24 * 3600_000;  // beyond this a credit is NOT applied automatically (fail closed)
 
 /** The marker stored on the Player in the SAME conditional write as the debit. */
 export const pendingMarker = (operationId: string, writes: PendingWrite[], credits: PendingCredit[] = []) =>
   JSON.stringify({ operation_id: operationId, writes, credits, created_at: new Date().toISOString() });
+
+/** `credited_ops` is `[w:<ms>,]id,id,...`; the optional leading token is the eviction watermark (when an id last left the window). */
+export function parseCreditedOps(raw: unknown): { ops: string[]; watermark: number } {
+  const tokens = String(raw || '').split(',').filter(Boolean);
+  let watermark = 0;
+  const ops: string[] = [];
+  for (const t of tokens) { if (t.startsWith('w:')) watermark = Math.max(watermark, Number(t.slice(2)) || 0); else ops.push(t); }
+  return { ops, watermark };
+}
+export function formatCreditedOps(ops: string[], watermark: number): string {
+  return [...(watermark > 0 ? [`w:${watermark}`] : []), ...ops].join(',');
+}
 
 export type CreditResult = 'applied' | 'already' | 'missing' | 'stuck' | 'contended';
 
@@ -35,11 +48,22 @@ export async function applyCredit(entities: any, credit: PendingCredit, operatio
   for (let attempt = 0; attempt < 6; attempt++) {
     const r = (await entities.Player.filter({ id: credit.player_id }, null, 1))?.[0];
     if (!r) return 'missing';
-    const ops = String(r.credited_ops || '').split(',').filter(Boolean);
+    const { ops, watermark } = parseCreditedOps(r.credited_ops);
     if (ops.includes(operationId)) return 'already';
-    // An old, unconfirmed credit may have fallen out of the window: never guess, hold it for a human.
-    if (Date.now() - Date.parse(createdAt || '') > CREDIT_MAX_AGE_MS) return 'stuck';
-    const next = [...ops, operationId].slice(-CREDIT_WINDOW).join(',');
+    // An unconfirmed credit may have fallen out of the window. Two independent fail-closed rules, either of which holds it for a human:
+    //  1. time: older than CREDIT_MAX_AGE_MS;
+    //  2. eviction: this recipient has already evicted ids (watermark = when) and the operation was created before that moment, so
+    //     it may be one of the evicted ids. This does not depend on elapsed time, so a high-frequency recipient (50+ credits in
+    //     minutes) cannot be re-credited by a delayed retry.
+    const created = Date.parse(createdAt || '');
+    if (!Number.isFinite(created) || Date.now() - created > CREDIT_MAX_AGE_MS) return 'stuck';
+    // Not applied to a very young marker: that is the first attempt (an evicted id needs 50 later credits AND a retry), and holding
+    // it would let a busy or hostile recipient block a legitimate sender. Residual: a retry inside this grace plus 50 credits to the
+    // same recipient inside it could double-credit; it needs a crash between credit and marker clear (see RP_MUTATION_INVENTORY).
+    if (watermark > 0 && created <= watermark && Date.now() - created > CREDIT_FRESH_GRACE_MS) return 'stuck';
+    const merged = [...ops, operationId];
+    const evicted = merged.length > CREDIT_WINDOW;
+    const next = formatCreditedOps(merged.slice(-CREDIT_WINDOW), evicted ? Date.now() : watermark);
     const res = await entities.Player.updateMany(
       { id: credit.player_id, ...versionFilter(r, 'credit_version') },
       { $inc: { reputation_points: credit.amount, credit_version: 1 }, $set: { credited_ops: next } }

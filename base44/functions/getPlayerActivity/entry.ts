@@ -30,9 +30,12 @@ Deno.serve(async (req) => {
     // Strip sensitive fields before returning — never expose session_token
     const player = players[0] || null;
     if (player) {
-      delete player.session_token;
-      delete player.session_expires_at;
-      delete player.wallet_address;
+      // Staff need conduct and profile data, not credentials or the economy's internal bookkeeping.
+      for (const k of ['session_token', 'session_expires_at', 'wallet_address', 'last_auth_nonce', 'last_auth_nonce_at',
+        'verification_challenge_id', 'verification_attempts', 'verified_locked_until', 'economy_pending', 'economy_last_op',
+        'economy_last_result', 'economy_version', 'credit_version', 'credited_ops', 'reward_once', 'reward_recent', 'reward_day',
+        'reward_day_total', 'reward_week', 'reward_week_total', 'reward_last_at', 'conversion_week_start', 'conversion_week_rp',
+        'ownership_hold', 'created_by', 'created_by_id']) delete (player as any)[k];
     }
 
     const cosmeticRows = await base44.asServiceRole.entities.Cosmetic.list('sort_order', 200).catch(() => []);
@@ -50,6 +53,6 @@ Deno.serve(async (req) => {
       rp_sent: rpSent,
     });
   } catch (e) {
-    return Response.json({ success: false, error: e.message }, { status: 500 });
+    console.error('getPlayerActivity failed', e.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });
   }
 });

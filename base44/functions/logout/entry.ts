@@ -15,6 +15,6 @@ Deno.serve(async (req) => {
     if (player) await revokeSession(base44, player.id);
     return Response.json({ success: true }, { headers });
   } catch (error) {
-    return Response.json({ success: false, error: error.message }, { status: 500, headers });
+    console.error('logout failed', error.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

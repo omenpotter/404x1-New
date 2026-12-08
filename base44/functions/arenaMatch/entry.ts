@@ -115,6 +115,6 @@ Deno.serve(async (req) => {
 
     return Response.json({ success: false, error: 'Unknown action' }, { status: 400, headers });
   } catch (e) {
-    return Response.json({ success: false, error: String(e?.message || e) }, { status: 500, headers });
+    console.error('arenaMatch failed', String(e?.message || e)); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

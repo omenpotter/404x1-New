@@ -32,6 +32,16 @@ export function recordNonce(stored: unknown, nonce: string): string {
 }
 
 /** Parse the `Timestamp:` line of a sign-in message. Returns null when absent or invalid. */
+/**
+ * The only text a sign-in signature may cover. Anything else (a link challenge, another site's text that merely
+ * contains "Timestamp:" and "Nonce:") is not a sign-in proof, so a signature captured elsewhere cannot mint a session.
+ * Limit: the client chooses the nonce, so this does not bind the signature to this origin; a server-issued challenge would.
+ */
+const AUTH_MESSAGE = /^404x1 Authentication\nTimestamp: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z\nNonce: [0-9a-fA-F]{16,64}$/;
+export function isAuthMessage(message: string): boolean {
+  return AUTH_MESSAGE.test(String(message));
+}
+
 export function messageTime(message: string): number | null {
   const m = String(message).match(/Timestamp: (.+)/);
   if (!m) return null;

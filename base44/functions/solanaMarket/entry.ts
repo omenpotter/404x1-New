@@ -115,6 +115,6 @@ export default async function (req: Request): Promise<Response> {
     cache.set(key, { at: Date.now(), body: payload });
     return Response.json(payload);
   } catch (error) {
-    return Response.json({ ok: false, available: false, reason: 'provider_error', error: (error as Error).message }, { status: 500 });
+    console.error('solanaMarket failed', (error as Error).message); return Response.json({ ok: false, available: false, reason: 'provider_error', error: 'Could not complete the request' }, { status: 500 });
   }
 }

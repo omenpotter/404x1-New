@@ -61,6 +61,36 @@ function sorted(rows, sort) {
   return [...rows].sort((a, b) => { const x = getPath(a, key), y = getPath(b, key); return (x > y ? 1 : x < y ? -1 : 0) * (desc ? -1 : 1); });
 }
 
+
+// ---- schema enum guard -------------------------------------------------------------------------------------------------
+// The platform's entity schemas declare enums. This guard makes the fake store reject a write whose value is outside the declared
+// enum, so a function can never pass here while writing a value the real schema does not allow (e.g. a transient status).
+// Node built-ins are fetched lazily so the same file still bundles for the browser (private demo build), where the guard is simply off.
+const nodeBuiltin = (n) => (typeof process !== 'undefined' && typeof process.getBuiltinModule === 'function' ? process.getBuiltinModule(n) : null);
+const fsSchema = nodeBuiltin('node:fs'), pathSchema = nodeBuiltin('node:path');
+const ENUMS = new Map();
+function enumsFor(name) {
+  if (ENUMS.has(name)) return ENUMS.get(name);
+  const out = {};
+  if (!fsSchema || !pathSchema) { ENUMS.set(name, out); return out; }
+  try {
+    const txt = fsSchema.readFileSync(pathSchema.resolve(process.cwd(), 'base44/entities', `${name}.jsonc`), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    const props = JSON.parse(txt).properties || {};
+    out.__props = new Set(Object.keys(props));
+    for (const [k, v] of Object.entries(props)) if (Array.isArray(v.enum)) out[k] = v.enum;
+  } catch { /* entity without a schema file (platform built-in): no guard */ }
+  ENUMS.set(name, out); return out;
+}
+function checkEnums(name, data) {
+  if (g.__b44noEnumGuard || !data) return;
+  const e = enumsFor(name);
+  const flat = {};
+  for (const [k, v] of Object.entries(data)) { if (k === '$set') Object.assign(flat, v); else if (!k.startsWith('$')) flat[k] = v; }
+  // Undeclared fields (strict mode, B44_STRICT_FIELDS=1): a write the schema does not declare.
+  if (process.env.B44_STRICT_FIELDS && e.__props) for (const k of Object.keys(flat)) { const root = k.split('.')[0]; if (!e.__props.has(root) && !['id', 'created_date', 'updated_date', 'created_by', 'is_sample'].includes(root)) { process.stderr.write(`UNDECLARED ${name}.${k}\n`); throw new Error(`schema undeclared field: ${name}.${k}`); } }
+  for (const [k, v] of Object.entries(flat)) if (e[k] && v !== undefined && v !== null && !e[k].includes(v)) throw new Error(`schema enum violation: ${name}.${k} = ${JSON.stringify(v)} is not one of ${JSON.stringify(e[k])}`);
+}
+
 function table(name) {
   const t = g.__b44db.tables; if (!t.has(name)) t.set(name, []); return t.get(name);
 }
@@ -71,18 +101,18 @@ function entity(name) {
     async filter(q = {}, sort = null, limit = 1000) { await tick(); const stale = (g.__b44staleMs && g.__b44staleMs[name]) || 0; return clone(sorted(table(name).filter((r) => matches(r, q) && (!stale || Date.now() - Date.parse(r.created_date) >= stale)), sort).slice(0, limit)); },
     async list(sort = null, limit = 1000) { await tick(); return clone(sorted(table(name), sort).slice(0, limit)); },
     async get(id) { await tick(); return clone(table(name).find((r) => r.id === id)) || null; },
-    async create(rec) { await tick(); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
-    async update(id, upd) { await tick(); const row = table(name).find((r) => r.id === id); if (!row) throw new Error(`${name} ${id} not found`); applyUpdate(row, upd); row.updated_date = now(); return clone(row); },
+    async create(rec) { await tick(); checkEnums(name, rec); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
+    async update(id, upd) { await tick(); checkEnums(name, upd); const row = table(name).find((r) => r.id === id); if (!row) throw new Error(`${name} ${id} not found`); applyUpdate(row, upd); row.updated_date = now(); return clone(row); },
     // Pessimistic mode (globalThis.__b44weak): only a plain-id filter has the documented write-time recheck. Any other filter
     // matches first and writes later, with no recheck, which is how a platform without a general atomicity guarantee may behave.
     async updateMany(q, upd) {
-      await tick();
+      await tick(); checkEnums(name, upd);
       g.__b44hook?.('updateMany', name, q, upd); // test hook: may throw to simulate an interrupted request
       if (g.__b44weak && typeof q.id !== 'string') { const hit = table(name).filter((r) => matches(r, q)); await tick(); await tick(); for (const row of hit) { applyUpdate(row, upd); row.updated_date = now(); } return { updated: hit.length }; }
       let n = 0; for (const row of table(name)) if (matches(row, q)) { applyUpdate(row, upd); row.updated_date = now(); n++; } return { updated: n }; },
     async delete(id) { await tick(); const t = table(name); const i = t.findIndex((r) => r.id === id); if (i >= 0) t.splice(i, 1); return { deleted: i >= 0 }; },
     async deleteMany(q) { await tick(); const t = table(name); let n = 0; for (let i = t.length - 1; i >= 0; i--) if (matches(t[i], q)) { t.splice(i, 1); n++; } return { deleted: n }; },
-    async count(q = {}) { await tick(); return table(name).filter((r) => matches(r, q)).length; }
+    async count(q = {}) { await tick(); if (g.__b44failCount?.[name]) throw new Error('injected count failure'); return table(name).filter((r) => matches(r, q)).length; }
   };
 }
 const entities = new Proxy({}, { get: (_, name) => entity(String(name)) });

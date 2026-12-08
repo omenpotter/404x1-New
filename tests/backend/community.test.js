@@ -101,6 +101,36 @@ describe('public chat (real handlers, synthetic accounts)', () => {
   });
 });
 
+describe('chatReact integrity (Phase 5C)', () => {
+  const setup = async () => { const a = await user('rc_a'), b = await user('rc_b'); const id = (await send(a, 'hello there')).json.message.id; return { a, b, id }; };
+  it('concurrent removals deduct once; the counter never goes negative', async () => {
+    const { b, id } = await setup();
+    await call('chatReact', { session_token: b.token, message_id: id, emoji: '🔥' });
+    const before = row(b).reputation_points;
+    const rs = await Promise.all([1, 2, 3].map(() => call('chatReact', { session_token: b.token, message_id: id, action: 'remove', emoji: '🔥' })));
+    expect(rs.filter((r) => r.json.rp_change === -1).length).toBe(1);
+    expect(before - row(b).reputation_points).toBe(1);
+    expect(db.dump('Message').find((m) => m.id === id).reaction_count).toBeGreaterThanOrEqual(0);
+    expect(db.dump('Reaction').length).toBe(0);
+  });
+  it('a reaction that earned nothing (daily cap reached) costs nothing to remove', async () => {
+    const { b, id } = await setup();
+    await Player().update(b.id, { daily_rp_date: new Date().toISOString().slice(0, 10), daily_rp_reactions: 20 });
+    const add = await call('chatReact', { session_token: b.token, message_id: id, emoji: '🔥' });
+    expect(add.json.rp_earned.reactor).toBe(0);
+    const before = row(b).reputation_points;
+    expect((await call('chatReact', { session_token: b.token, message_id: id, emoji: '🔥' })).json.rp_change).toBe(0);
+    expect(row(b).reputation_points).toBe(before);
+  });
+  it('add/remove cycling cannot grow the balance, and emoji input is bounded', async () => {
+    const { b, id } = await setup(); const start = row(b).reputation_points;
+    for (let i = 0; i < 5; i++) { await call('chatReact', { session_token: b.token, message_id: id, emoji: '🔥' }); await call('chatReact', { session_token: b.token, message_id: id, emoji: '🔥' }); }
+    expect(row(b).reputation_points).toBeLessThanOrEqual(start);
+    expect((await call('chatReact', { session_token: b.token, message_id: id, emoji: 'x'.repeat(40) })).status).toBe(400);
+    expect((await call('chatReact', { session_token: b.token, message_id: id, emoji: '<img>' })).status).toBe(400);
+  });
+});
+
 describe('moderation and administration', () => {
   it('role hierarchy: members cannot moderate; staff act only on strictly lower roles; actions are logged', async () => {
     const mem = await user('qa_m'), mod = await user('qa_mod', 'moderator'), adm = await user('qa_adm', 'admin'), tgt = await user('qa_target');
@@ -134,6 +164,29 @@ describe('moderation and administration', () => {
     const r = await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'spam_penalty', rp_penalty: 500 });
     expect(r.json.success).toBe(true); expect(before - row(tgt).reputation_points).toBeLessThanOrEqual(10);          // moderator cap
     expect((await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'delete_message' })).status).toBe(400);
+  });
+
+  it('security review M4: a negative or non-numeric penalty cannot bypass the cap or add RP', async () => {
+    const mod = await user('qa_mod', 'moderator'), tgt = await user('qa_t'); const before = row(tgt).reputation_points;
+    for (const bad of [-1000000, 'abc', 0, -0.5]) {
+      const r = await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'spam_penalty', rp_penalty: bad });
+      expect(r.status).toBe(400);
+    }
+    expect(row(tgt).reputation_points).toBe(before);
+  });
+
+  it('security review M5: staff cannot delete a superior\'s message through another target, or directly', async () => {
+    const mod = await user('qa_mod', 'moderator'), adm = await user('qa_adm', 'admin'), tgt = await user('qa_t');
+    const sent = await send(adm, 'admin speaking');
+    const id = sent.json.message?.id || sent.json.message_id || db.dump('Message').find((m) => m.player_id === adm.id)?.id;
+    const before = row(tgt).reputation_points;
+    const r = await call('moderateUser', { session_token: mod.token, target_player_id: tgt.id, action_type: 'delete_message', message_id: id });
+    expect(r.status).toBe(400);
+    expect(db.dump('Message').find((m) => m.id === id).is_deleted).toBeFalsy();
+    expect(row(tgt).reputation_points).toBe(before);
+    const d = await call('chatDelete', { session_token: mod.token, message_id: id });
+    expect(d.status).toBe(403);
+    expect(db.dump('Message').find((m) => m.id === id).is_deleted).toBeFalsy();
   });
 });
 

@@ -23,6 +23,6 @@ Deno.serve(async (req) => {
       error: 'xdexProxy is disabled. Market data is read directly from the X1 RPC endpoints.'
     }, { status: 410, headers: corsHeaders(req) });
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500, headers: corsHeaders(req) });
+    console.error('xdexProxy failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500, headers: corsHeaders(req) });
   }
 });

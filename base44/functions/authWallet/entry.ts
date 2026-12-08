@@ -3,7 +3,7 @@ import { holdPlayers, issueSession } from '../../shared/session.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
-import { isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
+import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
 import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
@@ -57,6 +57,11 @@ Deno.serve(async (req) => {
         // Require wallet signature
         if (!signature || !message) {
             return new Response(JSON.stringify({ success: false, error: 'Wallet signature required' }), { status: 200, headers });
+        }
+
+        // Only the exact sign-in template is a sign-in proof (link challenges and foreign text are refused).
+        if (!isAuthMessage(String(message))) {
+            return new Response(JSON.stringify({ success: false, error: 'Invalid message format' }), { status: 200, headers });
         }
 
         // Validate message freshness

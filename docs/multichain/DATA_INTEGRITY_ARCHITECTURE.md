@@ -1,5 +1,8 @@
 # Data-integrity architecture (Base44 constraints: no transactions, locks or unique constraints)
 
+> **UPDATE (platform compatibility milestone): superseded status.** Base44 reports that the 23 additive `Player`/`ArenaMatch`/ledger fields and the `RewardReceipt` entity listed here are now **present** in the production schema, applied automatically by GitHub synchronisation when `main` (`e5e65d0`) was merged. Statements below that these are "not applied", "not deployed" or "awaiting approval" describe the earlier state. This is the owner-supplied Base44 report; it was not re-verified from this sandbox. See `PLATFORM_COMPATIBILITY_FINDINGS.md` for the six-layer status table. **GitHub synchronisation applies any schema change merged to `main` to production, so no schema file may be merged without separate owner approval.**
+
+
 **Design rule.** Rely only on the documented primitive: `updateMany` filtered by a record's **plain id** re-checks its conditions at write time. Put every decision that must be exactly-once on **one record**, change it with **one** plain-id conditional write, treat every other row as a **derived** record that a later request can complete, and **fail closed** when ownership or state is ambiguous. No in-memory locks. Application-generated ids are never assumed unique.
 
 ## 1. Audit of every conditional write (38 `updateMany` call sites)

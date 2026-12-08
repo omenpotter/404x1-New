@@ -12,6 +12,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const { game, mode, difficulty, period = 'all', limit = 25, session_token } = body || {};
     if (!game) return Response.json({ success: false, error: 'game required' }, { status: 400, headers });
+    for (const v of [game, mode, difficulty]) if (v !== undefined && v !== null && typeof v !== 'string') return Response.json({ success: false, error: 'invalid filter' }, { status: 400, headers });
 
     const query: any = { game, status: 'submitted', verified: true };
     if (mode) query.mode = mode;
@@ -64,6 +65,6 @@ Deno.serve(async (req) => {
 
     return Response.json({ success: true, game, mode: mode || null, difficulty: difficulty || null, period, entries, personal }, { headers });
   } catch (e) {
-    return Response.json({ success: false, error: String(e?.message || e) }, { status: 500, headers });
+    console.error('arenaLeaderboard failed', String(e?.message || e)); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

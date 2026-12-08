@@ -5,7 +5,7 @@ Deno.serve(async (req) => {
     try {
         const { conversation_id, message_ids, session_token } = await req.json();
 
-        if (!conversation_id || !message_ids || !message_ids.length) {
+        if (!conversation_id || !Array.isArray(message_ids) || !message_ids.length) {
             return Response.json({ error: 'Missing required fields' }, { status: 400 });
         }
 
@@ -26,6 +26,7 @@ Deno.serve(async (req) => {
         // One conditional, idempotent write. The conversation check sits in the query, so an id
         // from another thread can never be marked, and $addToSet cannot drop a concurrent
         // participant's receipt the way a read-modify-write can.
+        if (message_ids.length > 200) return Response.json({ error: 'Too many message_ids (max 200)' }, { status: 400 });
         await base44.asServiceRole.entities.PrivateMessage.updateMany(
             { id: { $in: message_ids }, conversation_id },
             { $addToSet: { read_by: player_id, delivered_to: player_id } }
@@ -34,6 +35,6 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, marked_read: message_ids.length });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('privateReadReceipt failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

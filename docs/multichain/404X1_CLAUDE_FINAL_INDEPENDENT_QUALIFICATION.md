@@ -1,5 +1,8 @@
 # 404x1 — Claude Final Independent Qualification (engineering-completion milestone; earlier sections are the live-qualification milestone)
 
+> **UPDATE (platform compatibility milestone): superseded status.** Base44 reports that the 23 additive `Player`/`ArenaMatch`/ledger fields and the `RewardReceipt` entity listed here are now **present** in the production schema, applied automatically by GitHub synchronisation when `main` (`e5e65d0`) was merged. Statements below that these are "not applied", "not deployed" or "awaiting approval" describe the earlier state. This is the owner-supplied Base44 report; it was not re-verified from this sandbox. See `PLATFORM_COMPATIBILITY_FINDINGS.md` for the six-layer status table. **GitHub synchronisation applies any schema change merged to `main` to production, so no schema file may be merged without separate owner approval.**
+
+
 Branch `claude/sweet-rubin-3ssemn` · `main` baseline `c1ab188` (untouched) · previous milestones `ed95d9f`, `49dbc57` · engineering-completion code head `4486894` · preview built from `4486894` (data-integrity milestone on top: see the first block) · **NOT PUBLISHED — AWAITING OWNER APPROVAL**
 Statuses: **PASS** executed and verified · **FAIL** · **BLOCKED** genuinely unavailable · **OWNER** subjective or reserved decision.
 **No 9.5/10 or 10/10 rating is claimed.** See §14.

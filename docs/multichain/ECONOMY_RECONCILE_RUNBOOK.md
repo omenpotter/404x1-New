@@ -1,5 +1,8 @@
 # `economyReconcile` — proposed schedule, safeguards, monitoring, failure handling and manual procedures
 
+> **UPDATE (platform compatibility milestone): superseded status.** Base44 reports that the 23 additive `Player`/`ArenaMatch`/ledger fields and the `RewardReceipt` entity listed here are now **present** in the production schema, applied automatically by GitHub synchronisation when `main` (`e5e65d0`) was merged. Statements below that these are "not applied", "not deployed" or "awaiting approval" describe the earlier state. This is the owner-supplied Base44 report; it was not re-verified from this sandbox. See `PLATFORM_COMPATIBILITY_FINDINGS.md` for the six-layer status table. **GitHub synchronisation applies any schema change merged to `main` to production, so no schema file may be merged without separate owner approval.**
+
+
 **Status: PROPOSAL ONLY. Not scheduled, not activated, nothing deployed.** It becomes relevant only after the owner approves the additive schema and deploys the functions (`SCHEMA_CHANGES_FOR_APPROVAL.md` §2b).
 
 ## 1. What it does

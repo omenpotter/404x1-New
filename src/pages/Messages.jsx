@@ -66,7 +66,7 @@ export default function Messages() {
   // Poll messages every 2s when a conversation is active
   useEffect(() => {
     if (!activeConv?.id) return;
-    const intervalId = setInterval(() => loadHistory(activeConv.id), 2000);
+    const intervalId = setInterval(() => { if (!document.hidden) loadHistory(activeConv.id); }, 2000); // a hidden tab does not poll
     return () => clearInterval(intervalId);
   }, [activeConv?.id]);
 

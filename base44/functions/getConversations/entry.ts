@@ -36,6 +36,6 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, conversations: enriched });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('getConversations failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

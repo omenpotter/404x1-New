@@ -33,10 +33,10 @@ for (const weak of [false, true]) {
       // while unsettled the sender cannot start another transfer
       expect((await give(a, b, 1)).status).toBe(409);
       globalThis.__b44hook = null;
-      const s1 = await call('economyReconcile', { session_token: adm.token, action: 'settle' });
+      const s1 = await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
       expect(s1.json).toMatchObject({ success: true, settled: 1, stuck: [] });
       expect(row(b).reputation_points).toBe(10); expect(row(a).economy_pending).toBe('');
-      await call('economyReconcile', { session_token: adm.token, action: 'settle' });
+      await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
       expect(row(b).reputation_points).toBe(10); // a second reconcile adds nothing
       expect(db.dump('RpAward').length).toBe(1); expect(total(a, b)).toBe(100);
     });
@@ -64,7 +64,7 @@ for (const weak of [false, true]) {
       const rs = await Promise.all(Array.from({ length: 12 }, () => give(a, b, 5)));
       const ok = rs.filter((r) => r.json?.success).length;
       expect(ok).toBeLessThanOrEqual(4);
-      await call('economyReconcile', { session_token: adm.token, action: 'settle' });
+      await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
       expect(row(a).reputation_points).toBe(20 - 5 * ok); expect(row(b).reputation_points).toBe(5 * ok);
       expect(total(a, b)).toBe(20); expect(row(a).reputation_points).toBeGreaterThanOrEqual(0);
     });
@@ -73,7 +73,7 @@ for (const weak of [false, true]) {
       const a = await rich('qa_t6a', 100), b = await rich('qa_t6b', 0), adm = await admin();
       globalThis.__b44hook = (op, name, q, upd) => { if (name === 'Player' && upd.$inc?.credit_version) throw new Error('crash'); };
       await give(a, b, 10); globalThis.__b44hook = null;
-      await Promise.all(Array.from({ length: 6 }, () => call('economyReconcile', { session_token: adm.token, action: 'settle' })));
+      await Promise.all(Array.from({ length: 6 }, () => call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true })));
       expect(row(b).reputation_points).toBe(10); expect(total(a, b)).toBe(100);
       expect(db.dump('RpAward').length).toBeGreaterThanOrEqual(1);
     });
@@ -83,8 +83,8 @@ for (const weak of [false, true]) {
       globalThis.__b44hook = (op, name, q, upd) => { if (name === 'Player' && upd.$inc?.credit_version) throw new Error('crash'); };
       await give(a, b, 10); globalThis.__b44hook = null;
       await E().Player.delete(b.id);
-      await call('economyReconcile', { session_token: adm.token, action: 'settle' });
-      await call('economyReconcile', { session_token: adm.token, action: 'settle' });
+      await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
+      await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
       expect(row(a).reputation_points).toBe(100); expect(row(a).economy_pending).toBe('');
     });
 
@@ -94,7 +94,7 @@ for (const weak of [false, true]) {
       await give(a, b, 10); globalThis.__b44hook = null;
       const m = JSON.parse(row(a).economy_pending); m.created_at = new Date(Date.now() - 48 * 3600_000).toISOString();
       await E().Player.update(a.id, { economy_pending: JSON.stringify(m) });
-      const s = await call('economyReconcile', { session_token: adm.token, action: 'settle' });
+      const s = await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true });
       expect(s.json.stuck).toEqual([a.id]); expect(row(b).reputation_points).toBe(0); expect(row(a).economy_pending).not.toBe('');
       expect((await give(a, b, 1)).status).toBe(409); // sender stays blocked rather than risking a duplicate
     });
@@ -109,12 +109,12 @@ describe('economyReconcile safeguards and monitoring output', () => {
     const rep = await call('economyReconcile', { session_token: adm.token, action: 'report' });
     expect(rep.json).toMatchObject({ success: true, count: 1, older_than_24h: 0, unreadable: 0 }); expect(rep.json.oldest_age_seconds).toBeLessThan(60);
     expect(row(b).reputation_points).toBe(0);                                              // report wrote nothing
-    const young = await call('economyReconcile', { session_token: adm.token, action: 'settle', min_age_seconds: 120 });
+    const young = await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true, min_age_seconds: 120 });
     expect(young.json).toMatchObject({ examined: 0, skipped_too_young: 1, settled: 0 }); expect(row(b).reputation_points).toBe(0);
     const m = JSON.parse(row(a).economy_pending); m.created_at = new Date(Date.now() - 600_000).toISOString(); await E().Player.update(a.id, { economy_pending: JSON.stringify(m) });
-    const old = await call('economyReconcile', { session_token: adm.token, action: 'settle', min_age_seconds: 120 });
+    const old = await call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true, min_age_seconds: 120 });
     expect(old.json).toMatchObject({ examined: 1, settled: 1 }); expect(row(b).reputation_points).toBe(10);
-    const u = await newPlayer('qa_m1u'); expect((await call('economyReconcile', { session_token: u.token, action: 'settle' })).status).toBe(401);
+    const u = await newPlayer('qa_m1u'); expect((await call('economyReconcile', { session_token: u.token, action: 'settle', confirm: true })).status).toBe(401);
   });
 });
 
@@ -124,7 +124,7 @@ describe('derived ledger rows can duplicate when reads lag; the admin dedupe rem
     globalThis.__b44hook = (op, name, q, upd) => { if (name === 'Player' && upd.$inc?.credit_version) throw new Error('crash'); };
     await give(a, b, 10); globalThis.__b44hook = null;
     globalThis.__b44staleMs = { RpAward: 400 }; // new RpAward rows are invisible to filter() for 400 ms
-    await Promise.all(Array.from({ length: 6 }, () => call('economyReconcile', { session_token: adm.token, action: 'settle' })));
+    await Promise.all(Array.from({ length: 6 }, () => call('economyReconcile', { session_token: adm.token, action: 'settle', confirm: true })));
     globalThis.__b44staleMs = {};
     expect(row(b).reputation_points).toBe(10);                       // money: once
     const dup = db.dump('RpAward').length;

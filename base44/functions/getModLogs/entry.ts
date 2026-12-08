@@ -27,6 +27,6 @@ Deno.serve(async (req) => {
     }
     return Response.json({ success: true, logs });
   } catch (e) {
-    return Response.json({ success: false, error: e.message }, { status: 500 });
+    console.error('getModLogs failed', e.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });
   }
 });

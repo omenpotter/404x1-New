@@ -161,6 +161,6 @@ Deno.serve(async (req) => {
         }, { headers });
 
     } catch (e) {
-        return Response.json({ error: e.message }, { status: 500, headers });
+        console.error('chatHistory failed', e.message); return Response.json({ error: 'Could not complete the request' }, { status: 500, headers });
     }
 });

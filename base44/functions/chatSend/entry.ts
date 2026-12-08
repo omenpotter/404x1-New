@@ -134,6 +134,6 @@ Deno.serve(async (req) => {
         return Response.json({ success: true, message: newMessage, rp_earned: rpCredited });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('chatSend failed', error.message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

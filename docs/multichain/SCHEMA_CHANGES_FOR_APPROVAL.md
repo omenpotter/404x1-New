@@ -1,5 +1,8 @@
 # Additive schema change inventory (NOT deployed, NOT applied anywhere)
 
+> **UPDATE (platform compatibility milestone): superseded status.** Base44 reports that the 23 additive `Player`/`ArenaMatch`/ledger fields and the `RewardReceipt` entity listed here are now **present** in the production schema, applied automatically by GitHub synchronisation when `main` (`e5e65d0`) was merged. Statements below that these are "not applied", "not deployed" or "awaiting approval" describe the earlier state. This is the owner-supplied Base44 report; it was not re-verified from this sandbox. See `PLATFORM_COMPATIBILITY_FINDINGS.md` for the six-layer status table. **GitHub synchronisation applies any schema change merged to `main` to production, so no schema file may be merged without separate owner approval.**
+
+
 Generated from `base44/entities/*.jsonc` versus the protected baseline `c1ab188`. **23 optional field additions across 6 existing entities (ArenaMatch 4, CosmeticOwnership 1, Player 15, RpAward 1, RpConversion 1, RpSpend 1) plus 1 new entity (RewardReceipt, 9 fields). No field is removed. No existing field changes type.** Per the owner's documented findings some schema changes are main-only, so applying them is a production change needing your separate approval. Nothing here has been enabled, created, merged or deployed, and Test Data was never enabled.
 
 ## 1. Field inventory

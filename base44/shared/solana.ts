@@ -93,7 +93,8 @@ export async function rpcCall(method: string, params: any[]): Promise<RpcResult>
       if (!res.ok) { lastError = `Solana RPC returned ${res.status}`; continue; }
       return { ok: true, body: await res.json(), endpoint };
     } catch (e) {
-      lastError = `Solana RPC unreachable: ${(e as Error).message}`;
+      // The runtime's network error text can include the request URL (which may carry a provider key): never forward it.
+      lastError = (e as Error)?.name === 'TimeoutError' ? 'Solana RPC timed out' : 'Solana RPC unreachable';
     }
   }
   return { ok: false, error: lastError };
@@ -250,7 +251,8 @@ export async function fetchTreasury(wallet: string): Promise<{ ok: boolean; wall
   ]);
   if (!balance.ok) return { ok: false, wallet, sol: null, tokens: [], error: balance.error };
   const out = summarizeTreasury(balance.body, tokens.ok ? tokens.body : null);
-  return { ok: true, wallet, ...out, endpoint: balance.endpoint };
+  // The RPC URL can embed a provider API key, so it is never returned to callers.
+  return { ok: true, wallet, ...out };
 }
 
 export type DexPair = {

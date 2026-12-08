@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T12:16:02.809Z",
+ "generatedAt": "2026-12-07T16:35:27.200Z",
  "environment": "real browsers + real backend handlers on an isolated in-memory database (NOT the Base44 platform)",
  "checks": [
   {
@@ -30,7 +30,7 @@
   {
    "name": "Leaderboard lists the verified run",
    "pass": true,
-   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T12:16:19.056Z\"}]"
+   "detail": "[{\"rank\":1,\"player_id\":\"player_1\",\"username\":\"qa_solo\",\"score\":519,\"secondary\":0,\"mode\":\"daily\",\"difficulty\":\"medium\",\"ended_at\":\"2026-12-07T16:35:56.347Z\"}]"
   },
   {
    "name": "single-player pages: no page errors",
@@ -108,6 +108,11 @@
    "detail": ""
   },
   {
+   "name": "After the match ends no further `state` polling happens (only the slower rematch watcher)",
+   "pass": true,
+   "detail": "mine"
+  },
+  {
    "name": "Rematch after a draw starts exactly one new match",
    "pass": true,
    "detail": ""
@@ -144,7 +149,7 @@
   }
  ],
  "totals": {
-  "pass": 28,
+  "pass": 29,
   "fail": 0
  }
 }

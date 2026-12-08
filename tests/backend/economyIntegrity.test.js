@@ -134,3 +134,32 @@ for (const weak of [false, true]) {
     });
   });
 }
+
+describe('daily staff reward: interrupted payout recovery (Phase 5D)', () => {
+  beforeEach(() => { globalThis.__b44weak = false; });
+  it('a crash after the audit row but before payment is paid exactly once by the next run, using the same audit row', async () => {
+    const p = await newPlayer('qa_staffcr');
+    await E().Player.update(p.id, { user_role: 'admin', last_seen: new Date().toISOString(), reputation_points: 1000 });
+    await call('runDailyStaffRewards', { session_token: p.token });
+    const paid = row(p).reputation_points - 1000; const grant = db.dump('RpGrant')[0];
+    // rewind: the payment and the settled marker are lost, the audit row stays pending
+    await E().Player.update(p.id, { reputation_points: 1000, staff_reward_date: null });
+    await E().RpGrant.update(grant.id, { description: grant.description.replace('applied', 'pending') });
+    await call('runDailyStaffRewards', { session_token: p.token });
+    expect(row(p).reputation_points - 1000).toBe(paid);
+    expect(db.dump('RpGrant').length).toBe(1);
+    expect(db.dump('RpGrant')[0].description).toMatch(/applied$/);
+    await call('runDailyStaffRewards', { session_token: p.token });
+    expect(row(p).reputation_points - 1000).toBe(paid);
+  });
+  it('a crash after payment but before settling leaves a pending row, never a second payment', async () => {
+    const p = await newPlayer('qa_staffc2');
+    await E().Player.update(p.id, { user_role: 'admin', last_seen: new Date().toISOString(), reputation_points: 1000 });
+    await call('runDailyStaffRewards', { session_token: p.token });
+    const paid = row(p).reputation_points - 1000; const grant = db.dump('RpGrant')[0];
+    await E().RpGrant.update(grant.id, { description: grant.description.replace('applied', 'pending') });
+    await call('runDailyStaffRewards', { session_token: p.token });
+    expect(row(p).reputation_points - 1000).toBe(paid);
+    expect(db.dump('RpGrant')[0].description).toMatch(/applied$/);
+  });
+});

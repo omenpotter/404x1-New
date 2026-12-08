@@ -20,9 +20,15 @@ Deno.serve(async (req) => {
 
     const player = await getSessionPlayer(base44, session_token);
     const platformAdmin = await base44.auth.me().catch(() => null);
-    const isAdmin = (player && ['admin', 'superuser'].includes(player.user_role)) || platformAdmin?.role === 'admin';
+    const isAdmin = (player && ['admin', 'superuser'].includes(player.user_role) && player.is_banned !== true) || platformAdmin?.role === 'admin';
     if (!isAdmin) return Response.json({ success: false, error: 'Forbidden' }, { status: 403, headers });
 
+    // Read-only actions never create records. Mutating actions: invalidate, update_policy, seed_achievements.
+    const DEFAULT_POLICY = { key: 'game_rewards', enabled: false, amounts_json: '{}', daily_cap: 0, weekly_cap: 0, cooldown_minutes: 0, notes: 'Gaming rewards are not active. Amounts are unset pending owner approval.', persisted: false };
+    const readPolicy = async () => {
+      const found = await base44.asServiceRole.entities.ArenaRewardPolicy.filter({ key: 'game_rewards' }, null, 1);
+      return (found || [])[0] || DEFAULT_POLICY;
+    };
     const policyRow = async () => {
       const found = await base44.asServiceRole.entities.ArenaRewardPolicy.filter({ key: 'game_rewards' }, null, 1);
       if ((found || []).length) return found[0];
@@ -40,7 +46,7 @@ Deno.serve(async (req) => {
     if (action === 'overview') {
       const runs = await base44.asServiceRole.entities.GameRun.filter({ status: 'submitted' }, '-ended_at', 50);
       const flagged = await base44.asServiceRole.entities.GameRun.filter({ status: 'flagged' }, '-ended_at', 50);
-      const policy = await policyRow();
+      const policy = await readPolicy();
       const total = await base44.asServiceRole.entities.GameRun.count({ status: 'submitted' }).catch(() => 0);
       return Response.json({
         success: true,
@@ -62,7 +68,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'invalidate') {
-      if (!body.run_id) return Response.json({ success: false, error: 'run_id required' }, { status: 400, headers });
+      if (typeof body.run_id !== 'string' || !body.run_id) return Response.json({ success: false, error: 'run_id required' }, { status: 400, headers });
       const reason = String(body.reason || 'Invalidated by staff').slice(0, 300);
       const updated = await base44.asServiceRole.entities.GameRun.updateMany(
         { id: body.run_id, status: 'submitted' },
@@ -72,7 +78,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'reward_policy') {
-      const policy = await policyRow();
+      const policy = await readPolicy();
       return Response.json({ success: true, policy }, { headers });
     }
 
@@ -106,7 +112,7 @@ Deno.serve(async (req) => {
 
     // Inert reward tooling: lists configurable events and simulates what a policy WOULD pay. Writes nothing, awards nothing.
     if (action === 'reward_inventory') {
-      const policy = await policyRow();
+      const policy = await readPolicy();
       let stored: unknown = {};
       try { stored = JSON.parse(policy.amounts_json || '{}'); } catch { stored = {}; }
       return Response.json({ success: true, enabled: false, events: rewardEvents(), configured: stored }, { headers });
@@ -134,6 +140,10 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'seed_achievements') {
+      // Creates catalogue rows: only on an explicit, deliberate request.
+      if (body.confirm !== true) {
+        return Response.json({ success: false, error: 'seed_achievements creates records; resend with confirm: true' }, { status: 400, headers });
+      }
       const existing = await base44.asServiceRole.entities.Achievement.list('-created_date', 200);
       const have = new Set((existing || []).map((a: any) => a.slug));
       let created = 0;
@@ -147,6 +157,7 @@ Deno.serve(async (req) => {
 
     return Response.json({ success: false, error: 'Unknown action' }, { status: 400, headers });
   } catch (e) {
-    return Response.json({ success: false, error: String(e?.message || e) }, { status: 500, headers });
+    console.error('arenaAdmin failed', e?.message);
+    return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });
   }
 });

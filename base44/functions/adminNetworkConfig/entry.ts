@@ -192,8 +192,14 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'A live lifecycle state needs a verified on-chain mint first' }, { status: 400 });
       }
     }
-    if (network === 'solana' && (patch.auth_enabled === true || patch.rewards_enabled === true)) {
-      return Response.json({ error: 'Solana wallet authentication and token rewards are not implemented yet; keep both off' }, { status: 400 });
+    // Wallet sign-in and linking are NOT controlled by auth_enabled (see shared/networkPolicy.ts): X1 and Solana wallets sign in and
+    // link today. The flag is informational, so switching it on would imply an enforcement that does not exist: refused. Token
+    // rewards have no implementation at all.
+    if (network === 'solana' && patch.auth_enabled === true) {
+      return Response.json({ error: 'auth_enabled is informational and does not gate wallet sign-in or linking (those are always available); leave it off' }, { status: 400 });
+    }
+    if (network === 'solana' && patch.rewards_enabled === true) {
+      return Response.json({ error: 'Solana token rewards are not implemented; keep rewards_enabled off' }, { status: 400 });
     }
     const enablingMarkets = patch.markets_enabled === true && existing?.markets_enabled !== true;
     const enablingLinks = patch.trading_links_enabled === true && existing?.trading_links_enabled !== true;
@@ -238,6 +244,6 @@ export default async function (req: Request): Promise<Response> {
 
     return Response.json({ ok: true, saved, mint_changed: mintChanged });
   } catch (error) {
-    return Response.json({ error: (error as Error).message }, { status: 500 });
+    console.error('adminNetworkConfig failed', (error as Error).message); return Response.json({ error: 'Could not complete the request' }, { status: 500 });
   }
 }

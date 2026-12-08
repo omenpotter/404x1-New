@@ -1,6 +1,21 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 
+// Deducts up to `want` RP without ever taking a balance below zero; returns what was actually taken.
+// Conditional on the balance read, retried on a lost race.
+async function deductFloored(base44: any, playerId: string, want: number, extra: Record<string, unknown> = {}): Promise<number | null> {
+    for (let i = 0; i < 4; i++) {
+        const p = await base44.asServiceRole.entities.Player.get(playerId);
+        const take = Math.min(want, Math.max(0, Math.floor(Number(p?.reputation_points) || 0)));
+        const r = await base44.asServiceRole.entities.Player.updateMany(
+            take > 0 ? { id: playerId, reputation_points: { $gte: take } } : { id: playerId },
+            { ...(take > 0 ? { $inc: { reputation_points: -take } } : {}), ...(Object.keys(extra).length ? { $set: extra } : {}) }
+        );
+        if (r?.updated || (take === 0 && !Object.keys(extra).length)) return take;
+    }
+    return null; // lost every race: nothing was applied
+}
+
 Deno.serve(async (req) => {
     try {
         const {
@@ -11,10 +26,16 @@ Deno.serve(async (req) => {
             message_id,
             rp_penalty,
             duration_hours
-        } = await req.json();
+        } = await req.json().catch(() => ({}));
 
-        if (!target_player_id || !action_type) {
+        if (typeof target_player_id !== 'string' || !target_player_id || typeof action_type !== 'string' || !action_type) {
             return Response.json({ error: 'Missing required fields' }, { status: 400 });
+        }
+        if (!['spam_penalty', 'mute', 'unmute', 'delete_message'].includes(action_type)) {
+            return Response.json({ success: false, error: 'Invalid action_type' }, { status: 400 });
+        }
+        if (reason !== undefined && reason !== null && (typeof reason !== 'string' || reason.length > 500)) {
+            return Response.json({ success: false, error: 'reason must be text up to 500 characters' }, { status: 400 });
         }
 
         const base44 = createClientFromRequest(req);
@@ -40,45 +61,52 @@ Deno.serve(async (req) => {
         }
 
         let rpChange = 0;
+        let loggedHours: number | null = null;
         let actionResult = {};
 
         switch (action_type) {
             case 'spam_penalty': {
-                let penalty = rp_penalty || 10;
+                // Only a positive whole number counts; a negative or non-numeric value cannot
+                // bypass the per-role cap below.
+                let penalty = rp_penalty === undefined || rp_penalty === null ? 10 : Math.trunc(Number(rp_penalty));
+                if (!Number.isInteger(penalty) || penalty < 1) {
+                    return Response.json({ success: false, error: 'rp_penalty must be a positive whole number' }, { status: 400 });
+                }
                 if (moderator.user_role === 'moderator' && penalty > 10) penalty = 10;
                 else if (moderator.user_role === 'admin' && penalty > 20) penalty = 20;
 
-                rpChange = -Math.abs(penalty);
-                // Incremented in place so a concurrent reward on the same player survives.
-                await base44.asServiceRole.entities.Player.updateMany(
-                    { id: target_player_id },
-                    { $inc: { reputation_points: rpChange } }
-                );
-                actionResult = { penalty_applied: Math.abs(rpChange) };
+                // Taken in place (a concurrent reward survives) and never below zero.
+                const takenOrNull = await deductFloored(base44, target_player_id, penalty);
+                if (takenOrNull === null) return Response.json({ success: false, error: 'The account changed at the same time; nothing was applied. Try again.' }, { status: 409 });
+                const taken = takenOrNull;
+                rpChange = -taken;
+                actionResult = { penalty_applied: taken };
                 break;
             }
 
             case 'mute': {
-                let muteDuration = duration_hours || 24;
+                const hours = duration_hours === undefined || duration_hours === null ? 24 : Number(duration_hours);
+                if (!Number.isFinite(hours) || hours <= 0) {
+                    return Response.json({ success: false, error: 'duration_hours must be a positive number' }, { status: 400 });
+                }
+                let muteDuration = Math.ceil(hours);
                 if (moderator.user_role === 'moderator' && muteDuration > 24) muteDuration = 24;
                 else if (moderator.user_role === 'admin' && muteDuration > 168) muteDuration = 168;
 
-                const muteUntil = new Date();
-                muteUntil.setHours(muteUntil.getHours() + muteDuration);
-                rpChange = -10;
+                muteDuration = Math.min(muteDuration, 24 * 365);
+                loggedHours = muteDuration;
+                const muteUntil = new Date(Date.now() + muteDuration * 3600 * 1000);
 
-                await base44.asServiceRole.entities.Player.updateMany(
-                    { id: target_player_id },
-                    {
-                        $set: {
-                            is_muted: true,
-                            muted_until: muteUntil.toISOString(),
-                            muted_by: moderator.id
-                        },
-                        $inc: { reputation_points: rpChange }
-                    }
-                );
-                actionResult = { muted_until: muteUntil.toISOString(), penalty_applied: 10 };
+                // The mute itself always applies; the 10 RP cost is floored at the balance.
+                const takenOrNull = await deductFloored(base44, target_player_id, 10, {
+                    is_muted: true,
+                    muted_until: muteUntil.toISOString(),
+                    muted_by: moderator.id
+                });
+                if (takenOrNull === null) return Response.json({ success: false, error: 'The account changed at the same time; nothing was applied. Try again.' }, { status: 409 });
+                const taken = takenOrNull;
+                rpChange = -taken;
+                actionResult = { muted_until: muteUntil.toISOString(), penalty_applied: taken };
                 break;
             }
 
@@ -100,16 +128,23 @@ Deno.serve(async (req) => {
                 if (!messageToDelete) {
                     return Response.json({ success: false, error: 'Message not found' }, { status: 404 });
                 }
-                await base44.asServiceRole.entities.Message.update(message_id, {
-                    is_deleted: true,
-                    deleted_by: moderator.id
-                });
-                rpChange = -5;
-                await base44.asServiceRole.entities.Player.updateMany(
-                    { id: target_player_id },
-                    { $inc: { reputation_points: rpChange } }
+                // The hierarchy check above covered target_player_id only; the message's real
+                // author must be the target, otherwise a superior's message could be removed.
+                if (messageToDelete.player_id !== target_player_id) {
+                    return Response.json({ success: false, error: 'Message does not belong to the target player' }, { status: 400 });
+                }
+                // The deletion is the claim: an already-deleted message costs the target nothing and pays nobody again.
+                const gone = await base44.asServiceRole.entities.Message.updateMany(
+                    { id: message_id, is_deleted: { $ne: true } },
+                    { $set: { is_deleted: true, deleted_by: moderator.id } }
                 );
-                actionResult = { message_deleted: true, penalty_applied: 5 };
+                if (!gone?.updated) {
+                    return Response.json({ success: false, error: 'Message is already deleted' }, { status: 409 });
+                }
+                const takenOrNull = await deductFloored(base44, target_player_id, 5);
+                const taken = takenOrNull ?? 0; // the message is already deleted; a lost race only skips the RP cost
+                rpChange = -taken;
+                actionResult = { message_deleted: true, penalty_applied: taken };
                 break;
             }
 
@@ -117,6 +152,8 @@ Deno.serve(async (req) => {
                 return Response.json({ success: false, error: 'Invalid action_type' }, { status: 400 });
         }
 
+        // The action is already applied; if its audit row cannot be written, say so rather than hide it.
+        let auditWarning: string | undefined;
         await base44.asServiceRole.entities.ModerationLog.create({
             moderator_id: moderator.id,
             moderator_username: moderator.username,
@@ -127,12 +164,16 @@ Deno.serve(async (req) => {
             rp_change: rpChange,
             reason: reason || null,
             message_id: message_id || null,
-            duration_hours: duration_hours || null
+            duration_hours: loggedHours
+        }).catch((e: any) => {
+            console.error('moderation audit write failed', moderator.id, target_player_id, action_type, e?.message);
+            auditWarning = 'audit_row_missing';
         });
 
-        return Response.json({ success: true, action_type, rp_change: rpChange, ...actionResult });
+        return Response.json({ success: true, action_type, rp_change: rpChange, ...(auditWarning ? { audit_warning: auditWarning } : {}), ...actionResult });
 
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('moderateUser failed', error?.message);
+        return Response.json({ error: 'Could not complete the request' }, { status: 500 });
     }
 });

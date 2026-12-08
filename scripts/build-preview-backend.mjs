@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Bundles the REAL backend function handlers (base44/functions/*/entry.ts) for the browser, together with the in-memory
 // fake SDK, into src/preview/backend.generated.js. Used only by the private demo build (npm run build:preview).
 import { buildSync } from 'esbuild';
@@ -6,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+export function buildPreviewBackend() {
 const names = fs.readdirSync(path.join(ROOT, 'base44/functions')).filter((n) => fs.existsSync(path.join(ROOT, 'base44/functions', n, 'entry.ts')));
 // Functions that need network or platform access that the demo does not have are left out.
 const SKIP = new Set(['xdexProxy', 'solanaMarket', 'solanaStatus', 'getSystemHealth', 'runStressTest', 'runSecurityAudit', 'runDailyStaffRewards', 'runChatAdmin', 'runChatModerator']);
@@ -25,4 +25,8 @@ for (const name of names.filter((n) => !SKIP.has(n))) {
 }
 out += 'export { handlers, env };\n';
 fs.writeFileSync(path.join(ROOT, 'src/preview/backend.generated.js'), out);
-console.log(`preview backend: ${names.length - SKIP.size} handlers, ${(out.length / 1024).toFixed(0)} KB`);
+return `preview backend: ${names.length - SKIP.size} handlers, ${(out.length / 1024).toFixed(0)} KB`;
+}
+
+// CLI: node scripts/build-preview-backend.mjs
+if (import.meta.url === `file://${process.argv[1]}`) console.log(buildPreviewBackend());
