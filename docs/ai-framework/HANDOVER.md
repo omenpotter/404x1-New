@@ -13,6 +13,14 @@ not be created. Legacy sign-in is retired by `LEGACY_SIGNIN_MODE=closed` at the 
 date alone. Next owner decisions: approve or reject the schema addition for stress-test marking, the RLS tightening
 proposals, and the secret. Suite is 705 passing / 66 files.
 
+Update (second pass, same day): baseline `29781ff`. Verification is green on all four gates (705 tests / 66 files,
+TypeScript 0, ESLint clean, 0 vulnerabilities). The deployment contradiction is settled: backend saves reach preview
+only, the live app serves the 2026-11-23 publish until Publish is pressed, so `main` development is safe; schema and
+RLS are not publish-gated and stay prepared only. Two approval packages are ready and unactivated:
+`docs/multichain/SCHEMA_CHANGE_PLAYER_STRESS_TEST.md` and `docs/multichain/RLS_CHANGES_FOR_APPROVAL.md`. The
+consolidated record, verdicts, platform questions and publication runbook are in
+`docs/multichain/FINAL_RELEASE_CANDIDATE_2026-12-08.md`. Next action is owner decision, not engineering.
+
 ## Resume in a fresh session
 1. `git fetch && git checkout claude/sweet-rubin-3ssemn`; `npm ci`.
 2. Read `AGENTS.md`, `docs/ai-framework/PROJECT_STATE.md`, then `docs/multichain/404X1_CLAUDE_FINAL_INDEPENDENT_QUALIFICATION.md`.

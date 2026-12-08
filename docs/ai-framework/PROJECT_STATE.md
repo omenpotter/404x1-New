@@ -40,6 +40,23 @@ Owner: Riyazuddin Khan Behelvi, Founder and CEO, ARKBS Labs. Approved policies 1
 
 Evidence: `tests/backend/policies.test.js` (5 tests). Suite 705 passed / 66 files; `tsc` 0 errors.
 
+## Consolidated release candidate (same day, second pass)
+
+Baseline `29781ff`. Full verification: **705 tests / 66 files passing, TypeScript 0 errors, ESLint clean, 0 dependency
+vulnerabilities**, clean-checkout production and demo builds passing inside the suite. Browser, WebKit, accessibility,
+responsive, soak and real-wallet-extension qualification: **NOT TESTED** in this environment and not claimed.
+
+Deployment contradiction resolved from platform facts: saved backend changes reach the editor preview only and the live
+app keeps the last published version until Publish, so developing on `main` cannot expose players to unqualified code.
+Entity schema and RLS writes are **not** publish-gated and remain unactivated.
+
+Prepared for approval, not activated: `Player.is_stress_test` (`SCHEMA_CHANGE_PLAYER_STRESS_TEST.md`) and the six-entity
+RLS tightening (`RLS_CHANGES_FOR_APPROVAL.md`, with caller audit showing zero direct frontend writes). Consolidated
+record: `FINAL_RELEASE_CANDIDATE_2026-12-08.md`.
+
+Still open: `getPlayerActivity` allowlist (V1), `hidden_for` (V8), built-in `created_by` on raw row spreads (V6, platform
+qualification), cross-account RP farming limits (Sybil), and the authentication secret (owner approval).
+
 ## Milestone history
 | Milestone | Head | Result |
 |---|---|---|
