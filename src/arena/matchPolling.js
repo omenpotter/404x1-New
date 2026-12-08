@@ -30,3 +30,50 @@ export function nextPollDelay({ status, yourTurn, secondsLeft, hidden = false, f
 
 /** Expected requests per minute per player for a steady state (used by the documentation and the tests). */
 export const perMinute = (delayMs) => 60000 / delayMs;
+
+/**
+ * Owns the *scheduling* of polls, never their meaning: one request in flight at a time, no overlap when a response is slow,
+ * suspended while the tab is hidden, stopped when the match is over, resumed on wake, failures counted and handed to
+ * `delayFor`, and every pending timer cancelled on stop (component unmount). Timers and clock are injected so the same code
+ * is tested deterministically without a browser.
+ *
+ * @param {object} o
+ * @param {() => Promise<any>} o.fetchState resolves truthy on success, falsy on a handled failure
+ * @param {(s: {failures: number, waitedMs: number}) => number|null} o.delayFor ms until the next poll, or null to stop
+ * @param {() => boolean} [o.isHidden]
+ * @param {() => number} [o.now] clock, injected for deterministic tests
+ * @param {(fn: () => void, ms: number) => any} [o.setTimer]
+ * @param {(handle: any) => void} [o.clearTimer]
+ */
+export function createMatchPoller({ fetchState, delayFor, isHidden = () => false, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (t) => clearTimeout(t) }) {
+  let stopped = true, timer = null, inflight = false, failures = 0;
+  const startedAt = now();
+  const cancel = () => { if (timer !== null) { clearTimer(timer); timer = null; } };
+
+  const run = async () => {
+    timer = null;
+    if (stopped || inflight) return;      // a slow request is never overlapped by another
+    inflight = true;
+    try { const r = await fetchState(); failures = r ? 0 : failures + 1; }
+    catch { failures += 1; }              // a rejected request counts like a failed one
+    finally { inflight = false; }
+    schedule();
+  };
+
+  const schedule = () => {
+    if (stopped) return;
+    cancel();
+    const delay = delayFor({ failures, waitedMs: now() - startedAt });
+    if (delay === null || isHidden()) return; // finished, or hidden: resumes on wake()
+    timer = setTimer(run, delay);
+  };
+
+  return {
+    start() { stopped = false; schedule(); },
+    stop() { stopped = true; cancel(); },
+    /** Visibility change, or an explicit refresh: poll at once if nothing is on the wire, then continue on the schedule. */
+    wake() { if (!stopped && !inflight && !isHidden()) { cancel(); run(); } },
+    get inflight() { return inflight; },
+    get scheduled() { return timer !== null; },
+  };
+}

@@ -63,3 +63,46 @@ this one name.
 4. **`chatReact` pair cap.** 5 paid reactions per reactor/author pair per day, derived from the `Reaction` rows. Past the
    cap the reaction still registers and still shows, it simply pays neither side. Removal still takes back exactly what
    the reactor earned and never the author's share.
+
+---
+
+# Concurrency and replay qualification, 8 December 2026 (second pass)
+
+## Defects found and corrected
+
+1. **Delayed retry could transfer twice (`chatAwardRp`).** Replay detection used `economy_last_op`, which remembers only the
+   immediately preceding operation. A retry arriving after any other transfer was not recognised and moved RP a second
+   time. It is now recognised in the ledger itself (`RpAward.operation_id`, durable and written before the marker clears),
+   so an old retry, or a reused id with a different amount, recipient or granter, is answered `duplicate: true` and moves
+   nothing. Regression: a retry after two later transfers, and id reuse with a different amount and a different recipient.
+2. **Simultaneous requests could pass the pair cap.** The cap was counted before the sender's own pending transfer had been
+   settled, so concurrent requests each counted the same pre-burst total. The count now happens inside the debit retry loop,
+   after `reconcilePending`, and two transfers from one account serialise on that account's own record. Measured: 4
+   simultaneous requests at 19/20 produce at most 20 rows, and 25 simultaneous requests produce at most 20.
+3. **A group of accounts could pour unlimited RP into one wallet.** The pair cap is per pair, so three senders could deliver
+   60 RP a day to one account. Added a recipient-side cap of **50 incoming transfers per day**, derived from the same
+   ledger. Three senders x 20 attempts now yields exactly 50 accepted rows and 10 clear refusals (`recipient_daily_cap`).
+4. **Refusals were silent about the reason.** Both caps now return 429 with `code`, `limit` and the observed count, and an
+   explicit "Nothing was sent".
+5. **A success could look complete while the credit was still pending.** The response now carries `settled` and `pending`,
+   and the message says the transfer completes on the next request when the credit could not be finished inline.
+
+## Shared-economy eviction and grace (the 50-operation window and the 120-second grace)
+
+A transfer marker now records the recipient's `credit_version` at the moment the marker is written (`pre_version`), which
+turns the retry decision from a time heuristic into a fact:
+
+| Situation on retry | Decision |
+|---|---|
+| id still in the 50-entry window | `already`, nothing applied |
+| version unchanged since the marker was written | the credit was never applied: apply it |
+| version moved on and the id is not in the window | `stuck`: held for a human, never guessed |
+
+Consequence: the 120-second grace can no longer be exploited. Previously a retry inside the grace, after 50 later credits to
+the same recipient, could apply a second time; now it is held regardless of elapsed time. Markers written before
+`pre_version` existed keep the older rules, which is why they remain in the helper. A marker written by the running request
+is a first attempt and is applied even when another credit landed in between (no false hold for a busy recipient).
+
+Residual, stated rather than hidden: an interruption between the credit and the marker clear, followed by unrelated credits
+to the same recipient, ends in a hold for reconciliation rather than an automatic decision. That is fail-closed: no RP is
+lost and none is created; a human settles it with `economyReconcile`.

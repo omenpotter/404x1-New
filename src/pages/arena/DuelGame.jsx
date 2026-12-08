@@ -8,7 +8,7 @@ import ArenaNotice from '@/components/arena/ArenaNotice';
 import GameHelp from '@/components/arena/GameHelp';
 import TutorialOffer from '@/components/arena/TutorialOffer';
 import StalemateScreen from '@/components/arena/StalemateScreen';
-import { nextPollDelay } from '@/arena/matchPolling';
+import { createMatchPoller, nextPollDelay } from '@/arena/matchPolling';
 import '@/styles/arena.css';
 
 const OPPONENTS = [
@@ -194,9 +194,17 @@ export default function DuelGame() {
 
   // ---- online ------------------------------------------------------------
 
+  // Every response carries the server's whole match, so an older response arriving late must never overwrite newer state:
+  // each request takes a ticket and only the newest ticket applied may write the match.
+  const fetchSeq = useRef(0);
+  const appliedSeq = useRef(0);
+
   const refreshMatch = useCallback(async (id) => {
+    const seq = ++fetchSeq.current;
     try {
       const res = await arenaMatch('state', { match_id: id });
+      if (seq <= appliedSeq.current) return res.match; // a newer response already landed
+      appliedSeq.current = seq;
       setMatch(res.match);
       if ((res.match.status === 'finished' || res.match.status === 'abandoned') && phase !== 'over') {
         setPhase('over');
@@ -214,24 +222,22 @@ export default function DuelGame() {
   // Adaptive, visibility-aware polling (src/arena/matchPolling.js). The server still owns the clock and the result.
   const matchRef = useRef(null);
   matchRef.current = match;
-  const failuresRef = useRef(0);
   useEffect(() => {
     if (!match?.id || opponent !== 'online') return undefined;
-    let stopped = false; let timer = null; let inflight = false; const startedAt = Date.now();
-    // Single in-flight request: a visibility refresh never overlaps a poll already on the wire.
-    const poll = async () => { if (inflight || stopped) return; inflight = true; try { const r = await refreshMatch(match.id); failuresRef.current = r ? 0 : failuresRef.current + 1; } finally { inflight = false; } schedule(); };
-    const schedule = () => {
-      if (stopped) return;
-      const m = matchRef.current;
-      const delay = nextPollDelay({ status: m?.status, yourTurn: m?.your_turn, secondsLeft: m?.seconds_left, hidden: document.hidden, failures: failuresRef.current, waitedMs: Date.now() - startedAt });
-      if (delay === null) return; // finished, or hidden: resumes on visibilitychange
-      clearTimeout(timer);
-      timer = setTimeout(poll, delay);
-    };
-    const onVisible = () => { if (!document.hidden && !stopped && !inflight) { clearTimeout(timer); poll(); } };
+    // The schedule itself lives in src/arena/matchPolling.js (createMatchPoller) so its guarantees are unit tested:
+    // one request in flight, suspended while hidden, stopped when the match is over, resumed on wake, cancelled on unmount.
+    const poller = createMatchPoller({
+      fetchState: () => refreshMatch(match.id),
+      delayFor: ({ failures, waitedMs }) => {
+        const m = matchRef.current;
+        return nextPollDelay({ status: m?.status, yourTurn: m?.your_turn, secondsLeft: m?.seconds_left, hidden: document.hidden, failures, waitedMs });
+      },
+      isHidden: () => document.hidden,
+    });
+    const onVisible = () => poller.wake();
     document.addEventListener('visibilitychange', onVisible);
-    schedule();
-    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
+    poller.start();
+    return () => { poller.stop(); document.removeEventListener('visibilitychange', onVisible); };
   }, [match?.id, match?.status, match?.your_turn, opponent, refreshMatch]); // a turn change restarts the schedule at once (fast when the opponent is to move)
 
   useEffect(() => {
@@ -262,6 +268,7 @@ export default function DuelGame() {
     try {
       const res = await arenaMatch(action, data);
       if (res.match) {
+        appliedSeq.current = ++fetchSeq.current; // this response is the newest truth: drop any poll that started earlier
         setMatch(res.match);
         setPhase(res.match.status === 'finished' ? 'over' : 'playing');
       }

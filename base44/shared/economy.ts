@@ -14,7 +14,7 @@ export function versionFilter(player: any, field = 'economy_version'): Record<st
 const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
 
 export type PendingWrite = { entity: string; data: Record<string, unknown> };
-export type PendingCredit = { player_id: string; amount: number };
+export type PendingCredit = { player_id: string; amount: number; pre_version?: number };
 export const CREDIT_WINDOW = 50;                 // recent operation ids remembered per recipient
 export const CREDIT_FRESH_GRACE_MS = 120_000;    // a credit this young is a first attempt in practice: the eviction rule does not apply to it
 export const CREDIT_MAX_AGE_MS = 24 * 3600_000;  // beyond this a credit is NOT applied automatically (fail closed)
@@ -44,23 +44,30 @@ export type CreditResult = 'applied' | 'already' | 'missing' | 'stuck' | 'conten
  * attempt with the same operation id finds the id in the window (or loses the version race and then finds it) and adds nothing.
  * Credits only ever raise a balance, so they do not need the recipient's `economy_version` and never disturb its own debits.
  */
-export async function applyCredit(entities: any, credit: PendingCredit, operationId: string, createdAt: string): Promise<CreditResult> {
+export async function applyCredit(entities: any, credit: PendingCredit, operationId: string, createdAt: string, opts: { fresh?: boolean } = {}): Promise<CreditResult> {
   for (let attempt = 0; attempt < 6; attempt++) {
     const r = (await entities.Player.filter({ id: credit.player_id }, null, 1))?.[0];
     if (!r) return 'missing';
     const { ops, watermark } = parseCreditedOps(r.credited_ops);
     if (ops.includes(operationId)) return 'already';
-    // An unconfirmed credit may have fallen out of the window. Two independent fail-closed rules, either of which holds it for a human:
-    //  1. time: older than CREDIT_MAX_AGE_MS;
-    //  2. eviction: this recipient has already evicted ids (watermark = when) and the operation was created before that moment, so
-    //     it may be one of the evicted ids. This does not depend on elapsed time, so a high-frequency recipient (50+ credits in
-    //     minutes) cannot be re-credited by a delayed retry.
     const created = Date.parse(createdAt || '');
     if (!Number.isFinite(created) || Date.now() - created > CREDIT_MAX_AGE_MS) return 'stuck';
-    // Not applied to a very young marker: that is the first attempt (an evicted id needs 50 later credits AND a retry), and holding
-    // it would let a busy or hostile recipient block a legitimate sender. Residual: a retry inside this grace plus 50 credits to the
-    // same recipient inside it could double-credit; it needs a crash between credit and marker clear (see RP_MUTATION_INVENTORY).
-    if (watermark > 0 && created <= watermark && Date.now() - created > CREDIT_FRESH_GRACE_MS) return 'stuck';
+    // A marker written by the request that is running now is a FIRST attempt: the recipient cannot hold this credit yet, so it is
+    // applied. A marker left behind by an earlier request is a RETRY, and the recipient's own credit version decides it:
+    //   * unchanged since the marker was written -> nothing credited the recipient in between, so this credit was never applied: apply it;
+    //   * moved on and the id is not in the window -> it may be the credit that moved it and was later evicted: hold it for a human.
+    // This rule is deterministic and needs no elapsed-time guess, so no number of later credits (and no grace window) can turn a
+    // possible double credit into an accepted one. Markers written before `pre_version` existed keep the older time-and-watermark
+    // rules below, which is why those rules remain.
+    const pre = typeof credit.pre_version === 'number' ? credit.pre_version : null;
+    if (pre !== null && !opts.fresh) {
+      if ((Number(r.credit_version) || 0) !== pre) return 'stuck';
+    } else if (pre === null) {
+      // Legacy marker with no recorded version: two independent fail-closed rules, either of which holds it for a human:
+      //  1. time: older than CREDIT_MAX_AGE_MS (checked above);
+      //  2. eviction: the recipient has already evicted ids (watermark = when) and the operation was created before that moment.
+      if (watermark > 0 && created <= watermark && Date.now() - created > CREDIT_FRESH_GRACE_MS) return 'stuck';
+    }
     const merged = [...ops, operationId];
     const evicted = merged.length > CREDIT_WINDOW;
     const next = formatCreditedOps(merged.slice(-CREDIT_WINDOW), evicted ? Date.now() : watermark);
@@ -81,7 +88,7 @@ export async function applyCredit(entities: any, credit: PendingCredit, operatio
  * if reads lag, by `dedupeLedger` (admin reconciliation). Returns false when the marker could not be settled; it stays in
  * place, the next economy request retries, and new debits fail closed meanwhile.
  */
-export async function reconcilePending(entities: any, playerId: string): Promise<boolean> {
+export async function reconcilePending(entities: any, playerId: string, opts: { freshMarker?: boolean } = {}): Promise<boolean> {
   const rows = await entities.Player.filter({ id: playerId }, null, 1);
   const raw: string = rows?.[0]?.economy_pending || '';
   if (!raw) return true;
@@ -90,7 +97,7 @@ export async function reconcilePending(entities: any, playerId: string): Promise
   if (!marker?.operation_id || !Array.isArray(marker.writes)) return false;
   let ok = true;
   for (const c of marker.credits || []) {
-    const r = await applyCredit(entities, c, marker.operation_id, marker.created_at || '');
+    const r = await applyCredit(entities, c, marker.operation_id, marker.created_at || '', { fresh: opts.freshMarker === true });
     if (r === 'missing') { // recipient no longer exists: return the amount to the sender, once
       const back = await applyCredit(entities, { player_id: playerId, amount: c.amount }, `refund-${marker.operation_id}`, marker.created_at || '');
       if (back !== 'applied' && back !== 'already') ok = false;
