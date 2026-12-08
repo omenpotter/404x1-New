@@ -27,9 +27,12 @@ Deno.serve(async (req) => {
       ? await base44.asServiceRole.entities.Player.filter({ id: { $in: ids } }, null, 50).catch(() => [])
       : [];
     const names: Record<string, string> = {};
+    // Owner policies 5 and 6: a banned or internal stress-test account does not appear in a competitive
+    // ranking, and its runs do not occupy a rank position. Nothing is deleted.
+    const excluded = new Set((players || []).filter((p: any) => p.is_banned === true || p.is_stress_test === true).map((p: any) => p.id));
     for (const p of players || []) names[p.id] = p.username;
 
-    const entries = (runs || []).map((r: any, i: number) => ({
+    const entries = (runs || []).filter((r: any) => !excluded.has(r.player_id)).map((r: any, i: number) => ({
       rank: i + 1,
       player_id: r.player_id,
       username: names[r.player_id] || 'unknown',

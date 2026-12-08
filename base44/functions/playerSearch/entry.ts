@@ -34,6 +34,8 @@ Deno.serve(async (req) => {
     const all = await base44.asServiceRole.entities.Player.list('-reputation_points', 500);
     const q = query.toLowerCase();
     const filtered = all
+      // Owner policies 5 and 6: no banned account and no internal stress-test account in a public list.
+      .filter(p => p.is_banned !== true && p.is_stress_test !== true)
       .filter(p => p.username?.toLowerCase().includes(q))
       .slice(0, take)
       .map(p => ({

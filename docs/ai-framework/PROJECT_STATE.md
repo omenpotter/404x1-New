@@ -16,7 +16,29 @@
 `tests/backend/authChallenge.test.js` (8) and `awardRp` mandatory-op tests (+2). New: `base44/shared/authChallenge.ts`,
 `base44/functions/authChallenge/entry.ts`, `docs/multichain/RELEASE_CANDIDATE_SECURITY_CLOSURE.md`. Nothing published,
 merged, migrated or scheduled; no entity, workflow or permission file changed. Not executed here: ESLint/build
-(platform runs them), Chromium/WebKit harnesses, `git push` (blocked in this environment).
+(platform runs them), Chromium/WebKit harnesses. The platform committed and synchronised the milestone as `f092c34`.
+
+## Owner policy approval (8 December 2026) — implemented in this milestone
+Owner: Riyazuddin Khan Behelvi, Founder and CEO, ARKBS Labs. Approved policies 1-12; policy 13 (dedicated
+`AUTH_CHALLENGE_SECRET`) is **OWNER APPROVAL PENDING** and was not implemented — the existing secret architecture
+(domain-separated subkey of `CRON_SECRET`) is unchanged and is **not** production-qualified.
+
+| Policy | Status | Where |
+|---|---|---|
+| 1 Moderator RP history | IMPLEMENTED | `getPlayerActivity` (ledger only for owner/admin/superuser), `getModLogs` (financial actions hidden) |
+| 2 Administrative logs | IMPLEMENTED | `getModLogs` query is `moderator_role: 'moderator'` for a moderator |
+| 3 System health | IMPLEMENTED | `getSystemHealth` admin/superuser only |
+| 4 Prelaunch treasury | REVIEWED, no code change | `solanaStatus`/`getNetworkConfig` publish chain-read values only; no fabricated path exists |
+| 5 Banned exclusion | IMPLEMENTED | `gameLeaderboard`, `arenaLeaderboard`, `playerSearch` |
+| 6 Stress-test exclusion | IMPLEMENTED, field missing | same three views read `is_stress_test`; the Player schema has no such field, so nothing is flagged until an approved schema addition |
+| 7 Moderation hierarchy | IMPLEMENTED | `moderateUser` unmute refuses to lift a higher authority's sanction |
+| 8 Perfect achievements | IMPLEMENTED | `arenaHint` records `hints_used`; `arenaSubmit` derives `assisted` from it, client claim ignored |
+| 9 Sybil / RP abuse | PARTIAL | duplicate reactions, self-reaction, cycling and the daily cap already enforced and tested; cross-account farming limits not implemented |
+| 10 EVM identity | REVIEWED, no change | no automatic merge, split or rename exists |
+| 11 RLS tightening | PREPARED, not applied | proposals in `RELEASE_CANDIDATE_SECURITY_CLOSURE.md` |
+| 12 Legacy auth cutover | IMPLEMENTED as a flag | `LEGACY_SIGNIN_MODE=closed\|open\|scheduled`; live config untouched |
+
+Evidence: `tests/backend/policies.test.js` (5 tests). Suite 705 passed / 66 files; `tsc` 0 errors.
 
 ## Milestone history
 | Milestone | Head | Result |

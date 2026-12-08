@@ -12,7 +12,13 @@ Deno.serve(async (req) => {
 
         // Get all players sorted by requested field
         const sortField = sortBy === 'reputation_points' ? '-reputation_points' : '-total_score';
-        const players = await base44.asServiceRole.entities.Player.list(sortField, limit);
+        // Owner policies 5 and 6: banned accounts and internal stress-test accounts are left out of the public
+        // ranking. Their records stay in the database; only this view omits them, so a wider page is read first
+        // and the visible rows are ranked after the exclusion.
+        const page = await base44.asServiceRole.entities.Player.list(sortField, Math.min(limit * 2, 400));
+        const players = (page || [])
+            .filter((p) => p && p.is_banned !== true && p.is_stress_test !== true)
+            .slice(0, limit);
 
         const leaderboard = players.map((player, index) => ({
             rank: index + 1,

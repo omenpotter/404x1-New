@@ -19,12 +19,16 @@ Deno.serve(async (req) => {
     return Response.json({ success: false, error: 'Forbidden' }, { status: 403 });
   }
 
+  // Owner policy 1: a moderator sees the balance it needs for moderation, never the economy ledger.
+  // The full RP history stays with the account owner, administrators and superusers.
+  const canSeeEconomy = player_id === caller.id || ['admin', 'superuser'].includes(caller.user_role);
+
   try {
     const [players, messages, rpReceived, rpSent] = await Promise.all([
       base44.asServiceRole.entities.Player.filter({ id: player_id }, '-created_date', 1),
       base44.asServiceRole.entities.Message.filter({ player_id, is_deleted: false }, '-created_date', 25),
-      base44.asServiceRole.entities.RpAward.filter({ to_player_id: player_id }, '-created_date', 25),
-      base44.asServiceRole.entities.RpAward.filter({ from_player_id: player_id }, '-created_date', 10),
+      canSeeEconomy ? base44.asServiceRole.entities.RpAward.filter({ to_player_id: player_id }, '-created_date', 25) : Promise.resolve([]),
+      canSeeEconomy ? base44.asServiceRole.entities.RpAward.filter({ from_player_id: player_id }, '-created_date', 10) : Promise.resolve([]),
     ]);
 
     // Strip sensitive fields before returning — never expose session_token
@@ -51,6 +55,7 @@ Deno.serve(async (req) => {
       recent_messages: messages.map(m => ({ ...m, image_url: normalizeImageUrl(m.image_url) })),
       rp_received: rpReceived,
       rp_sent: rpSent,
+      ...(canSeeEconomy ? {} : { rp_history_restricted: true }),
     });
   } catch (e) {
     console.error('getPlayerActivity failed', e.message); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500 });

@@ -141,9 +141,14 @@ Deno.serve(async (req) => {
       moves = (payload?.paths || []).reduce((sum: number, p: any[]) => sum + (Array.isArray(p) ? p.length : 0), 0);
       const base = run.mode === 'campaign' ? NOCROSS_BASE[run.difficulty] || 100 : run.mode === 'daily' ? 500 : 400;
       score = check.valid ? base + Math.max(0, 60 - moves) : 0;
+      // Owner policy 8: the hint count is the one the server recorded in arenaHint. A client-supplied claim is
+      // never evidence of an unaided run, so it is not read here at all.
+      let storedRun: any = {};
+      try { storedRun = JSON.parse(run.metrics_json || '{}') || {}; } catch { storedRun = {}; }
+      const serverHints = Number(storedRun.hints_used) || 0;
       metrics = {
-        assisted: payload?.assisted === true,
-        hints: Number(payload?.hints) || 0,
+        assisted: serverHints > 0,
+        hints: serverHints,
         covered: check.covered,
         size: puzzle ? (puzzle as any).size : NOCROSS_SIZES[run.difficulty]
       };

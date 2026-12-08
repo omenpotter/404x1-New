@@ -43,6 +43,14 @@ Deno.serve(async (req) => {
       ? pair_id
       : puzzle.solution.reduce((best, path, i) => (path.length > puzzle.solution[best].length ? i : best), 0);
 
+    // Owner policy 8: the server counts the hints it serves, so an unaided completion is a fact the server
+    // recorded rather than a value the client supplies at submission time.
+    let stored: any = {};
+    try { stored = JSON.parse(run.metrics_json || '{}') || {}; } catch { stored = {}; }
+    await base44.asServiceRole.entities.GameRun.update(run.id, {
+      metrics_json: JSON.stringify({ ...stored, hints_used: (Number(stored.hints_used) || 0) + 1 })
+    }).catch((e: any) => console.error('arenaHint could not record the hint', String(e?.message || e)));
+
     return Response.json({ success: true, pair_id: index, path: puzzle.solution[index] }, { headers });
   } catch (e) {
     console.error('arenaHint failed', String(e?.message || e)); return Response.json({ success: false, error: 'Could not complete the request' }, { status: 500, headers });

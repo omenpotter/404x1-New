@@ -162,8 +162,27 @@ export async function verifyChallenge(input: { secret: string | null; message: u
   return { ok: true, nonce: parsed.nonce };
 }
 
+/**
+ * How the legacy client-composed sign-in path is being retired (owner policy 12).
+ *
+ * The cutover is a release decision, not a calendar accident. `LEGACY_SIGNIN_MODE=closed` retires the legacy
+ * path immediately at the qualified release; `LEGACY_SIGNIN_MODE=open` keeps it available while the new
+ * frontend is being verified; unset falls back to the dated sunset, so a deployment that forgets the variable
+ * still closes the path eventually. Only an operator can change this; a client cannot influence it.
+ */
+export function legacySigninMode(): 'open' | 'closed' | 'scheduled' {
+  let raw = '';
+  try { raw = String(Deno.env.get('LEGACY_SIGNIN_MODE') || '').trim().toLowerCase(); } catch { raw = ''; }
+  if (raw === 'closed') return 'closed';
+  if (raw === 'open') return 'open';
+  return 'scheduled';
+}
+
 /** Has the legacy client-composed sign-in window closed? */
 export function legacySigninClosed(now = Date.now()): boolean {
+  const mode = legacySigninMode();
+  if (mode === 'closed') return true;
+  if (mode === 'open') return false;
   const at = Date.parse(LEGACY_SIGNIN_SUNSET);
   return Number.isFinite(at) && now > at;
 }

@@ -47,3 +47,19 @@ Runtime evidence: the scratch harness run (R8) printed the Player keys a moderat
 | V10 | solanaStatus:15-16, :51 | Treasury balances are published before launch. The comment says this is intended | OWNER DECISION | OWNER DECISION |
 | V11 | gameLeaderboard:15, chatSearch:32 | Banned and ownership_hold accounts plus is_flagged/is_stress_test messages are listed publicly | OWNER DECISION: filter is_banned / is_stress_test | OWNER DECISION |
 | V12 | many 500 handlers (getPlayerActivity:53, getModLogs:30, getSystemHealth:84, gameLeaderboard:33, chatSearch:43, getNetworkConfig:23, solanaStatus/solanaMarket:108/118, authWallet:246) | Raw error.message goes to the caller | Return a generic error and log the detail with console.error | Low |
+
+## Resolved by the owner policy approval (8 December 2026)
+
+The rows above were written before the approval. Where they say OWNER DECISION, the decision now exists:
+
+| Row | Decision | Implemented in |
+|---|---|---|
+| V3 | Moderators get no RP ledger. `rp_received`/`rp_sent` are returned only to the account owner, administrators and superusers; a moderator receives `rp_history_restricted: true` | `getPlayerActivity/entry.ts` |
+| V5 | A moderator reads only logs whose `moderator_role` is `moderator`, and never the financial action types | `getModLogs/entry.ts` |
+| V10 | Treasury balances are published from chain only, with X1 and Solana separated and no fabricated or estimated figures presented as verified | `solanaStatus`, `getNetworkConfig` (reviewed, unchanged) |
+| V11 | Banned and stress-test accounts are excluded from public leaderboards and player search. The Player schema has no `is_stress_test` field yet, so no existing row is flagged until an approved schema addition | `gameLeaderboard`, `arenaLeaderboard`, `playerSearch` |
+| — | Operational health is administrative only | `getSystemHealth/entry.ts` |
+| — | A lower authority cannot lift a higher authority's sanction | `moderateUser/entry.ts` |
+
+Still open from this matrix: V1 (allowlist instead of denylist for `getPlayerActivity`), V2, V4 (wallet addresses in
+`ModerationLog.reason`), V6 (raw row spreads and built-in `created_by`), V8 (`hidden_for`), V9, V12.

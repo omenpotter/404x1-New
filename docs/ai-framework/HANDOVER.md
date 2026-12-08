@@ -7,6 +7,12 @@ operation id (700 tests, `tsc` 0). The branch is **local only**: `git push` is b
 must push it before a PR. Two owner decisions gate the next step: add `AUTH_CHALLENGE_SECRET`, and set
 `LEGACY_SIGNIN_SUNSET` to the publish time. Details: `docs/multichain/RELEASE_CANDIDATE_SECURITY_CLOSURE.md`.
 
+Update (same day): the platform committed milestone 1 as `f092c34` and it is on `main`. The 12 owner-approved policies
+are now implemented except the dedicated authentication secret, which is **OWNER APPROVAL PENDING** (policy 13) and must
+not be created. Legacy sign-in is retired by `LEGACY_SIGNIN_MODE=closed` at the qualified release, not by the calendar
+date alone. Next owner decisions: approve or reject the schema addition for stress-test marking, the RLS tightening
+proposals, and the secret. Suite is 705 passing / 66 files.
+
 ## Resume in a fresh session
 1. `git fetch && git checkout claude/sweet-rubin-3ssemn`; `npm ci`.
 2. Read `AGENTS.md`, `docs/ai-framework/PROJECT_STATE.md`, then `docs/multichain/404X1_CLAUDE_FINAL_INDEPENDENT_QUALIFICATION.md`.

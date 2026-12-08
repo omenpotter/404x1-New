@@ -101,3 +101,61 @@ Local branch `release/candidate-security-closure`. Revert the milestone with `gi
 `fe92327`. Production is unaffected because nothing was published. If the challenge path has to be disabled quickly
 without a revert, set `LEGACY_SIGNIN_SUNSET` in the past to force the new path only, or remove the `authChallenge`
 branch in `authWallet` to fall back to the legacy message (re-opening the client-nonce weakness).
+
+---
+
+# Owner policy approval (8 December 2026) — implementation record
+
+Authority: Riyazuddin Khan Behelvi, Founder and CEO, ARKBS Labs. Policies 1-12 approved for implementation and
+testing; policy 13 (dedicated authentication secret) **not approved**.
+
+## Implemented
+
+1. **Moderator RP history (policy 1).** `getPlayerActivity` returns `rp_received` and `rp_sent` only to the account
+   owner, administrators and superusers; a moderator gets the balance it needs for moderation and
+   `rp_history_restricted: true`. `getModLogs` hides the financial action types from a moderator.
+2. **Administrative logs (policy 2).** The restriction is in the query (`moderator_role: 'moderator'`), not a filter
+   over a mixed page, so paging deeper cannot reach an administrative entry.
+3. **System health (policy 3).** `getSystemHealth` is administrators and superusers only.
+5. **Banned accounts (policy 5).** `gameLeaderboard`, `arenaLeaderboard` and `playerSearch` omit them and re-rank the
+   visible rows. No record is deleted.
+6. **Stress-test accounts (policy 6).** The same three views also omit `is_stress_test === true`. **The Player schema
+   has no such field**, so no existing row is flagged: the filter is correct but inert until an approved schema
+   addition marks those accounts. This is the one approved policy that is not fully effective in production.
+7. **Moderation hierarchy (policy 7).** `moderateUser` refuses an `unmute` when the sanction was applied by a higher
+   authority. Equal-or-higher target roles, message ownership and role caps were already enforced and stay unchanged.
+8. **Perfect achievements (policy 8).** `arenaHint` increments `hints_used` on the run's `metrics_json`;
+   `arenaSubmit` derives `assisted` from that server count and no longer reads the client's `assisted`/`hints`.
+   A client can no longer claim an unaided completion.
+12. **Legacy cutover (policy 12).** `LEGACY_SIGNIN_MODE` retires the legacy path: `closed` at the qualified release,
+    `open` while the new frontend is verified, unset falls back to the dated sunset. Only an operator can change it;
+    no client input reaches the decision. Live configuration was not touched.
+
+## Reviewed, no change required
+
+4. **Prelaunch treasury.** `solanaStatus` and `getNetworkConfig` publish chain-read balances only, with reserved
+   switches forced false; there is no fabricated or estimated-as-verified path in the code.
+10. **EVM identity.** No automatic merge, split or rename exists. Nothing to change without a separate migration
+    approval.
+
+## Partial
+
+9. **Sybil and RP abuse.** Already enforced and tested: no self-reaction, one reaction per pair, add/remove cycling
+   cannot grow a balance, the daily cap is enforced by the write condition, moderation RP caps by role. **Not
+   implemented:** cross-account farming limits (shared wallet, coordinated reaction rings, per-IP ceilings). Each
+   needs a durable counter or a new entity, which the standing restrictions exclude. Proposal only.
+
+## Not implemented
+
+13. **Dedicated authentication secret — OWNER APPROVAL PENDING.** No secret was created, changed or rotated. The
+    challenge proof is currently derived as a domain-separated subkey of `CRON_SECRET`. Security implication, stated
+    plainly: the sign-in signing root is shared with a scheduling credential, so any process that can read or use the
+    cron secret can also mint a valid challenge for any wallet. The domain separation prevents cross-protocol reuse of
+    the key material itself, but not compromise of the shared secret. Absence of approval is not evidence that this
+    architecture is production-qualified.
+
+## Evidence
+
+`tests/backend/policies.test.js` — 5 tests (moderator log tier, health role, sanction hierarchy both directions,
+public list exclusion, cutover flag). Full suite 705 passed / 66 files; `tsc` 0 errors. Production unchanged: nothing
+published, no schema applied, no workflow activated, gaming RP still disabled, no live secret or network flag changed.

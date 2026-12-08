@@ -111,6 +111,15 @@ Deno.serve(async (req) => {
             }
 
             case 'unmute': {
+                // Owner policy 7: a sanction imposed by a higher authority is not lifted by a lower one.
+                // The hierarchy check above covers the target's role; this covers who applied the sanction.
+                if (targetPlayer.is_muted === true && targetPlayer.muted_by) {
+                    const issuer = await base44.asServiceRole.entities.Player.get(targetPlayer.muted_by).catch(() => null);
+                    const issuerRank = roleHierarchy[issuer?.user_role] || 0;
+                    if (issuerRank > (roleHierarchy[moderator.user_role] || 0)) {
+                        return Response.json({ success: false, error: 'This sanction was applied by a higher authority and cannot be lifted here' }, { status: 403 });
+                    }
+                }
                 await base44.asServiceRole.entities.Player.update(target_player_id, {
                     is_muted: false,
                     muted_until: null,
