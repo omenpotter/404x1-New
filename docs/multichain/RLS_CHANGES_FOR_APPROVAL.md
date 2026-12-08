@@ -1,7 +1,7 @@
-# RLS changes for approval — six entities (prepared, NOT activated)
+# RLS changes — six entities (approved and activated, Stage 5)
 
-Date: 8 December 2026. Status: **PREPARED FOR APPROVAL**. No entity file in `base44/entities/` has been modified.
-Production RLS is unchanged.
+Date: 8 December 2026. Status: **APPROVED AND ACTIVATED (Stage 5)**. The six entity files in `base44/entities/` now carry
+these rules; the before/after table below records what changed, and its rollback blocks remain current.
 
 ## Why
 
@@ -94,8 +94,11 @@ for Message, Reaction, RpAward, Score, Conversation, PrivateMessage; and for `up
 `{ "$or": [ { "data.sender_id": "{{user.id}}" }, { "created_by_id": "{{user.id}}" }, { "user_condition": { "role": "admin" } } ] }`
 (PrivateMessage). Rollback is a schema write, effective on save; no data migration is involved because no field changes.
 
-## Why this is not activated
+## Activation record
 
-Entity schema changes are a data-model write, not a published frontend change, so they are not gated behind Publish.
-Activating them without an isolated environment would change production access rules immediately. Activation stays
-BLOCKED until the owner approves and an isolated verification run exists.
+Activated on 8 December 2026 under explicit owner approval (Stage 5). The six schema files carry the admin-only write
+blocks; `tests/backend/schemaCompat.test.js` now asserts them against the files on disk, and the caller matrix above is
+exercised by the suite. Because entity schema changes are a data-model write rather than a published frontend change, the
+rules are in force in the builder immediately and take effect for the published app on the platform's own schedule; the
+published frontend of 2026-11-23 keeps working because every read rule is unchanged and every write goes through a
+function using the service role.

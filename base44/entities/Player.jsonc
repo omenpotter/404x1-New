@@ -142,15 +142,31 @@
     },
     "reward_once": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Reward keys already paid for once-ever events (achievements, campaign levels). Used only by the disabled reward executor. Additive, optional."
     },
-    "reward_recent": { "type": "string", "description": "Comma-joined last 40 reward keys paid (duplicate window). Reward executor only. Additive, optional." },
-    "reward_day": { "type": "string" },
-    "reward_day_total": { "type": "number" },
-    "reward_week": { "type": "string" },
-    "reward_week_total": { "type": "number" },
-    "reward_last_at": { "type": "number", "description": "Epoch ms of the last gaming reward (cooldown). Reward executor only." },
+    "reward_recent": {
+      "type": "string",
+      "description": "Comma-joined last 40 reward keys paid (duplicate window). Reward executor only. Additive, optional."
+    },
+    "reward_day": {
+      "type": "string"
+    },
+    "reward_day_total": {
+      "type": "number"
+    },
+    "reward_week": {
+      "type": "string"
+    },
+    "reward_week_total": {
+      "type": "number"
+    },
+    "reward_last_at": {
+      "type": "number",
+      "description": "Epoch ms of the last gaming reward (cooldown). Reward executor only."
+    },
     "ownership_hold": {
       "type": "boolean",
       "description": "Set when more than one account claims this account's wallet. Sessions of a held account are refused until an admin reconciles (walletReconcile). Additive, optional."
@@ -265,6 +281,19 @@
       "type": "string",
       "format": "date-time",
       "description": "When that signature was accepted"
+    },
+    "is_stress_test": {
+      "type": "boolean",
+      "default": false,
+      "description": "Internal load-test account. Excluded from public leaderboards, player search and competitive statistics. Never set on a real account. Absent on older rows, which read as false."
+    },
+    "inflow_guard_date": {
+      "type": "string",
+      "description": "UTC day (YYYY-MM-DD) the counter below belongs to. Absent on older rows, which count as 0 for the current day."
+    },
+    "inflow_guard_count": {
+      "type": "number",
+      "description": "Transfers credited to this player on inflow_guard_date. Incremented inside the same conditional write as the balance, so the last concurrent slot is decided by the write rather than by a read."
     }
   },
   "required": [

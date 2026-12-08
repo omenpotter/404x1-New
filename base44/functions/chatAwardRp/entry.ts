@@ -1,6 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
-import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
+import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, reconcilePendingDetailed, versionFilter } from '../../shared/economy.ts';
 
 // Cross-account farming guard: transfers between the same two accounts per day. Derived from the RpAward ledger rows
 // rather than a new counter, so it needs no schema change. Advisory under concurrency (Base44 has no unique index).
@@ -45,7 +45,10 @@ Deno.serve(async (req) => {
             return Response.json({ error: 'Player not found' }, { status: 404 });
         }
 
-        const todayStart = `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`;
+        // UTC day key. The recipient's inflow guard is stored on the recipient's own record under this key, so a transfer
+        // that is resumed after midnight still counts against the day it was made.
+        const day = new Date().toISOString().slice(0, 10);
+        const todayStart = `${day}T00:00:00.000Z`;
         // reason is stored and shown in the ledger: bounded here rather than trusted from the client.
         const safeReason = typeof reason === 'string' ? reason.trim().slice(0, REASON_MAX) : '';
 
@@ -59,7 +62,9 @@ Deno.serve(async (req) => {
         const operationId = clientOp ? operation_id : crypto.randomUUID();
         const marker = pendingMarker(operationId,
             [{ entity: 'RpAward', data: { from_player_id: fromPlayer.id, to_player_id: to_user_id, amount: amt, reason: safeReason || 'No reason provided' } }],
-            [{ player_id: to_user_id, amount: amt, pre_version: Number(toPlayer.credit_version) || 0 }]);
+            // The credit carries the recipient's daily guard, so the 50th slot is decided by the credit write itself rather
+            // than by the ledger read above, which concurrent senders can all pass at once.
+            [{ player_id: to_user_id, amount: amt, pre_version: Number(toPlayer.credit_version) || 0, inflow_day: day, inflow_cap: INFLOW_DAILY_TRANSFERS }]);
         const summary = { success: true, message: 'RP awarded successfully' };
 
         let current: any = fromPlayer;
@@ -76,7 +81,14 @@ Deno.serve(async (req) => {
             if (clientOp) {
                 const already = await base44.asServiceRole.entities.RpAward.filter({ operation_id: operationId }, null, 1);
                 if (already && already.length > 0) return Response.json({ ...summary, duplicate: true });
-                if (current.economy_last_op === operationId) return Response.json({ ...summary, duplicate: true });
+                if (current.economy_last_op === operationId) {
+                    // A retry of an operation that was refused at the recipient's daily limit gets the same refusal, never a
+                    // second debit and never a success.
+                    let prior: any = null;
+                    try { prior = JSON.parse(current.economy_last_result || ''); } catch { prior = null; }
+                    if (prior?.refused) return Response.json({ error: prior.error, code: prior.code, limit: prior.limit }, { status: 429 });
+                    return Response.json({ ...summary, duplicate: true });
+                }
             }
             // The caps are checked HERE, inside the retry loop and after any pending transfer of this sender has been settled into
             // the ledger. Two simultaneous transfers from one account serialise on that account's own record (the debit below is a
@@ -116,7 +128,25 @@ Deno.serve(async (req) => {
 
         // Credit the recipient and write the audit row from the marker. If this is interrupted the transfer stays pending.
         // The marker was written by this request, so the recipient credit in it is a first attempt (never a retry).
-        const settled = await reconcilePending(base44.asServiceRole.entities, fromPlayer.id, { freshMarker: true }).catch((e: any) => { console.error('transfer reconcile deferred', fromPlayer.id, e?.message); return false; });
+        const outcome = await reconcilePendingDetailed(base44.asServiceRole.entities, fromPlayer.id, { freshMarker: true })
+            .catch((e: any) => { console.error('transfer reconcile deferred', fromPlayer.id, e?.message); return { settled: false, capRefused: false }; });
+        const settled = outcome.settled;
+        // The guarded write refused the recipient's last daily slot: the debit has been returned to the sender and no audit
+        // row exists, so this is a plain refusal rather than a transfer that will complete later.
+        if (outcome.capRefused) {
+            // The refusal is recorded against the operation id so a same-id retry is answered as the same refusal instead
+            // of debiting the sender a second time.
+            const refusal = {
+                error: `This player has already received ${INFLOW_DAILY_TRANSFERS} transfers today. Nothing was sent.`,
+                code: 'recipient_daily_cap', limit: INFLOW_DAILY_TRANSFERS, refused: true
+            };
+            await base44.asServiceRole.entities.Player.updateMany(
+                { id: fromPlayer.id },
+                { $set: { economy_last_op: clientOp ? operationId : '', economy_last_result: JSON.stringify(refusal) } }
+            );
+            const { refused: _refused, ...body } = refusal;
+            return Response.json(body, { status: 429 });
+        }
 
         // Promotion is decided on the stored balance inside the same conditional write.
         await base44.asServiceRole.entities.Player.updateMany(

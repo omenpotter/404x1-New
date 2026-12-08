@@ -6,9 +6,9 @@ import { createClientFromRequest } from '../harness/fakeSdk.js';
 
 // Schema and permission COMPATIBILITY. Two separate things are tested and kept apart:
 //  1. `is_stress_test` behaviour through the real handlers (executed code, real filtering).
-//  2. The proposed RLS rules evaluated by a local simulator that follows Base44's documented semantics. That is a
-//     simulation of the rules, NOT proof of how the Base44 platform enforces them: no rule here is activated, and the
-//     entity files on disk are asserted to still carry the pre-approval rules.
+//  2. The RLS rules, evaluated by a local simulator that follows Base44's documented semantics AND asserted against the
+//     entity files on disk. The simulator is not proof of how the platform enforces the rules; the file assertions are what
+//     show that the approved rules are the ones now carried by the schemas (activated 2026-12-08).
 
 const E = () => createClientFromRequest().asServiceRole.entities;
 const ENTITIES = path.join(process.cwd(), 'base44', 'entities');
@@ -93,7 +93,7 @@ const moderator = { id: 'u_mod', role: 'user', email: 'mod@example.test' };
 const admin = { id: 'u_admin', role: 'admin', email: 'a@example.test' };
 const superuser = { id: 'u_super', role: 'admin', email: 's@example.test' };
 
-describe('proposed RLS rules (simulated, not activated)', () => {
+describe('approved RLS rules (simulated, and asserted against the entity files)', () => {
   it('no anonymous, member or moderator may create, update or delete any of the six directly', () => {
     for (const name of SIX) {
       for (const actor of [anonymous, member, moderator]) {
@@ -129,12 +129,30 @@ describe('proposed RLS rules (simulated, not activated)', () => {
     expect(allows(conv.rls.read, { user: anonymous, record })).toBe(false);
   });
 
-  it('the entity files still carry the pre-approval rules: nothing has been activated', () => {
+  it('the entity files now carry the approved rules: no member may write any of the six directly', () => {
     for (const name of SIX) {
       const current = readEntity(name).rls;
-      // Every one of the six still lets an ordinary member create directly, which is precisely what the proposal closes.
-      expect(allows(current.create, { user: member, record: {} }), `${name}.create is still open to members`).toBe(true);
+      for (const op of ['create', 'update']) {
+        expect(allows(current[op], { user: member, record: { created_by_id: member.id } }), `${name}.${op}`).toBe(false);
+      }
+      expect(allows(current.create, { user: admin, record: {} }), `${name}.create for an administrator`).toBe(true);
+      if (name === 'RpAward') {
+        // RpAward.update was already superuser-only and is deliberately not widened to administrators.
+        expect(allows(current.update, { user: admin, record: {} })).toBe(false);
+        expect(current.update).toEqual({ user_condition: { role: 'superuser' } });
+      } else {
+        expect(allows(current.update, { user: admin, record: {} }), `${name}.update for an administrator`).toBe(true);
+      }
     }
+  });
+
+  it('delete stays superuser-only where it already was, and every read rule is unchanged', () => {
+    // Narrowing a write must never widen a delete.
+    expect(allows(readEntity('RpAward').rls.delete, { user: admin, record: {} })).toBe(false);
+    expect(allows(readEntity('Score').rls.delete, { user: admin, record: {} })).toBe(false);
+    expect(allows(readEntity('Message').rls.read, { user: member, record: {} })).toBe(true);
+    expect(allows(readEntity('Reaction').rls.read, { user: member, record: {} })).toBe(true);
+    expect(allows(readEntity('Score').rls.read, { user: member, record: {} })).toBe(true);
   });
 
   it('every function that writes one of the six entities uses the service role, which bypasses RLS', () => {

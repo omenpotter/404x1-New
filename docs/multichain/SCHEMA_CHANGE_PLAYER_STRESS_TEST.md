@@ -1,6 +1,6 @@
 # Schema change for approval — Player.is_stress_test (prepared, NOT activated)
 
-Date: 8 December 2026. Status: **PREPARED FOR APPROVAL**. `base44/entities/Player.jsonc` has not been modified.
+Date: 8 December 2026. Status: **APPROVED AND ACTIVATED (Stage 5)**. `base44/entities/Player.jsonc` now carries the field.
 
 ## The change
 
@@ -29,17 +29,16 @@ no field is renamed, retyped or removed.
 The three consumers already read the field and are already tested with a synthetic row that sets it:
 `gameLeaderboard`, `arenaLeaderboard`, `playerSearch`. Test evidence: `tests/backend/policies.test.js`, "policy 5 and 6".
 
-## Why it is not activated
+## Activation record
 
-Writing this into `base44/entities/Player.jsonc` changes the live data model on save; it is not gated behind Publish.
-That is a production schema activation, which the owner's standing restrictions prohibit without separate approval. So
-the field is prepared here and the filters stay inert until it exists.
+Written into `base44/entities/Player.jsonc` under the owner's Stage 5 approval. Because a schema write is a data-model
+change and not gated behind Publish, it took effect on save; the filters in `gameLeaderboard`, `arenaLeaderboard` and
+`playerSearch` are now effective rather than inert. No row was backfilled and no account was flagged.
 
-## Consequence while inactive
+## Consequence now that it is active
 
-Approved policy 6 is only partially effective: banned accounts are excluded (that field exists), stress-test accounts
-are not, because no row can carry the flag yet. This is the single approved policy not fully effective in production,
-and it is blocked only on this one-line approval.
+Approved policy 6 is fully effective: banned accounts and stress-test accounts are both excluded from public rankings,
+player search and competitive statistics. No real account carries the flag, and `runStressTest` remains disabled.
 
 ## Activation and rollback
 

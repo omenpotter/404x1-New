@@ -14,7 +14,15 @@ export function versionFilter(player: any, field = 'economy_version'): Record<st
 const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
 
 export type PendingWrite = { entity: string; data: Record<string, unknown> };
-export type PendingCredit = { player_id: string; amount: number; pre_version?: number };
+export type PendingCredit = {
+  player_id: string;
+  amount: number;
+  pre_version?: number;
+  /** UTC day (YYYY-MM-DD) the inflow counter is counted for. Set on player-to-player transfers only. */
+  inflow_day?: string;
+  /** Transfers this recipient may receive that day. Set together with inflow_day to make the cap strict. */
+  inflow_cap?: number;
+};
 export const CREDIT_WINDOW = 50;                 // recent operation ids remembered per recipient
 export const CREDIT_FRESH_GRACE_MS = 120_000;    // a credit this young is a first attempt in practice: the eviction rule does not apply to it
 export const CREDIT_MAX_AGE_MS = 24 * 3600_000;  // beyond this a credit is NOT applied automatically (fail closed)
@@ -35,7 +43,7 @@ export function formatCreditedOps(ops: string[], watermark: number): string {
   return [...(watermark > 0 ? [`w:${watermark}`] : []), ...ops].join(',');
 }
 
-export type CreditResult = 'applied' | 'already' | 'missing' | 'stuck' | 'contended';
+export type CreditResult = 'applied' | 'already' | 'missing' | 'stuck' | 'contended' | 'cap';
 
 /**
  * Idempotent credit to another player's balance. Cross-record atomicity does not exist, so the credit is made
@@ -71,11 +79,40 @@ export async function applyCredit(entities: any, credit: PendingCredit, operatio
     const merged = [...ops, operationId];
     const evicted = merged.length > CREDIT_WINDOW;
     const next = formatCreditedOps(merged.slice(-CREDIT_WINDOW), evicted ? Date.now() : watermark);
-    const res = await entities.Player.updateMany(
-      { id: credit.player_id, ...versionFilter(r, 'credit_version') },
-      { $inc: { reputation_points: credit.amount, credit_version: 1 }, $set: { credited_ops: next } }
+    const base = { id: credit.player_id, ...versionFilter(r, 'credit_version') };
+    const guard = credit.inflow_cap && credit.inflow_day ? { day: credit.inflow_day, cap: Number(credit.inflow_cap) } : null;
+
+    if (!guard) {
+      const res = await entities.Player.updateMany(
+        base,
+        { $inc: { reputation_points: credit.amount, credit_version: 1 }, $set: { credited_ops: next } }
+      );
+      if (res?.updated) return 'applied';
+      continue;
+    }
+
+    // Inflow guard: the recipient's daily transfer count moves in the SAME conditional write as the balance, so the last
+    // free slot is decided by the write, not by the count a request read earlier. Two shapes are needed because a new UTC
+    // day must start at 1 rather than add to yesterday's total:
+    //   * a different (or absent) day is stored -> this credit starts today's count at 1;
+    //   * today is stored -> the write matches only while the count is still below the cap.
+    // `$ne` matches a missing field, so rows written before the guard existed roll over on their first credit.
+    const rolled = await entities.Player.updateMany(
+      { ...base, inflow_guard_date: { $ne: guard.day } },
+      { $inc: { reputation_points: credit.amount, credit_version: 1 },
+        $set: { credited_ops: next, inflow_guard_date: guard.day, inflow_guard_count: 1 } }
     );
-    if (res?.updated) return 'applied';
+    if (rolled?.updated) return 'applied';
+    const sameDay = await entities.Player.updateMany(
+      { ...base, inflow_guard_date: guard.day, inflow_guard_count: { $lt: guard.cap } },
+      { $inc: { reputation_points: credit.amount, credit_version: 1, inflow_guard_count: 1 }, $set: { credited_ops: next } }
+    );
+    if (sameDay?.updated) return 'applied';
+    // Neither shape matched. Either the day is full (a definitive refusal: the caller returns the amount to the sender) or
+    // the record moved under us (version race or a day change), which the next attempt re-reads and retries.
+    const after = (await entities.Player.filter({ id: credit.player_id }, null, 1))?.[0];
+    if (!after) return 'missing';
+    if (after.inflow_guard_date === guard.day && (Number(after.inflow_guard_count) || 0) >= guard.cap) return 'cap';
   }
   return 'contended';
 }
@@ -88,22 +125,34 @@ export async function applyCredit(entities: any, credit: PendingCredit, operatio
  * if reads lag, by `dedupeLedger` (admin reconciliation). Returns false when the marker could not be settled; it stays in
  * place, the next economy request retries, and new debits fail closed meanwhile.
  */
-export async function reconcilePending(entities: any, playerId: string, opts: { freshMarker?: boolean } = {}): Promise<boolean> {
+export type ReconcileOutcome = { settled: boolean; capRefused: boolean };
+
+/** The full outcome of a reconcile. `capRefused` means the recipient's daily inflow limit was already full at write time. */
+export async function reconcilePendingDetailed(entities: any, playerId: string, opts: { freshMarker?: boolean } = {}): Promise<ReconcileOutcome> {
   const rows = await entities.Player.filter({ id: playerId }, null, 1);
   const raw: string = rows?.[0]?.economy_pending || '';
-  if (!raw) return true;
+  if (!raw) return { settled: true, capRefused: false };
   let marker: { operation_id?: string; writes?: PendingWrite[]; credits?: PendingCredit[]; created_at?: string };
-  try { marker = JSON.parse(raw); } catch { return false; }
-  if (!marker?.operation_id || !Array.isArray(marker.writes)) return false;
+  try { marker = JSON.parse(raw); } catch { return { settled: false, capRefused: false }; }
+  if (!marker?.operation_id || !Array.isArray(marker.writes)) return { settled: false, capRefused: false };
   let ok = true;
+  let capRefused = false;
   for (const c of marker.credits || []) {
     const r = await applyCredit(entities, c, marker.operation_id, marker.created_at || '', { fresh: opts.freshMarker === true });
-    if (r === 'missing') { // recipient no longer exists: return the amount to the sender, once
+    if (r === 'missing' || r === 'cap') {
+      // The recipient cannot take this credit: the account is gone, or its daily inflow limit was already full when the
+      // guarded write ran (the concurrent final slot). Either way the sender is made whole, once, by a keyed refund.
+      if (r === 'cap') capRefused = true;
       const back = await applyCredit(entities, { player_id: playerId, amount: c.amount }, `refund-${marker.operation_id}`, marker.created_at || '');
       if (back !== 'applied' && back !== 'already') ok = false;
     } else if (r !== 'applied' && r !== 'already') ok = false;
   }
-  if (!ok) return false;
+  if (!ok) return { settled: false, capRefused };
+  if (capRefused) {
+    // Nothing was transferred, so no audit row is written. Clearing the marker settles the sender's record.
+    await entities.Player.updateMany({ id: playerId, economy_pending: raw }, { $set: { economy_pending: '' } });
+    return { settled: true, capRefused: true };
+  }
   for (const w of marker.writes) {
     const data = { ...w.data, operation_id: marker.operation_id };
     const existing = await entities[w.entity].filter({ operation_id: marker.operation_id }, null, 5);
@@ -114,7 +163,12 @@ export async function reconcilePending(entities: any, playerId: string, opts: { 
     if (mine && best && best.id !== mine.id) await entities[w.entity].delete(mine.id).catch(() => {});
   }
   await entities.Player.updateMany({ id: playerId, economy_pending: raw }, { $set: { economy_pending: '' } });
-  return true;
+  return { settled: true, capRefused: false };
+}
+
+/** Boolean form for the callers that only care whether the marker was settled. */
+export async function reconcilePending(entities: any, playerId: string, opts: { freshMarker?: boolean } = {}): Promise<boolean> {
+  return (await reconcilePendingDetailed(entities, playerId, opts)).settled;
 }
 
 /** Admin reconciliation: find derived rows sharing an operation_id and (when `apply`) delete all but the best-ranked. */
