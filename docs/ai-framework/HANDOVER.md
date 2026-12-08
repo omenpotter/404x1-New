@@ -5,7 +5,8 @@
 `main`, baseline `584e1be`. **843 tests / 83 files passing, 0 failed, 0 skipped · `tsc` 0 · `eslint` 0 · `npm audit` 0 ·
 production, demo and clean-checkout builds pass.** Nothing is published, no payout is enabled, no chain action was taken.
 
-- Full report: `docs/multichain/FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`. Publication steps (not executed):
+- Full report: `docs/multichain/FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`. **Final delivery report (Sections 42–43),
+  current HEAD `ec0ae90`: `docs/multichain/FINAL_DELIVERY_REPORT_2026-12-08.md`.** Publication steps (not executed):
   `docs/multichain/PUBLICATION_RUNBOOK.md`.
 - Soundtrack is the owner's **12** tracks; **all 12 masters are in `public/audio/`** and play (verified by hash); the
   procedural composition is only the fallback for a missing or mismatched file. Pipeline: `docs/multichain/SOUNDTRACK_PRODUCTION_HANDOVER.md`.

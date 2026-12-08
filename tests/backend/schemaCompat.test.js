@@ -177,7 +177,10 @@ describe('approved RLS rules (simulated, and asserted against the entity files)'
       return e.isDirectory() ? walk(p) : [p];
     });
     const pattern = /entities\.(Message|PrivateMessage|Reaction|RpAward|Score|Conversation)\.(create|update|delete|bulkCreate|updateMany|deleteMany)/;
+    // src/preview/backend.generated.js is a build artifact of `npm run build:preview` (gitignored), not a page or
+    // component: it is the in-browser fake backend the demo build bundles. Its presence must not fail this scan.
     const offenders = walk(path.join(process.cwd(), 'src')).filter((f) => /\.(jsx?|tsx?)$/.test(f))
+      .filter((f) => !f.endsWith(path.join('preview', 'backend.generated.js')))
       .filter((f) => pattern.test(fs.readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });

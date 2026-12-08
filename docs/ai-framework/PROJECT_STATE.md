@@ -149,10 +149,10 @@ clean-checkout builds pass.** Nothing published, no payout enabled, no chain act
 - **Soundtrack:** the album is now the owner's **12** tracks. `Beyond Infinity` and `Final Move` are retired from the
   manifest and the synthesizer; their modes use Infinite Numbers (Merge endless) and Strategic Warfare (Signature master).
   `ASSIGNMENTS` in `src/arena/soundtrackManifest.js` is the single mode→track map (19 modes + 7 campaign difficulties,
-  `public/audio/`, marked `supplied: true` with a measured duration and a SHA-256 the player verifies before decoding.
-  **All 12 masters are delivered** (owner MP3s, 8 December 2026); the procedural composition remains only as the fallback
-  for a missing, oversized or hash-mismatched file. No loudness, peak or loop-seam value is claimed. Delivery pipeline:
-  `SOUNDTRACK_PRODUCTION_HANDOVER.md`.
+  asserted by test). Formats resolve OGG → M4A → MP3. **All 12 masters are delivered** (owner MP3s, 8 December 2026) in
+  `public/audio/`, marked `supplied: true` with a measured duration and a SHA-256 the player verifies before decoding;
+  the procedural composition remains only as the fallback for a missing, oversized or hash-mismatched file. No loudness,
+  peak or loop-seam value is claimed. Delivery pipeline: `SOUNDTRACK_PRODUCTION_HANDOVER.md`.
 - **Gaming RP:** one-time ceiling corrected to **24,450** (daily challenge excluded as recurring). `DEFERRED_LIMIT` is now
   `DEFERRED_REVIEW_THRESHOLD` — a review flag, never a refusal; a full `reward_once` list defers instead of forfeiting.
   Replay proven after **1,001** later rewards for run, achievement, campaign, daily and rated-win identities.
@@ -161,3 +161,12 @@ clean-checkout builds pass.** Nothing published, no payout enabled, no chain act
   version 2, 1 history entry, **0 receipts**, no player reward totals.
 - **Not done, by design:** publication, legacy-auth cutover, Solana launch, RPX. Browser/device and screen-reader runs
   remain unavailable here; the manual checklist is §9 of `FINAL_CONSOLIDATED_RELEASE_QUALIFICATION.md`.
+
+## Final delivery report (8 December 2026)
+
+HEAD `ec0ae90`, clean tree, **843 tests / 83 files · tsc 0 · eslint 0 · audit 0 · production, demo and clean-checkout
+builds pass · soundtrack validator 12/12**. Live read-only: 74 configured events, `enabled: false`, caps 500/2,500, 0
+receipts, 8 players. Nothing published, no payout, no chain action. **Sections 42–43 report:
+`docs/multichain/FINAL_DELIVERY_REPORT_2026-12-08.md`.** One anomaly disclosed there: a single unreproduced failure in
+`tests/backend/authReplay.test.js` in the first full run of that pass (1 in 8 full runs; 12 isolated runs green) — treated
+as an open, load-dependent reliability risk, not a pass.
