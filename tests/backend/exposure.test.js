@@ -28,12 +28,25 @@ const NEVER_ON_A_PLAYER = [
 describe('response allowlists', () => {
   it('V1: player activity carries no credential, auth state or economy bookkeeping', async () => {
     const p = await member('exp_a');
+    // Seed every field the profile renders, so the allowlist contract is tested on real values.
+    await Player().update(p.id, {
+      bio: 'test bio', locked_rp: 0, rpx_balance: 12.5, total_rp_converted: 500, conversion_week_rp: 500,
+      is_404_holder: false, username_color: '#00ff88', profile_frame: 'signal',
+      highlight_expires_at: '2026-12-09T00:00:00Z',
+      cosmetic_slugs: ['signal-green'], equipped_frame: 'signal-green', equipped_color: 'signal-green',
+    });
     const r = await call('getPlayerActivity', { player_id: p.id, session_token: p.token });
     expect(r.status).toBe(200);
     for (const k of NEVER_ON_A_PLAYER) expect(r.json.player).not.toHaveProperty(k);
-    // The allowlist still carries what the profile renders.
+    // The allowlist still carries every field the profile renders. conversion_week_rp was dropped by a
+    // first pass of this allowlist and silently broke the weekly conversion allowance, so it is pinned here.
     expect(r.json.player.username).toBe('exp_a');
     expect(r.json.player.reputation_points).toBe(500);
+    for (const k of ['bio', 'locked_rp', 'rpx_balance', 'total_rp_converted', 'conversion_week_rp',
+      'is_404_holder', 'highlight_expires_at', 'username_color', 'profile_frame',
+      'cosmetic_slugs', 'equipped_frame', 'equipped_color']) {
+      expect(r.json.player).toHaveProperty(k);
+    }
   });
 
   it('V1 and policy 1: a moderator sees the balance, never the RP ledger', async () => {

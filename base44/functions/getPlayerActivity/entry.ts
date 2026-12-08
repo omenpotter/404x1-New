@@ -14,8 +14,8 @@ const PLAYER_PUBLIC_FIELDS = [
   'daily_rp_date', 'daily_rp_messages', 'daily_rp_reactions', 'daily_rp_games',
   'is_muted', 'muted_until', 'muted_by', 'is_banned', 'banned_by', 'banned_reason',
   'verified_locked_until', 'verification_attempts',
-  // Conversion window internals stay out: policy 1 keeps economy bookkeeping away from moderators.
-  'locked_rp', 'rpx_balance', 'total_rp_converted',
+  // conversion_week_rp stays: the owner's own profile computes its weekly conversion allowance from it.
+  'locked_rp', 'rpx_balance', 'total_rp_converted', 'conversion_week_rp',
   'is_404_holder', 'highlight_expires_at',
   'username_color', 'username_color_expires_at', 'profile_frame', 'profile_frame_expires_at',
   'cosmetic_slugs', 'equipped_frame', 'equipped_color', 'appearance_updated_at',
