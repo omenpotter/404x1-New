@@ -184,3 +184,6 @@ as an open, load-dependent reliability risk, not a pass.
 
 ## 2026-12-09 autonomous closure
 Collusion review console (`/AdminCollusion`, function `collusionReview`), gameplay harness fixed (53/53, groups via `GP_GROUPS`), extended recovery drill. 909 tests / 88 files. See `docs/multichain/FINAL_AUTONOMOUS_CLOSURE_REPORT.md`. Stage 3 and production backup/restore remain external. Payouts, settlement and legacy-auth closure remain OFF.
+
+## 2026-12-09 residual closure
+932 tests/90 files, tsc/eslint/audit clean. Gameplay 57/57 on Chromium, Firefox, WebKit (WebKit ×3). Mobile Lighthouse Home 97 median. Details: `docs/multichain/RESIDUAL_CLOSURE_2026-12-09.md`. Still [EXT]: authenticated platform probe, production backup run, human audio/screen-reader review.

@@ -1,284 +1,92 @@
 {
   "engine": "chromium",
-  "hold": 15,
-  "loops": 3,
+  "hold": 12,
+  "loops": 1,
   "tracks": [
     {
       "id": "arena_main",
       "quietBefore": 0,
-      "startupMs": 802,
-      "steadyRms": 0.0798,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "arena_lobby",
-      "quietBefore": 0,
-      "startupMs": 83,
-      "steadyRms": 0.0988,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_classic",
-      "quietBefore": 0,
-      "startupMs": 92,
-      "steadyRms": 0.0808,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_survival",
-      "quietBefore": 0,
-      "startupMs": 90,
-      "steadyRms": 0.071,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_maze",
-      "quietBefore": 0,
-      "startupMs": 88,
-      "steadyRms": 0.0905,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "merge_calm",
-      "quietBefore": 0,
-      "startupMs": 96,
-      "steadyRms": 0.1053,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "merge_advanced",
-      "quietBefore": 0,
-      "startupMs": 82,
-      "steadyRms": 0.0662,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "duel_match",
-      "quietBefore": 0,
-      "startupMs": 82,
-      "steadyRms": 0.0773,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "duel_tension",
-      "quietBefore": 0,
-      "startupMs": 86,
-      "steadyRms": 0.0749,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_focus",
-      "quietBefore": 0,
-      "startupMs": 88,
-      "steadyRms": 0.1208,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_expert",
-      "quietBefore": 0,
-      "startupMs": 87,
-      "steadyRms": 0.1224,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_relax",
-      "quietBefore": 0,
-      "startupMs": 91,
-      "steadyRms": 0.0917,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "arena_main",
-      "quietBefore": 0,
-      "startupMs": 85,
-      "steadyRms": 0.0792,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "arena_lobby",
-      "quietBefore": 0,
-      "startupMs": 47,
-      "steadyRms": 0.0938,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_classic",
-      "quietBefore": 0,
-      "startupMs": 85,
-      "steadyRms": 0.0809,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_survival",
-      "quietBefore": 0,
-      "startupMs": 41,
-      "steadyRms": 0.072,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "snake_maze",
-      "quietBefore": 0,
-      "startupMs": 86,
+      "startupMs": 842,
       "steadyRms": 0.091,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
-      "id": "merge_calm",
-      "quietBefore": 0,
-      "startupMs": 105,
-      "steadyRms": 0.104,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "merge_advanced",
-      "quietBefore": 0,
-      "startupMs": 61,
-      "steadyRms": 0.0712,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "duel_match",
-      "quietBefore": 0,
-      "startupMs": 84,
-      "steadyRms": 0.0766,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "duel_tension",
-      "quietBefore": 0,
-      "startupMs": 87,
-      "steadyRms": 0.0772,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_focus",
-      "quietBefore": 0,
-      "startupMs": 85,
-      "steadyRms": 0.1171,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_expert",
-      "quietBefore": 0,
-      "startupMs": 45,
-      "steadyRms": 0.1225,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "nocross_relax",
-      "quietBefore": 0,
-      "startupMs": 110,
-      "steadyRms": 0.092,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
-      "id": "arena_main",
-      "quietBefore": 0,
-      "startupMs": 91,
-      "steadyRms": 0.0795,
-      "maxSilentRunMs": 0,
-      "recording": true
-    },
-    {
       "id": "arena_lobby",
       "quietBefore": 0,
-      "startupMs": 61,
-      "steadyRms": 0.0935,
+      "startupMs": 81,
+      "steadyRms": 0.0939,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "snake_classic",
       "quietBefore": 0,
-      "startupMs": 84,
-      "steadyRms": 0.0808,
+      "startupMs": 90,
+      "steadyRms": 0.0775,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "snake_survival",
       "quietBefore": 0,
-      "startupMs": 45,
-      "steadyRms": 0.0717,
+      "startupMs": 78,
+      "steadyRms": 0.0655,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "snake_maze",
       "quietBefore": 0,
-      "startupMs": 86,
-      "steadyRms": 0.0904,
+      "startupMs": 88,
+      "steadyRms": 0.0806,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "merge_calm",
       "quietBefore": 0,
-      "startupMs": 101,
-      "steadyRms": 0.1036,
+      "startupMs": 108,
+      "steadyRms": 0.0976,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "merge_advanced",
       "quietBefore": 0,
-      "startupMs": 66,
-      "steadyRms": 0.0713,
+      "startupMs": 73,
+      "steadyRms": 0.0752,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "duel_match",
       "quietBefore": 0,
-      "startupMs": 81,
-      "steadyRms": 0.0766,
+      "startupMs": 89,
+      "steadyRms": 0.0744,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "duel_tension",
       "quietBefore": 0,
-      "startupMs": 85,
-      "steadyRms": 0.0769,
+      "startupMs": 96,
+      "steadyRms": 0.0683,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "nocross_focus",
       "quietBefore": 0,
-      "startupMs": 86,
-      "steadyRms": 0.1181,
+      "startupMs": 93,
+      "steadyRms": 0.1088,
       "maxSilentRunMs": 0,
       "recording": true
     },
     {
       "id": "nocross_expert",
       "quietBefore": 0,
-      "startupMs": 41,
+      "startupMs": 88,
       "steadyRms": 0.1236,
       "maxSilentRunMs": 0,
       "recording": true
@@ -286,57 +94,33 @@
     {
       "id": "nocross_relax",
       "quietBefore": 0,
-      "startupMs": 101,
-      "steadyRms": 0.092,
+      "startupMs": 105,
+      "steadyRms": 0.0856,
       "maxSilentRunMs": 0,
       "recording": true
     }
   ],
-  "heapStartMB": 18.423784255981445,
-  "heapEndMB": 15.968910217285156,
+  "heapStartMB": 14.163809776306152,
+  "heapEndMB": 13.15552806854248,
   "heapSeries": [
-    15.575531005859375,
-    18.410722732543945,
-    17.642240524291992,
-    16.620827674865723,
-    17.430065155029297,
-    16.06926441192627,
-    15.290032386779785,
-    16.72311019897461,
-    15.664448738098145,
-    17.953792572021484,
-    16.65518093109131,
-    18.45468521118164,
-    16.69210910797119,
-    17.306461334228516,
-    16.005935668945312,
-    17.584792137145996,
-    15.034984588623047,
-    16.801101684570312,
-    17.2827205657959,
-    17.974419593811035,
-    16.906516075134277,
-    16.486801147460938,
-    15.316875457763672,
-    16.53298568725586,
-    15.950852394104004,
-    16.098626136779785,
-    17.703207969665527,
-    17.527472496032715,
-    17.647769927978516,
-    16.895410537719727,
-    15.443103790283203,
-    15.157119750976562,
-    15.777486801147461,
-    15.9595947265625,
-    16.52181053161621,
-    15.967216491699219
+    14.127015113830566,
+    14.410421371459961,
+    13.631133079528809,
+    12.931178092956543,
+    11.907343864440918,
+    13.883299827575684,
+    12.648041725158691,
+    14.190993309020996,
+    11.962803840637207,
+    14.598431587219238,
+    14.552674293518066,
+    13.153170585632324
   ],
-  "wallSeconds": 565.722,
-  "ctxSeconds": 564.3609977324263,
+  "wallSeconds": 152.5022000000002,
+  "ctxSeconds": 151.06902494331064,
   "state": "running",
   "baseLatency": 0.011609977324263039,
   "outputLatency": 0.032,
-  "clockDriftSeconds": -1.361,
+  "clockDriftSeconds": -1.433,
   "pageErrors": []
 }

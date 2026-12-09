@@ -113,3 +113,6 @@ Rollback: recovery branches `backup/pre-final-autonomous-4cc2695` and `backup/ma
 
 ## 15. Final merge record
 `main` fast-forwarded `f5519f7` to `81b6671` (code and evidence); `origin/main` verified equal to local HEAD, working tree clean. Recovery references (pushed): `backup/pre-closure-round2-f5519f7` (previous `main`) and `final/closure-round2-81b6671`. Nothing was published; the published site stays on `edd63c9`.
+
+## 16. Residual closure addendum (9 Dec 2026)
+See `RESIDUAL_CLOSURE_2026-12-09.md`: WebKit/Firefox/Chromium gameplay 57/57 at the unchanged 30 fps threshold; mobile Lighthouse Home 78 -> 97 (inner pages 91–93); extended audio on three engines clean; export tooling hardened; RLS review with no live change; 932 tests pass. The §12 ratings are superseded by that document's table.

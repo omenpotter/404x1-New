@@ -1,8 +1,13 @@
 {
- "generatedAt": "2026-12-09T10:36:21.493Z",
+ "generatedAt": "2026-12-09T21:21:31.089Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
+  {
+   "name": "snake CLASSIC: run reaches the playing state (start latency 75 ms)",
+   "pass": true,
+   "detail": ""
+  },
   {
    "name": "snake CLASSIC: run started via server token",
    "pass": true,
@@ -11,7 +16,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "56fps"
+   "detail": "60fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -29,6 +34,11 @@
    "detail": ""
   },
   {
+   "name": "snake ENDLESS: run reaches the playing state (start latency 74 ms)",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "name": "snake ENDLESS: run started via server token",
    "pass": true,
    "detail": ""
@@ -36,7 +46,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "54fps"
+   "detail": "61fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -54,6 +64,11 @@
    "detail": ""
   },
   {
+   "name": "snake SURVIVAL: run reaches the playing state (start latency 99 ms)",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "name": "snake SURVIVAL: run started via server token",
    "pass": true,
    "detail": ""
@@ -61,7 +76,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "57fps"
+   "detail": "61fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -79,6 +94,11 @@
    "detail": ""
   },
   {
+   "name": "snake MAZE: run reaches the playing state (start latency 90 ms)",
+   "pass": true,
+   "detail": ""
+  },
+  {
    "name": "snake MAZE: run started via server token",
    "pass": true,
    "detail": ""
@@ -86,7 +106,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "33fps"
+   "detail": "60fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -111,11 +131,11 @@
  ],
  "groups": {
   "snake": {
-   "seconds": 35
+   "seconds": 52
   }
  },
  "totals": {
-  "pass": 21,
+  "pass": 25,
   "fail": 0
  }
 }
