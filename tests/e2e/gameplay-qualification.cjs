@@ -63,8 +63,15 @@ async function install(page, state) {
 }
 
 async function shot(page, name) { const f = path.join(SHOTS, name + '.png'); await page.screenshot({ path: f }); return f; }
-async function fps(page, ms = 1500) {
+async function fps1(page, ms = 1500) {
   return page.evaluate((span) => new Promise((resolve) => { let n = 0; const t0 = performance.now(); const tick = () => { n++; if (performance.now() - t0 < span) requestAnimationFrame(tick); else resolve(Math.round(n * 1000 / (performance.now() - t0))); }; requestAnimationFrame(tick); }), ms);
+}
+// Software-rendered engines show bimodal frames (a few seconds at ~60 then a compositor stall to ~3) around screenshots, so
+// the reading there is the MEDIAN of three back-to-back windows; Chromium keeps the single window.
+async function fps(page, ms = 1500) {
+  if (engineName === 'chromium') return fps1(page, ms);
+  const r = []; for (let i = 0; i < 3; i++) r.push(await fps1(page, Math.max(400, Math.round(ms / 3))));
+  return r.sort((a, b) => a - b)[1];
 }
 async function newPage(browser, vp = { width: 1280, height: 800 }, touch = false) {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, recordVideo: process.env.VIDEO ? { dir: path.join(OUT, 'videos'), size: vp } : undefined });

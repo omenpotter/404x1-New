@@ -2,6 +2,9 @@
 
 **Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
 
+## Mandatory closure round (9 December 2026)
+925 tests / 90 files, tsc 0, ESLint 0, audit 0, builds + clean-checkout pass, nocross audit 13/3 skipped (opt-in generators). Report: `docs/multichain/FINAL_AUTONOMOUS_CLOSURE_REPORT.md`. Open and external: Base44 atomicity answers + probe (Stage 3), production backup/restore run (Stage 4), human listening, devices, screen reader, WebKit on real GPU. Stages 1-7 are NOT all complete; do not state otherwise.
+
 ## Stages 3-7 closure (9 December 2026, branch `claude/compassionate-heisenberg-h2k8os`)
 884 tests / 86 files, tsc 0, ESLint 0, audit 0, builds + clean-checkout pass. Report: `docs/multichain/FINAL_STAGE_3_TO_7_CLOSURE_REPORT.md`.
 Done: authReplay flake root-caused (test invariant) + `scripts/flake-hunt.mjs`; approved reward floors (5 min per-mode cooldown, per-game minimum

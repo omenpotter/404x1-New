@@ -37,7 +37,7 @@ The official Base44 documentation was read this round (environment network allow
 - **NOT performed**: an actual production backup and an isolated restore of production data. No Base44 credentials or dashboard session exist in this environment, and none were requested or invented. Run: `BASE44_APP_ID=... BASE44_TOKEN=... BACKUP_PASSPHRASE=... node scripts/production-export.mjs --out <dir outside the repo>` then `node scripts/restore-drill.mjs --file <that file>`.
 
 ## 6. Stage 5 security
-Full suite (922 tests) includes auth replay, race, idempotency, conservation and gate tests; the collusion review adds 18, backend performance budgets 3. `npm audit` 0. No auth server code changed this round, legacy sign-in untouched. The reward and gate tests exercise the in-memory store only. Cross-instance atomicity is unproven [EXT]; no external penetration test and no distributed controlled-load run on the real platform exist [DIST not achieved].
+Full suite (925 tests) includes auth replay, race, idempotency, conservation and gate tests; the collusion review adds 18, backend performance budgets 3. `npm audit` 0. No auth server code changed this round, legacy sign-in untouched. The reward and gate tests exercise the in-memory store only. Cross-instance atomicity is unproven [EXT]; no external penetration test and no distributed controlled-load run on the real platform exist [DIST not achieved].
 
 ## 7. Stage 6 audio (masters unmodified)
 - Playback-gain verification (`npm run audio:verify-gain`, evidence `evidence/audio/playback-gain-verification.json`): all 12 masters, after the manifest gain, are at most -1 dBTP and within -16 +/- 1.5 LUFS. Track 11 "Fractured Pathways" (+0.12 dBTP in the master) is -1.08 dBTP at -16.41 LUFS in derived playback; the master file is unchanged.
@@ -59,9 +59,9 @@ Fresh runs on the final code (not reused). Emulated viewports only; no physical 
 | AdminRewards | 31/31 | 31/31 | 31/31 |
 | AdminCollusion | 26/26 | 26/26 | 26/26 |
 | Audio asset | 10/10 | 10/10 | 10/10 |
-| Gameplay (4 games) | 53/53 | 53/53 (one flaky fps run seen, below) | see note |
+| Gameplay (4 games) | 53/53 | 53/53 (final run; earlier runs failed fps checks, below) | **51/53 in each of the last 3 runs, NOT clean** (below) |
 Additional Chromium suites: a11y semantics (all pass), guides 90/90, nocross keyboard 23/23, nocross modes 90/90, audio qualification clean. The legacy scripts `arena-smoke`, `cosmetics` and `local-qualification` need their own servers/ports and are not part of the qualified set; they were not counted.
-- **Software rendering caveat**: headless Firefox/WebKit here have no GPU. A blank page is 60 fps in all three; the canvas game is several times slower. The frame-rate floor is 30 fps on Chromium and 15 fps on the software-rendered engines (labelled in the check name). Under software rendering the Firefox Snake idle probe still read 10 to 12 fps after the first run of a session while in-run fps was 31 to 60; I did not find the cause, the check is noisy near its floor and failed once in four Firefox runs and twice in two WebKit runs before the floor was labelled.
+- **Software rendering caveat and the WebKit result**: headless Firefox/WebKit here have no GPU. A blank page is 60 fps in all three; a canvas game is slower and, in WebKit, *bimodal*: seconds at about 60 fps, then compositor stalls near 3 fps, at moments I could not tie to a cause. The frame-rate floor is 30 fps on Chromium and 15 fps on the software engines (labelled in the check name; the software engines use the median of three windows). Under that floor WebKit gameplay failed 2 checks in each of its last three runs, a different pair each time (Snake MAZE 17 fps, merge ENDLESS 29 fps, merge CLASSIC/MASTER 3 fps, Snake ENDLESS 4 fps) and, in two of the runs, the beginner No Cross pointer-drag check ("no submit"; it passed in the other run). Firefox's final run was 53/53 after earlier runs that failed fps checks. I treat WebKit gameplay as **not qualified** here: the evidence cannot separate a real WebKit problem from the sandbox rasteriser, and only a run on a real GPU or device can.
 - **Matrix rain frame-rate guard** (`src/lib/rainGovernor.js`, 5 unit tests): when real frame delivery stays under 22 fps the rain drops its glow, then switches off and a lite mode removes the full-screen blend/backdrop layers. Measured on the Snake lobby: Firefox 14 to 61 fps (about 12 s), WebKit 1 to 62 fps (about 25 s), Chromium unchanged at 60 fps with the rain on. The design is a degradation for weak devices, not a change for capable ones.
 - **Lighthouse 12** on the production build (`evidence/lighthouse/*.json`, preview server, simulated throttling, CPU software rendering): desktop performance 98 (home) and 99 (Snake), mobile 79 (LCP 4.3 s, one 750 ms render-blocking stylesheet); accessibility 100, best practices 93 to 96, SEO 100 home and 66 on game pages (they are intentionally noindex). Console errors in that run are the preview having no Base44 app id. Text compression was not measured (preview server does not gzip; the host does).
 - **Performance** (`evidence/performance/perf-final.json`): Snake 55 to 59 fps, p95 frame 16.8 to 33 ms, input latency p50 9.6 to 11.8 ms, heap 20 to 23 MB; Merge/Duel/No Cross/landing 59 to 60 fps, load 1.1 to 1.3 s.
@@ -74,7 +74,7 @@ Read-only reviewer on the collusion console: findings H1, M1 to M3, L1 to L9, ea
 ## 11. Final regression gate
 | Check | Result |
 |---|---|
-| `npm test` | 89 files, 922 tests pass, 0 skipped |
+| `npm test` | 90 files, 925 tests pass, 0 skipped |
 | `npm run audit:nocross` | 9 files / 13 tests pass, 3 skipped: opt-in level-GENERATION tools (`NOCROSS_V5`, `NOCROSS_V5_COMPARE`, `NOCROSS_G4`), not checks of the shipped 700 levels |
 | `npx tsc -p jsconfig.json` | 0 errors |
 | `npx eslint . --max-warnings 0` | 0 |
