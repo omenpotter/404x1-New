@@ -177,3 +177,7 @@ receipts, 8 players. Nothing published, no payout, no chain action. **Sections 4
 `docs/multichain/FINAL_DELIVERY_REPORT_2026-12-08.md`.** One anomaly disclosed there: a single unreproduced failure in
 `tests/backend/authReplay.test.js` in the first full run of that pass (1 in 8 full runs; 12 isolated runs green) — treated
 as an open, load-dependent reliability risk, not a pass.
+
+
+## 2026-12-09 autonomous closure
+Collusion review console (`/AdminCollusion`, function `collusionReview`), gameplay harness fixed (53/53, groups via `GP_GROUPS`), extended recovery drill. 909 tests / 88 files. See `docs/multichain/FINAL_AUTONOMOUS_CLOSURE_REPORT.md`. Stage 3 and production backup/restore remain external. Payouts, settlement and legacy-auth closure remain OFF.

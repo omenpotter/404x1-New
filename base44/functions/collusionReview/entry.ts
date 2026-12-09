@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
-import { buildFlags, filterFlags, paginate, decodeAudit, encodeAudit, cleanNote, auditReason, AUDIT_ACTION, REVIEW_STATUSES, ADVISORY_NOTICE, type ReviewStatus } from '../../shared/rewards/collusionReview.ts';
+import { buildFlags, filterFlags, paginate, decodeAudit, encodeAudit, cleanNote, auditReason, validKey, WINDOW_CHOICES, AUDIT_ACTION, REVIEW_STATUSES, ADVISORY_NOTICE, type ReviewStatus } from '../../shared/rewards/collusionReview.ts';
 
 /**
  * Administrator evidence view for advisory collusion signals.
@@ -27,16 +27,21 @@ Deno.serve(async (req) => {
     const statusMap = async () => {
       const rows = (await E.ModerationLog.filter({ action_type: AUDIT_ACTION }, '-created_date', 1000).catch(() => [])) || [];
       const latest = new Map<string, ReviewStatus>(); const notes = new Map<string, string>(); const counts = new Map<string, number>();
-      for (const r of rows) { // newest first: the first seen per key is current
+      // Current = highest sequence per key; equal sequences fall back to the newest row. Never first-row-wins on a shared timestamp.
+      const best = new Map<string, { seq: number; at: string; d: ReturnType<typeof decodeAudit> }>();
+      for (const r of rows) {
         const k = String(r.reason || '').replace(/^collusion:/, '');
         counts.set(k, (counts.get(k) || 0) + 1);
-        if (!latest.has(k)) { const d = decodeAudit(r.description); latest.set(k, d.status); notes.set(k, d.note); }
+        const d = decodeAudit(r.description); const cur = best.get(k); const at = String(r.created_date || '');
+        if (!cur || d.seq > cur.seq || (d.seq === cur.seq && at > cur.at)) best.set(k, { seq: d.seq, at, d });
       }
+      for (const [k, v] of best) { latest.set(k, v.d.status); notes.set(k, v.d.note); }
       return { latest, notes, counts };
     };
 
     if (action === 'scan') {
-      const days = Number(body.window_days) || 1;
+      const days = body.window_days === undefined ? 1 : Number(body.window_days);
+      if (!WINDOW_CHOICES.includes(days)) return Response.json({ success: false, error: 'window_days must be 1, 7 or 30' }, { status: 400, headers });
       const since = new Date(now - days * 86400000).toISOString();
       const matches = (await E.ArenaMatch.filter({ status: 'finished', rated: true, last_move_at: { $gte: since } }, '-last_move_at', 1000).catch(() => [])) || [];
       const receipts = days >= 7 ? ((await E.RewardReceipt.filter({ status: 'granted', created_date: { $gte: since } }, '-created_date', 1000).catch(() => [])) || []) : [];
@@ -47,30 +52,33 @@ Deno.serve(async (req) => {
       const page = paginate(filterFlags(flags, f, st), Number(body.page) || 1, Number(body.page_size) || 20);
       return Response.json({
         success: true, advisory: true, notice: ADVISORY_NOTICE, statuses: REVIEW_STATUSES, window_days: days,
-        scanned: { matches: matches.length, truncated: matches.length >= 1000 },
+        scanned: { matches: matches.length, truncated: matches.length >= 1000, receipts_truncated: receipts.length >= 1000 },
         ...page, rows: page.rows.map((x) => ({ ...x, review_status: st(x.key), note: sm.notes.get(x.key) || '', audit_entries: sm.counts.get(x.key) || 0 }))
       }, { headers });
     }
 
     if (action === 'review') {
-      const key = String(body.key || '').slice(0, 280);
+      const key = body.key;
       const status = String(body.status || '');
-      if (!key || !(REVIEW_STATUSES as readonly string[]).includes(status)) return Response.json({ success: false, error: 'A flag key and a valid status are required' }, { status: 400, headers });
+      if (!validKey(key) || !(REVIEW_STATUSES as readonly string[]).includes(status)) return Response.json({ success: false, error: 'A valid flag key and status are required' }, { status: 400, headers });
+      const prior = (await E.ModerationLog.filter({ action_type: AUDIT_ACTION, reason: auditReason(key) }, '-created_date', 200).catch(() => [])) || [];
+      const seq = prior.reduce((m: number, r: any) => Math.max(m, decodeAudit(r.description).seq), 0) + 1;
       const target = key.split('|')[0];
       const tp = await E.Player.get(target).catch(() => null);
       const note = cleanNote(body.note);
       await E.ModerationLog.create({
         moderator_id: player?.id || 'platform-admin', moderator_username: player?.username || 'platform-admin', moderator_role: player?.user_role || 'admin',
         target_player_id: target, target_username: tp?.username || 'unknown', action_type: AUDIT_ACTION, reason: auditReason(key),
-        description: encodeAudit(status as ReviewStatus, note), escalated: false, rp_change: 0
+        description: encodeAudit(status as ReviewStatus, note, seq), escalated: false, rp_change: 0
       });
       return Response.json({ success: true, key, status, note, effect: 'audit record only: no account, balance or reward was changed' }, { headers });
     }
 
     if (action === 'audit') {
-      const key = String(body.key || '').slice(0, 280);
+      const key = body.key;
+      if (!validKey(key)) return Response.json({ success: false, error: 'A valid flag key is required' }, { status: 400, headers });
       const rows = (await E.ModerationLog.filter({ action_type: AUDIT_ACTION, reason: auditReason(key) }, '-created_date', 100).catch(() => [])) || [];
-      return Response.json({ success: true, entries: rows.map((r: any) => ({ at: r.created_date, by: r.moderator_username, role: r.moderator_role, ...decodeAudit(r.description) })) }, { headers });
+      return Response.json({ success: true, entries: rows.map((r: any) => ({ at: r.created_date, by: r.moderator_username, role: r.moderator_role, ...decodeAudit(r.description) })).sort((a: any, b: any) => b.seq - a.seq || String(b.at).localeCompare(String(a.at))) }, { headers });
     }
     return Response.json({ success: false, error: 'Unknown action' }, { status: 400, headers });
   } catch (e) {

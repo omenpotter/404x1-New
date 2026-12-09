@@ -5,6 +5,7 @@
 // evidence. The signal thresholds are the documented ones in collusionGuards.ts; `assessCollusion` is evaluated with
 // `enabled:true` HERE ONLY so an operator can see the evidence, and that evaluation grants nothing: the live policy
 // object stays `enabled:false` and no payout gate reads this module.
+import { APPROVED_WEEKLY_CAP } from '../arena/rewardPolicy.ts';
 import { assessCollusion, COLLUSION_POLICY, type MatchFact, type CollusionPolicy } from './collusionGuards.ts';
 
 export const REVIEW_STATUSES = ['open', 'investigating', 'dismissed', 'confirmed_no_action', 'escalated'] as const;
@@ -12,7 +13,7 @@ export type ReviewStatus = typeof REVIEW_STATUSES[number];
 export const OBSERVATION_DAYS = [1, 7, 30] as const;
 /** Abnormal accumulation = granted gaming RP at or above this share of the approved weekly cap inside the window. */
 export const ACCUMULATION_SHARE = 0.9;
-export const WEEKLY_CAP_RP = 2500;
+export const WEEKLY_CAP_RP = APPROVED_WEEKLY_CAP;
 export const NOTE_MAX = 800;
 
 export const ADVISORY_NOTICE =
@@ -44,14 +45,15 @@ const ms = (iso?: string) => { const t = Date.parse(iso || ''); return Number.is
 export function factsByPlayer(matches: MatchRow[]) {
   const out = new Map<string, { name: string; facts: MatchFact[]; ev: Map<string, Evidence> }>();
   for (const m of matches || []) {
-    if (!m || m.status !== 'finished' || m.rated !== true || !Array.isArray(m.player_ids) || m.player_ids.length !== 2) continue;
+    if (!m || !m.id || m.status !== 'finished' || m.rated !== true || !Array.isArray(m.player_ids) || m.player_ids.length !== 2) continue;
     const ended = ms(m.last_move_at); const started = ms(m.created_date);
     if (!Number.isFinite(ended)) continue;
     const duration = Number.isFinite(started) && ended >= started ? ended - started : 0;
     for (let seat = 0; seat < 2; seat++) {
       const me = m.player_ids[seat]; const opp = m.player_ids[1 - seat];
       if (!me || !opp) continue;
-      const w = Number(m.winner_index);
+      if (typeof m.winner_index !== 'number') continue; // null/undefined is "no result", never a seat-0 win
+      const w = m.winner_index;
       const outcome: MatchFact['outcome'] = w === -2 ? 'draw' : w === seat ? 'win' : w === 1 - seat ? 'loss' : 'draw';
       if (w !== -2 && w !== 0 && w !== 1) continue; // no recorded result: not evidence of anything
       const rec = out.get(me) || { name: m.player_names?.[seat] || me, facts: [], ev: new Map() };
@@ -107,7 +109,8 @@ export function buildFlags(matches: MatchRow[], receipts: ReceiptRow[], now: num
     if (!r?.player_id || r.status !== 'granted' || !(Number(r.amount) > 0) || !(t >= start && t <= now)) continue;
     sums.set(r.player_id, (sums.get(r.player_id) || 0) + Number(r.amount));
   }
-  const limit = WEEKLY_CAP_RP * ACCUMULATION_SHARE;
+  // The threshold scales with the window so a 30-day view is not judged against one week's cap.
+  const limit = WEEKLY_CAP_RP * ACCUMULATION_SHARE * (days / 7);
   for (const [pid, total] of sums) {
     if (days < 7 || total < limit) continue; // below a week the approved caps already bound earnings; do not misreport
     flags.push({
@@ -136,10 +139,13 @@ export function paginate<T>(rows: T[], page: number, size: number) {
 export const AUDIT_ACTION = 'collusion_review';
 export const auditReason = (key: string) => `collusion:${key}`.slice(0, 300);
 export const cleanNote = (v: unknown) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, NOTE_MAX);
-/** description format: `<status>|<note>` so the latest row per key yields the current status. */
-export const encodeAudit = (status: ReviewStatus, note: string) => `${status}|${note}`.slice(0, 1000);
-export function decodeAudit(desc: string): { status: ReviewStatus; note: string } {
-  const i = String(desc || '').indexOf('|');
-  const s = i < 0 ? '' : desc.slice(0, i);
-  return { status: (REVIEW_STATUSES as readonly string[]).includes(s) ? (s as ReviewStatus) : 'open', note: i < 0 ? '' : desc.slice(i + 1) };
+/** description format: `<seq>|<status>|<note>`. `seq` orders reviews of one flag deterministically even when two rows share a timestamp. */
+export const encodeAudit = (status: ReviewStatus, note: string, seq = 1) => `${Math.max(1, Math.floor(seq))}|${status}|${note}`.slice(0, 1000);
+export function decodeAudit(desc: string): { status: ReviewStatus; note: string; seq: number } {
+  const m = String(desc || '').match(/^(\d+)\|([a-z_]+)\|([\s\S]*)$/);
+  if (!m || !(REVIEW_STATUSES as readonly string[]).includes(m[2])) return { status: 'open', note: '', seq: 0 };
+  return { status: m[2] as ReviewStatus, note: m[3], seq: Number(m[1]) };
 }
+export const WINDOW_CHOICES: readonly number[] = OBSERVATION_DAYS;
+/** A review key is `<player id>|<signal type>|<opponent id or ->`. Anything else is refused before it is stored. */
+export const validKey = (k: unknown): k is string => typeof k === 'string' && k.length <= 280 && /^[A-Za-z0-9_-]{1,64}\|[a-z_]{3,40}\|[A-Za-z0-9_-]{1,64}$|^[A-Za-z0-9_-]{1,64}\|[a-z_]{3,40}\|-$/.test(k);

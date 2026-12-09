@@ -66,8 +66,8 @@ describe('detection and evidence (pure)', () => {
     const p = paginate(Array.from({ length: 45 }, (_, i) => i), 3, 20);
     expect(p).toMatchObject({ page: 3, pages: 3, total: 45 }); expect(p.rows).toHaveLength(5);
     expect(paginate([], 9, 9999)).toMatchObject({ page: 1, pages: 1, page_size: 50 });
-    expect(decodeAudit(encodeAudit('dismissed', 'a|b'))).toEqual({ status: 'dismissed', note: 'a|b' });
-    expect(decodeAudit('garbage')).toEqual({ status: 'open', note: '' });
+    expect(decodeAudit(encodeAudit('dismissed', 'a|b', 3))).toEqual({ status: 'dismissed', note: 'a|b', seq: 3 });
+    expect(decodeAudit('garbage')).toEqual({ status: 'open', note: '', seq: 0 });
     expect(cleanNote('x\u0000y'.repeat(500)).length).toBe(800);
     expect(factsByPlayer([{ id: 'x', status: 'finished', rated: true, player_ids: ['A', 'B'], winner_index: -1, last_move_at: new Date().toISOString() }]).size).toBe(0);
   });
@@ -113,7 +113,7 @@ describe('collusionReview function', () => {
     expect(JSON.stringify(db.dump('Player').map((p) => [p.id, p.reputation_points, p.is_banned]))).toBe(balances);
     expect(db.dump('RpGrant').length + db.dump('RewardReceipt').length).toBe(flagsBefore);
     const audit = (await call('collusionReview', { session_token: adm.token, action: 'audit', key })).json.entries;
-    expect(audit.map((x) => x.status).sort()).toEqual(['dismissed', 'investigating']);
+    expect(audit.map((x) => x.status)).toEqual(['dismissed', 'investigating']); // newest sequence first, independent of timestamps
     const scan = (await call('collusionReview', { session_token: adm.token, action: 'scan', window_days: 1 })).json;
     const row = scan.rows.find((x) => x.key === key);
     expect(row).toMatchObject({ review_status: 'dismissed', note: 'friends, confirmed', audit_entries: 2 });
@@ -122,6 +122,51 @@ describe('collusionReview function', () => {
     expect((await call('collusionReview', { session_token: adm.token, action: 'scan', page_size: 1, page: 1 })).json.page_size).toBe(1);
     // audit rows must not feed the staff reward counters
     expect(db.dump('ModerationLog').every((l) => l.escalated !== true && l.rp_change === 0)).toBe(true);
+  });
+  it('moderators cannot read collusion audit rows through the moderation log, admins can', async () => {
+    const { a } = await seed(); const adm = await staff('coladm4', 'admin'); const mod = await staff('colmod4', 'moderator');
+    await call('collusionReview', { session_token: adm.token, action: 'review', key: `${a.id}|repeated_opponent|x`, status: 'investigating', note: 'private note' });
+    // even a row mislabelled with the moderator role must stay hidden from moderators
+    await E().ModerationLog.create({ moderator_id: mod.id, moderator_username: 'm', moderator_role: 'moderator', target_player_id: a.id, target_username: 'x', action_type: 'collusion_review', reason: 'collusion:k', description: 'open|leak?' });
+    const asMod = (await call('getModLogs', { session_token: mod.token })).json.logs;
+    expect(JSON.stringify(asMod)).not.toMatch(/private note|leak\?|collusion_review/);
+    const asAdmin = (await call('getModLogs', { session_token: adm.token })).json.logs;
+    expect(asAdmin.some((l) => l.action_type === 'collusion_review')).toBe(true);
+  });
+  it('the latest review wins even when every audit row shares one timestamp', async () => {
+    const { a } = await seed(); const adm = await staff('coladm5', 'admin');
+    const key = `${a.id}|repeated_opponent|${db.dump('ArenaMatch')[0].player_ids[1]}`;
+    const realNow = Date.now; const frozen = realNow(); Date.now = () => frozen;
+    try {
+      for (const st of ['investigating', 'escalated', 'dismissed']) await call('collusionReview', { session_token: adm.token, action: 'review', key, status: st, note: st });
+    } finally { Date.now = realNow; }
+    for (const l of db.dump('ModerationLog').filter((x) => x.action_type === 'collusion_review')) await E().ModerationLog.update(l.id, { created_date: '2026-12-09T10:00:00.000Z' });
+    for (let i = 0; i < 5; i++) expect((await call('collusionReview', { session_token: adm.token, action: 'scan' })).json.rows.find((x) => x.key === key).review_status).toBe('dismissed');
+  });
+  it('validates window_days, keys and flags; refuses a banned admin; audit rows never look like staff work', async () => {
+    await seed(); const adm = await staff('coladm6', 'admin');
+    for (const w of [999, -5, 0.5, 'Infinity', 1e300, 'x']) expect((await call('collusionReview', { session_token: adm.token, action: 'scan', window_days: w })).status).toBe(400);
+    for (const k of ['', 'anything at all', { a: 1 }, 'a|b', 'a|repeated_opponent|x y', 'a'.repeat(300)]) expect((await call('collusionReview', { session_token: adm.token, action: 'review', key: k, status: 'open' })).status).toBe(400);
+    const before = JSON.stringify([db.dump('ArenaMatch'), db.dump('RewardReceipt'), db.dump('RpGrant')]);
+    await call('collusionReview', { session_token: adm.token, action: 'scan', window_days: 30 });
+    expect(JSON.stringify([db.dump('ArenaMatch'), db.dump('RewardReceipt'), db.dump('RpGrant')])).toBe(before);
+    await call('collusionReview', { session_token: adm.token, action: 'review', key: 'p1|repeated_opponent|p2', status: 'open' });
+    const row = db.dump('ModerationLog').find((l) => l.action_type === 'collusion_review');
+    expect(row.already_reviewed).not.toBe(true); expect(row.escalated).not.toBe(true); expect(row.requires_unban_review).not.toBe(true);
+    await E().Player.update(adm.id, { is_banned: true });
+    expect((await call('collusionReview', { session_token: adm.token, action: 'scan' })).status).toBe(403);
+  });
+  it('evidence is limited to the observation window and a null winner is never a win', () => {
+    const inWin = Array.from({ length: 5 }, () => match('A', 'B', 0)); const old = match('A', 'B', 0, { ago: 5 * 86400000 });
+    const hit = buildFlags([...inWin, old], [], NOW, 7).find((x) => x.signal_type === 'repeated_opponent');
+    expect(hit.evidence.every((e) => Date.parse(e.ended_at) >= Date.parse(hit.window_start))).toBe(true);
+    expect(hit.evidence.every((e) => e.opponent_name === 'n_B')).toBe(true);
+    expect(buildFlags(Array.from({ length: 6 }, () => ({ ...match('A', 'B', 0), winner_index: null })), [], NOW, 1)).toEqual([]);
+  });
+  it('accumulation threshold scales with the window', () => {
+    const r = (n) => ({ player_id: 'A', status: 'granted', amount: n, created_date: new Date(NOW - 3600_000).toISOString() });
+    expect(buildFlags([], [r(5000)], NOW, 30)).toEqual([]);
+    expect(buildFlags([], [r(10000)], NOW, 30).length).toBe(1);
   });
   it('cannot bypass any financial gate', () => {
     expect(FINANCIAL_GATE).toBe('HOLD');

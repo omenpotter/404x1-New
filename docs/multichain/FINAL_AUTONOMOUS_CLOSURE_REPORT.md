@@ -14,7 +14,7 @@ Nothing in this milestone is [DIST] or [PROD]. The website was not published, le
 ## 2. What changed in this milestone
 | Area | Change | Evidence |
 |---|---|---|
-| Collusion administration [IMPL] | `base44/shared/rewards/collusionReview.ts`, `functions/collusionReview/entry.ts`, `src/pages/AdminCollusion.jsx` (route `/AdminCollusion`, nav "REVIEW", NOINDEX) | 12 unit/handler tests; 26 browser checks |
+| Collusion administration [IMPL] | `base44/shared/rewards/collusionReview.ts`, `functions/collusionReview/entry.ts`, `src/pages/AdminCollusion.jsx` (route `/AdminCollusion`, nav "REVIEW", NOINDEX) | 17 unit/handler tests; 26 browser checks |
 | Gameplay harness [IMPL] | `tests/e2e/gameplay-qualification.cjs`: incremental report, `GP_GROUPS`/`GP_NC`/`GP_TIMING`, snake polling at 100 ms, conditional START click | full run 53/53 in ~2 min |
 | Recovery tests [LOCAL] | `tests/backend/recoveryDrillExtended.test.js` (8) | truncated archive, bad tag/iv/salt, interrupted export, lost records, duplicate restore, deferred/cosmetic/wallet preservation, replay after restore, orphans |
 | Stage 3 docs | addendum in `PLATFORM_QUALIFICATION_STAGE3.md` | docs host unreachable; see 4 |
@@ -46,3 +46,58 @@ Unchanged from the previous report and re-run green: approved caps, cooldown, mi
 Emulated viewports only; no physical device and no screen reader was used.
 - Gameplay (all four games; Snake 4 modes, Merge 5, duel vs AI, No Cross 7 difficulties by real pointer drag): **53/53**.
 - Header: 68/68. Axe-core: 0 violations on 12 pages. AdminRewards 31/31. AdminCollusion 26/26.
+- Audio playback harness: 10/10. Duel harness: 61/61. Every browser result is Chromium with viewport emulation. **WebKit, Firefox, physical devices and screen readers were not run.**
+
+### Why the gameplay harness stalled (root cause)
+After a No Cross difficulty is chosen the run starts and the `START` button disappears. The harness still clicked it unconditionally; Playwright waited its 30 s actionability timeout, the error was swallowed, and this repeated for all 7 difficulties (about 210 s), on top of up to 30 s of fixed 500 ms sleeps per Snake mode. The old run died at exactly 51 passes (21 Snake + 16 Merge + 2 duel + 12 No Cross checks): it was inside the last difficulty when the 280 s limit hit. Fix: conditional click, 100 ms polling, report flushed after every check, groups runnable alone (`GP_GROUPS=snake,merge,duel,nocross`, `GP_NC=<difficulty>`, `GP_TIMING=1`). No timeout was raised.
+
+## 10. Independent review (read-only reviewer agent; evidence file `evidence/independent-review-collusion.md`)
+Reviewed: admin/superuser-only access, read-only scan, audit-only review, no PII, no automatic enforcement, all `ModerationLog` readers. Confirmed OK: no reader pays out or enforces because of `collusion_review` rows; policy object stays frozen and disabled. Findings and what was done:
+- **H1 (fixed)** flaky ordering: the current review status was "first row by timestamp", arbitrary when rows share a millisecond. Reviews now carry a per-flag sequence; the latest sequence wins (timestamp only breaks ties). New test freezes the clock and re-reads 5 times; 20/20 clean under CPU load.
+- **M1 (fixed)** `window_days` is validated (1, 7 or 30, otherwise 400); previously 999/-5/0.5 gave mislabelled results and `Infinity` gave a 500.
+- **M2 (fixed in part)** accumulation threshold now scales with the window and imports the approved weekly cap instead of duplicating it; the response flags truncated receipt reads. The threshold itself remains an unapproved proposal.
+- **M3 (fixed in part)** added tests for window-limited evidence, opponent-name seat, banned admin refused, `already_reviewed`/`requires_unban_review` never set, scan not writing matches/receipts/grants, and the threshold scaling. Not added: a test running the real staff-reward function with audit rows present (the reviewer's probe showed unchanged pay).
+- **L2, L5, L9 (fixed)** null winner is not a win; review/audit keys are validated before storage; matches without an id are ignored.
+- **Not changed (accepted, documented):** L1 opponent id is parsed from the guard's wording (ids containing `:` are truncated; harness ids are alphanumeric); L3 match length includes lobby wait, so quick wins are under-reported; L4 evidence lists the window's matches for a player rather than only the triggering ones; L6 only the newest 1,000 audit rows are read; L7 the "escalated" status notifies nobody; L8 audit rows count toward `getSystemHealth`'s 24 h "mod actions" figure and toward `runDailyStaffRewards`' 1,000-row fetch cap (staff pay unchanged in the probe). `getModLogs` now also hides `collusion_review` from moderators; direct entity reads by moderators remain allowed by the existing RLS (see `RLS_CHANGES_FOR_APPROVAL.md`: owner approval needed to restrict).
+The reviewer did not run the browser suites; I re-ran the collusion browser suite after the fixes (26/26).
+
+## 11. Final regression gate (final state)
+| Check | Result |
+|---|---|
+| `npm test` | 88 files, 909 tests pass (884/86 at the start of the milestone) |
+| `npm run audit:nocross` | 9 files / 13 tests pass, 3 skipped: the skips are opt-in level-GENERATION tools (`NOCROSS_V5`, `NOCROSS_V5_COMPARE`, `NOCROSS_G4`), not checks of the shipped 700 levels, whose audits ran |
+| `npx tsc -p jsconfig.json` | 0 errors |
+| `npx eslint . --max-warnings 0` | 0 problems |
+| `npm audit` | 0 vulnerabilities |
+| `npm run build` / `npm run build:preview` (demo) | pass / pass |
+| `npm run check:build` (fresh-copy production build, demo build) | pass |
+| `npm run audio:validate` | manifest valid |
+| Gameplay, header, a11y, AdminRewards, AdminCollusion, audio, duel browser suites | 53/53, 68/68, 0 violations, 31/31, 26/26, 10/10, 61/61 |
+Commands: `bash scripts/e2e-env.sh`; then `CHROME_PATH=<chromium> BASE=http://localhost:5174 node tests/e2e/<suite>.cjs` (`E2E_BASE` for the admin suites); `GP_GROUPS=...` for gameplay.
+Skipped mandatory tests: none. Performance (Lighthouse/memory) was not re-measured in this milestone; the previous figures in `PERFORMANCE_AND_COST.md` stand and no change touched the game, audio or loader paths (the new page is lazy-loaded).
+
+## 12. Ratings (my assessment, not independently confirmed)
+| Category | Score | Limiting factor |
+|---|---|---|
+| Engineering, maintainability, test hygiene/determinism | 9.5 | |
+| Gameplay | 9.5 | Chromium only |
+| Administration | 9.5 | two proposed collusion signals need owner approval |
+| Community | 9.5 | |
+| Security | 9.0 | cross-instance atomicity unproven [EXT]; no external pen test |
+| Financial integrity | 9.0 | same; gate correctly on HOLD |
+| Backup and recovery | 8.5 | no production backup or isolated production restore [EXT] |
+| Audio experience | 8.5 | no human listening; track 11 master peaks at +0.12 dBTP |
+| Accessibility / UX | 9.0 | no screen reader, no physical devices |
+| Performance | 9.0 | not re-measured this milestone |
+| Release readiness | 9.0 | the above [EXT] items |
+Categories below 9.5 are below it for missing external evidence, not for known fixable defects. They are not rounded up.
+
+## 13. Remaining external dependencies and exact resolution
+1. Base44 written answers to the 7 questions (atomic conditional `updateMany` across instances, gateway retries, read-after-write, Test Data/preview isolation, deployment attribution, backup/restore/PITR, rate limits), then run `tools/platform-probe` on a preview. Unblocks Stage 3 and financial activation.
+2. Owner-run encrypted production export and an isolated restore, using `docs/multichain/BACKUP_AND_RECOVERY.md`. Unblocks Stage 4.
+3. Human listening review (track 11 first). 4. WebKit/Firefox, physical-device and screen-reader passes. 5. Owner approval of the two proposed collusion signals and of the RLS/schema items in `RLS_CHANGES_FOR_APPROVAL.md`. 6. Legacy-auth cutover at publish time (Stage 8).
+Stage status: 1-2 complete; 3 BLOCKED on [EXT]; 4 code and synthetic recovery qualified, production backup/restore not done; 5 qualified locally; 6 measured and integrated, listening pending; 7 implemented and qualified in simulation, activation disabled; 8-10 reserved.
+
+## 14. Publication readiness and rollback
+Not published and not claimed publication-ready: Stage 3 and 4 external evidence is outstanding and financial activation is HOLD. Code is mergeable.
+Rollback: the branch `backup/pre-final-autonomous-4cc2695` (= `4cc2695`) and `backup/main-pre-final-correction-20261208` are recovery references; `main` before this merge was `8c415a0`. Revert with `git revert -m 1 <merge sha>` (never force-push). The published site is untouched (`edd63c9`).

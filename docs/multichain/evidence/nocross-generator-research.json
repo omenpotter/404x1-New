@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T08:44:57.835Z",
+ "generatedAt": "2026-12-09T10:55:17.163Z",
  "budget": 120000,
  "rows": [
   {
@@ -20,7 +20,7 @@
      "pairs": 12,
      "status": "unique",
      "nodes": 25,
-     "ms": 8
+     "ms": 1
     },
     "0.25": {
      "cuts": 1,
@@ -34,14 +34,14 @@
      "pairs": 11,
      "status": "unique",
      "nodes": 26,
-     "ms": 0
+     "ms": 1
     },
     "0.75": {
      "cuts": 2,
      "pairs": 11,
      "status": "unique",
      "nodes": 26,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -70,7 +70,7 @@
      "pairs": 11,
      "status": "unique",
      "nodes": 25,
-     "ms": 2
+     "ms": 0
     },
     "0.25": {
      "cuts": 1,
@@ -84,14 +84,14 @@
      "pairs": 10,
      "status": "unique",
      "nodes": 33,
-     "ms": 0
+     "ms": 1
     },
     "0.75": {
      "cuts": 2,
      "pairs": 11,
      "status": "unique",
      "nodes": 25,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -99,7 +99,7 @@
     "pairs": 10,
     "solves": 2,
     "status": "unique",
-    "ms": 1
+    "ms": 5
    }
   },
   {
@@ -149,7 +149,7 @@
     "pairs": 9,
     "solves": 1,
     "status": "unique",
-    "ms": 1
+    "ms": 0
    }
   },
   {
@@ -199,7 +199,7 @@
     "pairs": 12,
     "solves": 4,
     "status": "unique",
-    "ms": 1
+    "ms": 4
    }
   },
   {
@@ -220,21 +220,21 @@
      "pairs": 16,
      "status": "unique",
      "nodes": 37,
-     "ms": 1
+     "ms": 0
     },
     "0.25": {
      "cuts": 2,
      "pairs": 12,
      "status": "multiple",
      "nodes": 98,
-     "ms": 1
+     "ms": 0
     },
     "0.5": {
      "cuts": 3,
      "pairs": 13,
      "status": "multiple",
      "nodes": 63,
-     "ms": 12
+     "ms": 0
     },
     "0.75": {
      "cuts": 5,
@@ -249,7 +249,7 @@
     "pairs": 14,
     "solves": 5,
     "status": "unique",
-    "ms": 1
+    "ms": 5
    }
   },
   {
@@ -263,14 +263,14 @@
      "pairs": 10,
      "status": "multiple",
      "nodes": 384,
-     "ms": 6
+     "ms": 1
     },
     "1": {
      "cuts": 5,
      "pairs": 15,
      "status": "unique",
      "nodes": 43,
-     "ms": 0
+     "ms": 1
     },
     "0.25": {
      "cuts": 1,
@@ -291,7 +291,7 @@
      "pairs": 14,
      "status": "unique",
      "nodes": 45,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -313,7 +313,7 @@
      "pairs": 10,
      "status": "multiple",
      "nodes": 273,
-     "ms": 6
+     "ms": 0
     },
     "1": {
      "cuts": 6,
@@ -327,14 +327,14 @@
      "pairs": 12,
      "status": "multiple",
      "nodes": 112,
-     "ms": 0
+     "ms": 1
     },
     "0.5": {
      "cuts": 3,
      "pairs": 13,
      "status": "multiple",
      "nodes": 64,
-     "ms": 1
+     "ms": 0
     },
     "0.75": {
      "cuts": 5,
@@ -349,7 +349,7 @@
     "pairs": 15,
     "solves": 6,
     "status": "unique",
-    "ms": 1
+    "ms": 2
    }
   },
   {
@@ -399,7 +399,7 @@
     "pairs": 14,
     "solves": 5,
     "status": "unique",
-    "ms": 17
+    "ms": 0
    }
   },
   {
@@ -420,7 +420,7 @@
      "pairs": 23,
      "status": "unique",
      "nodes": 54,
-     "ms": 1
+     "ms": 7
     },
     "0.25": {
      "cuts": 3,
@@ -484,7 +484,7 @@
      "pairs": 17,
      "status": "unique",
      "nodes": 65,
-     "ms": 7
+     "ms": 0
     },
     "0.75": {
      "cuts": 9,
@@ -499,7 +499,7 @@
     "pairs": 15,
     "solves": 5,
     "status": "unique",
-    "ms": 2
+    "ms": 10
    }
   },
   {
@@ -513,7 +513,7 @@
      "pairs": 11,
      "status": "multiple",
      "nodes": 150,
-     "ms": 0
+     "ms": 1
     },
     "1": {
      "cuts": 11,
@@ -541,7 +541,7 @@
      "pairs": 19,
      "status": "unique",
      "nodes": 59,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -549,7 +549,7 @@
     "pairs": 19,
     "solves": 9,
     "status": "unique",
-    "ms": 0
+    "ms": 1
    }
   },
   {
@@ -563,7 +563,7 @@
      "pairs": 11,
      "status": "multiple",
      "nodes": 335,
-     "ms": 1
+     "ms": 0
     },
     "1": {
      "cuts": 12,
@@ -591,7 +591,7 @@
      "pairs": 20,
      "status": "unique",
      "nodes": 62,
-     "ms": 4
+     "ms": 0
     }
    },
    "refine": {
@@ -613,7 +613,7 @@
      "pairs": 12,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 63
+     "ms": 29
     },
     "1": {
      "cuts": 19,
@@ -649,7 +649,7 @@
     "pairs": 26,
     "solves": 15,
     "status": "unique",
-    "ms": 190
+    "ms": 89
    }
   },
   {
@@ -663,21 +663,21 @@
      "pairs": 12,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 74
+     "ms": 37
     },
     "1": {
      "cuts": 17,
      "pairs": 29,
      "status": "unique",
      "nodes": 69,
-     "ms": 1
+     "ms": 0
     },
     "0.25": {
      "cuts": 4,
      "pairs": 16,
      "status": "multiple",
      "nodes": 11121,
-     "ms": 8
+     "ms": 4
     },
     "0.5": {
      "cuts": 9,
@@ -691,7 +691,7 @@
      "pairs": 25,
      "status": "unique",
      "nodes": 239,
-     "ms": 0
+     "ms": 1
     }
    },
    "refine": {
@@ -699,7 +699,7 @@
     "pairs": 21,
     "solves": 10,
     "status": "unique",
-    "ms": 185
+    "ms": 89
    }
   },
   {
@@ -741,7 +741,7 @@
      "pairs": 23,
      "status": "unique",
      "nodes": 82,
-     "ms": 0
+     "ms": 1
     }
    },
    "refine": {
@@ -763,7 +763,7 @@
      "pairs": 12,
      "status": "multiple",
      "nodes": 35144,
-     "ms": 23
+     "ms": 10
     },
     "1": {
      "cuts": 16,
@@ -784,14 +784,14 @@
      "pairs": 20,
      "status": "unique",
      "nodes": 566,
-     "ms": 0
+     "ms": 1
     },
     "0.75": {
      "cuts": 12,
      "pairs": 24,
      "status": "unique",
      "nodes": 100,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -799,7 +799,7 @@
     "pairs": 20,
     "solves": 9,
     "status": "unique",
-    "ms": 62
+    "ms": 31
    }
   },
   {
@@ -813,21 +813,21 @@
      "pairs": 13,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 93
+     "ms": 48
     },
     "1": {
      "cuts": 23,
      "pairs": 36,
      "status": "unique",
      "nodes": 83,
-     "ms": 0
+     "ms": 1
     },
     "0.25": {
      "cuts": 6,
      "pairs": 19,
      "status": "multiple",
      "nodes": 253,
-     "ms": 10
+     "ms": 0
     },
     "0.5": {
      "cuts": 12,
@@ -841,7 +841,7 @@
      "pairs": 30,
      "status": "multiple",
      "nodes": 161,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -849,7 +849,7 @@
     "pairs": 35,
     "solves": 23,
     "status": "unique",
-    "ms": 318
+    "ms": 162
    }
   },
   {
@@ -891,7 +891,7 @@
      "pairs": 30,
      "status": "multiple",
      "nodes": 180,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -899,7 +899,7 @@
     "pairs": 33,
     "solves": 21,
     "status": "unique",
-    "ms": 291
+    "ms": 251
    }
   },
   {
@@ -913,7 +913,7 @@
      "pairs": 13,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 90
+     "ms": 68
     },
     "1": {
      "cuts": 23,
@@ -927,7 +927,7 @@
      "pairs": 19,
      "status": "multiple",
      "nodes": 2816,
-     "ms": 6
+     "ms": 2
     },
     "0.5": {
      "cuts": 12,
@@ -949,7 +949,7 @@
     "pairs": 29,
     "solves": 17,
     "status": "unique",
-    "ms": 438
+    "ms": 248
    }
   },
   {
@@ -963,7 +963,7 @@
      "pairs": 13,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 49
+     "ms": 44
     },
     "1": {
      "cuts": 25,
@@ -991,7 +991,7 @@
      "pairs": 32,
      "status": "multiple",
      "nodes": 173,
-     "ms": 0
+     "ms": 1
     }
    },
    "refine": {
@@ -999,7 +999,7 @@
     "pairs": 36,
     "solves": 24,
     "status": "unique",
-    "ms": 334
+    "ms": 187
    }
   },
   {
@@ -1013,7 +1013,7 @@
      "pairs": 14,
      "status": "multiple",
      "nodes": 38862,
-     "ms": 26
+     "ms": 32
     },
     "1": {
      "cuts": 30,
@@ -1034,14 +1034,14 @@
      "pairs": 29,
      "status": "multiple",
      "nodes": 201,
-     "ms": 0
+     "ms": 1
     },
     "0.75": {
      "cuts": 23,
      "pairs": 37,
      "status": "multiple",
      "nodes": 268,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -1049,7 +1049,7 @@
     "pairs": 41,
     "solves": 28,
     "status": "unique",
-    "ms": 139
+    "ms": 87
    }
   },
   {
@@ -1063,7 +1063,7 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 21
+     "ms": 19
     },
     "1": {
      "cuts": 28,
@@ -1077,21 +1077,21 @@
      "pairs": 21,
      "status": "multiple",
      "nodes": 2284,
-     "ms": 3
+     "ms": 0
     },
     "0.5": {
      "cuts": 14,
      "pairs": 28,
      "status": "multiple",
      "nodes": 304,
-     "ms": 0
+     "ms": 1
     },
     "0.75": {
      "cuts": 21,
      "pairs": 35,
      "status": "multiple",
      "nodes": 322,
-     "ms": 1
+     "ms": 0
     }
    },
    "refine": {
@@ -1099,7 +1099,7 @@
     "pairs": 37,
     "solves": 24,
     "status": "unique",
-    "ms": 237
+    "ms": 117
    }
   },
   {
@@ -1113,7 +1113,7 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 166
+     "ms": 103
     },
     "1": {
      "cuts": 28,
@@ -1149,7 +1149,7 @@
     "pairs": 39,
     "solves": 26,
     "status": "unique",
-    "ms": 582
+    "ms": 519
    }
   },
   {
@@ -1163,21 +1163,21 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 181
+     "ms": 110
     },
     "1": {
      "cuts": 34,
      "pairs": 48,
      "status": "unique",
      "nodes": 101,
-     "ms": 0
+     "ms": 1
     },
     "0.25": {
      "cuts": 9,
      "pairs": 23,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 56
+     "ms": 57
     },
     "0.5": {
      "cuts": 17,
@@ -1199,7 +1199,7 @@
     "pairs": 47,
     "solves": 34,
     "status": "unique",
-    "ms": 1180
+    "ms": 718
    }
   },
   {
@@ -1213,7 +1213,7 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 74
+     "ms": 35
     },
     "1": {
      "cuts": 51,
@@ -1227,14 +1227,14 @@
      "pairs": 27,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 301
+     "ms": 147
     },
     "0.5": {
      "cuts": 26,
      "pairs": 40,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 110
+     "ms": 51
     },
     "0.75": {
      "cuts": 38,
@@ -1249,7 +1249,7 @@
     "pairs": 59,
     "solves": 46,
     "status": "unique",
-    "ms": 5308
+    "ms": 2811
    }
   },
   {
@@ -1263,21 +1263,21 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 48
+     "ms": 47
     },
     "1": {
      "cuts": 51,
      "pairs": 65,
      "status": "unique",
      "nodes": 162,
-     "ms": 1
+     "ms": 0
     },
     "0.25": {
      "cuts": 13,
      "pairs": 27,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 151
+     "ms": 120
     },
     "0.5": {
      "cuts": 26,
@@ -1291,7 +1291,7 @@
      "pairs": 52,
      "status": "multiple",
      "nodes": 451,
-     "ms": 0
+     "ms": 1
     }
    },
    "refine": {
@@ -1299,7 +1299,7 @@
     "pairs": 54,
     "solves": 41,
     "status": "unique",
-    "ms": 1446
+    "ms": 1189
    }
   },
   {
@@ -1313,21 +1313,21 @@
      "pairs": 14,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 113
+     "ms": 102
     },
     "1": {
      "cuts": 52,
      "pairs": 66,
      "status": "unique",
      "nodes": 154,
-     "ms": 1
+     "ms": 0
     },
     "0.25": {
      "cuts": 13,
      "pairs": 27,
      "status": "multiple",
      "nodes": 2607,
-     "ms": 2
+     "ms": 1
     },
     "0.5": {
      "cuts": 26,
@@ -1341,7 +1341,7 @@
      "pairs": 53,
      "status": "multiple",
      "nodes": 325,
-     "ms": 0
+     "ms": 1
     }
    },
    "refine": {
@@ -1349,7 +1349,7 @@
     "pairs": 59,
     "solves": 46,
     "status": "unique",
-    "ms": 1597
+    "ms": 1366
    }
   },
   {
@@ -1370,28 +1370,28 @@
      "pairs": 62,
      "status": "unique",
      "nodes": 158,
-     "ms": 0
+     "ms": 1
     },
     "0.25": {
      "cuts": 12,
      "pairs": 26,
      "status": "unknown",
      "nodes": 120001,
-     "ms": 96
+     "ms": 83
     },
     "0.5": {
      "cuts": 24,
      "pairs": 38,
      "status": "multiple",
      "nodes": 85420,
-     "ms": 43
+     "ms": 26
     },
     "0.75": {
      "cuts": 36,
      "pairs": 50,
      "status": "multiple",
      "nodes": 26302,
-     "ms": 16
+     "ms": 15
     }
    },
    "refine": {
@@ -1399,7 +1399,7 @@
     "pairs": 57,
     "solves": 44,
     "status": "unique",
-    "ms": 2124
+    "ms": 1824
    }
   }
  ]

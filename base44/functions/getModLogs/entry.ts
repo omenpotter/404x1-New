@@ -3,7 +3,7 @@ import { getSessionPlayer } from '../../shared/session.ts';
 
 // Owner policy 1 and 2: a moderator sees the moderation record it needs for accountability, never the
 // higher-authority administrative trail and never the financial record. Admins and superusers see everything.
-const MODERATOR_HIDDEN_ACTIONS = ['award_rp', 'change_role', 'permanent_ban', 'unban', 'grant', 'deduction'];
+const MODERATOR_HIDDEN_ACTIONS = ['award_rp', 'change_role', 'permanent_ban', 'unban', 'grant', 'deduction', 'collusion_review'];
 
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
