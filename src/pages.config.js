@@ -47,14 +47,17 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Chat from './pages/Chat';
-import Docs from './pages/Docs';
+import { lazy } from 'react';
+// Every page except the landing page is a separate chunk (route-level code splitting; <Suspense> is in App.jsx).
+// If the platform regenerates this file with static imports the app still works; only the entry bundle grows.
+const Chat = lazy(() => import('./pages/Chat'));
+const Docs = lazy(() => import('./pages/Docs'));
 import Home from './pages/Home';
-import Leaderboard from './pages/Leaderboard';
-import Messages from './pages/Messages';
-import ModPanel from './pages/ModPanel';
-import ModerationLogs from './pages/ModerationLogs';
-import Profile from './pages/Profile';
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const Messages = lazy(() => import('./pages/Messages'));
+const ModPanel = lazy(() => import('./pages/ModPanel'));
+const ModerationLogs = lazy(() => import('./pages/ModerationLogs'));
+const Profile = lazy(() => import('./pages/Profile'));
 import __Layout from './Layout.jsx';
 
 

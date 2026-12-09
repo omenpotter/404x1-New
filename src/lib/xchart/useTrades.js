@@ -12,7 +12,8 @@ import { loadSupply, loadHolders } from './market.js';
  * Each part fails independently so one failing call never blanks the others.
  * status: loading | ready | empty | stale | error
  */
-export function useTrades() {
+/** `enabled=false` defers every RPC read (the terminal sits below the fold: it starts when the reader approaches it). */
+export function useTrades(enabled = true) {
   const initial = loadCache();
   const [state, setState] = useState({
     trades: initial?.trades || [], status: initial?.trades?.length ? 'stale' : 'loading',
@@ -62,10 +63,11 @@ export function useTrades() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     refresh();
     const id = setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
     return () => { clearInterval(id); ctl.current?.abort(); };
-  }, [refresh]);
+  }, [refresh, enabled]);
 
   const isOld = state.updatedAt && Date.now() - state.updatedAt > STALE_AFTER_MS;
   return { ...state, status: state.status === 'ready' && isOld ? 'stale' : state.status, retry: () => { holdersLoaded.current = 0; return refresh(); } };

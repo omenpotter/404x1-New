@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import PriceChart from '@/components/chart/PriceChart';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense } from 'react';
+// The chart library is ~150 KB and sits below the fold: load it after first paint, not in the entry bundle.
+const PriceChart = lazy(() => import('@/components/chart/PriceChart'));
 import { useTrades } from '@/lib/xchart/useTrades';
 import { TOKEN_MINT as TOKEN_CA } from '@/lib/xchart/config';
 import Metric from '@/components/markets/Metric';
@@ -13,6 +15,16 @@ const XDEX_SWAP = (mint) =>
  * Every figure comes from X1 RPC; nothing is estimated, and a failed read shows N/A.
  */
 export default function X1Terminal() {
+  // The RPC reads (about 1.5 MB on first load) start when the terminal is near the viewport, not at page load, so they do not
+  // compete with the scripts and styles the first paint needs. Without IntersectionObserver it starts immediately.
+  const rootRef = useRef(null);
+  const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (near || !rootRef.current) return undefined;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: '600px 0px' });
+    io.observe(rootRef.current);
+    return () => io.disconnect();
+  }, [near]);
   const [ohlcv, setOhlcv] = useState(null);
   const [currentTF, setCurrentTF] = useState(60);
   const [showVol, setShowVol] = useState(false);
@@ -21,7 +33,7 @@ export default function X1Terminal() {
   const {
     trades, status: tradeStatus, error: tradeError, updatedAt, retry: retryTrades,
     pool, poolError, supply, holders: holderData, holdersError,
-  } = useTrades();
+  } = useTrades(near);
 
   const spot = pool?.spot ?? null;
   const holdersCount = holderData ? holderData.holders.length : null;
@@ -58,7 +70,7 @@ export default function X1Terminal() {
   const tfName = TF_LABEL[currentTF];
 
   return (
-    <div className="mc-section">
+    <div className="mc-section" ref={rootRef}>
       {/* ============ MARKET DASHBOARD ============ */}
       <section aria-labelledby="hm-market" className="hm-section">
         <div className="hm-sechead">
@@ -117,7 +129,7 @@ export default function X1Terminal() {
           </div>
         )}
         <div className="chart-canvas404 hm-canvas">
-          <PriceChart trades={trades} tf={currentTF} showVol={showVol} onHover={setOhlcv} />
+          <Suspense fallback={null}><PriceChart trades={trades} tf={currentTF} showVol={showVol} onHover={setOhlcv} /></Suspense>
           {tradeStatus === 'loading' && <div className="chart-loading404 hm-overlay"><span className="ds-spinner" aria-hidden="true" />Loading verified swaps from X1 RPC…</div>}
           {tradeStatus === 'empty' && <div className="chart-loading404 hm-overlay">No 404/XNT swaps found yet. Nothing is shown rather than invented.</div>}
           {tradeStatus === 'error' && (

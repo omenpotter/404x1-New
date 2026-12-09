@@ -120,6 +120,9 @@ export default function Layout({ children, currentPageName }) {
 
   const connect = () => { setMenuOpen(false); window.dispatchEvent(new CustomEvent('open_wallet_modal')); };
 
+  // The static first-paint shell (index.html) comes off once the real page has painted underneath it.
+  useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot-shell')?.remove())); }, []);
+
   // close the drawer on page change / Escape
   useEffect(() => { setMenuOpen(false); }, [currentPageName]);
   useEffect(() => {

@@ -21,3 +21,5 @@ async function start() {
   );
 }
 start();
+// Safety: if the app never reaches a page with the shared layout (error or sign-in states), do not leave the shell covering it.
+setTimeout(() => document.getElementById('boot-shell')?.remove(), 12000);
