@@ -112,4 +112,4 @@ Not published and not claimed publication-ready: Stage 3 and 4 external evidence
 Rollback: recovery branches `backup/pre-final-autonomous-4cc2695` and `backup/main-pre-final-correction-20261208`; revert with `git revert -m 1 <merge sha>` (never force-push). The published site is untouched (`edd63c9`).
 
 ## 15. Final merge record
-Filled in at the end of the milestone commit (merge commit, remote verification, recovery reference).
+`main` fast-forwarded `f5519f7` to `81b6671` (code and evidence); `origin/main` verified equal to local HEAD, working tree clean. Recovery references (pushed): `backup/pre-closure-round2-f5519f7` (previous `main`) and `final/closure-round2-81b6671`. Nothing was published; the published site stays on `edd63c9`.
