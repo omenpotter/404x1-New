@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
-import { readOnlyEntities, runExport, runDrill, insideGitWorkTree } from '../../scripts/lib/prodBackup.mjs';
+import { readOnlyEntities, runExport, runDrill, insideGitWorkTree, parseExpected, redact } from '../../scripts/lib/prodBackup.mjs';
 
 const E = () => createClientFromRequest().asServiceRole.entities;
 beforeEach(() => { db.resetDb(); globalThis.__env = {}; globalThis.__b44failCreate = {}; });
@@ -62,5 +62,30 @@ describe('production export (read-only) and isolated restore drill', () => {
   it('the drill module imports no network or Base44 client code', () => {
     const src = fs.readFileSync('scripts/restore-drill.mjs', 'utf8') + fs.readFileSync('scripts/lib/prodBackup.mjs', 'utf8');
     expect(src).not.toMatch(/@base44\/sdk|fetch\(|node:http|node:https|node:net/);
+  });
+  it('refuses an export that does not match the platform counts (row-level rules hiding rows)', async () => {
+    await seed();
+    await expect(runExport({ entities: E(), outDir: tmp(), passphrase: PASS, expected: { Player: 3 } })).rejects.toThrow(/not complete: Player: exported 2, expected 3/);
+    const ok = await runExport({ entities: E(), outDir: tmp(), passphrase: PASS, expected: { Player: 2, Message: 1 } });
+    expect(JSON.parse(fs.readFileSync(ok.manifestFile, 'utf8')).expected_counts_checked).toEqual({ Player: 2, Message: 1 });
+  });
+  it('reports which entities changed while the export ran (a live system is not a snapshot)', async () => {
+    await seed();
+    const base = E(); let fired = false; const msg = base.Message; const realFilter = msg.filter.bind(msg);
+    const patched = { ...msg, filter: async (...a) => { const r = await realFilter(...a); if (!fired) { fired = true; await msg.create({ player_id: 'late', username: 'late', content: 'during export' }); } return r; } };
+    const entities = new Proxy({}, { get: (_, n) => (n === 'Message' ? patched : base[n]) });
+    const r = await runExport({ entities, outDir: tmp(), passphrase: PASS });
+    expect(r.consistency.Message.stable).toBe(false);
+    expect(r.consistency.Message.count_after).toBe(r.consistency.Message.count_before + 1);
+    expect(r.consistency.Player.stable).toBe(true);
+  });
+  it('names the missing entity instead of failing obscurely or skipping it', async () => {
+    await seed(); const partial = { Player: E().Player };
+    await expect(runExport({ entities: partial, outDir: tmp(), passphrase: PASS, names: ['Player', 'Nope'] })).rejects.toThrow(/entity "Nope" is not available/);
+  });
+  it('parses expected counts strictly and redacts secrets from messages', () => {
+    expect(parseExpected('Player=12, RpGrant=300')).toEqual({ Player: 12, RpGrant: 300 });
+    expect(() => parseExpected('Player:12')).toThrow(/bad --expect/);
+    expect(redact('request failed for token sk_live_ABCDEF123 and pass hunter2hunter2', ['sk_live_ABCDEF123', 'hunter2hunter2', '', 'ab'])).toBe('request failed for token [redacted] and pass [redacted]');
   });
 });

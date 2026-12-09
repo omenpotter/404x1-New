@@ -15,11 +15,9 @@ const { chromium, engineName } = require('./support/engine.cjs');
 // Software-rendered engines (headless Firefox/WebKit, no GPU) cannot paint the decorative rain at full rate; the rain's
 // frame-rate guard (src/lib/rainGovernor.js) sheds it within ~25-60 s. The frame-rate checks must measure the GAME, so on
 // those engines wait for the guard to settle first. Chromium never waits. The wait is reported, not hidden.
-// Frame-rate floor: 30 fps on Chromium. Headless Firefox/WebKit here have no GPU and rasterise in software (a blank page is
-// 60 fps, but a canvas game is several times slower), so their floor is 15 fps and the check name says so. Real GPUs are
-// covered only by the owner's physical-device pass, which this harness cannot do.
-const FPS_MIN = engineName === 'chromium' ? 30 : 15;
-const FPS_LABEL = engineName === 'chromium' ? '>= 30fps' : '>= 15fps (software-rendered, no GPU)';
+// Frame-rate floor: 30 fps on every engine (it was relaxed to 15 on the software-rendered engines for one round, and is back).
+const FPS_MIN = 30;
+const FPS_LABEL = '>= 30fps';
 const settleRain = async (page) => {
   if (engineName === 'chromium') return;
   const t0 = Date.now();
@@ -66,13 +64,7 @@ async function shot(page, name) { const f = path.join(SHOTS, name + '.png'); awa
 async function fps1(page, ms = 1500) {
   return page.evaluate((span) => new Promise((resolve) => { let n = 0; const t0 = performance.now(); const tick = () => { n++; if (performance.now() - t0 < span) requestAnimationFrame(tick); else resolve(Math.round(n * 1000 / (performance.now() - t0))); }; requestAnimationFrame(tick); }), ms);
 }
-// Software-rendered engines show bimodal frames (a few seconds at ~60 then a compositor stall to ~3) around screenshots, so
-// the reading there is the MEDIAN of three back-to-back windows; Chromium keeps the single window.
-async function fps(page, ms = 1500) {
-  if (engineName === 'chromium') return fps1(page, ms);
-  const r = []; for (let i = 0; i < 3; i++) r.push(await fps1(page, Math.max(400, Math.round(ms / 3))));
-  return r.sort((a, b) => a - b)[1];
-}
+const fps = (page, ms = 1500) => fps1(page, ms);
 async function newPage(browser, vp = { width: 1280, height: 800 }, touch = false) {
   const ctx = await browser.newContext({ viewport: vp, hasTouch: touch, isMobile: touch, recordVideo: process.env.VIDEO ? { dir: path.join(OUT, 'videos'), size: vp } : undefined });
   const page = await ctx.newPage();
@@ -177,8 +169,11 @@ async function nocross(browser) {
     lap('difficulty clicked');
     // Selecting a difficulty starts the run and removes START. Click START only when it is actually present: the old
     // unconditional click waited Playwright's 30 s actionability timeout and swallowed it, once per difficulty (~210 s).
-    { const start = page.getByRole('button', { name: 'START', exact: true }); if (await start.count()) await start.first().click({ timeout: 3000 }).catch((e) => lap('START click failed: ' + String(e).split('\n')[0])); }
-    await page.waitForTimeout(800);
+    { const start = page.getByRole('button', { name: 'START', exact: true }); if (await start.count()) await start.first().click({ timeout: 3000 }).catch((e) => lap('START click failed: ' + String(e).split('\n').slice(8, 22).join(' | '))); }
+    // Wait for the READY condition (the puzzle is loaded: the HUD shows 0/<pairs>), not for a fixed delay. A drag before this is
+    // correctly ignored by the game, and a fixed 800 ms made WebKit fail ~half the runs with "CONNECTED 0/0".
+    { const t1 = Date.now(); const ok = await page.waitForFunction(() => /CONNECTED\s*\n?\s*\d+\/[1-9]/.test(document.body.innerText), null, { timeout: 30000 }).then(() => true, () => false);
+      console.log(`   [nocross ${difficulty}] puzzle ready after ${Date.now() - t1} ms (after the 800 ms-equivalent settle)`); if (!ok) { check(`nocross ${difficulty}: puzzle becomes ready within 30 s`, false); console.log('   [diag] text:', JSON.stringify((await text(page)).slice(0, 500)), 'calls:', JSON.stringify(state.calls.map((c) => c.name)), 'errs:', JSON.stringify([...state.errors, ...state.consoleErrors])); await shot(page, `nocross-${difficulty}-not-ready`); } }
     const canvas = page.locator('.nc-board canvas').first();
     const box = await canvas.boundingBox();
     if (!box) { check(`nocross ${difficulty}: board renders`, false); await ctx.close(); continue; }
@@ -187,6 +182,7 @@ async function nocross(browser) {
     const cell = box.width / puzzle.size;
     const pt = ([r, c]) => [box.x + (c + 0.5) * cell, box.y + (r + 0.5) * (box.height / puzzle.size)];
     lap('board ready');
+    { const b2 = await canvas.boundingBox(); if (process.env.DEBUG_NC) console.log('[nc] box0', JSON.stringify(box), 'box@drag', JSON.stringify(b2)); }
     for (const cells of solution) {
       const [x0, y0] = pt(cells[0]);
       await page.mouse.move(x0, y0); await page.mouse.down();
@@ -194,6 +190,7 @@ async function nocross(browser) {
       await page.mouse.up(); lap(`path of ${cells.length} cells`);
     }
     await page.waitForTimeout(900);
+    if (process.env.DEBUG_NC) console.log('[nc] boxEnd', JSON.stringify(await canvas.boundingBox()));
     if (process.env.DEBUG_NC) console.log('connected:', (await text(page)).match(/CONNECTED\s*\n?\s*(\d+\/\d+)/)?.[1], 'box', JSON.stringify(box));
     const submitted = state.calls.find((c) => c.name === 'arenaSubmit');
     await shot(page, `nocross-${difficulty}-complete`);

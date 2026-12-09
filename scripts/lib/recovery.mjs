@@ -60,17 +60,37 @@ export async function exportEntity(entities, name, pageSize = 200) {
   return rows;
 }
 
+/** Row count of one entity, or null when the platform client cannot count (never guessed). */
+async function countOf(entities, name) {
+  try { const c = entities[name].count; if (typeof c !== 'function') return null; const r = await c.call(entities[name], {}); return Number.isFinite(r) ? r : (Number.isFinite(r?.count) ? r.count : null); } catch { return null; }
+}
+
+/**
+ * Read every entity. A live system keeps changing while a backup runs, so each entity is bracketed by two counts and every
+ * row is compared with the start time: the result says which entities moved during the export (`consistency`), instead of
+ * presenting a smeared snapshot as an exact one. Balances and ledgers read at different instants can differ by exactly the
+ * activity of that window; the manifest records it so a reconciliation difference can be explained, not guessed.
+ */
 export async function exportAll(entities, names = ENTITY_ORDER, now = new Date()) {
-  const data = {};
-  for (const n of names) data[n] = await exportEntity(entities, n);
-  return { format: 'rp404x1-backup/1', exported_at: now.toISOString(), entities: data };
+  const data = {}; const consistency = {};
+  for (const n of names) {
+    if (!entities[n] || typeof entities[n].filter !== 'function') throw new Error(`entity "${n}" is not available to this client: nothing was exported (a partial backup would look complete)`);
+    const before = await countOf(entities, n);
+    const t0 = Date.now();
+    data[n] = await exportEntity(entities, n);
+    const after = await countOf(entities, n);
+    const modified = data[n].filter((r) => r.updated_date && Date.parse(r.updated_date) > t0).length;
+    consistency[n] = { exported: data[n].length, count_before: before, count_after: after, modified_during_export: modified,
+      stable: (before === null || after === null || (before === after && after === data[n].length)) && modified === 0 };
+  }
+  return { format: 'rp404x1-backup/1', exported_at: now.toISOString(), consistency, entities: data };
 }
 
 /** Integrity manifest of an export: per-entity counts and hashes, plus the balance totals restoration must reproduce. */
 export function dataManifest(bundle) {
   const per = {};
   for (const [n, rows] of Object.entries(bundle.entities)) per[n] = { count: rows.length, sha256: sha256(rows) };
-  return { format: bundle.format, exported_at: bundle.exported_at, entities: per, totals: financialTotals(bundle.entities), bundle_sha256: sha256(bundle.entities) };
+  return { format: bundle.format, exported_at: bundle.exported_at, entities: per, consistency: bundle.consistency || null, totals: financialTotals(bundle.entities), bundle_sha256: sha256(bundle.entities) };
 }
 
 /** Totals that must survive a restore exactly: balances and every financial ledger. */

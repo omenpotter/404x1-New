@@ -15,7 +15,10 @@ export function readOnlyEntities(entities) {
     get: (_, entity) => new Proxy({}, {
       get: (__, method) => {
         if (!READ_ONLY.has(String(method))) return () => { throw new Error(`read-only export: ${String(entity)}.${String(method)} is not permitted`); };
-        return (...a) => entities[entity][method](...a);
+        return (...a) => {
+          if (!entities[entity]) throw new Error(`entity "${String(entity)}" is not available to this client: nothing was exported (a partial backup would look complete)`);
+          return entities[entity][method](...a);
+        };
       }
     })
   });
@@ -26,7 +29,17 @@ export function insideGitWorkTree(dir) {
   try { execFileSync('git', ['-C', dir, 'rev-parse', '--is-inside-work-tree'], { stdio: 'pipe' }); return true; } catch { return false; }
 }
 
-export async function runExport({ entities, outDir, passphrase, now = new Date(), names = ENTITY_ORDER }) {
+/** Parse "Player=120,RpGrant=300" into counts the export must match (taken from the platform dashboard's Data tab). */
+export function parseExpected(text) {
+  const out = {}; for (const part of String(text || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = part.match(/^([A-Za-z]+)=(\d+)$/); if (!m) throw new Error(`bad --expect entry "${part}" (use Entity=count)`); out[m[1]] = Number(m[2]);
+  } return out;
+}
+
+/** Remove any secret value from a message before it is shown. */
+export const redact = (text, secrets) => secrets.filter((x) => x && String(x).length >= 6).reduce((t, x) => String(t).split(String(x)).join('[redacted]'), String(text));
+
+export async function runExport({ entities, outDir, passphrase, now = new Date(), names = ENTITY_ORDER, expected = {} }) {
   if (!passphrase || passphrase.length < 12) throw new Error('a passphrase of at least 12 characters is required (BACKUP_PASSPHRASE)');
   const dir = path.resolve(outDir || '');
   if (!outDir || insideGitWorkTree(fs.existsSync(dir) ? dir : path.dirname(dir))) throw new Error('refusing to write a backup inside a git work tree: choose a directory outside the repository');
@@ -34,6 +47,10 @@ export async function runExport({ entities, outDir, passphrase, now = new Date()
   const t0 = Date.now();
   const bundle = await exportAll(readOnlyEntities(entities), names, now);
   const manifest = dataManifest(bundle);
+  // Completeness against the platform's own numbers: an access token whose row-level rules hide rows would otherwise give a
+  // silently partial export that still decrypts and still looks fine.
+  const mismatches = Object.entries(expected).filter(([n, c]) => (bundle.entities[n] || []).length !== c).map(([n, c]) => `${n}: exported ${(bundle.entities[n] || []).length}, expected ${c}`);
+  if (mismatches.length) throw new Error(`export is not complete: ${mismatches.join('; ')}. Use an owner/admin token (row-level rules can hide rows from other tokens) and re-run.`);
   const envelope = encryptBundle(bundle, passphrase);
   const stamp = now.toISOString().replace(/[:.]/g, '-');
   const file = path.join(dir, `rp404x1-backup-${stamp}.enc.json`);
@@ -43,8 +60,8 @@ export async function runExport({ entities, outDir, passphrase, now = new Date()
   const again = dataManifest(check);
   if (JSON.stringify(again) !== JSON.stringify(manifest)) throw new Error('backup verification failed: re-read archive does not match the export');
   const manifestFile = file.replace(/\.enc\.json$/, '.manifest.json');
-  fs.writeFileSync(manifestFile, JSON.stringify({ exported_at: now.toISOString(), counts_and_hashes_only: manifest, totals: financialTotals(bundle.entities), seconds: (Date.now() - t0) / 1000 }, null, 1), { mode: 0o600 });
-  return { file, manifestFile, manifest, totals: financialTotals(bundle.entities), seconds: (Date.now() - t0) / 1000 };
+  fs.writeFileSync(manifestFile, JSON.stringify({ exported_at: now.toISOString(), counts_and_hashes_only: manifest, expected_counts_checked: expected, totals: financialTotals(bundle.entities), seconds: (Date.now() - t0) / 1000 }, null, 1), { mode: 0o600 });
+  return { file, manifestFile, manifest, consistency: bundle.consistency, totals: financialTotals(bundle.entities), seconds: (Date.now() - t0) / 1000 };
 }
 
 /** Restore a backup file into the supplied ISOLATED store and reconcile it against the backup. */

@@ -55,7 +55,7 @@ describe('rain frame-rate guard', () => {
   it('a single stall (tab switch) is not treated as slowness, and warm-up frames are ignored', () => {
     const g = createGovernor(); let t = 0; for (let i = 0; i < 40; i++) { t += 16; g.tick(t); } t += 4000; g.tick(t);
     for (let i = 0; i < 200; i++) { t += 16; g.tick(t); } expect(g.level).toBe(0);
-    const h = createGovernor(); let u = 0; for (let i = 0; i < 20; i++) { u += 300; h.tick(u); } expect(h.level).toBe(0);   // slow only during warm-up
+    const h = createGovernor(); let u = 0; for (let i = 0; i < 10; i++) { u += 100; h.tick(u); } expect(h.level).toBe(0);   // 10 fps during warm-up is ignored
   });
 });
 describe('rain frame-rate guard: severe slowness', () => {
@@ -65,5 +65,23 @@ describe('rain frame-rate guard: severe slowness', () => {
     expect(ch).toEqual([1, 2]);
     const h = createGovernor(); t = 0; for (let i = 0; i < 30; i++) { t += 16; h.tick(t); } t += 3000; h.tick(t);
     for (let i = 0; i < 30; i++) { t += 16; h.tick(t); } expect(h.level).toBe(0);
+  });
+});
+import { isWebKit } from '../src/lib/rainGovernor.js';
+describe('rain guard: severe slowness and WebKit', () => {
+  it('acts within a few frames when each frame costs ~400 ms (no 12 s measuring window)', () => {
+    const g = createGovernor(); let t = 1000; const at = [];
+    for (let i = 0; i < 12; i++) { t += 400; const c = g.tick(t); if (c !== null) at.push([i, c]); }
+    expect(at).toEqual([[3, 1], [6, 2]]);   // the first frame has no delta; each step then needs 3 slow frames
+  });
+  it('two slow frames then a healthy one do not trigger', () => {
+    const g = createGovernor(); let t = 1000; for (const d of [16, 400, 400, 16, 16, 16]) { t += d; g.tick(t); } expect(g.level).toBe(0);
+  });
+  it('starts one level down on WebKit but not on Chromium or Firefox', () => {
+    expect(isWebKit('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15')).toBe(true);
+    expect(isWebKit('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')).toBe(true);
+    expect(isWebKit('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36')).toBe(false);
+    expect(isWebKit('Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0')).toBe(false);
+    expect(createGovernor(undefined, 1).level).toBe(1);
   });
 });

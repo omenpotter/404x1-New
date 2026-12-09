@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { randomGlyph } from '@/lib/rainGlyphs';
 import { RAIN } from '@/lib/rainConfig';
-import { createGovernor } from '@/lib/rainGovernor';
+import { createGovernor, isWebKit } from '@/lib/rainGovernor';
 
 /**
  * Matrix number rain on one <canvas>, matching the 404X1_Matrix_Rain reference:
@@ -22,8 +22,8 @@ export default function MatrixRain() {
     const ctx = canvas.getContext('2d'); if (!ctx) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const size = RAIN.cellSize;
-    let w = 0, h = 0, cols = [], raf = 0, running = false, prev = 0, drawn = 0, level = 0, off = false;
-    const gov = createGovernor();
+    let w = 0, h = 0, cols = [], raf = 0, running = false, prev = 0, drawn = 0, level = isWebKit() ? 1 : 0, off = false;
+    const gov = createGovernor(undefined, level);
 
     const speed = () => RAIN.fallMin + Math.random() * (RAIN.fallMax - RAIN.fallMin);
 
