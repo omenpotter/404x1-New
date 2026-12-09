@@ -9,7 +9,7 @@ Nothing in this milestone is [DIST] or [PROD]. The website was not published, le
 ## 1. Repository state
 - Starting: `main` = `8c415a0` = `origin/main`; work branch `4cc2695` one commit ahead. No open pull requests (#1 and #2 were closed after merging). Branches `claude/sweet-rubin-3ssemn`, `claude/final-correction-1`, `claude/targeted-compat-1` and `backup/main-pre-final-correction-20261208` are fully contained in the work branch (0 unique commits). `claude/404x1-upgrade`, `claude/bold-ritchie-g1l48h` and `claude/messaging-platform-core-AEtTk` have unrelated, much older histories (283-349 commits not in this branch); they were inspected and deliberately not merged.
 - Recovery reference created before integration: branch `backup/pre-final-autonomous-4cc2695` (= `4cc2695`), pushed.
-- Final commit and merge: see section 14.
+- Final: `main` fast-forwarded `8c415a0` to `99a5962` (code); remote `origin/main` verified equal to local HEAD; working tree clean at that point. Final recovery reference: branch `final/closure-99a5962`. A later docs-only commit may record this paragraph.
 
 ## 2. What changed in this milestone
 | Area | Change | Evidence |
