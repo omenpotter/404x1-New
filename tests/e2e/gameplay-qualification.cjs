@@ -11,7 +11,17 @@
 // Output: docs/multichain/evidence/gameplay/{report.json,screenshots/}
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('./support/engine.cjs');
+const { chromium, engineName } = require('./support/engine.cjs');
+// Software-rendered engines (headless Firefox/WebKit, no GPU) cannot paint the decorative rain at full rate; the rain's
+// frame-rate guard (src/lib/rainGovernor.js) sheds it within ~25 s. The frame-rate checks must measure the GAME, so on
+// those engines wait for the guard to settle first. Chromium never waits. The wait is reported, not hidden.
+const settleRain = async (page) => {
+  if (engineName === 'chromium') return;
+  const t0 = Date.now();
+  await page.waitForSelector('canvas[data-rain]', { state: 'attached', timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => { const c = document.querySelector('canvas[data-rain]'); return !c || getComputedStyle(c).display === 'none'; }, null, { timeout: 30000 }).catch(() => {});
+  console.log(`rain guard settled after ${Math.round((Date.now() - t0) / 1000)}s on ${engineName}`);
+};
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/gameplay');
@@ -64,9 +74,10 @@ const text = (page) => page.evaluate(() => document.body.innerText);
 
 async function snake(browser) {
   const { ctx, page, state } = await newPage(browser);
-  await page.goto(`${BASE}/Arena/Snake`, { waitUntil: 'networkidle' }).catch(() => {});
+  await page.goto(`${BASE}/Arena/Snake`, { waitUntil: 'networkidle' }).catch(() => {}); await settleRain(page);
   for (const mode of ['CLASSIC', 'ENDLESS', 'SURVIVAL', 'MAZE']) {
     await page.getByRole('button', { name: mode, exact: true }).click();
+    const idleFps = await fps(page, 800);
     await page.getByRole('button', { name: /start run/i }).first().click();
     await page.waitForTimeout(700);
     const started = state.calls.some((c) => c.name === 'arenaStart' && c.body.mode === mode.toLowerCase());
@@ -86,7 +97,7 @@ async function snake(browser) {
     await page.waitForTimeout(300);
     await shot(page, `snake-${mode.toLowerCase()}-result`);
     check(`snake ${mode}: run started via server token`, started);
-    check(`snake ${mode}: renders >= 30fps`, f >= 30, `${f}fps`);
+    check(`snake ${mode}: renders >= 30fps`, f >= 30, `${f}fps (idle before start ${idleFps}fps)`);
     check(`snake ${mode}: pause shows state`, /paus/i.test(pausedTxt), '');
     if (mode === 'ENDLESS') check('snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)', !submitted);
     else check(`snake ${mode}: run ends on collision and submits inputs`, submitted);
@@ -104,7 +115,7 @@ async function snake(browser) {
 
 async function merge(browser) {
   const { ctx, page, state } = await newPage(browser);
-  await page.goto(`${BASE}/Arena/Merge`, { waitUntil: 'networkidle' }).catch(() => {});
+  await page.goto(`${BASE}/Arena/Merge`, { waitUntil: 'networkidle' }).catch(() => {}); await settleRain(page);
   const modeButtons = await page.locator('button[aria-pressed]').allInnerTexts();
   for (const mode of ['MINI', 'CLASSIC', 'ADVANCED', 'MASTER', 'ENDLESS']) {
     if (!modeButtons.some((t) => t.trim() === mode)) { check(`merge ${mode}: mode selector exists`, false, modeButtons.join(',')); continue; }

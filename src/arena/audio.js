@@ -291,8 +291,8 @@ class ArenaAudio {
     const fadeIn = this.fadeCurve(0, 1);
     bus.gain.setValueAtTime(0, now);
     bus.gain.setValueCurveAtTime(fadeIn, now, CROSSFADE_S);
-    bus.connect(this.duckBus);
-    const voice = { id: trackId, track, bus, step: 0, nextTime: now + 0.08, timer: null, source: null };
+    const out = this.ctx.createGain(); bus.connect(out); out.connect(this.duckBus);
+    const voice = { id: trackId, track, bus, out, step: 0, nextTime: now + 0.08, timer: null, source: null };
     voice.timer = setInterval(() => this.schedule(voice), 25);
     this.voice = voice;
     this.current = trackId;
@@ -345,7 +345,7 @@ class ArenaAudio {
     const bus = this.ctx.createGain();
     bus.gain.setValueAtTime(0, now);
     bus.gain.setValueCurveAtTime(this.fadeCurve(0, 1), now, CROSSFADE_S);
-    bus.connect(this.duckBus);
+    const out = this.ctx.createGain(); bus.connect(out); out.connect(this.duckBus);
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
@@ -361,7 +361,7 @@ class ArenaAudio {
     trim.connect(bus);
     source.start(startAt);
     this.scheduleLoopDeclick(trim, startAt, loopLen, Math.pow(10, (entry.playbackGainDb || 0) / 20));
-    const voice = { id: oldVoice.id, track: oldVoice.track, bus, timer: null, source };
+    const voice = { id: oldVoice.id, track: oldVoice.track, bus, out, timer: null, source };
     this.voice = voice;
     this.trackBus = null;
     this.timer = null;
@@ -383,14 +383,16 @@ class ArenaAudio {
   retire(voice, fadeS) {
     if (!this.ctx) { if (voice.timer) clearInterval(voice.timer); return; }
     const now = this.ctx.currentTime;
-    const startGain = Math.max(0.0001, voice.bus.gain.value);
-    voice.bus.gain.cancelScheduledValues(now);
-    voice.bus.gain.setValueAtTime(startGain, now);
-    voice.bus.gain.setValueCurveAtTime(this.fadeCurve(startGain, 0), now, fadeS);
+    if (voice.retiring) return;
+    voice.retiring = true;
+    // The fade-out runs on the voice's own `out` stage, which has no events scheduled. `bus` may still be inside its
+    // fade-in curve (a track changed again within CROSSFADE_S); scheduling anything on it then throws in Firefox
+    // ("Can't add events during a curve event"). The two gains multiply, so the hand-off stays continuous.
+    voice.out.gain.setValueCurveAtTime(this.fadeCurve(1, 0), now, fadeS);
     setTimeout(() => {
       if (voice.timer) clearInterval(voice.timer);
       try { if (voice.source) voice.source.stop(); } catch { /* already stopped */ }
-      try { voice.bus.disconnect(); } catch { /* already gone */ }
+      try { voice.bus.disconnect(); voice.out.disconnect(); } catch { /* already gone */ }
     }, (fadeS + 0.3) * 1000);
   }
 

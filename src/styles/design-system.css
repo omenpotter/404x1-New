@@ -212,6 +212,11 @@ a { color: inherit; }
   .ds-atmos canvas { display: none; }
 }
 @media (max-width: 960px) { .ds-scan { opacity: .3; } }
+/* Set by the rain's frame-rate guard when the device cannot keep up: drop the full-screen decorative layers (blend-mode scanlines,
+   grid, vignette). Content, layout and colours are unchanged. */
+[data-lite] .ds-scan, [data-lite] .ds-grid, [data-lite] .ds-vignette { display: none; }
+/* Backdrop blur re-filters everything behind it each frame, which is what a software-rendered engine cannot afford. */
+[data-lite] *, [data-lite] *::before, [data-lite] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 @media (hover: none) { .ds-btn:hover { box-shadow: none; } }
 
 /* ---- centered system pages (404 / restricted) ---- */

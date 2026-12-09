@@ -6,10 +6,22 @@ const pw = require('playwright');
 const engineName = process.env.PW_ENGINE || 'chromium';
 if (!pw[engineName]) throw new Error(`unknown PW_ENGINE ${engineName}`);
 const real = pw[engineName];
+// Harness isolation: the app polls the live X1 JSON-RPC (wallet balance). A test origin (localhost) is not allowed by that
+// host's CORS policy, and Firefox reports that as a console error. Tests must not touch a live chain, so every context
+// answers those requests with a fixed JSON-RPC reply. Nothing else is stubbed and no error is filtered.
+const RPC = /^https:\/\/rpc\.mainnet\.x1\.xyz\//;
+const stubRpc = (ctx) => ctx.route(RPC, (r) => {
+  const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+  if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+  return r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: 1, result: { context: { slot: 1 }, value: 0 } }) });
+});
 const wrapContexts = (browser) => {
-  if (engineName !== 'firefox') return browser;
   const nc = browser.newContext.bind(browser);
-  browser.newContext = (o = {}) => { const { isMobile, ...rest } = o || {}; return nc(rest); };
+  browser.newContext = async (o = {}) => {
+    let opts = o || {};
+    if (engineName === 'firefox') { const { isMobile, ...rest } = opts; opts = rest; }
+    const ctx = await nc(opts); await stubRpc(ctx); return ctx;
+  };
   return browser;
 };
 const chromium = {

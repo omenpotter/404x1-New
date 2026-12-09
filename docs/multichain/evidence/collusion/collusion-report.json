@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T11:50:03.546Z",
+ "generatedAt": "2026-12-09T17:21:38.281Z",
  "results": [
   {
    "name": "guest: sees Restricted, no flag data",
@@ -78,8 +78,8 @@
   },
   {
    "name": "no console errors",
-   "pass": false,
-   "detail": "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"] | [JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"]"
+   "pass": true,
+   "detail": ""
   },
   {
    "name": "tablet: advisory notice visible",

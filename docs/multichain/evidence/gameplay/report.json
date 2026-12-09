@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T11:35:29.102Z",
+ "generatedAt": "2026-12-09T17:46:36.640Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -10,8 +10,8 @@
   },
   {
    "name": "snake CLASSIC: renders >= 30fps",
-   "pass": false,
-   "detail": "17fps"
+   "pass": true,
+   "detail": "60fps (idle before start 60fps)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -35,8 +35,8 @@
   },
   {
    "name": "snake ENDLESS: renders >= 30fps",
-   "pass": false,
-   "detail": "16fps"
+   "pass": true,
+   "detail": "44fps (idle before start 11fps)"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -60,8 +60,8 @@
   },
   {
    "name": "snake SURVIVAL: renders >= 30fps",
-   "pass": false,
-   "detail": "16fps"
+   "pass": true,
+   "detail": "46fps (idle before start 11fps)"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -85,8 +85,8 @@
   },
   {
    "name": "snake MAZE: renders >= 30fps",
-   "pass": false,
-   "detail": "14fps"
+   "pass": true,
+   "detail": "48fps (idle before start 12fps)"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -116,12 +116,12 @@
   {
    "name": "merge MINI: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 208"
+   "detail": "score 0 -> 212"
   },
   {
    "name": "merge MINI: renders >= 30fps",
-   "pass": false,
-   "detail": "17fps"
+   "pass": true,
+   "detail": "61fps"
   },
   {
    "name": "merge CLASSIC: server run started",
@@ -135,8 +135,8 @@
   },
   {
    "name": "merge CLASSIC: renders >= 30fps",
-   "pass": false,
-   "detail": "16fps"
+   "pass": true,
+   "detail": "61fps"
   },
   {
    "name": "merge ADVANCED: server run started",
@@ -150,8 +150,8 @@
   },
   {
    "name": "merge ADVANCED: renders >= 30fps",
-   "pass": false,
-   "detail": "17fps"
+   "pass": true,
+   "detail": "61fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -165,8 +165,8 @@
   },
   {
    "name": "merge MASTER: renders >= 30fps",
-   "pass": false,
-   "detail": "16fps"
+   "pass": true,
+   "detail": "61fps"
   },
   {
    "name": "merge ENDLESS: server run started",
@@ -180,8 +180,8 @@
   },
   {
    "name": "merge ENDLESS: renders >= 30fps",
-   "pass": false,
-   "detail": "18fps"
+   "pass": true,
+   "detail": "61fps"
   },
   {
    "name": "merge: no page errors",
@@ -271,16 +271,16 @@
  ],
  "groups": {
   "snake": {
-   "seconds": 37
+   "seconds": 39
   },
   "merge": {
-   "seconds": 37
+   "seconds": 60
   },
   "duel": {
-   "seconds": 4
+   "seconds": 3
   },
   "nocross": {
-   "seconds": 113
+   "seconds": 77
   }
  },
  "duelSelectors": [
@@ -305,7 +305,7 @@
   "EXPERT"
  ],
  "totals": {
-  "pass": 44,
-  "fail": 9
+  "pass": 53,
+  "fail": 0
  }
 }

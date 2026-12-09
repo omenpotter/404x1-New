@@ -87,7 +87,7 @@ export default function MatrixRain() {
       const changed = gov.tick(t);
       if (changed !== null) {
         level = changed;
-        if (level >= 2) { off = true; stop(); canvas.style.display = 'none'; return; } // the rain is off for this session
+        if (level >= 2) { off = true; stop(); canvas.style.display = 'none'; document.documentElement.setAttribute('data-lite', ''); return; } // the rain is off for this session
       }
       const minFrame = (w < RAIN.phoneWidth ? RAIN.phoneFrameMs : RAIN.desktopFrameMs) * (level >= 1 ? 2 : 1);
       if (t - drawn < minFrame) return;
@@ -117,5 +117,5 @@ export default function MatrixRain() {
       reduce?.removeEventListener?.('change', mq);
     };
   }, []);
-  return <canvas ref={ref} aria-hidden="true" />;
+  return <canvas ref={ref} aria-hidden="true" data-rain="" />;
 }
