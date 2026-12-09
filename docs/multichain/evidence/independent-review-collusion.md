@@ -96,3 +96,24 @@ L9. match id undefined -> evidence keyed 'undefined' (collusionReview.ts:60) col
 - Client `allowed` check is UX only; server enforces 403.
 - gameplay-qualification.cjs: removal of `eval(process.env.ONLY)` is a security improvement; partial runs write `report-<groups>.json` and do not overwrite report.json; exit code still fails on any failed check. START click only if present (count() is read once immediately; if START renders late it is skipped - acceptable). Not executed by me.
 - recoveryDrillExtended.test.js: passes; uses synthetic 'DRILLWALLET1' (no real wallet). Minor: :109 accepts either 'duplicate' or 'deferred'; unused imports (eslint clean).
+
+
+## Resolution status (2026-12-09, after owner policy for the two proposed signals)
+Owner policy: repeated suspicious behaviour = advisory review only, supported by documented evidence; accumulating 90% of the weekly cap = informational monitoring only, not a standalone suspicion flag. Neither may ban, confiscate RP, block entitlements or change gates.
+
+| Item | Status | Where / how it is verified |
+|---|---|---|
+| H1 review order is arbitrary on equal timestamps | FIXED | per-key sequence in the audit description plus newest-row tie-break; `tests/backend/collusionReview.test.js`; 20/20 under CPU load |
+| M (all medium items) | FIXED | see the 18 tests in `tests/backend/collusionReview.test.js` |
+| L1 opponent id parsed from text | FIXED (exact attribution) + documented limit | `buildFlags` matches known ids by prefix; ids containing `:` are rejected by `validKey`, so such a player cannot be reviewed (none exist: ids are hex/UUID) |
+| L2 `Number(null)` = 0 | FIXED | non-number `winner_index` is skipped; test |
+| L3 match length includes lobby wait | DOCUMENTED LIMIT | no `started_at` exists and adding one is a schema change (not authorised); the limit is now stated in `ADVISORY_NOTICE`, shown on the page |
+| L4 evidence lists every match | FIXED | per-signal, triggering matches only |
+| L5 review key unvalidated | FIXED | `validKey` pattern; invalid keys return 400 |
+| L6 only the newest 1000 audit rows read | FIXED | `statusMap` queries exactly the keys on screen (`reason: {$in}`) |
+| L7 `escalated` escalates nothing | FIXED (copy) | dialog states that Escalated notifies nobody |
+| L8 side effects on `runDailyStaffRewards` / `getSystemHealth` | FIXED | both exclude `action_type: collusion_review`; `getModLogs` hides it from moderators |
+| L9 match without id | FIXED | skipped |
+| Accumulation flag | CHANGED PER POLICY | no longer a flag: informational `buildMonitoring` rows only, windows of 7 days or more, no key/severity |
+
+Evidence class: [LOCAL] unit tests + [ISO] Chromium/Firefox/WebKit admin-collusion suites (26/26 each). Not [PROD].

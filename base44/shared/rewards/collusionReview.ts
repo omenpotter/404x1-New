@@ -18,7 +18,8 @@ export const NOTE_MAX = 800;
 
 export const ADVISORY_NOTICE =
   'Advisory only. A signal means an account is worth a look, not that anything is wrong: friends legitimately play each other often. ' +
-  'Nothing here bans a player, removes RP, rejects an entitlement or changes any reward gate.';
+  'Nothing here bans a player, removes RP, rejects an entitlement or changes any reward gate. ' +
+  'Known limit: match length runs from room creation, so it includes lobby waiting and a short-win signal can under-report.';
 
 export type MatchRow = {
   id: string; status?: string; rated?: boolean; player_ids?: string[]; player_names?: string[];

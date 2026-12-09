@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T16:59:58.437Z",
+ "generatedAt": "2026-12-09T17:51:56.872Z",
  "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
  "axe": [
   {
@@ -66,9 +66,16 @@
  "keyboard": [
   {
    "page": "arena",
-   "stops": 28,
+   "stops": 29,
    "withoutName": 0,
-   "withoutFocusIndicator": []
+   "withoutFocusIndicator": [
+    "INPUT:MASTER VOLUME",
+    "INPUT:MUSIC",
+    "INPUT:SOUND EFFECTS",
+    "INPUT:MUTE EVERYTHING",
+    "INPUT:REDUCE MOTION",
+    "SELECT:SYSTEM AWAKENING\nENTER THE MAT"
+   ]
   },
   {
    "page": "snake",
@@ -137,62 +144,62 @@
   {
    "page": "arena",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -3
   },
   {
    "page": "arena",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "snake",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "snake",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "merge",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "merge",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "duel",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "duel",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "nocross",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "nocross",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "soundtrack",
    "width": 320,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "soundtrack",
    "width": 640,
-   "overflowPx": 0
+   "overflowPx": -8
   },
   {
    "page": "leaderboard",

@@ -1,0 +1,126 @@
+{
+  "engine": "firefox",
+  "hold": 8,
+  "loops": 1,
+  "tracks": [
+    {
+      "id": "arena_main",
+      "quietBefore": 0,
+      "startupMs": 88,
+      "steadyRms": 0.0991,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "arena_lobby",
+      "quietBefore": 0,
+      "startupMs": 82,
+      "steadyRms": 0.0816,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "snake_classic",
+      "quietBefore": 0,
+      "startupMs": 101,
+      "steadyRms": 0.0743,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "snake_survival",
+      "quietBefore": 0,
+      "startupMs": 92,
+      "steadyRms": 0.0648,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "snake_maze",
+      "quietBefore": 0,
+      "startupMs": 110,
+      "steadyRms": 0.0889,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "merge_calm",
+      "quietBefore": 0,
+      "startupMs": 101,
+      "steadyRms": 0.1019,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "merge_advanced",
+      "quietBefore": 0,
+      "startupMs": 81,
+      "steadyRms": 0.1086,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "duel_match",
+      "quietBefore": 0,
+      "startupMs": 102,
+      "steadyRms": 0.0625,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "duel_tension",
+      "quietBefore": 0,
+      "startupMs": 102,
+      "steadyRms": 0.0833,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "nocross_focus",
+      "quietBefore": 0,
+      "startupMs": 102,
+      "steadyRms": 0.105,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "nocross_expert",
+      "quietBefore": 0,
+      "startupMs": 102,
+      "steadyRms": 0.1231,
+      "maxSilentRunMs": 0,
+      "recording": true
+    },
+    {
+      "id": "nocross_relax",
+      "quietBefore": 0,
+      "startupMs": 102,
+      "steadyRms": 0.0587,
+      "maxSilentRunMs": 0,
+      "recording": true
+    }
+  ],
+  "heapStartMB": null,
+  "heapEndMB": null,
+  "heapSeries": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "wallSeconds": 104.534,
+  "ctxSeconds": 104.5362358276644,
+  "state": "running",
+  "baseLatency": 0,
+  "outputLatency": 0.036530612,
+  "clockDriftSeconds": 0.002,
+  "pageErrors": []
+}

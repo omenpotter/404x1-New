@@ -18,7 +18,8 @@
     "qualify:local": "node tests/e2e/local-qualification.cjs",
     "audio:validate": "node scripts/validate-soundtrack.mjs",
     "check:build": "node scripts/check-clean-build.mjs",
-    "build:preview": "VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview"
+    "build:preview": "VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview",
+    "audio:verify-gain": "node scripts/verify-playback-gain.mjs --check"
   },
   "overrides": {
     "@babel/core": "^7.29.13",
