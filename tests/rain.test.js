@@ -42,3 +42,28 @@ describe('reference rain tuning', () => {
     expect(RAIN.maxDt).toBe(0.05);
   });
 });
+import { createGovernor, GOVERNOR } from '../src/lib/rainGovernor.js';
+describe('rain frame-rate guard', () => {
+  const run = (g, fps, frames) => { let t = 1000; const out = []; for (let i = 0; i < frames; i++) { t += 1000 / fps; const c = g.tick(t); if (c !== null) out.push([i, c]); } return out; };
+  it('never steps down at a healthy frame rate', () => { const g = createGovernor(); expect(run(g, 60, 600)).toEqual([]); expect(g.level).toBe(0); });
+  it('tolerates a mildly low but acceptable rate (30 fps)', () => { const g = createGovernor(); expect(run(g, 30, 600)).toEqual([]); });
+  it('steps down one level at a time, then stops at level 2, when frames stay slow', () => {
+    const g = createGovernor(); const steps = run(g, 12, 400);
+    expect(steps.map((s) => s[1])).toEqual([1, 2]); expect(g.level).toBe(GOVERNOR.maxLevel);
+    expect(run(g, 5, 200)).toEqual([]);                    // off stays off: no oscillation
+  });
+  it('a single stall (tab switch) is not treated as slowness, and warm-up frames are ignored', () => {
+    const g = createGovernor(); let t = 0; for (let i = 0; i < 40; i++) { t += 16; g.tick(t); } t += 4000; g.tick(t);
+    for (let i = 0; i < 200; i++) { t += 16; g.tick(t); } expect(g.level).toBe(0);
+    const h = createGovernor(); let u = 0; for (let i = 0; i < 20; i++) { u += 300; h.tick(u); } expect(h.level).toBe(0);   // slow only during warm-up
+  });
+});
+describe('rain frame-rate guard: severe slowness', () => {
+  it('steps down when frames arrive about once a second, but not for a single stall', () => {
+    const g = createGovernor(); let t = 0; const ch = [];
+    for (let i = 0; i < 12; i++) { t += 1000; const c = g.tick(t); if (c !== null) ch.push(c); }
+    expect(ch).toEqual([1, 2]);
+    const h = createGovernor(); t = 0; for (let i = 0; i < 30; i++) { t += 16; h.tick(t); } t += 3000; h.tick(t);
+    for (let i = 0; i < 30; i++) { t += 16; h.tick(t); } expect(h.level).toBe(0);
+  });
+});

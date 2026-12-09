@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T10:48:27.332Z",
+ "generatedAt": "2026-12-09T11:49:46.948Z",
  "results": [
   {
    "name": "signed-out visitor sees the Restricted state",
@@ -83,8 +83,8 @@
   },
   {
    "name": "desktop: no console or page errors",
-   "pass": true,
-   "detail": ""
+   "pass": false,
+   "detail": "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"] | [JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"]"
   },
   {
    "name": "tablet: pending list renders all 24 entitlements",
@@ -108,8 +108,8 @@
   },
   {
    "name": "tablet: no console or page errors",
-   "pass": true,
-   "detail": ""
+   "pass": false,
+   "detail": "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"] | [JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"]"
   },
   {
    "name": "mobile: pending list renders all 24 entitlements",
@@ -133,8 +133,8 @@
   },
   {
    "name": "mobile: no console or page errors",
-   "pass": true,
-   "detail": ""
+   "pass": false,
+   "detail": "[JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"] | [JavaScript Error: \"Cross-Origin Request Blocked: The Same Origin Policy disallows reading the remote resource at https://rpc.mainnet.x1.xyz/. (Reason: CORS request did not succeed). Status code: (null).\"]"
   },
   {
    "name": "admin (non-owner) sees the list but no pause button",

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { randomGlyph } from '@/lib/rainGlyphs';
 import { RAIN } from '@/lib/rainConfig';
+import { createGovernor } from '@/lib/rainGovernor';
 
 /**
  * Matrix number rain on one <canvas>, matching the 404X1_Matrix_Rain reference:
@@ -11,6 +12,8 @@ import { RAIN } from '@/lib/rainConfig';
  * - paused when the tab is hidden; nothing runs when the visitor asks for
  *   reduced motion (the stylesheet also hides the canvas in that case)
  * - purely decorative: aria-hidden, pointer-events none
+ * - a frame-rate guard (rainGovernor) steps the rain down, then off, if real frame delivery drops below ~22 fps, so the effect can
+ *   never cost a game its frame rate on a slow or software-rendered device
  */
 export default function MatrixRain() {
   const ref = useRef(null);
@@ -19,7 +22,8 @@ export default function MatrixRain() {
     const ctx = canvas.getContext('2d'); if (!ctx) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const size = RAIN.cellSize;
-    let w = 0, h = 0, cols = [], raf = 0, running = false, prev = 0, drawn = 0;
+    let w = 0, h = 0, cols = [], raf = 0, running = false, prev = 0, drawn = 0, level = 0, off = false;
+    const gov = createGovernor();
 
     const speed = () => RAIN.fallMin + Math.random() * (RAIN.fallMax - RAIN.fallMin);
 
@@ -68,7 +72,7 @@ export default function MatrixRain() {
         for (let j = 0; j < col.len; j++) {
           const y = head - j * size;
           if (y < 0 || y > h + size) continue;
-          ctx.shadowBlur = j === 0 ? RAIN.headGlow : RAIN.bodyGlow;
+          ctx.shadowBlur = j === 0 ? RAIN.headGlow : (level >= 1 ? 0 : RAIN.bodyGlow);
           ctx.fillStyle = j === 0
             ? RAIN.headColor
             : `rgba(${RAIN.bodyColor},${Math.pow(1 - j / col.len, RAIN.fadeExponent) * RAIN.bodyAlpha})`;
@@ -80,7 +84,12 @@ export default function MatrixRain() {
 
     const frame = (t) => {
       raf = requestAnimationFrame(frame);
-      const minFrame = w < RAIN.phoneWidth ? RAIN.phoneFrameMs : RAIN.desktopFrameMs;
+      const changed = gov.tick(t);
+      if (changed !== null) {
+        level = changed;
+        if (level >= 2) { off = true; stop(); canvas.style.display = 'none'; return; } // the rain is off for this session
+      }
+      const minFrame = (w < RAIN.phoneWidth ? RAIN.phoneFrameMs : RAIN.desktopFrameMs) * (level >= 1 ? 2 : 1);
       if (t - drawn < minFrame) return;
       const dt = Math.min((t - prev) / 1000, RAIN.maxDt);
       prev = t; drawn = t;
@@ -88,7 +97,7 @@ export default function MatrixRain() {
     };
 
     const start = () => {
-      if (running || reduce?.matches || document.hidden) return;
+      if (running || off || reduce?.matches || document.hidden) return;
       running = true; prev = 0; drawn = 0;
       raf = requestAnimationFrame(frame);
     };

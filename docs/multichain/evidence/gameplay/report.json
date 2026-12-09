@@ -247,6 +247,26 @@
    "name": "nocross expert: no page errors",
    "pass": true,
    "detail": ""
+  },
+  {
+   "name": "nocross legendary: 10x10, 16 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=16"
+  },
+  {
+   "name": "nocross legendary: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross impossible: 12x12, 19 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=19"
+  },
+  {
+   "name": "nocross impossible: no page errors",
+   "pass": true,
+   "detail": ""
   }
  ],
  "groups": {
@@ -258,6 +278,9 @@
   },
   "duel": {
    "seconds": 4
+  },
+  "nocross": {
+   "seconds": 113
   }
  },
  "duelSelectors": [
@@ -282,7 +305,7 @@
   "EXPERT"
  ],
  "totals": {
-  "pass": 40,
+  "pass": 44,
   "fail": 9
  }
 }

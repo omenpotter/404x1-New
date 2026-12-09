@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-09T10:46:45.804Z",
+ "generatedAt": "2026-12-09T11:46:28.628Z",
  "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
  "axe": [
   {
    "page": "home",
    "violations": [],
-   "passes": 47
+   "passes": 46
   },
   {
    "page": "arena",
@@ -50,7 +50,7 @@
   {
    "page": "markets",
    "violations": [],
-   "passes": 44
+   "passes": 43
   },
   {
    "page": "launch",
