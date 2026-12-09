@@ -237,6 +237,16 @@
    "name": "nocross hard: no page errors",
    "pass": true,
    "detail": ""
+  },
+  {
+   "name": "nocross expert: 9x9, 9 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=9"
+  },
+  {
+   "name": "nocross expert: no page errors",
+   "pass": true,
+   "detail": ""
   }
  ],
  "groups": {
@@ -272,7 +282,7 @@
   "EXPERT"
  ],
  "totals": {
-  "pass": 38,
+  "pass": 40,
   "fail": 9
  }
 }
