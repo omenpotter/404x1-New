@@ -82,15 +82,24 @@ async function snake(browser) {
   for (const mode of ['CLASSIC', 'ENDLESS', 'SURVIVAL', 'MAZE']) {
     await page.getByRole('button', { name: mode, exact: true }).click();
     const idleFps = await fps(page, 800);
+    const tClick = Date.now();
     await page.getByRole('button', { name: /start run/i }).first().click();
-    await page.waitForTimeout(700);
+    // Ready condition, not a fixed delay: the run is "playing" once the PAUSE control exists. The latency is reported.
+    const playing = await page.getByRole('button', { name: 'PAUSE', exact: true }).first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
+    const startLatencyMs = Date.now() - tClick;
     const started = state.calls.some((c) => c.name === 'arenaStart' && c.body.mode === mode.toLowerCase());
-    await shot(page, `snake-${mode.toLowerCase()}-playing`);
-    // pause / resume straight after start (before any collision can end the run)
+    check(`snake ${mode}: run reaches the playing state (start latency ${startLatencyMs} ms)`, playing, '');
+    // pause / resume straight after start (before any collision can end the run). Screenshots come AFTER the pause: a WebKit
+    // screenshot takes over a second and SURVIVAL is fast enough to end a run in that time (the previous ordering made
+    // "pause shows state" fail on WebKit because the run had already ended, not because pause was broken).
+    if (process.env.DEBUG_SNAKE && mode === 'SURVIVAL') { const tl = []; for (let i = 0; i < 12; i++) { const tx = await text(page); tl.push(`${Date.now() - tClick}ms:${/PAUSE/.test(tx) ? 'P' : '-'}${(tx.match(/LENGTH\s*(\d+)/) || [])[1] || '?'}`); await page.waitForTimeout(60); } console.log('   [timeline]', tl.join(' ')); console.log('   [text@end]', JSON.stringify((await text(page)).replace(/\s+/g, ' ').slice(0, 700))); }
+    const preTxt = process.env.DEBUG_SNAKE ? await text(page) : '';
     await page.keyboard.press('Space'); await page.waitForTimeout(200);
     const pausedTxt = await text(page);
+    if (process.env.DEBUG_SNAKE) console.log(`   [snake ${mode}] before Space: playing=${/PAUSE/.test(preTxt)} after Space: paused=${/PAUSED/.test(pausedTxt)} idle=${/START TUTORIAL/.test(pausedTxt)}`);
     await shot(page, `snake-${mode.toLowerCase()}-paused`);
     await page.keyboard.press('Space'); await page.waitForTimeout(100);
+    await shot(page, `snake-${mode.toLowerCase()}-playing`);
     // steer: a small loop, then straight on so the run ends at a wall (or wraps in ENDLESS)
     for (const k of ['ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight']) { await page.keyboard.press(k); await page.waitForTimeout(220); }
     const f = await fps(page, 1200);
@@ -101,8 +110,8 @@ async function snake(browser) {
     await page.waitForTimeout(300);
     await shot(page, `snake-${mode.toLowerCase()}-result`);
     check(`snake ${mode}: run started via server token`, started);
-    check(`snake ${mode}: renders ${FPS_LABEL}`, f >= FPS_MIN, `${f}fps (idle before start ${idleFps}fps)`);
-    check(`snake ${mode}: pause shows state`, /paus/i.test(pausedTxt), '');
+    check(`snake ${mode}: renders ${FPS_LABEL}`, f >= FPS_MIN, `${f}fps (idle before start ${idleFps}fps, rain ${await page.evaluate(() => { const c = document.querySelector('canvas[data-rain]'); return (c ? getComputedStyle(c).display : 'absent') + (document.documentElement.hasAttribute('data-lite') ? '+lite' : ''); })})`);
+    check(`snake ${mode}: pause shows state`, /PAUSED/.test(pausedTxt), /PAUSED/.test(pausedTxt) ? '' : `text=${JSON.stringify(pausedTxt.replace(/\s+/g, ' ').slice(0, 260))}`);
     if (mode === 'ENDLESS') check('snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)', !submitted);
     else check(`snake ${mode}: run ends on collision and submits inputs`, submitted);
     check(`snake ${mode}: Space resumes after pause (keyboard)`, !/PAUSED/.test(await text(page)) || submitted);
@@ -112,6 +121,7 @@ async function snake(browser) {
     await page.waitForTimeout(300);
     // return to idle: reload for a clean state per mode
     await page.goto(`${BASE}/Arena/Snake`, { waitUntil: 'networkidle' }).catch(() => {});
+    await settleRain(page);
   }
   check('snake: no page errors', state.errors.length === 0, state.errors.join(' | '));
   await ctx.close();
@@ -137,6 +147,7 @@ async function merge(browser) {
     check(`merge ${mode}: renders ${FPS_LABEL}`, f >= FPS_MIN, `${f}fps`);
     state.calls.length = 0;
     await page.goto(`${BASE}/Arena/Merge`, { waitUntil: 'networkidle' }).catch(() => {});
+    await settleRain(page);
   }
   check('merge: no page errors', state.errors.length === 0, state.errors.join(' | '));
   await ctx.close();
