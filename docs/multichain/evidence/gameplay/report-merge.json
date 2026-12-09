@@ -1,0 +1,96 @@
+{
+ "generatedAt": "2026-12-09T10:36:21.509Z",
+ "base": "http://localhost:5174",
+ "mode": "real Chromium, real client engines, stubbed server",
+ "checks": [
+  {
+   "name": "merge MINI: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge MINI: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 208"
+  },
+  {
+   "name": "merge MINI: renders >= 30fps",
+   "pass": true,
+   "detail": "59fps"
+  },
+  {
+   "name": "merge CLASSIC: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge CLASSIC: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 340"
+  },
+  {
+   "name": "merge CLASSIC: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge ADVANCED: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge ADVANCED: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 276"
+  },
+  {
+   "name": "merge ADVANCED: renders >= 30fps",
+   "pass": true,
+   "detail": "57fps"
+  },
+  {
+   "name": "merge MASTER: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge MASTER: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 236"
+  },
+  {
+   "name": "merge MASTER: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge ENDLESS: server run started",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "merge ENDLESS: moves change score/board",
+   "pass": true,
+   "detail": "score 0 -> 340"
+  },
+  {
+   "name": "merge ENDLESS: renders >= 30fps",
+   "pass": true,
+   "detail": "61fps"
+  },
+  {
+   "name": "merge: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "groups": {
+  "merge": {
+   "seconds": 34
+  }
+ },
+ "totals": {
+  "pass": 16,
+  "fail": 0
+ }
+}

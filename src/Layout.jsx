@@ -110,6 +110,7 @@ export default function Layout({ children, currentPageName }) {
       { name: 'AdminMultichain', page: 'AdminMultichain', label: 'MULTICHAIN' },
       { name: 'AdminCosmetics', page: 'AdminCosmetics', label: 'COSMETICS' },
       { name: 'AdminRewards', page: 'AdminRewards', label: 'REWARDS' },
+      { name: 'AdminCollusion', page: 'AdminCollusion', label: 'REVIEW' },
     ] : []),
   ];
 

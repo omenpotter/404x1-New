@@ -1,0 +1,121 @@
+{
+ "generatedAt": "2026-12-09T10:36:21.493Z",
+ "base": "http://localhost:5174",
+ "mode": "real Chromium, real client engines, stubbed server",
+ "checks": [
+  {
+   "name": "snake CLASSIC: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: renders >= 30fps",
+   "pass": true,
+   "detail": "56fps"
+  },
+  {
+   "name": "snake CLASSIC: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake CLASSIC: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: renders >= 30fps",
+   "pass": true,
+   "detail": "54fps"
+  },
+  {
+   "name": "snake ENDLESS: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake ENDLESS: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: renders >= 30fps",
+   "pass": true,
+   "detail": "57fps"
+  },
+  {
+   "name": "snake SURVIVAL: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake SURVIVAL: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: run started via server token",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: renders >= 30fps",
+   "pass": true,
+   "detail": "33fps"
+  },
+  {
+   "name": "snake MAZE: pause shows state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: run ends on collision and submits inputs",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake MAZE: Space resumes after pause (keyboard)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "snake: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "groups": {
+  "snake": {
+   "seconds": 35
+  }
+ },
+ "totals": {
+  "pass": 21,
+  "fail": 0
+ }
+}

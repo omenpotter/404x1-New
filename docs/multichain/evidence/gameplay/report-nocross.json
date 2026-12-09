@@ -1,0 +1,26 @@
+{
+ "generatedAt": "2026-12-09T10:40:27.818Z",
+ "base": "http://localhost:5174",
+ "mode": "real Chromium, real client engines, stubbed server",
+ "checks": [
+  {
+   "name": "nocross impossible: 12x12, 19 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=19"
+  },
+  {
+   "name": "nocross impossible: no page errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "groups": {
+  "nocross": {
+   "seconds": 49
+  }
+ },
+ "totals": {
+  "pass": 2,
+  "fail": 0
+ }
+}

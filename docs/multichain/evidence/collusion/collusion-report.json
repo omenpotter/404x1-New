@@ -1,0 +1,135 @@
+{
+ "generatedAt": "2026-12-09T10:48:38.506Z",
+ "results": [
+  {
+   "name": "guest: sees Restricted, no flag data",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "moderator: sees Restricted, no flag data",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: advisory notice visible",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: flags the surrender/short-win/repeated-opponent account",
+   "pass": true,
+   "detail": "rows=4"
+  },
+  {
+   "name": "desktop: legitimate long alternating games are NOT flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: no page overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "desktop: controls >= 24px (WCAG 2.5.8)",
+   "pass": true,
+   "detail": "small=0"
+  },
+  {
+   "name": "desktop: axe page",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "dialog opens by keyboard with focus inside",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "evidence matches listed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: axe dialog",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tab stays inside the dialog",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Escape closes and returns focus to REVIEW",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "saved status and note persist in the list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "status filter narrows the list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: advisory notice visible",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: flags the surrender/short-win/repeated-opponent account",
+   "pass": true,
+   "detail": "rows=4"
+  },
+  {
+   "name": "tablet: legitimate long alternating games are NOT flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: no page overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "tablet: controls >= 24px (WCAG 2.5.8)",
+   "pass": true,
+   "detail": "small=0"
+  },
+  {
+   "name": "mobile: advisory notice visible",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: flags the surrender/short-win/repeated-opponent account",
+   "pass": true,
+   "detail": "rows=4"
+  },
+  {
+   "name": "mobile: legitimate long alternating games are NOT flagged",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: no page overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "mobile: controls >= 24px (WCAG 2.5.8)",
+   "pass": true,
+   "detail": "small=0"
+  }
+ ]
+}

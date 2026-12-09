@@ -49,6 +49,7 @@ export const NOINDEX = {
   AdminMultichain: 'Multichain Control',
   AdminCosmetics: 'Cosmetics Control',
   AdminRewards: 'Reward Settlement',
+  AdminCollusion: 'Collusion Review',
   Inventory: 'My Inventory',
   Chat: 'Global Chat',
   Leaderboard: 'Leaderboard',

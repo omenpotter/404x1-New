@@ -1,0 +1,115 @@
+{
+ "generatedAt": "2026-12-09T10:36:21.517Z",
+ "base": "http://localhost:5174",
+ "mode": "real Chromium, real client engines, stubbed server",
+ "checks": [
+  {
+   "name": "duel: match vs AI starts",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "duel: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross beginner: 5x5, 3 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=3"
+  },
+  {
+   "name": "nocross beginner: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross easy: 6x6, 7 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=7"
+  },
+  {
+   "name": "nocross easy: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross medium: 7x7, 8 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=8"
+  },
+  {
+   "name": "nocross medium: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross hard: 8x8, 8 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=8"
+  },
+  {
+   "name": "nocross hard: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross expert: 9x9, 9 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=9"
+  },
+  {
+   "name": "nocross expert: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross legendary: 10x10, 16 pairs solved by real pointer drag → completion detected & submitted",
+   "pass": true,
+   "detail": "paths=16"
+  },
+  {
+   "name": "nocross legendary: no page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "nocross: driver",
+   "pass": false,
+   "detail": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+  }
+ ],
+ "groups": {
+  "duel": {
+   "seconds": 3
+  },
+  "nocross": {
+   "seconds": 226
+  }
+ },
+ "duelSelectors": [
+  "X1",
+  "SOL",
+  "X1",
+  "SOL",
+  "CLASSIC",
+  "ADVANCED",
+  "MASTER",
+  "SEQUENCE MINI",
+  "SEQUENCE CLASSIC",
+  "SEQUENCE MASTER",
+  "SEQUENCE LEGENDARY",
+  "VS COMPUTER",
+  "LOCAL 2P",
+  "ONLINE",
+  "BEGINNER",
+  "EASY",
+  "NORMAL",
+  "HARD",
+  "EXPERT"
+ ],
+ "totals": {
+  "pass": 14,
+  "fail": 1
+ }
+}

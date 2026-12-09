@@ -19,7 +19,11 @@ const SHOTS = path.join(OUT, 'screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 const PUZZLES = JSON.parse(fs.readFileSync(process.env.PUZZLES || 'tests/e2e/.build/puzzles.json', 'utf8'));
 const report = { generatedAt: new Date().toISOString(), base: BASE, mode: 'real Chromium, real client engines, stubbed server', checks: [] };
-const check = (name, pass, detail = '') => { report.checks.push({ name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${detail}`); };
+const GROUPS = (process.env.GP_GROUPS || 'snake,merge,duel,nocross').split(',').map((g) => g.trim()).filter(Boolean);
+const REPORT_FILE = path.join(OUT, GROUPS.length === 4 ? 'report.json' : `report-${GROUPS.join('-')}.json`);
+// The report is flushed after EVERY check so a timeout or crash still leaves exact evidence of how far the run got.
+const flush = () => fs.writeFileSync(REPORT_FILE, JSON.stringify({ ...report, totals: { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length } }, null, 1));
+const check = (name, pass, detail = '') => { report.checks.push({ name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${detail}`); flush(); };
 
 async function install(page, state) {
   await page.addInitScript(() => localStorage.setItem('404x1_user', JSON.stringify({ id: 'u1', username: 'qa_a', wallet_address: 'QAWALLET', session_token: 'x'.repeat(16), user_role: 'member' })));
@@ -77,7 +81,8 @@ async function snake(browser) {
     const f = await fps(page, 1200);
     // let the run end (crash into a wall)
     let submitted = false;
-    for (let i = 0; i < (mode === 'ENDLESS' ? 16 : 60) && !submitted; i++) { await page.waitForTimeout(500); submitted = state.calls.some((c) => c.name === 'arenaSubmit'); }
+    // Poll at 100 ms and stop at the first submit (was 500 ms sleeps: a finished run still cost the full interval).
+    for (let i = 0; i < (mode === 'ENDLESS' ? 80 : 300) && !submitted; i++) { await page.waitForTimeout(100); submitted = state.calls.some((c) => c.name === 'arenaSubmit'); }
     await page.waitForTimeout(300);
     await shot(page, `snake-${mode.toLowerCase()}-result`);
     check(`snake ${mode}: run started via server token`, started);
@@ -140,10 +145,16 @@ async function duel(browser) {
 
 async function nocross(browser) {
   for (const [difficulty, vp, touch] of [['beginner', { width: 1280, height: 800 }, false], ['easy', { width: 1280, height: 800 }, false], ['medium', { width: 1280, height: 800 }, false], ['hard', { width: 1280, height: 800 }, false], ['expert', { width: 1280, height: 900 }, false], ['legendary', { width: 1280, height: 900 }, false], ['impossible', { width: 1440, height: 1000 }, false]]) {
+    if (process.env.GP_NC && !process.env.GP_NC.split(',').includes(difficulty)) continue;
+    const t0 = Date.now(); const lap = (m) => process.env.GP_TIMING && console.log(`   [${difficulty}] ${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
     const { ctx, page, state } = await newPage(browser, vp, touch);
     await page.goto(`${BASE}/Arena/NoCross`, { waitUntil: 'networkidle' }).catch(() => {});
-    await page.getByRole('button', { name: difficulty.toUpperCase(), exact: true }).first().click().catch(() => {});
-    await page.getByRole('button', { name: 'START', exact: true }).click().catch(() => {});
+    lap('page loaded');
+    await page.getByRole('button', { name: difficulty.toUpperCase(), exact: true }).first().click().catch((e) => lap('difficulty click failed: ' + String(e).split('\n')[0]));
+    lap('difficulty clicked');
+    // Selecting a difficulty starts the run and removes START. Click START only when it is actually present: the old
+    // unconditional click waited Playwright's 30 s actionability timeout and swallowed it, once per difficulty (~210 s).
+    { const start = page.getByRole('button', { name: 'START', exact: true }); if (await start.count()) await start.first().click({ timeout: 3000 }).catch((e) => lap('START click failed: ' + String(e).split('\n')[0])); }
     await page.waitForTimeout(800);
     const canvas = page.locator('.nc-board canvas').first();
     const box = await canvas.boundingBox();
@@ -152,11 +163,12 @@ async function nocross(browser) {
     const { public: puzzle, solution } = PUZZLES[difficulty];
     const cell = box.width / puzzle.size;
     const pt = ([r, c]) => [box.x + (c + 0.5) * cell, box.y + (r + 0.5) * (box.height / puzzle.size)];
+    lap('board ready');
     for (const cells of solution) {
       const [x0, y0] = pt(cells[0]);
       await page.mouse.move(x0, y0); await page.mouse.down();
       for (const rc of cells.slice(1)) { const [x, y] = pt(rc); await page.mouse.move(x, y, { steps: 3 }); }
-      await page.mouse.up();
+      await page.mouse.up(); lap(`path of ${cells.length} cells`);
     }
     await page.waitForTimeout(900);
     if (process.env.DEBUG_NC) console.log('connected:', (await text(page)).match(/CONNECTED\s*\n?\s*(\d+\/\d+)/)?.[1], 'box', JSON.stringify(box));
@@ -169,11 +181,17 @@ async function nocross(browser) {
 }
 
 (async () => {
-  if (process.env.ONLY) { const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] }); await eval(process.env.ONLY)(browser); await browser.close(); return; }
+  const table = { snake, merge, duel, nocross };
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
-  for (const fn of [snake, merge, duel, nocross]) { try { await fn(browser); } catch (e) { check(`${fn.name}: driver`, false, String(e).split('\n')[0]); } }
+  report.groups = {};
+  for (const g of GROUPS) {
+    const fn = table[g]; if (!fn) { check(`unknown group ${g}`, false); continue; }
+    const t0 = Date.now();
+    try { await fn(browser); } catch (e) { check(`${g}: driver`, false, String(e).split('\n')[0]); }
+    report.groups[g] = { seconds: Math.round((Date.now() - t0) / 1000) }; console.log(`-- group ${g}: ${report.groups[g].seconds}s`); flush();
+  }
   await browser.close();
-  report.totals = { pass: report.checks.filter((c) => c.pass).length, fail: report.checks.filter((c) => !c.pass).length };
-  fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 1));
-  console.log(JSON.stringify(report.totals)); process.exit(report.totals.fail ? 1 : 0); // a failed required check must fail the harness
+  flush();
+  const t = report.checks; console.log(JSON.stringify({ pass: t.filter((c) => c.pass).length, fail: t.filter((c) => !c.pass).length }));
+  process.exit(t.some((c) => !c.pass) ? 1 : 0); // a failed required check must fail the harness
 })();

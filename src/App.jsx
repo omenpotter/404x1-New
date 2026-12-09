@@ -20,6 +20,7 @@ const AdminMultichain = lazy(() => import('@/pages/AdminMultichain'));
 import Inventory from '@/pages/Inventory';
 const AdminCosmetics = lazy(() => import('@/pages/AdminCosmetics'));
 const AdminRewards = lazy(() => import('@/pages/AdminRewards'));
+const AdminCollusion = lazy(() => import('@/pages/AdminCollusion'));
 import Arena from '@/pages/Arena';
 import SnakeGame from '@/pages/arena/SnakeGame';
 import MergeGame from '@/pages/arena/MergeGame';
@@ -117,6 +118,11 @@ const AuthenticatedApp = () => {
       <Route path="/AdminRewards" element={
         <LayoutWrapper currentPageName="AdminRewards">
           <AdminRewards />
+        </LayoutWrapper>
+      } />
+      <Route path="/AdminCollusion" element={
+        <LayoutWrapper currentPageName="AdminCollusion">
+          <AdminCollusion />
         </LayoutWrapper>
       } />
       <Route path="/Arena" element={

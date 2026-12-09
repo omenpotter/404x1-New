@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T09:06:29.494Z",
+ "generatedAt": "2026-12-09T10:42:49.986Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -36,7 +36,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "60fps"
+   "detail": "61fps"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -61,7 +61,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -86,7 +86,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "44fps"
+   "detail": "49fps"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -151,7 +151,7 @@
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "61fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -269,6 +269,20 @@
    "detail": ""
   }
  ],
+ "groups": {
+  "snake": {
+   "seconds": 40
+  },
+  "merge": {
+   "seconds": 29
+  },
+  "duel": {
+   "seconds": 2
+  },
+  "nocross": {
+   "seconds": 51
+  }
+ },
  "duelSelectors": [
   "X1",
   "SOL",

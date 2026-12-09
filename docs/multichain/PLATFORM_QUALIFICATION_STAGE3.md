@@ -31,3 +31,8 @@ Base44 connector was available, so no item is closed by platform documentation. 
 7. Per-app/per-caller rate limits, function timeouts, and credit cost per entity read/write.
 **Closure evidence required:** written answers (or doc URLs) for 1-7, then run `tools/platform-probe` on a preview with Test Data on.
 Until then financial activation stays HOLD.
+
+## Addendum 2026-12-09: documentation access attempt
+- A web search returned Base44 documentation **search-result summaries** (not page reads). Direct page fetches (`docs.base44.com`, `cdn.jsdelivr.net`) failed with DNS errors from this sandbox, so the pages themselves were not read and nothing below is a verified quotation.
+- What the search summaries stated (treat as UNVERIFIED until the pages are read): `updateMany(query, data)` updates all matching records using MongoDB update operators and may return `has_more` so a caller repeats it for the next batch (implies batched, not one atomic operation); the by-filter REST endpoint does not trigger webhooks/automations; service-role access bypasses user permissions. The summaries stated nothing on atomicity across records, concurrent-write resolution, retries, unique constraints, transactions or read-after-write.
+- Consequence for this architecture: every financial compare-and-set already filters by `id` (a single record) plus a version or previous value, so a batched `updateMany` does not change the design. It does not prove that the version predicate is evaluated atomically with the write; that remains question 1 of the support request. Stage 3 therefore stays BLOCKED on platform evidence, and the fail-closed design (durable identities, pending markers, earliest-row-wins, HOLD gate) is what keeps the system safe without it.
