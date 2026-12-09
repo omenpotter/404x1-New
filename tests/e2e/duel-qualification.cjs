@@ -4,7 +4,7 @@
 // agree with what the screen announced. Server calls are stubbed (no wallet session is created).
 //   CHROME_PATH=... BASE=... REPLAY=/tmp/q/replay.cjs node tests/e2e/duel-qualification.cjs
 const fs = require('node:fs'); const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 const { replayDuel, DUEL_PRESETS } = require(process.env.REPLAY || path.resolve('tests/e2e/.build/replay.cjs'));
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/duel'); fs.mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });

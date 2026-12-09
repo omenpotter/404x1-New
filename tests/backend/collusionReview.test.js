@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { call, db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
-import { buildFlags, paginate, decodeAudit, encodeAudit, cleanNote, factsByPlayer } from '../../base44/shared/rewards/collusionReview.ts';
+import { buildFlags, buildMonitoring, paginate, decodeAudit, encodeAudit, cleanNote, factsByPlayer } from '../../base44/shared/rewards/collusionReview.ts';
 import { COLLUSION_POLICY, collusionControlsActive } from '../../base44/shared/rewards/collusionGuards.ts';
 import { FINANCIAL_GATE } from '../../base44/shared/rewards/rewardGates.ts';
 
@@ -53,12 +53,17 @@ describe('detection and evidence (pure)', () => {
     expect(buildFlags(old, [], NOW, 7).length).toBeGreaterThan(0);
     expect(buildFlags(old, [], NOW, 999)).toEqual([]);
   });
-  it('abnormal accumulation counts only granted receipts and only over a week or more', () => {
+  it('reward accumulation is informational monitoring only, never a flag', () => {
     const r = (status, amount) => ({ player_id: 'A', status, amount, created_date: new Date(NOW - 3600_000).toISOString() });
-    expect(buildFlags([], [r('granted', 2300)], NOW, 7).some((x) => x.signal_type === 'abnormal_reward_accumulation')).toBe(true);
-    expect(buildFlags([], [r('deferred', 9999)], NOW, 7)).toEqual([]);
-    expect(buildFlags([], [r('granted', 2300)], NOW, 1)).toEqual([]);
-    expect(buildFlags([], [r('granted', 2000)], NOW, 7)).toEqual([]);
+    expect(buildFlags([], [r('granted', 2400)], NOW, 7)).toEqual([]);                       // never a suspicion flag
+    const mon = buildMonitoring([r('granted', 2300)], NOW, 7);
+    expect(mon).toHaveLength(1); expect(mon[0]).toMatchObject({ player_id: 'A', granted_rp: 2300, informational: true });
+    expect(mon[0]).not.toHaveProperty('key'); expect(mon[0]).not.toHaveProperty('severity'); expect(mon[0].note).toMatch(/not a suspicion flag/);
+    expect(buildMonitoring([r('deferred', 9999)], NOW, 7)).toEqual([]);                      // unpaid entitlements do not count
+    expect(buildMonitoring([r('granted', 2300)], NOW, 1)).toEqual([]);                       // caps already bound a single day
+    expect(buildMonitoring([r('granted', 2000)], NOW, 7)).toEqual([]);
+    expect(buildMonitoring([r('granted', 5000)], NOW, 30)).toEqual([]);                      // threshold scales with the window
+    expect(buildMonitoring([r('granted', 10000)], NOW, 30)).toHaveLength(1);
   });
   it('deterministic ordering, pagination bounds and audit encoding', () => {
     const ms = Array.from({ length: 5 }, () => match('A', 'B', 0));
@@ -163,10 +168,31 @@ describe('collusionReview function', () => {
     expect(hit.evidence.every((e) => e.opponent_name === 'n_B')).toBe(true);
     expect(buildFlags(Array.from({ length: 6 }, () => ({ ...match('A', 'B', 0), winner_index: null })), [], NOW, 1)).toEqual([]);
   });
-  it('accumulation threshold scales with the window', () => {
-    const r = (n) => ({ player_id: 'A', status: 'granted', amount: n, created_date: new Date(NOW - 3600_000).toISOString() });
-    expect(buildFlags([], [r(5000)], NOW, 30)).toEqual([]);
-    expect(buildFlags([], [r(10000)], NOW, 30).length).toBe(1);
+  it('evidence is exactly the triggering matches; ids with odd characters attribute correctly', () => {
+    const wins = Array.from({ length: 5 }, () => match('A', 'b:c', 0));
+    const extra = [match('A', 'b:c', 1), match('A', 'Z', 0, { dur: 200000 })];
+    const hit = buildFlags([...wins, ...extra], [], NOW, 1).find((x) => x.signal_type === 'repeated_opponent');
+    expect(hit.key).toBe('A|repeated_opponent|b:c'); expect(hit.evidence).toHaveLength(5);
+    expect(hit.evidence.every((e) => e.outcome === 'win' && e.opponent_id === 'b:c')).toBe(true);
+    const quick = [...Array.from({ length: 4 }, (_, i) => match('Q', `O${i}`, 0, { dur: 5000 })), match('Q', 'L', 0, { dur: 300000 })];
+    const q = buildFlags(quick, [], NOW, 1).find((x) => x.player_id === 'Q' && x.signal_type === 'short_rated_wins');
+    expect(q.evidence).toHaveLength(4); expect(q.evidence.every((e) => e.duration_s < 20)).toBe(true);
+    const combo = buildFlags(Array.from({ length: 4 }, (_, i) => match('S', `O${i}`, 0, { dur: 5000, reason: 'surrender' })), [], NOW, 1).find((x) => x.player_id === 'S' && x.signal_type === 'repeated_suspicious_behaviour');
+    expect(combo.evidence.length).toBe(4); expect(combo.reason).toMatch(/Advisory review only/);
+  });
+  it('scan reports monitoring separately and an old review survives many newer audit rows', async () => {
+    const { a } = await seed(); const adm = await staff('coladm7', 'admin');
+    const key = `${a.id}|repeated_opponent|${db.dump('ArenaMatch')[0].player_ids[1]}`;
+    await call('collusionReview', { session_token: adm.token, action: 'review', key, status: 'dismissed', note: 'old' });
+    for (let i = 0; i < 30; i++) await call('collusionReview', { session_token: adm.token, action: 'review', key: `p${i}|repeated_opponent|q${i}`, status: 'open' });
+    const r = (await call('collusionReview', { session_token: adm.token, action: 'scan' })).json;
+    expect(r.rows.find((x) => x.key === key).review_status).toBe('dismissed');
+    expect(r.monitoring).toEqual([]); expect(r.monitoring_note).toMatch(/not misconduct/);
+    for (let i = 0; i < 3; i++) await E().RewardReceipt.create({ player_id: a.id, status: 'granted', amount: 800, reward_key: `${a.id}|x|${i}`, event_key: 'x', subject: String(i) });
+    const w = (await call('collusionReview', { session_token: adm.token, action: 'scan', window_days: 7 })).json;
+    expect(w.monitoring.map((m) => m.player_id)).toContain(a.id);
+    expect(w.rows.some((x) => x.signal_type === 'abnormal_reward_accumulation')).toBe(false);
+    expect((await call('collusionReview', { session_token: adm.token, action: 'scan', signal_type: 'abnormal_reward_accumulation' })).json.rows).toEqual([]);
   });
   it('cannot bypass any financial gate', () => {
     expect(FINANCIAL_GATE).toBe('HOLD');

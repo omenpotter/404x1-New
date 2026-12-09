@@ -13,7 +13,7 @@ const tap = { minHeight: 36, minWidth: 44 };
 const cell = { padding: '8px 10px', borderBottom: '1px solid #1d2b22', fontSize: 11, textAlign: 'left', verticalAlign: 'top' };
 const field = { padding: '8px 10px', background: '#0d1510', border: '1px solid #1d2b22', color: '#e8fff1', fontSize: 12, minHeight: 36 };
 const SEV = { high: '#ff4560', medium: '#ffb020', low: '#82998b' };
-const TYPES = ['repeated_opponent', 'short_rated_wins', 'repeated_surrender', 'reciprocal_win_trading', 'abnormal_reward_accumulation', 'repeated_suspicious_behaviour'];
+const TYPES = ['repeated_opponent', 'short_rated_wins', 'repeated_surrender', 'reciprocal_win_trading', 'repeated_suspicious_behaviour'];
 const label = (s) => String(s).replace(/_/g, ' ');
 const when = (iso) => (iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '—');
 
@@ -128,6 +128,14 @@ export default function AdminCollusion() {
         </section>
       )}
 
+      {!data.loading && (data.monitoring || []).length > 0 && (
+        <section className="mc-panel" style={{ marginTop: 16 }} aria-labelledby="mon-h">
+          <h2 id="mon-h" className="ds-h2" style={{ marginTop: 0, fontSize: 15 }}>Reward monitoring (informational)</h2>
+          <p style={{ fontSize: 11, color: '#82998b', margin: '0 0 8px' }}>{data.monitoring_note} Players listed earned at least 90% of the weekly cap inside the approved caps.</p>
+          <ul style={{ fontSize: 11, margin: 0, paddingLeft: 16 }}>{data.monitoring.map((m) => <li key={m.player_id}>{m.player_id}: {m.granted_rp} RP in {m.window_days} days ({Math.round(m.share_of_weekly_cap * 100)}% of the cap)</li>)}</ul>
+        </section>
+      )}
+
       <dialog ref={dlg} onClose={() => setSel(null)} aria-labelledby="rv-h" style={{ background: '#0a120d', color: '#e8fff1', border: '1px solid #1d2b22', maxWidth: 720, width: '92vw', padding: 18 }}>
         {sel && (
           <div>
@@ -155,7 +163,7 @@ export default function AdminCollusion() {
                 <textarea style={{ ...field, minHeight: 64 }} value={sel.note} maxLength={800} onChange={(e) => setSel((s) => ({ ...s, note: e.target.value }))} />
               </label>
             </div>
-            <p style={{ fontSize: 11, color: '#82998b' }}>Saving records an audit entry only. It does not ban, remove RP or reject an entitlement.</p>
+            <p style={{ fontSize: 11, color: '#82998b' }}>Saving records an audit entry only. It does not ban, remove RP or reject an entitlement. "Escalated" is a label for the owner's attention: it notifies nobody.</p>
             {sel.msg && <p role="alert" style={{ color: '#ff4560', fontSize: 11 }}>{sel.msg}</p>}
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
               <button className="ds-btn" style={tap} onClick={() => setSel(null)}>CLOSE</button>

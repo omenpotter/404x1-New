@@ -1,7 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
-import { buildFlags, filterFlags, paginate, decodeAudit, encodeAudit, cleanNote, auditReason, validKey, WINDOW_CHOICES, AUDIT_ACTION, REVIEW_STATUSES, ADVISORY_NOTICE, type ReviewStatus } from '../../shared/rewards/collusionReview.ts';
+import { buildFlags, buildMonitoring, filterFlags, paginate, decodeAudit, encodeAudit, cleanNote, auditReason, validKey, WINDOW_CHOICES, AUDIT_ACTION, REVIEW_STATUSES, ADVISORY_NOTICE, type ReviewStatus } from '../../shared/rewards/collusionReview.ts';
 
 /**
  * Administrator evidence view for advisory collusion signals.
@@ -24,8 +24,9 @@ Deno.serve(async (req) => {
     const E = base44.asServiceRole.entities;
     const now = Date.now();
 
-    const statusMap = async () => {
-      const rows = (await E.ModerationLog.filter({ action_type: AUDIT_ACTION }, '-created_date', 1000).catch(() => [])) || [];
+    const statusMap = async (keys: string[]) => {
+      // Looked up by the flags' own keys, so an old review is never lost behind newer unrelated audit rows.
+      const rows = keys.length ? ((await E.ModerationLog.filter({ action_type: AUDIT_ACTION, reason: { $in: keys.map(auditReason) } }, '-created_date', 1000).catch(() => [])) || []) : [];
       const latest = new Map<string, ReviewStatus>(); const notes = new Map<string, string>(); const counts = new Map<string, number>();
       // Current = highest sequence per key; equal sequences fall back to the newest row. Never first-row-wins on a shared timestamp.
       const best = new Map<string, { seq: number; at: string; d: ReturnType<typeof decodeAudit> }>();
@@ -46,12 +47,13 @@ Deno.serve(async (req) => {
       const matches = (await E.ArenaMatch.filter({ status: 'finished', rated: true, last_move_at: { $gte: since } }, '-last_move_at', 1000).catch(() => [])) || [];
       const receipts = days >= 7 ? ((await E.RewardReceipt.filter({ status: 'granted', created_date: { $gte: since } }, '-created_date', 1000).catch(() => [])) || []) : [];
       const flags = buildFlags(matches, receipts, now, days);
-      const sm = await statusMap();
+      const monitoring = buildMonitoring(receipts, now, days);
+      const sm = await statusMap(flags.map((x) => x.key));
       const st = (k: string): ReviewStatus => sm.latest.get(k) || 'open';
       const f = { signal_type: typeof body.signal_type === 'string' ? body.signal_type : undefined, severity: typeof body.severity === 'string' ? body.severity : undefined, player_id: typeof body.player_id === 'string' ? body.player_id : undefined, status: typeof body.status === 'string' ? body.status : undefined };
       const page = paginate(filterFlags(flags, f, st), Number(body.page) || 1, Number(body.page_size) || 20);
       return Response.json({
-        success: true, advisory: true, notice: ADVISORY_NOTICE, statuses: REVIEW_STATUSES, window_days: days,
+        success: true, advisory: true, notice: ADVISORY_NOTICE, monitoring: monitoring.slice(0, 50), monitoring_note: 'Informational only: earning permitted rewards is not misconduct. These are not flags and nothing acts on them.', statuses: REVIEW_STATUSES, window_days: days,
         scanned: { matches: matches.length, truncated: matches.length >= 1000, receipts_truncated: receipts.length >= 1000 },
         ...page, rows: page.rows.map((x) => ({ ...x, review_status: st(x.key), note: sm.notes.get(x.key) || '', audit_entries: sm.counts.get(x.key) || 0 }))
       }, { headers });

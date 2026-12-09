@@ -42,13 +42,19 @@ export function canonical(v) {
 
 /** Read every row of one entity, paging with a created_date cursor so a platform page limit cannot truncate the export. */
 export async function exportEntity(entities, name, pageSize = 200) {
-  const rows = []; const seen = new Set(); let cursor = null;
+  const rows = []; const seen = new Set(); let cursor = null; let size = pageSize;
   for (;;) {
     const q = cursor ? { created_date: { $gte: cursor } } : {};
-    const page = (await entities[name].filter(q, 'created_date', pageSize)) || [];
+    const page = (await entities[name].filter(q, 'created_date', size)) || [];
     const fresh = page.filter((r) => !seen.has(r.id));
     for (const r of fresh) { seen.add(r.id); rows.push(r); }
-    if (page.length < pageSize || fresh.length === 0) break;
+    if (page.length < size) break;                      // a short page is the end of the data
+    if (fresh.length === 0) {
+      // A full page of rows already seen: more than `size` rows share one created_date, so the cursor cannot advance.
+      // Widen the page until it passes them (bounded), instead of silently truncating the export.
+      if (size >= 5000) throw new Error(`export of ${name} cannot advance: more than ${size} rows share created_date ${cursor}`);
+      size = Math.min(5000, size * 2); continue;
+    }
     cursor = page[page.length - 1].created_date;
   }
   return rows;

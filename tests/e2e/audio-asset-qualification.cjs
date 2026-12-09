@@ -4,7 +4,7 @@
 // loading, swap to the recording with crossfade, sample-accurate loop past the file length, SHA-256 mismatch and
 // HTTP 404 fallbacks, and that mute / Music volume / ducking / pause still govern the recording voice.
 const fs = require('node:fs'); const path = require('node:path'); const crypto = require('node:crypto');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 const BASE = process.env.BASE || 'http://localhost:5173';
 function ensureTestWav(file) { // 4 s, 330 Hz, 48 kHz stereo 16-bit sine with a whole number of cycles (click-free loop). Synthetic; never shipped.
   if (fs.existsSync(file)) return; fs.mkdirSync(path.dirname(file), { recursive: true });

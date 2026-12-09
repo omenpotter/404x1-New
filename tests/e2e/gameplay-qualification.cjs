@@ -11,7 +11,7 @@
 // Output: docs/multichain/evidence/gameplay/{report.json,screenshots/}
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/gameplay');

@@ -46,6 +46,15 @@ async function seed() {
 
 const PASS = 'drill passphrase 12+';
 describe('recovery drill, extended failure modes (isolated, synthetic)', () => {
+  it('an export is complete even when more rows than one page share a created_date', async () => {
+    const same = '2026-12-09T00:00:00.000Z'; const rows = [];
+    for (let i = 0; i < 450; i++) rows.push(await E().Message.create({ player_id: 'p', username: 'u', content: `m${i}`, created_date: same }));
+    const store = db.dump('Message'); expect(store.length).toBe(450); expect(new Set(store.map((r) => r.created_date)).size).toBe(1);
+    const { exportEntity } = await import('../../scripts/lib/recovery.mjs');
+    const out = await exportEntity(E(), 'Message', 100);
+    expect(out.length).toBe(450); expect(new Set(out.map((r) => r.id)).size).toBe(450);
+  });
+
   it('a truncated or structurally damaged archive fails closed with no partial restore', async () => {
     await seed(); const env = encryptBundle(await exportAll(E()), PASS);
     const raw = Buffer.from(env.data, 'base64');

@@ -5,7 +5,7 @@
 // 1241-1366px, and staff links overlapping the network switch up to 1800px (found by screenshot and by axe target-size).
 //   bash scripts/e2e-env.sh && CHROME_PATH=... node tests/e2e/header-qualification.cjs
 const fs = require('node:fs'); const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 const BASE = process.env.E2E_BASE || 'http://localhost:5174';
 const OUT = path.resolve('docs/multichain/evidence/responsive'); fs.mkdirSync(OUT, { recursive: true });
 (async () => {

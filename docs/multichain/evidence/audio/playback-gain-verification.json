@@ -1,0 +1,96 @@
+{
+ "generatedAt": "2026-12-09T11:32:00.863Z",
+ "method": "ffmpeg volume + loudnorm analysis on the unmodified masters",
+ "limits": {
+  "truePeakDbTP": -1,
+  "lufsTarget": -16,
+  "lufsTolerance": 1.5
+ },
+ "tracks": [
+  {
+   "file": "01-system-awakening.mp3",
+   "playbackGainDb": -1,
+   "integratedLufsAfterGain": -16,
+   "truePeakDbTPAfterGain": -4.69,
+   "loudnessRangeLU": 3.6
+  },
+  {
+   "file": "02-enter-the-matrix.mp3",
+   "playbackGainDb": 0,
+   "integratedLufsAfterGain": -16.36,
+   "truePeakDbTPAfterGain": -4.46,
+   "loudnessRangeLU": 5.7
+  },
+  {
+   "file": "03-digital-serpent.mp3",
+   "playbackGainDb": 0,
+   "integratedLufsAfterGain": -15.97,
+   "truePeakDbTPAfterGain": -4.61,
+   "loudnessRangeLU": 2.3
+  },
+  {
+   "file": "04-critical-velocity.mp3",
+   "playbackGainDb": 0,
+   "integratedLufsAfterGain": -16.46,
+   "truePeakDbTPAfterGain": -4.41,
+   "loudnessRangeLU": 3.2
+  },
+  {
+   "file": "05-labyrinth-protocol.mp3",
+   "playbackGainDb": 0,
+   "integratedLufsAfterGain": -16.12,
+   "truePeakDbTPAfterGain": -4.38,
+   "loudnessRangeLU": 2.9
+  },
+  {
+   "file": "06-infinite-numbers.mp3",
+   "playbackGainDb": -0.2,
+   "integratedLufsAfterGain": -15.96,
+   "truePeakDbTPAfterGain": -3.82,
+   "loudnessRangeLU": 2.9
+  },
+  {
+   "file": "07-quantum-fusion.mp3",
+   "playbackGainDb": -1,
+   "integratedLufsAfterGain": -16.01,
+   "truePeakDbTPAfterGain": -5.5,
+   "loudnessRangeLU": 3.3
+  },
+  {
+   "file": "08-zero-four-zero.mp3",
+   "playbackGainDb": 0,
+   "integratedLufsAfterGain": -16.04,
+   "truePeakDbTPAfterGain": -4.58,
+   "loudnessRangeLU": 3.7
+  },
+  {
+   "file": "09-strategic-warfare.mp3",
+   "playbackGainDb": -0.6,
+   "integratedLufsAfterGain": -15.98,
+   "truePeakDbTPAfterGain": -4.99,
+   "loudnessRangeLU": 4.7
+  },
+  {
+   "file": "10-neural-connections.mp3",
+   "playbackGainDb": -0.4,
+   "integratedLufsAfterGain": -16.04,
+   "truePeakDbTPAfterGain": -4.63,
+   "loudnessRangeLU": 4.6
+  },
+  {
+   "file": "11-fractured-pathways.mp3",
+   "playbackGainDb": -1.2,
+   "integratedLufsAfterGain": -16.41,
+   "truePeakDbTPAfterGain": -1.08,
+   "loudnessRangeLU": 1.1
+  },
+  {
+   "file": "12-perfect-harmony.mp3",
+   "playbackGainDb": -0.4,
+   "integratedLufsAfterGain": -15.98,
+   "truePeakDbTPAfterGain": -3.89,
+   "loudnessRangeLU": 5.2
+  }
+ ],
+ "failures": []
+}

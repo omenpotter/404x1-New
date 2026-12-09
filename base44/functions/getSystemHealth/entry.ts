@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
         const messagesLast24h = allMessages.filter(m => !m.is_deleted && m.created_date > oneDayAgo).length;
 
         const totalReactions = reactions.length;
-        const modActionsLast24h = modLogs.filter(l => l.created_date > oneDayAgo).length;
+        const modActionsLast24h = modLogs.filter(l => l.action_type !== 'collusion_review' && l.created_date > oneDayAgo).length;
 
         const responseTime = Date.now() - start;
 

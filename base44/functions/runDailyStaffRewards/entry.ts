@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
     }
 
     // STEP 2: Get last 24h ModerationLog entries
-    const recentLogs = (await base44.asServiceRole.entities.ModerationLog.filter({ created_date: { $gte: yesterday } }, '-created_date', 1000)) || [];
+    const recentLogs = (await base44.asServiceRole.entities.ModerationLog.filter({ created_date: { $gte: yesterday }, action_type: { $ne: 'collusion_review' } }, '-created_date', 1000)) || [];
 
     // STEP 3: Calculate + award RP per staff member
     const report = [];

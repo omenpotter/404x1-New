@@ -2,7 +2,7 @@
 // Browser qualification of the collusion review console (isolated env, real handlers, synthetic matches).
 //   bash scripts/e2e-env.sh && CHROME_PATH=/opt/pw-browsers/chromium-*/chrome-linux64/chrome node tests/e2e/admin-collusion-qualification.cjs
 const fs = require('node:fs'); const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 const { AxeBuilder } = require('@axe-core/playwright');
 const BASE = process.env.E2E_BASE || 'http://localhost:5174', API = 'http://127.0.0.1:8787';
 const OUT = path.resolve('docs/multichain/evidence/collusion'); fs.mkdirSync(OUT, { recursive: true });

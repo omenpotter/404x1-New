@@ -2,7 +2,7 @@
 // Accessibility qualification, AUTOMATED checks only (axe-core, keyboard traversal, reduced motion, reflow).
 // This is NOT assistive-technology testing: no screen reader was run. See the report for that distinction.
 const fs = require('node:fs'); const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs');
 const { AxeBuilder } = require('@axe-core/playwright');
 const BASE = process.env.BASE || 'http://localhost:5173';
 const OUT = path.resolve('docs/multichain/evidence/accessibility'); fs.mkdirSync(OUT, { recursive: true });

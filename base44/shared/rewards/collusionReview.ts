@@ -82,11 +82,21 @@ export function buildFlags(matches: MatchRow[], receipts: ReceiptRow[], now: num
     const a = assessCollusion(rec.facts, now, evalPolicy);
     if (!a.signals.length) continue;
     const kinds = new Set(a.signals.map(signalType));
-    const involved = (s: string) => (s.match(/(?:opponent|with) (\S+?)(?::|$| )/) || [])[1];
+    // Exact opponent attribution: match the guard's wording against the opponent ids actually present, never a regex over free text.
+    const ids = [...new Set(rec.facts.map((f) => f.opponent_id))];
+    const involved = (s: string) => ids.find((id) => s.startsWith(`repeated opponent ${id}:`) || s.startsWith(`reciprocal results with ${id}:`));
+    const all = [...rec.ev.values()].filter((e) => ms(e.ended_at) >= start);
+    // Evidence is the matches that TRIGGER the signal, not every match in the window.
+    const triggering = (t: string, opp?: string) => all.filter((e) =>
+      t === 'repeated_opponent' ? e.opponent_id === opp && e.outcome === 'win'
+      : t === 'reciprocal_win_trading' ? e.opponent_id === opp && (e.outcome === 'win' || e.outcome === 'loss')
+      : t === 'short_rated_wins' ? e.outcome === 'win' && e.duration_s * 1000 < policy.short_match_ms && e.duration_s > 0
+      : t === 'repeated_surrender' ? e.outcome === 'win' && e.ended_reason === 'surrender' : false);
+    const evidenceFor = new Map<string, Evidence[]>();
     for (const s of a.signals) {
-      const t = signalType(s);
-      const opp = involved(s);
-      const rel = [...rec.ev.values()].filter((e) => ms(e.ended_at) >= start && (t === 'repeated_opponent' || t === 'reciprocal_win_trading' ? e.opponent_id === opp : true));
+      const t = signalType(s); const opp = involved(s);
+      const rel = triggering(t, opp);
+      evidenceFor.set(`${t}|${opp || '-'}`, rel);
       const sev = severityOf(a.signals.length, kinds.size);
       flags.push({
         key: `${pid}|${t}|${opp || '-'}`, player_id: pid, player_name: rec.name, signal_type: t, reason: s, severity: sev, priority: PRIORITY[sev],
@@ -95,31 +105,39 @@ export function buildFlags(matches: MatchRow[], receipts: ReceiptRow[], now: num
       });
     }
     if (kinds.size >= 2) {
+      // Advisory review only (owner policy): documented by the matches behind each constituent signal.
+      const seen = new Map<string, Evidence>();
+      for (const rows of evidenceFor.values()) for (const e of rows) seen.set(e.match_id, e);
       flags.push({
         key: `${pid}|repeated_suspicious_behaviour|-`, player_id: pid, player_name: rec.name, signal_type: 'repeated_suspicious_behaviour',
-        reason: `${kinds.size} different signal types in ${days} day(s): ${[...kinds].join(', ')}`, severity: kinds.size >= 3 ? 'high' : 'medium', priority: kinds.size >= 3 ? 3 : 2,
-        window_days: days, window_start: new Date(start).toISOString(), window_end: new Date(now).toISOString(), evidence: [], counts: a.counts, advisory: true
+        reason: `${kinds.size} different signal types in ${days} day(s): ${[...kinds].join(', ')}. Advisory review only.`, severity: kinds.size >= 3 ? 'high' : 'medium', priority: kinds.size >= 3 ? 3 : 2,
+        window_days: days, window_start: new Date(start).toISOString(), window_end: new Date(now).toISOString(),
+        evidence: [...seen.values()].sort((x, y) => ms(y.ended_at) - ms(x.ended_at)).slice(0, 25), counts: a.counts, advisory: true
       });
     }
   }
-  // Abnormal reward accumulation from granted receipts (deferred entitlements are unpaid and do not count).
-  const sums = new Map<string, number>();
+  return flags.sort((a, b) => b.priority - a.priority || a.key.localeCompare(b.key));
+}
+
+export type MonitoringRow = { player_id: string; granted_rp: number; share_of_weekly_cap: number; window_days: number; informational: true; note: string };
+/**
+ * INFORMATIONAL MONITORING, not a suspicion flag (owner policy): earning permitted rewards is not misconduct. These rows have no
+ * priority, no review status and no key, are never counted as flags, and nothing may act on them. Only granted receipts count.
+ */
+export function buildMonitoring(receipts: ReceiptRow[], now: number, windowDays: number): MonitoringRow[] {
+  const days = (OBSERVATION_DAYS as readonly number[]).includes(windowDays) ? windowDays : 7;
+  if (days < 7) return [];
+  const start = now - days * 86400000; const sums = new Map<string, number>();
   for (const r of receipts || []) {
     const t = ms(r?.created_date);
     if (!r?.player_id || r.status !== 'granted' || !(Number(r.amount) > 0) || !(t >= start && t <= now)) continue;
     sums.set(r.player_id, (sums.get(r.player_id) || 0) + Number(r.amount));
   }
-  // The threshold scales with the window so a 30-day view is not judged against one week's cap.
   const limit = WEEKLY_CAP_RP * ACCUMULATION_SHARE * (days / 7);
-  for (const [pid, total] of sums) {
-    if (days < 7 || total < limit) continue; // below a week the approved caps already bound earnings; do not misreport
-    flags.push({
-      key: `${pid}|abnormal_reward_accumulation|-`, player_id: pid, player_name: names.get(pid) || pid, signal_type: 'abnormal_reward_accumulation',
-      reason: `${total} RP granted in ${days} days (>= ${Math.round(ACCUMULATION_SHARE * 100)}% of the ${WEEKLY_CAP_RP} RP weekly cap)`,
-      severity: 'low', priority: 1, window_days: days, window_start: new Date(start).toISOString(), window_end: new Date(now).toISOString(), evidence: [], counts: { granted_rp: total }, advisory: true
-    });
-  }
-  return flags.sort((a, b) => b.priority - a.priority || a.key.localeCompare(b.key));
+  return [...sums].filter(([, t]) => t >= limit).map(([player_id, t]) => ({
+    player_id, granted_rp: t, share_of_weekly_cap: Math.round((t / (WEEKLY_CAP_RP * (days / 7))) * 100) / 100, window_days: days, informational: true as const,
+    note: 'Earned within the approved caps. Informational only: not a suspicion flag and not grounds for any action.'
+  })).sort((x, y) => y.granted_rp - x.granted_rp);
 }
 
 export function filterFlags(flags: Flag[], f: { signal_type?: string; severity?: string; player_id?: string; status?: string }, statusOf: (key: string) => ReviewStatus) {
