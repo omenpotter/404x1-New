@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T09:03:02.779Z",
+ "generatedAt": "2026-12-09T10:49:10.235Z",
  "mode": "real Chromium, real client engine, stubbed server, server rules replay",
  "checks": [
   {
@@ -110,7 +110,7 @@
   {
    "name": "duel-sequence_mini-medium: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=0,3 moves=25"
+   "detail": "ui=DEFEAT server=DEFEAT scores=1,6 moves=25"
   },
   {
    "name": "duel-sequence_mini-medium: PLAY AGAIN gives a clean board and a new server run",
@@ -140,7 +140,7 @@
   {
    "name": "duel-sequence_classic-medium: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=3,23 moves=49"
+   "detail": "ui=DEFEAT server=DEFEAT scores=1,32 moves=49"
   },
   {
    "name": "duel-sequence_classic-medium: PLAY AGAIN gives a clean board and a new server run",
@@ -170,7 +170,7 @@
   {
    "name": "duel-sequence_master-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=0,21 moves=81"
+   "detail": "ui=DEFEAT server=DEFEAT scores=1,14 moves=81"
   },
   {
    "name": "duel-sequence_master-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -200,7 +200,7 @@
   {
    "name": "duel-sequence_legendary-easy: server replay accepts the move list and agrees with the screen",
    "pass": true,
-   "detail": "ui=DEFEAT server=DEFEAT scores=13,43 moves=144"
+   "detail": "ui=DEFEAT server=DEFEAT scores=21,46 moves=144"
   },
   {
    "name": "duel-sequence_legendary-easy: PLAY AGAIN gives a clean board and a new server run",
@@ -355,11 +355,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    0,
-    3
+    1,
+    6
    ],
    "moves": 25,
-   "sequences": 3
+   "sequences": 7
   },
   {
    "tag": "duel-sequence_classic-medium",
@@ -368,11 +368,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    3,
-    23
+    1,
+    32
    ],
    "moves": 49,
-   "sequences": 26
+   "sequences": 33
   },
   {
    "tag": "duel-sequence_master-easy",
@@ -381,11 +381,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    0,
-    21
+    1,
+    14
    ],
    "moves": 81,
-   "sequences": 21
+   "sequences": 15
   },
   {
    "tag": "duel-sequence_legendary-easy",
@@ -394,11 +394,11 @@
    "ui": "DEFEAT",
    "server": "DEFEAT",
    "scores": [
-    13,
-    43
+    21,
+    46
    ],
    "moves": 144,
-   "sequences": 56
+   "sequences": 67
   },
   {
    "tag": "duel-classic-easy",
