@@ -65,13 +65,17 @@ export default function Layout({ children, currentPageName }) {
     window.addEventListener('userAuthChanged', onAuth);
     // Poll every 30s to keep RP fresh
     const interval = setInterval(() => {
+      if (document.hidden) return; // a hidden tab does not poll; it refreshes on return
       const u2 = getCurrentUser();
       if (u2) refreshRp(u2);
     }, 30000);
+    const onVisible = () => { if (!document.hidden) { const u2 = getCurrentUser(); if (u2) refreshRp(u2); } };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener('storage', onAuth);
       window.removeEventListener('userAuthChanged', onAuth);
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [currentPageName]);
 

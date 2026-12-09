@@ -7,9 +7,9 @@
    "name": "SYSTEM AWAKENING",
    "bpm": 96,
    "loopSeconds": 20,
-   "rmsDb": -28.8,
+   "rmsDb": -28.9,
    "peakDb": -15.1,
-   "quietestWindowDb": -33.6,
+   "quietestWindowDb": -33.8,
    "clipped": false
   },
   {
@@ -17,8 +17,8 @@
    "name": "ENTER THE MATRIX",
    "bpm": 82,
    "loopSeconds": 23.4,
-   "rmsDb": -30.5,
-   "peakDb": -15.1,
+   "rmsDb": -30.6,
+   "peakDb": -15.3,
    "quietestWindowDb": -33.1,
    "clipped": false
   },
@@ -27,9 +27,9 @@
    "name": "DIGITAL SERPENT",
    "bpm": 128,
    "loopSeconds": 15,
-   "rmsDb": -27.1,
-   "peakDb": -14.1,
-   "quietestWindowDb": -33,
+   "rmsDb": -27.2,
+   "peakDb": -14,
+   "quietestWindowDb": -33.6,
    "clipped": false
   },
   {
@@ -37,7 +37,7 @@
    "name": "CRITICAL VELOCITY",
    "bpm": 150,
    "loopSeconds": 12.8,
-   "rmsDb": -28.4,
+   "rmsDb": -28.3,
    "peakDb": -11.9,
    "quietestWindowDb": -30.6,
    "clipped": false
@@ -48,8 +48,8 @@
    "bpm": 116,
    "loopSeconds": 16.6,
    "rmsDb": -26.5,
-   "peakDb": -14.7,
-   "quietestWindowDb": -30.8,
+   "peakDb": -14.9,
+   "quietestWindowDb": -32.1,
    "clipped": false
   },
   {
@@ -59,7 +59,7 @@
    "loopSeconds": 25.9,
    "rmsDb": -23.9,
    "peakDb": -10.6,
-   "quietestWindowDb": -32.5,
+   "quietestWindowDb": -32.6,
    "clipped": false
   },
   {
@@ -67,9 +67,9 @@
    "name": "QUANTUM FUSION",
    "bpm": 88,
    "loopSeconds": 21.8,
-   "rmsDb": -27.1,
-   "peakDb": -14.7,
-   "quietestWindowDb": -33.9,
+   "rmsDb": -26.9,
+   "peakDb": -14.8,
+   "quietestWindowDb": -33.5,
    "clipped": false
   },
   {
@@ -79,7 +79,7 @@
    "loopSeconds": 19.2,
    "rmsDb": -26.7,
    "peakDb": -10.4,
-   "quietestWindowDb": -45.5,
+   "quietestWindowDb": -36.3,
    "clipped": false
   },
   {
@@ -89,7 +89,7 @@
    "loopSeconds": 17.8,
    "rmsDb": -29.7,
    "peakDb": -18,
-   "quietestWindowDb": -35,
+   "quietestWindowDb": -35.3,
    "clipped": false
   },
   {
@@ -97,9 +97,9 @@
    "name": "NEURAL CONNECTIONS",
    "bpm": 80,
    "loopSeconds": 24,
-   "rmsDb": -27.4,
-   "peakDb": -14.7,
-   "quietestWindowDb": -30.9,
+   "rmsDb": -27.6,
+   "peakDb": -14.6,
+   "quietestWindowDb": -32.5,
    "clipped": false
   },
   {
@@ -109,7 +109,7 @@
    "loopSeconds": 22.3,
    "rmsDb": -22.2,
    "peakDb": -7,
-   "quietestWindowDb": -29,
+   "quietestWindowDb": -28.9,
    "clipped": false
   },
   {
@@ -135,24 +135,24 @@
    "min": 0
   },
   "unmuted": {
-   "rms": 0.047,
+   "rms": 0.0481,
    "peak": 0.283,
-   "min": 0.0274
+   "min": 0.0234
   },
   "musicScaling": {
-   "music025Db": -31.9,
-   "music050Db": -26,
-   "differenceDb": 5.9
+   "music025Db": -31.8,
+   "music050Db": -26.1,
+   "differenceDb": 5.7
   },
   "ducking": {
    "beforeDb": -25.5,
-   "duringDb": -31.2,
-   "afterDb": -25.7,
-   "dipDb": -5.7
+   "duringDb": -31,
+   "afterDb": -25.8,
+   "dipDb": -5.5
   },
   "pause": {
-   "pausedDb": -33.5,
-   "resumedDb": -22.7
+   "pausedDb": -33.8,
+   "resumedDb": -22.6
   },
   "crossfade": {
    "minRmsDb": -33,
@@ -164,7 +164,7 @@
  "sfx": [
   {
    "name": "ui_hover",
-   "peakDb": -44.4,
+   "peakDb": -26,
    "audible": true
   },
   {
@@ -179,7 +179,7 @@
   },
   {
    "name": "start",
-   "peakDb": -17.7,
+   "peakDb": -18.2,
    "audible": true
   },
   {
@@ -194,7 +194,7 @@
   },
   {
    "name": "merge_big",
-   "peakDb": -14.7,
+   "peakDb": -15.9,
    "audible": true
   },
   {
@@ -249,12 +249,12 @@
   },
   {
    "name": "place",
-   "peakDb": -21.1,
+   "peakDb": -22,
    "audible": true
   },
   {
    "name": "sequence",
-   "peakDb": -17.1,
+   "peakDb": -17.3,
    "audible": true
   }
  ],

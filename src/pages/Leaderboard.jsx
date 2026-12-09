@@ -31,8 +31,10 @@ export default function Leaderboard() {
 
   useEffect(() => {
     loadBoard();
-    const t = setInterval(loadBoard, 10000);
-    return () => clearInterval(t);
+    const t = setInterval(() => { if (!document.hidden) loadBoard(); }, 10000); // a hidden tab does not poll
+    const vis = () => { if (!document.hidden) loadBoard(); };                   // ...and catches up when it returns
+    document.addEventListener('visibilitychange', vis);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); };
   }, []);
 
   return (

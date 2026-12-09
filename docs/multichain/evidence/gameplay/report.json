@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T18:11:35.175Z",
+ "generatedAt": "2026-12-09T18:45:13.505Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
@@ -11,7 +11,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "61fps (idle before start 58fps)"
+   "detail": "60fps (idle before start 60fps)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -36,7 +36,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "61fps (idle before start 59fps)"
+   "detail": "61fps (idle before start 57fps)"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -61,7 +61,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "59fps (idle before start 53fps)"
+   "detail": "59fps (idle before start 61fps)"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -86,7 +86,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "46fps (idle before start 47fps)"
+   "detail": "51fps (idle before start 58fps)"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -121,7 +121,7 @@
   {
    "name": "merge MINI: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge CLASSIC: server run started",
@@ -136,7 +136,7 @@
   {
    "name": "merge CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge ADVANCED: server run started",
@@ -151,7 +151,7 @@
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "59fps"
+   "detail": "60fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -166,7 +166,7 @@
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
-   "detail": "62fps"
+   "detail": "60fps"
   },
   {
    "name": "merge ENDLESS: server run started",
@@ -181,7 +181,7 @@
   {
    "name": "merge ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge: no page errors",
@@ -280,7 +280,7 @@
    "seconds": 2
   },
   "nocross": {
-   "seconds": 61
+   "seconds": 59
   }
  },
  "duelSelectors": [
