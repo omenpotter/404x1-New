@@ -32,7 +32,7 @@ describe('reward policy engine (inert)', () => {
     expect(simulate(base({ policy: P({ amounts: { 'run:snake:classic': 10 }, cooldown_minutes: 30 }), minutesSinceLastAward: 5 })).would_award).toBe(0);
     expect(simulate(base({ policy: P({ amounts: { 'run:snake:classic': 10 }, daily_cap: 15 }), paidToday: 12 })).would_award).toBe(3);
     expect(simulate(base({ policy: P({ amounts: { 'run:snake:classic': 10 }, daily_cap: 15 }), paidToday: 15 })).would_award).toBe(0);
-    const duel = { eventKey: 'duel_win:classic', policy: P({ amounts: { 'duel_win:classic': 5 } }), run: undefined, rated: true };
+    const duel = { eventKey: 'duel_win:classic', policy: P({ amounts: { 'duel_win:classic': 5 } }), run: undefined, rated: true, matchDurationMs: 60000 };
     expect(simulate(base({ ...duel })).would_award).toBe(5);
     expect(simulate(base({ ...duel, rated: false })).would_award).toBe(0);
     expect(simulate(base({ ...duel, opponentIsSameAccount: true })).would_award).toBe(0);

@@ -22,7 +22,9 @@ const check = (n, p, d = '') => { report.checks.push({ name: n, pass: !!p, detai
 async function run(browser, mode) {
   const ctx = await browser.newContext(); const page = await ctx.newPage();
   let served = 0;
-  await page.route(/\/audio\/01-system-awakening\.(ogg|m4a)$/, (route) => {
+  // The real MP3 master now exists and is the last format the engine tries, so it is intercepted too: otherwise a bad hash
+  // or a 404 on OGG/M4A would correctly fall through to the genuine recording and the failure paths would go untested.
+  await page.route(/\/audio\/01-system-awakening\.(ogg|m4a|mp3)$/, (route) => {
     if (mode === 'missing') return route.fulfill({ status: 404, body: 'nope' });
     served++; return route.fulfill({ status: 200, contentType: 'audio/ogg', body: WAV });
   });
@@ -31,7 +33,7 @@ async function run(browser, mode) {
     const { audio } = await import('/src/arena/audio.js');
     const { MANIFEST_BY_ID } = await import('/src/arena/soundtrackManifest.js');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const e = MANIFEST_BY_ID.arena_main; e.supplied = true; e.sha256 = { ogg: mode === 'badhash' ? '0'.repeat(64) : hash, m4a: mode === 'badhash' ? '0'.repeat(64) : hash };
+    const e = MANIFEST_BY_ID.arena_main; e.supplied = true; e.sha256 = { ogg: mode === 'badhash' ? '0'.repeat(64) : hash, m4a: mode === 'badhash' ? '0'.repeat(64) : hash, mp3: mode === 'badhash' ? '0'.repeat(64) : hash };
     audio.init(); await audio.ctx.resume();
     const an = audio.ctx.createAnalyser(); an.fftSize = 2048; audio.master.connect(an); const buf = new Float32Array(an.fftSize);
     const rms = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
@@ -51,7 +53,9 @@ async function run(browser, mode) {
       audio.setSettings({ muted: true }); await sleep(500); out.muted = +(await avg(600)).toFixed(5); audio.setSettings({ muted: false }); await sleep(500);
       const before = await avg(500); audio.setSettings({ sfx: 0 }); audio.sfx('win'); const during = await avg(400); out.duckDb = +(20 * Math.log10(during / before)).toFixed(1); await sleep(1500);
       audio.setPaused(true); await sleep(700); const p = await avg(500); audio.setPaused(false); await sleep(900); const r = await avg(500); out.pausedDb = +(20 * Math.log10(p / r)).toFixed(1);
-      audio.play('snake_classic'); await sleep(2500); out.crossfadedAway = !audio.voice.source; out.afterSwitchLevel = +(await avg(600)).toFixed(4);
+      // Every track now has its own real master, so the new voice may itself be a recording: what must hold is that the
+      // original recording is no longer the live voice, and that something audible took its place.
+      const firstSource = audio.voice.source; audio.play('snake_classic'); await sleep(2500); out.crossfadedAway = audio.voice.source !== firstSource; out.afterSwitchLevel = +(await avg(600)).toFixed(4);
     }
     return out;
   }, { mode, hash: HASH }).then(async (o) => { o.requests = served; await ctx.close(); return o; });

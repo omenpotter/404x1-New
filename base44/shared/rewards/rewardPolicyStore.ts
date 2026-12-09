@@ -15,7 +15,7 @@ export function defaultPolicyRow() {
     amounts_json: JSON.stringify(approvedPolicy()),
     daily_cap: 500,
     weekly_cap: 2500,
-    cooldown_minutes: 0,
+    cooldown_minutes: 5,
     min_run_ms: 0,
     difficulty_multipliers_json: '{}',
     stacking_json: '{}',

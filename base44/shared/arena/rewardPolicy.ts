@@ -127,20 +127,37 @@ export const APPROVED_POLICY_VERSION = 1;
 export const CAMPAIGN_LEVELS_PER_TIER = 100;
 
 /**
- * PROPOSED, NOT APPROVED. These are evidence-based starting points for the settings the owner has not confirmed, and
- * they are deliberately NOT written into the stored policy. Activation requires explicit owner confirmation.
- *  - cooldown: 5 minutes per mode for repeatable completion rewards (a mode cannot be farmed faster than a real run).
- *  - min_run_ms: below the fastest plausible human completion of each game, so a scripted instant submit pays nothing.
- *  - difficulty multipliers: 1.0 across the board (the approved amounts already scale by mode).
+ * OWNER-APPROVED (9 December 2026, Stages 3-7 closure). These restrict reward ELIGIBILITY only; gameplay is never
+ * restricted. They are enforced in code as FLOORS: a stored policy row may raise them but can never lower them, so a
+ * stale or hand-edited row (the live row still carries cooldown 0) cannot weaken the approved protection.
+ *  - cooldown: 5 minutes per game mode, for REPEATABLE rewards only (run, personal record, rated win). Once-ever
+ *    entitlements (achievements, campaign first clears) and the once-per-day challenge are never subject to it, so a
+ *    cooldown can never permanently invalidate a legitimate entitlement.
+ *  - min_run_ms: server-measured run duration per game (started_at stored by the server, ended = server time of submit).
+ *  - collective caps: 500 / 2,500 RP, multiplier 1.0, UTC day and ISO-week boundaries.
  */
+export const APPROVED_COOLDOWN_MINUTES = 5;
+export const APPROVED_MIN_RUN_MS: Readonly<Record<string, number>> = Object.freeze({ snake: 15000, merge: 20000, duel: 20000, nocross: 30000 });
+/** Triggers the cooldown applies to. Everything else is once-ever or once-per-day and is protected from it. */
+export const REPEATABLE_TRIGGERS: readonly RewardTrigger[] = Object.freeze(['run_complete', 'personal_record', 'duel_win'] as RewardTrigger[]);
 export const PROPOSED_SETTINGS = Object.freeze({
-  approved: false,
-  cooldown_minutes: 5,
-  cooldown_scope: 'per mode, repeatable completion rewards only (run: and record: events)',
-  min_run_ms: Object.freeze({ snake: 15000, merge: 20000, duel: 20000, nocross: 30000 }) as Readonly<Record<string, number>>,
+  approved: true,
+  cooldown_minutes: APPROVED_COOLDOWN_MINUTES,
+  cooldown_scope: 'per game mode, repeatable rewards only (run, personal record, rated win); never once-ever or daily entitlements',
+  min_run_ms: APPROVED_MIN_RUN_MS,
   difficulty_multipliers: Object.freeze({ beginner: 1, easy: 1, normal: 1, hard: 1, expert: 1, medium: 1, legendary: 1, impossible: 1 }) as Readonly<Record<string, number>>,
-  note: 'Proposed only. Subject to owner confirmation before any activation; the stored policy ships with cooldown 0 and no minimum duration.'
+  note: 'Owner-approved. Enforced as floors in code. Eligibility only; payouts remain disabled behind independent gates.'
 });
+
+/** The cooldown group of a repeatable event: one cooldown clock per game mode (run and record of one mode share it). */
+export function cooldownModeKey(eventKey: string): string | null {
+  const ev = rewardEvents().find((e) => e.key === eventKey);
+  if (!ev || !(REPEATABLE_TRIGGERS as readonly string[]).includes(ev.trigger)) return null;
+  return `${ev.game}:${ev.mode}`;
+}
+/** Effective minimum run duration for a game: the approved floor, or a stricter stored value. */
+export const minRunMsFor = (policy: { min_run_ms?: number }, game: string) => Math.max(Number(policy.min_run_ms) || 0, APPROVED_MIN_RUN_MS[game] || 0);
+export const cooldownMinutesFor = (policy: { cooldown_minutes?: number }) => Math.max(Number(policy.cooldown_minutes) || 0, APPROVED_COOLDOWN_MINUTES);
 
 export const MAX_AMOUNT = 1000;        // sanity ceiling per event; not a recommendation
 export const MAX_MULTIPLIER = 5;
@@ -182,7 +199,7 @@ export function approvedPolicy(): Required<PolicyInput> {
     amounts: approvedAmounts(),
     daily_cap: APPROVED_DAILY_CAP,
     weekly_cap: APPROVED_WEEKLY_CAP,
-    cooldown_minutes: 0,
+    cooldown_minutes: APPROVED_COOLDOWN_MINUTES,
     min_run_ms: 0
   });
   if (!checked.ok) throw new Error(`approved reward policy is invalid: ${checked.errors.join('; ')}`);
@@ -231,6 +248,8 @@ export type SimInput = {
   difficulty?: string;
   run?: { verified: boolean; flagged: boolean; duration_ms: number };
   rated?: boolean; opponentIsSameAccount?: boolean; opponentIsBot?: boolean;
+  /** Server-measured length of the settled match (rated wins). Absent means unverified, which fails closed. */
+  matchDurationMs?: number;
   alreadyPaidKeys: ReadonlySet<string>; key: string;
   paidToday: number; paidThisWeek: number; minutesSinceLastAward: number;
 };
@@ -249,15 +268,18 @@ export function simulate(s: SimInput): SimOut {
   if (needsRun && s.run) {
     if (!s.run.verified) blocked.push('run not server-verified');
     if (s.run.flagged) blocked.push('run flagged');
-    if (s.run.duration_ms < s.policy.min_run_ms) blocked.push('run shorter than the minimum duration');
+    if (s.run.duration_ms < minRunMsFor(s.policy, ev.game)) blocked.push('run shorter than the minimum duration');
   }
   if (ev.trigger === 'duel_win') {
     if (!s.rated) blocked.push('only rated matches pay');
     if (s.opponentIsSameAccount) blocked.push('self-play');
     if (s.opponentIsBot) blocked.push('bot opponent');
+    if (!(Number(s.matchDurationMs) >= minRunMsFor(s.policy, 'duel'))) blocked.push('match shorter than the minimum duration');
   }
   if (s.alreadyPaidKeys.has(s.key)) blocked.push('already paid (duplicate key)');
-  if (s.policy.cooldown_minutes && s.minutesSinceLastAward < s.policy.cooldown_minutes) blocked.push('cooldown');
+  // Per-mode cooldown on repeatable rewards only: `minutesSinceLastAward` is the time since the last paid repeatable
+  // reward in THIS mode (the executor supplies it). Once-ever and daily events are never held back by it.
+  if ((REPEATABLE_TRIGGERS as readonly string[]).includes(ev.trigger) && s.minutesSinceLastAward < cooldownMinutesFor(s.policy)) blocked.push('cooldown');
   let amount = base ?? 0;
   const m = s.difficulty ? s.policy.difficulty_multipliers[s.difficulty] : undefined;
   if (m !== undefined) amount = Math.floor(amount * m);

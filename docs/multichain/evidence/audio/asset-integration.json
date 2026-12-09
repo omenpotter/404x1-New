@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T10:19:47.212Z",
+ "generatedAt": "2026-12-09T08:57:46.055Z",
  "note": "synthetic 330 Hz test tone via route interception; no recording shipped",
  "checks": [
   {
@@ -15,7 +15,7 @@
   {
    "name": "recording loops past its own length (sample-accurate loop flag, still sounding at 8+ s)",
    "pass": true,
-   "detail": "level=0.1035"
+   "detail": "level=0.0921"
   },
   {
    "name": "Music volume 0 silences the recording",
@@ -30,7 +30,7 @@
   {
    "name": "ducking dips the recording under a stinger",
    "pass": true,
-   "detail": "-6.2 dB"
+   "detail": "-6.3 dB"
   },
   {
    "name": "pause lowers the recording",
@@ -40,7 +40,7 @@
   {
    "name": "changing track crossfades away from the recording back to another voice",
    "pass": true,
-   "detail": "level=0.0284"
+   "detail": "level=0.04"
   },
   {
    "name": "a file whose SHA-256 does not match the manifest is never played (synth fallback stays)",
@@ -60,22 +60,22 @@
    "isRecording": true,
    "loop": true,
    "fileSeconds": 4,
-   "levelAfterLoopPoint": 0.1035,
+   "levelAfterLoopPoint": 0.0921,
    "stillLooping": true,
-   "level": 0.1034,
+   "level": 0.0921,
    "musicZero": 0,
    "muted": 0,
-   "duckDb": -6.2,
+   "duckDb": -6.3,
    "pausedDb": -12,
    "crossfadedAway": true,
-   "afterSwitchLevel": 0.0284,
+   "afterSwitchLevel": 0.04,
    "requests": 1
   },
   "bad": {
    "mode": "badhash",
    "startedWithSynth": true,
    "isRecording": false,
-   "requests": 2
+   "requests": 3
   },
   "miss": {
    "mode": "missing",

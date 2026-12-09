@@ -156,12 +156,12 @@ export default function X1Terminal() {
             <div className="hm-list">
               {transactions.length === 0 && <div className="hm-empty">{tradeStatus === 'error' ? 'Transactions unavailable.' : tradeStatus === 'empty' ? 'No swaps yet.' : 'Loading transactions from X1 RPC…'}</div>}
               {transactions.map(tx => (
-                <a key={tx.sig} href={`https://explorer.mainnet.x1.xyz/tx/${tx.sig}`} target="_blank" rel="noopener noreferrer" className={`hm-row txn ${tx.side === 'BUY' ? 'buy' : 'sell'} num`} aria-label={`${tx.side} ${nf(tx.tok, 2)} 404 for ${nf(tx.xnt, 4)} XNT, ${ago(tx.time)}. Open in explorer`}>
-                  <time dateTime={new Date(tx.time * 1000).toISOString()} title={new Date(tx.time * 1000).toLocaleString()}>{new Date(tx.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}<small>{ago(tx.time)}</small></time>
-                  <span className={`pill ${tx.side === 'BUY' ? 'buy' : 'sell'}`}>{tx.side}</span>
-                  <span data-l="XNT">{nf(tx.xnt, 4, 4)}</span>
-                  <span data-l="404">{nf(tx.tok, 2)}</span>
-                  <span data-l="PRICE" className="px">{tx.price.toFixed(6)}</span>
+                <a key={tx.sig} href={`https://explorer.mainnet.x1.xyz/tx/${tx.sig}`} target="_blank" rel="noopener noreferrer" className={`hm-row txn ${tx.side === 'BUY' ? 'buy' : 'sell'} num`} aria-label={`${new Date(tx.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} ${ago(tx.time)} ${tx.side} ${nf(tx.xnt, 4, 4)} ${nf(tx.tok, 2)} ${tx.price.toFixed(6)} ${trunc(tx.maker)}. ${tx.side === 'BUY' ? 'Bought' : 'Sold'} 404 for XNT. Open in explorer`}>
+                  <time dateTime={new Date(tx.time * 1000).toISOString()} title={new Date(tx.time * 1000).toLocaleString()}>{new Date(tx.time * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}{' '}<small>{ago(tx.time)}</small></time>{' '}
+                  <span className={`pill ${tx.side === 'BUY' ? 'buy' : 'sell'}`}>{tx.side}</span>{' '}
+                  <span data-l="XNT">{nf(tx.xnt, 4, 4)}</span>{' '}
+                  <span data-l="404">{nf(tx.tok, 2)}</span>{' '}
+                  <span data-l="PRICE" className="px">{tx.price.toFixed(6)}</span>{' '}
                   <span data-l="MAKER" className="mk" title={tx.maker}>{trunc(tx.maker)}</span>
                 </a>
               ))}

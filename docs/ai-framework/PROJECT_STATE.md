@@ -2,6 +2,13 @@
 
 **Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
 
+## Stages 3-7 closure (9 December 2026, branch `claude/compassionate-heisenberg-h2k8os`)
+884 tests / 86 files, tsc 0, ESLint 0, audit 0, builds + clean-checkout pass. Report: `docs/multichain/FINAL_STAGE_3_TO_7_CLOSURE_REPORT.md`.
+Done: authReplay flake root-caused (test invariant) + `scripts/flake-hunt.mjs`; approved reward floors (5 min per-mode cooldown, per-game minimum
+durations), stacking priority approved, once-ever deferred-in-full, duplicate-deferral race fixed; deferred settlement mechanism + `rewardSettlement`
+function + `/AdminRewards` console (all gated OFF); ffmpeg measurements + playback trim; recovery tooling/drill; header overlap and label-in-name fixes.
+Open: Base44 platform answers (Stage 3), production backup/restore drill, human listening, WebKit/device/screen-reader tests, collusion review UI.
+
 ## Current baseline (verified 2026-12-08, read-only)
 - **Repo:** `omenpotter/404x1-New`. `main` = `fe92327bdf9fa040755eec6b7d57947954953da0`, working tree clean, no active work branch.
 - **Builder source:** `last_git_commit_hash` = `fe92327…` (synced 2026-12-08 06:11 UTC, GitHub sync).

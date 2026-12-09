@@ -25,6 +25,10 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/__advance') { clockOffset += Number(JSON.parse(text || '{}').ms || 0); res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify({ offset: clockOffset })); }
     if (url.pathname === '/__reset') { clockOffset = 0; db.resetDb(); res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end('{"ok":true}'); }
     if (url.pathname === '/__dump') { res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(db.dump(url.searchParams.get('entity') || 'Player').map((r) => { const { session_token, ...rest } = r; return rest; }))); }
+    if (url.pathname === '/__create') { // test-only: create one synthetic record of any entity (in-memory store, never Base44)
+      const b = JSON.parse(text || '{}'); const row = await createClientFromRequest().asServiceRole.entities[b.entity].create(b.data || {});
+      res.writeHead(200, { ...cors, 'content-type': 'application/json' }); return res.end(JSON.stringify(row));
+    }
     if (url.pathname === '/__seed') {
       const b = JSON.parse(text || '{}'); const p = await newPlayer(b.username);
       await createClientFromRequest().asServiceRole.entities.Player.update(p.id, { is_verified: true, user_role: b.role || 'member', reputation_points: b.rp ?? 1000 });

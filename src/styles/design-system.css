@@ -97,7 +97,17 @@ a { color: inherit; }
   .ds-link { padding: 8px 9px; letter-spacing: .06em; }
   .ds-nav-right { gap: 8px; }
 }
-@media (max-width: 1240px) { .ds-links, .ds-nav-right .ds-user, .ds-nav-right .ds-btn.desktop-only { display: none; } .ds-burger { display: inline-flex; } .ds-brand { margin-right: auto; } }
+@media (max-width: 1400px) { .ds-links, .ds-nav-right .ds-user, .ds-nav-right .ds-btn.desktop-only { display: none; } .ds-burger { display: inline-flex; } .ds-brand { margin-right: auto; } }
+/* Staff accounts carry up to 16 links (moderation and administration add five). Their link group cannot fit beside the network
+   switch, user chip and logout below ~1900px: shrinking the container just lets the links overlap the switch (found by a
+   browser check that measured the real link rectangles). Below 1700px staff therefore use the burger layout, exactly as every
+   account does below 1400px (ordinary accounts overlapped the network switch at 1241-1366px); above it the links are spaced tightly enough to fit. */
+.ds-links.dense .ds-link { padding: 8px 9px; letter-spacing: .06em; }
+@media (max-width: 1900px) {
+  .ds-nav.staff .ds-links, .ds-nav.staff .ds-nav-right .ds-user, .ds-nav.staff .ds-nav-right .ds-btn.desktop-only { display: none; }
+  .ds-nav.staff .ds-burger { display: inline-flex; }
+  .ds-nav.staff .ds-brand { margin-right: auto; }
+}
 @media (min-width: 1121px) and (max-width: 1320px) { .ds-net .label { display: none; } .ds-link { padding: 8px 9px; } }
 @media (max-width: 420px) { .ds-net .label { display: none; } .ds-brand-word { font-size: 17px; } }
 @media (min-width: 1121px) { .ds-drawer { display: none; } }

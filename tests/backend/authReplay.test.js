@@ -220,15 +220,61 @@ describe('storage bounds, corruption and interruption', () => {
     expect(retry.json.success).toBe(true);
   });
 
-  it('a first-time registration race leaves exactly one account', async () => {
-    const w = newWallet();
+  // The invariant of a first-time registration race is NOT "exactly one success". Two requests carry two genuine, distinct
+  // challenges; if the second reaches the server after the first has finished registering, it is an ordinary sign-in to the
+  // account that now exists (a second device), and succeeding is correct. What must hold under every interleaving is: one
+  // account row for the wallet, every success names that same account, and at least one request succeeds. The earlier form
+  // of this test asserted a single success and failed intermittently under CPU load (reproduced 4/120 with the harness id
+  // counter forced across a digit boundary; outcome [2 successes, 1 row, 1 distinct id]). See
+  // docs/multichain/evidence/auth-replay-investigation.md.
+  const raceContext = (w, rs) => JSON.stringify({
+    wallet: w.address.slice(0, 6),
+    outcomes: rs.map((r) => ({ ok: !!r.json.success, id: r.json.user?.id ?? null, error: r.json.error ?? null })),
+    rows: db.dump('Player').filter((row) => row.wallet_address === w.address).map((row) => ({ id: row.id, username: row.username, created: row.created_date }))
+  });
+  async function registrationRace(w) {
     const a = await challenge(w), b = await challenge(w);
-    const rs = await Promise.all([
+    return Promise.all([
       call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_race_one' }),
       call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_race_two' })
     ]);
-    expect(rs.filter((r) => r.json.success).length).toBe(1);
+  }
+  function expectOneAccount(w, rs) {
+    const ctx = raceContext(w, rs);
+    const rows = db.dump('Player').filter((row) => row.wallet_address === w.address);
+    expect(rows.length, `account rows for one wallet: ${ctx}`).toBe(1);
+    const ok = rs.filter((r) => r.json.success);
+    expect(ok.length, `at least one request succeeds: ${ctx}`).toBeGreaterThanOrEqual(1);
+    expect(ok.every((r) => r.json.user.id === rows[0].id), `every success names the surviving account: ${ctx}`).toBe(true);
+  }
+
+  it('a first-time registration race leaves exactly one account whatever the interleaving', async () => {
+    const w = newWallet();
+    expectOneAccount(w, await registrationRace(w));
+  });
+
+  it('repeated registration races never leave two accounts', async () => {
+    for (let i = 0; i < 25; i++) {
+      db.resetDb();
+      globalThis.__env = { CRON_SECRET: SECRET };
+      const w = newWallet();
+      expectOneAccount(w, await registrationRace(w));
+    }
+  });
+
+  it('a registration arriving after the first completed is an ordinary sign-in to that account, not a second account', async () => {
+    const w = newWallet();
+    const a = await challenge(w), b = await challenge(w);
+    const first = await call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_serial_one' });
+    const second = await call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_serial_two' });
+    expect(first.json.success).toBe(true);
+    expect(second.json.success).toBe(true);
+    expect(second.json.user.id).toBe(first.json.user.id);
+    expect(second.json.user.username).toBe('rp_serial_one'); // the requested second name is ignored
     expect(db.dump('Player').filter((row) => row.wallet_address === w.address).length).toBe(1);
+    // and neither challenge can be used a third time
+    expect((await redeem(w, a)).json.success).toBe(false);
+    expect((await redeem(w, b)).json.success).toBe(false);
   });
 
   it('a verified linked wallet signs into the account that owns it', async () => {

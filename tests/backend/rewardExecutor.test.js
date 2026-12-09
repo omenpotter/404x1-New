@@ -14,7 +14,11 @@ const mk = async (name, rp = 1000) => { const p = await newPlayer(name); await E
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const GOOD = { verified: true, flagged: false, duration_ms: 60000 };
 // Stage 7 adds the financial gate as a required dependency: a claim must carry gate:true as well as armed/enabled.
-const deps = (policy, over = {}) => ({ entities: E(), armed: true, enabled: true, gate: true, policy, ...over });
+// The approved 5-minute per-mode cooldown applies. Unless a test pins `now`, simulated time advances 6 minutes per claim
+// so unrelated grants in one mode are not held back; tests of the cooldown itself pass explicit instants.
+let clock = Date.UTC(2026, 11, 9, 0, 0, 0);
+beforeEach(() => { clock = Date.UTC(2026, 11, 9, 0, 0, 0); });
+const deps = (policy, over = {}) => ({ entities: E(), armed: true, enabled: true, gate: true, policy, now: (clock += 6 * 60_000), ...over });
 const claim = (policy, p, over = {}, d = {}) => claimReward(deps(policy, d), { eventKey: 'run:snake:classic', playerId: p.id, subject: 'run1', run: GOOD, ...over });
 
 describe('reward executor: disabled in the product', () => {

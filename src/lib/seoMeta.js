@@ -48,6 +48,7 @@ export const PAGES = {
 export const NOINDEX = {
   AdminMultichain: 'Multichain Control',
   AdminCosmetics: 'Cosmetics Control',
+  AdminRewards: 'Reward Settlement',
   Inventory: 'My Inventory',
   Chat: 'Global Chat',
   Leaderboard: 'Leaderboard',

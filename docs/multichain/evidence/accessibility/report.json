@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-07T12:11:51.269Z",
+ "generatedAt": "2026-12-09T09:09:07.146Z",
  "kind": "automated (axe-core + scripted keyboard/CSS checks); no screen reader",
  "axe": [
   {
    "page": "home",
    "violations": [],
-   "passes": 46
+   "passes": 47
   },
   {
    "page": "arena",
@@ -50,7 +50,7 @@
   {
    "page": "markets",
    "violations": [],
-   "passes": 43
+   "passes": 44
   },
   {
    "page": "launch",
@@ -66,25 +66,25 @@
  "keyboard": [
   {
    "page": "arena",
-   "stops": 37,
+   "stops": 28,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "snake",
-   "stops": 31,
+   "stops": 21,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "merge",
-   "stops": 32,
+   "stops": 22,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
   {
    "page": "duel",
-   "stops": 36,
+   "stops": 26,
    "withoutName": 0,
    "withoutFocusIndicator": []
   },
@@ -96,7 +96,7 @@
   },
   {
    "page": "soundtrack",
-   "stops": 30,
+   "stops": 18,
    "withoutName": 0,
    "withoutFocusIndicator": []
   }

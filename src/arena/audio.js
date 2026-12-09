@@ -351,13 +351,32 @@ class ArenaAudio {
     source.loop = true;
     source.loopStart = Math.min(entry.loop.start || 0, buffer.duration);
     source.loopEnd = entry.loop.end && entry.loop.end <= buffer.duration ? entry.loop.end : buffer.duration;
-    source.connect(bus);
-    source.start(now + 0.02);
+    // Derived playback level: a fixed trim toward -16 LUFS (never a boost past the true-peak ceiling), plus a 20 ms
+    // fade-in at every loop restart so a master that restarts at full level cannot click at the seam.
+    const trim = this.ctx.createGain();
+    const startAt = now + 0.02;
+    const loopLen = source.loopEnd - source.loopStart;
+    trim.gain.setValueAtTime(Math.pow(10, (entry.playbackGainDb || 0) / 20), startAt);
+    source.connect(trim);
+    trim.connect(bus);
+    source.start(startAt);
+    this.scheduleLoopDeclick(trim, startAt, loopLen, Math.pow(10, (entry.playbackGainDb || 0) / 20));
     const voice = { id: oldVoice.id, track: oldVoice.track, bus, timer: null, source };
     this.voice = voice;
     this.trackBus = null;
     this.timer = null;
     this.retire(oldVoice, CROSSFADE_S);
+  }
+
+  /** Dip to silence for 20 ms at the next loop restarts (about forty minutes of looping is scheduled up front). */
+  scheduleLoopDeclick(trim, startAt, loopLen, level, loops = 24) {
+    if (!(loopLen > 1)) return;
+    const FADE = 0.02;
+    for (let k = 1; k <= loops; k++) {
+      const t = startAt + k * loopLen;
+      trim.gain.setValueAtTime(0.0001, t);
+      trim.gain.linearRampToValueAtTime(level, t + FADE);
+    }
   }
 
   /** Fade a voice out and tear it down afterwards. */

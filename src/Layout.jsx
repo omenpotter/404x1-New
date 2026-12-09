@@ -109,6 +109,7 @@ export default function Layout({ children, currentPageName }) {
     ...(isAdmin ? [
       { name: 'AdminMultichain', page: 'AdminMultichain', label: 'MULTICHAIN' },
       { name: 'AdminCosmetics', page: 'AdminCosmetics', label: 'COSMETICS' },
+      { name: 'AdminRewards', page: 'AdminRewards', label: 'REWARDS' },
     ] : []),
   ];
 
@@ -129,13 +130,13 @@ export default function Layout({ children, currentPageName }) {
         <div className="ds-vignette" /><div className="ds-grid" /><MatrixRain /><div className="ds-scan" />
       </div>
 
-      <header className="ds-nav">
+      <header className={`ds-nav${isMod || isAdmin ? " staff" : ""}`}>
         <Link to={createPageUrl('Home')} className="ds-brand" aria-label="404X1 home">
           <BrandMark />
           <span className="ds-brand-word">404<b>X1</b></span>
         </Link>
 
-        <nav className="ds-links" aria-label="Primary">
+        <nav className={`ds-links${isMod || isAdmin ? " dense" : ""}`} aria-label="Primary">
           {navLinks.map(l => (
             <Link key={l.page} to={createPageUrl(l.page)} className={`ds-link${l.page.startsWith('Mod') ? ' is-mod' : ''}`} aria-current={currentPageName === l.page ? 'page' : undefined}>
               {l.label}

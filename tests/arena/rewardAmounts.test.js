@@ -85,7 +85,7 @@ describe('Stage 7 approved reward configuration', () => {
     const policy = approvedPolicy();
     expect(policy.daily_cap).toBe(500);
     expect(policy.weekly_cap).toBe(2500);
-    expect(policy.cooldown_minutes).toBe(0); // proposed cooldown is NOT applied until approved
+    expect(policy.cooldown_minutes).toBe(5); // owner-approved per-mode cooldown for repeatable rewards
     expect(policy.min_run_ms).toBe(0);
     expect(Object.keys(policy.amounts).length).toBe(74);
   });

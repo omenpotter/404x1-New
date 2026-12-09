@@ -17,14 +17,16 @@ const withProposal = (game, over = {}) => {
 };
 
 describe('proposed anti-farming settings (simulation only)', () => {
-  it('the shipped policy carries no cooldown and no minimum duration', () => {
+  it('the approved configuration carries the 5-minute cooldown and enforces the per-game minimums as floors', () => {
     const p = approvedPolicy();
-    expect(PROPOSED_SETTINGS.approved).toBe(false);
-    expect(p.cooldown_minutes).toBe(0);
-    expect(p.min_run_ms).toBe(0);
+    expect(PROPOSED_SETTINGS.approved).toBe(true);
+    expect(p.cooldown_minutes).toBe(5);
+    expect(p.min_run_ms).toBe(0); // the per-game minimums are code floors, not this scalar
     expect(Object.values(p.difficulty_multipliers).every((m) => m === 1)).toBe(true);
-    // a very fast but verified run still pays under the shipped configuration: nothing is restricted today
-    expect(sim({ run: { verified: true, flagged: false, duration_ms: 4_000 } }).would_award).toBe(5);
+    // a 4-second run is below the Snake floor even though the stored scalar is 0 ...
+    expect(sim({ run: { verified: true, flagged: false, duration_ms: 4_000 } }).blocked).toContain('run shorter than the minimum duration');
+    // ... and a stale stored row that says 0 for the cooldown cannot lower the 5-minute floor either
+    expect(sim({ policy: { ...p, cooldown_minutes: 0 }, minutesSinceLastAward: 1 }).blocked).toContain('cooldown');
   });
 
   it('applies the proposed per-game minimum duration at the exact boundary', () => {

@@ -1,0 +1,160 @@
+{
+ "generatedAt": "2026-12-09T08:44:26.343Z",
+ "results": [
+  {
+   "name": "signed-out visitor sees the Restricted state",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: pending list renders all 24 entitlements",
+   "pass": true,
+   "detail": "rows=24"
+  },
+  {
+   "name": "desktop: states that settlement is DISABLED and why",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: REVIEW flag shown on every row of the player over the threshold (23 > 20)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: no page-level horizontal overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "desktop: axe-core, page (WCAG 2.2 AA)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "review dialog opens from the keyboard",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "focus moves into the dialog",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "dialog is labelled",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "simulation shows amount, capacity and identity",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "SETTLE is disabled and a disabled-state message is shown",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: axe-core, open dialog",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Tab stays inside the modal dialog",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Escape closes the dialog and returns focus to the REVIEW button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "owner settle with a perfect confirmation is refused as disabled (HTTP 409)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no entitlement changed and no balance moved",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: no console or page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: pending list renders all 24 entitlements",
+   "pass": true,
+   "detail": "rows=24"
+  },
+  {
+   "name": "tablet: states that settlement is DISABLED and why",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: REVIEW flag shown on every row of the player over the threshold (23 > 20)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "tablet: no page-level horizontal overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "tablet: no console or page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: pending list renders all 24 entitlements",
+   "pass": true,
+   "detail": "rows=24"
+  },
+  {
+   "name": "mobile: states that settlement is DISABLED and why",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: REVIEW flag shown on every row of the player over the threshold (23 > 20)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: no page-level horizontal overflow",
+   "pass": true,
+   "detail": "overflow=0"
+  },
+  {
+   "name": "mobile: no console or page errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "admin (non-owner) sees the list but no pause button",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "owner can pause; the page reports PAUSED",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "pause is stored and payouts stay disabled (enabled=false)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "owner can lift the pause",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

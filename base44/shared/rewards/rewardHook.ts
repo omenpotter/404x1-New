@@ -84,6 +84,6 @@ export async function evaluateMatchRewards(base44: any, input: MatchRewardInput 
     if (c.trigger === 'achievement') return { ok: true, input: {} };
     const m = await loadMatchEvidence(entities, input.matchId, input.playerId);
     if (!m) return { ok: false, reasons: ['stored match evidence missing or not a win'] };
-    return { ok: true, input: { rated: m.rated, opponentIsSameAccount: m.opponentIsSameAccount, opponentIsBot: m.opponentIsBot } };
+    return { ok: true, input: { rated: m.rated, opponentIsSameAccount: m.opponentIsSameAccount, opponentIsBot: m.opponentIsBot, matchDurationMs: m.matchDurationMs } };
   });
 }

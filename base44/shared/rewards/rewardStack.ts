@@ -2,9 +2,12 @@
 // be a personal record, a campaign first clear and one or more achievements). Each event keeps its own durable identity
 // (`rewardKey`), and they are evaluated in a fixed order so the outcome never depends on map iteration or timing.
 //
-// Order matters for cap handling: once-ever entitlements (achievements, campaign first clears) are evaluated FIRST, so a
-// daily cap reached later in the same action can never consume — and therefore never forfeit — a one-time reward.
-// That ordering is the proposal below; the owner has not confirmed it yet, so STACKING_POLICY.approved is false.
+// Order matters for cap handling: the owner-approved priority (9 December 2026) is
+//   1 achievements, 2 campaign first clears, 3 daily challenges, 4 rated multiplayer victories, 5 personal records,
+//   6 run completion.
+// All categories remain subject to the collective daily and weekly caps. Once-ever entitlements are evaluated before
+// repeatable ones, so capacity is never consumed by a repeatable reward ahead of a one-time one, and a once-ever
+// entitlement that does not fit is DEFERRED in full (never truncated, never forfeited).
 import type { RewardTrigger } from '../arena/rewardPolicy.ts';
 
 export type RewardCategory = 'achievement' | 'campaign' | 'daily' | 'duel_win' | 'record' | 'run';
@@ -21,13 +24,13 @@ export type RewardCandidate = {
 /** Evaluation order. Once-ever events first, then the day-scoped one, then repeatable events. */
 export const STACK_ORDER: RewardCategory[] = ['achievement', 'campaign', 'daily', 'duel_win', 'record', 'run'];
 
-/** PROPOSED configuration, awaiting owner confirmation. Behaviour is fixed in code until it is approved. */
+/** Owner-approved stacking configuration. */
 export const STACKING_POLICY = Object.freeze({
-  approved: false,
+  approved: true,
   order: STACK_ORDER,
   deferred_on_cap: true,
   max_deferred_per_player: 20,
-  note: 'Once-ever events are evaluated before repeatable ones so a cap cannot forfeit an achievement or campaign first clear. Owner confirmation required before activation.'
+  note: 'Approved priority: achievements, campaign first clears, daily challenges, rated multiplayer victories, personal records, run completion. Review threshold only; no expiry, no forfeiture.'
 });
 
 const CATEGORY_OF: Record<string, RewardCategory> = {

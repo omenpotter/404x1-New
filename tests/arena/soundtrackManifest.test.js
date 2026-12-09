@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   MANIFEST, MANIFEST_BY_ID, ALBUM, ASSIGNMENTS, MODE_ASSIGNMENTS,
   isSafeAssetName, assetUrls, entryProblems, assignmentProblems, ASSET_BASE, ASSET_FORMATS
@@ -98,5 +100,28 @@ describe('mode assignments match the owner table exactly', () => {
   it('reports an unknown track as a problem rather than silently falling back', () => {
     const broken = { ...ASSIGNMENTS.nocross, daily: 'does_not_exist' };
     expect(MANIFEST_BY_ID[broken.daily]).toBeUndefined();
+  });
+});
+describe('derived playback level (measured masters, non-destructive trim)', () => {
+  const measured = JSON.parse(fs.readFileSync(path.resolve('docs/multichain/evidence/audio/master-measurements.json'), 'utf8'));
+  it('has a measurement for every delivered master and the manifest copies it exactly', () => {
+    expect(measured.tracks).toHaveLength(12);
+    MANIFEST.forEach((e, i) => {
+      const t = measured.tracks[i];
+      expect(t.file.startsWith(e.file)).toBe(true);
+      expect(t.sha256).toBe(e.sha256.mp3); // measured the exact bytes the manifest pins
+      expect(e.measured.lufs).toBe(t.integratedLufs);
+      expect(e.measured.tpDb).toBe(t.truePeakDbTP);
+      expect(t.decodeErrors).toBe(0);
+    });
+  });
+  it('every track plays at -16 LUFS +/-0.75 LU with a true peak at or below -1 dBTP after the trim', () => {
+    for (const e of MANIFEST) {
+      const g = e.playbackGainDb;
+      expect(g, e.id).toBeLessThanOrEqual(0.0001);
+      expect(e.measured.lufs + g, `${e.id} loudness`).toBeGreaterThan(-16.75);
+      expect(e.measured.lufs + g, `${e.id} loudness`).toBeLessThan(-15.25);
+      expect(e.measured.tpDb + g, `${e.id} true peak`).toBeLessThanOrEqual(-1);
+    }
   });
 });

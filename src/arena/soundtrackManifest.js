@@ -74,28 +74,31 @@ const CATALOGUE = [
 
 /**
  * The delivered masters. `sec` is the duration measured from the delivered file's own MPEG frames (48 kHz, mono/stereo
- * as delivered) and `sha256` is of the exact bytes now in public/audio/. Nothing else about the audio is claimed here:
- * no loudness, no true peak, no loop-seam measurement, because none of those has been measured.
+ * as delivered) and `sha256` is of the exact bytes now in public/audio/. `lufs`, `tpDb` and `lra` are the EBU R128
+ * integrated loudness, true peak and loudness range of the UNMODIFIED master, measured with ffmpeg
+ * (scripts/measure-soundtrack.mjs, evidence in docs/multichain/evidence/audio/master-measurements.json). `gainDb` is a
+ * non-destructive playback trim applied by the engine toward -16 LUFS: attenuation only, never a boost past the -1 dBTP
+ * ceiling, so the masters stay byte-identical and the derived playback level is computed, not re-encoded.
  */
 const DELIVERED = Object.freeze({
-  arena_main: { sec: 102.86, sha256: '6bce3e08e9e9aee6fa4fde71ec970dc2dd5973b27aac70b1b93bb96b3f211fa3' },
-  arena_lobby: { sec: 119.93, sha256: 'ba57db5436a9a63b1c462c3196c39a052e698f07a37666b818c8ae7ce8638c87' },
-  snake_classic: { sec: 118.85, sha256: 'ed5b2ee595de22b5fe8091a48d47f478c72ff067338b3212a74dbf720d40b7ff' },
-  snake_survival: { sec: 135.22, sha256: '8db60b7ad40d388ef4d413fa45bd87192e12b9d82174959d0db6d3311e5bf8f0' },
-  snake_maze: { sec: 126.86, sha256: 'aebd9bf5da305b305f26842c6d63e5c25844c2e54cd49212d18b30d2dea2c0c2' },
-  merge_calm: { sec: 129.89, sha256: '99d30c597ed7b8fecdc579f721e2b3001b937260bcf935e62f26bc168667ef6d' },
-  merge_advanced: { sec: 119.9, sha256: 'c4b3172b9f995f1eac54977e21d3925309a599b533846702f893d6dcfc370343' },
-  duel_match: { sec: 119.45, sha256: '8c08233659b711056155e3d0d07b7c490ffcf82c7a2fcf39f52192036f94ef50' },
-  duel_tension: { sec: 120.02, sha256: '9dbc63a5fdbe361a22f97405849786e729223688a6801436e417ed6d946b8614' },
-  nocross_focus: { sec: 120.05, sha256: '23d40c5c6b5d40de91ad529a8be43dd9eb3e18f5fc80d862133d04d80c074997' },
-  nocross_expert: { sec: 120.05, sha256: '3d4cfaa60400f7575205de16f285429f232f9738b6266fa9c0dc9c9cd9d996eb' },
-  nocross_relax: { sec: 120.05, sha256: '82737f3ef2ec71b364e7014d0ecaa16c760dba35299294458a81dfbb57cc1702' }
+  arena_main: { sec: 102.86, sha256: '6bce3e08e9e9aee6fa4fde71ec970dc2dd5973b27aac70b1b93bb96b3f211fa3', lufs: -15, tpDb: -3.69, lra: 3.6, gainDb: -1.0 },
+  arena_lobby: { sec: 119.93, sha256: 'ba57db5436a9a63b1c462c3196c39a052e698f07a37666b818c8ae7ce8638c87', lufs: -16.36, tpDb: -4.46, lra: 5.7, gainDb: 0 },
+  snake_classic: { sec: 118.85, sha256: 'ed5b2ee595de22b5fe8091a48d47f478c72ff067338b3212a74dbf720d40b7ff', lufs: -15.97, tpDb: -4.61, lra: 2.3, gainDb: 0 },
+  snake_survival: { sec: 135.22, sha256: '8db60b7ad40d388ef4d413fa45bd87192e12b9d82174959d0db6d3311e5bf8f0', lufs: -16.46, tpDb: -4.41, lra: 3.2, gainDb: 0 },
+  snake_maze: { sec: 126.86, sha256: 'aebd9bf5da305b305f26842c6d63e5c25844c2e54cd49212d18b30d2dea2c0c2', lufs: -16.12, tpDb: -4.38, lra: 2.9, gainDb: 0 },
+  merge_calm: { sec: 129.89, sha256: '99d30c597ed7b8fecdc579f721e2b3001b937260bcf935e62f26bc168667ef6d', lufs: -15.76, tpDb: -3.62, lra: 2.9, gainDb: -0.2 },
+  merge_advanced: { sec: 119.9, sha256: 'c4b3172b9f995f1eac54977e21d3925309a599b533846702f893d6dcfc370343', lufs: -15.01, tpDb: -4.5, lra: 3.3, gainDb: -1.0 },
+  duel_match: { sec: 119.45, sha256: '8c08233659b711056155e3d0d07b7c490ffcf82c7a2fcf39f52192036f94ef50', lufs: -16.04, tpDb: -4.58, lra: 3.7, gainDb: 0 },
+  duel_tension: { sec: 120.02, sha256: '9dbc63a5fdbe361a22f97405849786e729223688a6801436e417ed6d946b8614', lufs: -15.38, tpDb: -4.39, lra: 4.7, gainDb: -0.6 },
+  nocross_focus: { sec: 120.05, sha256: '23d40c5c6b5d40de91ad529a8be43dd9eb3e18f5fc80d862133d04d80c074997', lufs: -15.64, tpDb: -4.23, lra: 4.6, gainDb: -0.4 },
+  nocross_expert: { sec: 120.05, sha256: '3d4cfaa60400f7575205de16f285429f232f9738b6266fa9c0dc9c9cd9d996eb', lufs: -15.21, tpDb: 0.12, lra: 1.1, gainDb: -1.2 },
+  nocross_relax: { sec: 120.05, sha256: '82737f3ef2ec71b364e7014d0ecaa16c760dba35299294458a81dfbb57cc1702', lufs: -15.58, tpDb: -3.49, lra: 5.2, gainDb: -0.4 }
 });
 
 export const MANIFEST = CATALOGUE.map((e) => {
   const d = DELIVERED[e.id];
   if (!d) return e;
-  return { ...e, supplied: true, sha256: { mp3: d.sha256 }, durationSec: { min: d.sec, max: d.sec } };
+  return { ...e, supplied: true, sha256: { mp3: d.sha256 }, durationSec: { min: d.sec, max: d.sec }, measured: { lufs: d.lufs, tpDb: d.tpDb, lra: d.lra }, playbackGainDb: d.gainDb };
 });
 
 export const MANIFEST_BY_ID = Object.fromEntries(MANIFEST.map((e) => [e.id, e]));

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import { db, newPlayer, cleanup } from '../harness/backend.js';
 import { createClientFromRequest } from '../harness/fakeSdk.js';
-import { claimReward, durablePaid, deferEntitlement, DEFERRED_REVIEW_THRESHOLD, ONCE_LIMIT, RECENT_WINDOW } from '../../base44/shared/rewards/rewardExecutor.ts';
+import { claimReward, durablePaid, deferEntitlement, splitRecent, DEFERRED_REVIEW_THRESHOLD, ONCE_LIMIT, RECENT_WINDOW } from '../../base44/shared/rewards/rewardExecutor.ts';
 import { validatePolicy } from '../../base44/shared/arena/rewardPolicy.ts';
 
 beforeEach(() => { db.resetDb(); globalThis.__env = {}; });
@@ -10,9 +10,13 @@ const E = () => createClientFromRequest().asServiceRole.entities;
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const GOOD = { verified: true, flagged: false, duration_ms: 60000 };
 const mk = async (name, rp = 1000) => { const p = await newPlayer(name); await E().Player.update(p.id, { reputation_points: rp, is_verified: true }); return p; };
+// The approved 5-minute per-mode cooldown applies, so a test that makes many repeatable grants in one mode must let
+// simulated time pass between them (6 minutes each); it does not weaken or bypass the cooldown.
+let clock = Date.UTC(2026, 11, 9, 0, 0, 0);
+beforeEach(() => { clock = Date.UTC(2026, 11, 9, 0, 0, 0); });
 const claim = (policy, p, over = {}) => claimReward(
-  { entities: E(), armed: true, enabled: true, gate: true, policy },
-  { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r1', run: GOOD, ...over }
+  { entities: E(), armed: true, enabled: true, gate: true, policy, now: (clock += 6 * 60_000) },
+  { eventKey: 'run:snake:classic', playerId: p.id, subject: 'r1', run: GOOD, matchDurationMs: 60000, ...over }
 );
 
 describe('durable reward identity', () => {
@@ -28,7 +32,7 @@ describe('durable reward identity', () => {
     const p = await mk('dur_b');
     expect((await claim(policy, p, { subject: 'first' })).status).toBe('granted');
     for (let i = 0; i < 45; i++) expect((await claim(policy, p, { subject: `later${i}` })).status).toBe('granted');
-    const recent = String(row(p).reward_recent || '').split(',');
+    const recent = splitRecent(row(p).reward_recent).keys;
     expect(recent.length).toBeLessThanOrEqual(RECENT_WINDOW);
     expect(recent.some((k) => k.endsWith(':first'))).toBe(false); // it is no longer in the window
     expect((await claim(policy, p, { subject: 'first' })).status).toBe('duplicate'); // yet it can never pay twice
@@ -112,7 +116,7 @@ describe('durable reward identity', () => {
     const after = db.dump('RewardReceipt').filter((r) => r.status === 'granted').length;
     expect(after).toBe(before + 1001);
     const balance = row(p).reputation_points;
-    expect(String(row(p).reward_recent || '').split(',').filter(Boolean).length).toBeLessThanOrEqual(RECENT_WINDOW);
+    expect(splitRecent(row(p).reward_recent).keys.length).toBeLessThanOrEqual(RECENT_WINDOW);
     // every original identity is long out of the bounded window, and still cannot pay again
     for (const o of origins) expect((await claim(policy, p, o)).status, o.eventKey).toBe('duplicate');
     expect(db.dump('RewardReceipt').filter((r) => r.status === 'granted').length).toBe(after);

@@ -6,7 +6,7 @@ const keys = (list) => list.map((c) => c.eventKey);
 describe('reward stacking', () => {
   it('evaluates once-ever events first so a cap can never forfeit them', () => {
     expect(STACK_ORDER).toEqual(['achievement', 'campaign', 'daily', 'duel_win', 'record', 'run']);
-    expect(STACKING_POLICY.approved).toBe(false); // proposal, awaiting owner confirmation
+    expect(STACKING_POLICY.approved).toBe(true); // owner-approved priority (9 December 2026)
     expect(STACKING_POLICY.deferred_on_cap).toBe(true);
     const ordered = orderCandidates([
       { eventKey: 'run:snake:classic', subject: 'r', category: 'run', trigger: 'run_complete', onceEver: false },

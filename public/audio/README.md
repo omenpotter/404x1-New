@@ -7,7 +7,7 @@ SHA-256, which the player verifies before decoding.
 the fallback for a file that is missing, oversized or fails its hash, so nothing is ever silent and nothing is
 misrepresented as a recording.
 
-Nothing in this folder has been measured for loudness, true peak, clipping or loop seam, and no loop point has been set
+Measured with ffmpeg (scripts/measure-soundtrack.mjs; evidence in docs/multichain/evidence/audio/master-measurements.json): all 12 decode with 0 errors, -15.0 to -16.5 LUFS, true peak <= -3.5 dBTP except track 11 (+0.12 dBTP). The masters are unmodified; the engine applies a non-destructive playback trim (`playbackGainDb` in the manifest) toward -16 LUFS / -1 dBTP.
 beyond the end of the file.
 
 To add or replace a master:

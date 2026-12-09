@@ -18,27 +18,21 @@
 //  * fail closed unknown event, missing amount, unverified evidence, an unsettled marker or a lost race. Queue capacity
 //    is NEVER a refusal: a once-ever entitlement that cannot be paid is recorded as deferred and stays recoverable.
 //               all end with NO grant.
-import { rewardEvents, rewardKey, rewardAmount, simulate, type PolicyInput } from '../arena/rewardPolicy.ts';
+import { rewardEvents, rewardKey, rewardAmount, simulate, cooldownModeKey, type PolicyInput } from '../arena/rewardPolicy.ts';
+import { DEFERRED_REVIEW_THRESHOLD } from './rewardConstants.ts';
 import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../economy.ts';
 
 export const EXECUTOR_ARMED = false; // never flipped in this repository; activation is an owner-approved, separate milestone
 export const RECENT_WINDOW = 40;
 export const ONCE_LIMIT = 1500;
-/**
- * Review threshold for a player's unpaid once-ever entitlements. This is NOT a cap and must never refuse an entitlement:
- * a legitimate player can clear all 700 campaign levels and unlock all 21 achievements, and queue capacity is not a
- * reason to destroy eligibility. Deferred rows are separate RewardReceipt records (never one hot player field), their
- * number is inherently bounded by the number of once-ever events (721), and each carries a durable reward key, so the
- * only thing this number does is flag the account for administrative review.
- */
-export const DEFERRED_REVIEW_THRESHOLD = 20;
+export { DEFERRED_REVIEW_THRESHOLD };
 /** @deprecated kept so older callers and tests read the same constant; it no longer limits anything. */
 export const DEFERRED_LIMIT = DEFERRED_REVIEW_THRESHOLD;
 
 export type Evidence = { verified: boolean; flagged: boolean; duration_ms: number };
 export type ClaimInput = {
   eventKey: string; playerId: string; subject: string; difficulty?: string;
-  run?: Evidence; rated?: boolean; opponentIsSameAccount?: boolean; opponentIsBot?: boolean;
+  run?: Evidence; rated?: boolean; opponentIsSameAccount?: boolean; opponentIsBot?: boolean; matchDurationMs?: number;
 };
 export type ClaimDeps = {
   entities: any;
@@ -59,6 +53,25 @@ export type ClaimOut =
 
 const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const weekOf = (ms: number) => { const d = new Date(ms); const back = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - back); return d.toISOString().slice(0, 10); };
+/**
+ * Per-mode cooldown clocks live in the SAME bounded string as the duplicate window (entries `@<game>:<mode>=<epoch>~<subject>`),
+ * so a clock changes in the same guarded write as the balance and no schema field is needed. At most one stamp per game
+ * mode (19 modes), kept separate from the 40-key window so a busy player's keys can never evict a clock. The subject is
+ * stored so that two events of ONE action (a record and a completion of the same run) never delay each other.
+ */
+export const STAMP_PREFIX = '@';
+export function splitRecent(raw: unknown): { keys: string[]; stamps: Map<string, { at: number; subject: string }> } {
+  const keys: string[] = []; const stamps = new Map<string, { at: number; subject: string }>();
+  for (const part of String(raw || '').split(',').filter(Boolean)) {
+    if (!part.startsWith(STAMP_PREFIX)) { keys.push(part); continue; }
+    const m = part.slice(1).match(/^([a-z_]+:[a-z_0-9]+)=(\d{10,15})~(.*)$/);
+    if (m) stamps.set(m[1], { at: Number(m[2]), subject: m[3] });
+  }
+  return { keys, stamps };
+}
+export function joinRecent(keys: string[], stamps: Map<string, { at: number; subject: string }>): string {
+  return [...keys.slice(-RECENT_WINDOW), ...[...stamps.entries()].map(([k, v]) => `${STAMP_PREFIX}${k}=${v.at}~${v.subject.replace(/[,~]/g, '').slice(0, 40)}`)].join(',');
+}
 const isOnce = (eventKey: string) => eventKey.startsWith('achievement:') || eventKey.startsWith('campaign:');
 
 /** Full configured value of an event (base × difficulty multiplier), independent of caps. */
@@ -94,7 +107,7 @@ export async function deferEntitlement(
   const existing = await entities.RewardReceipt.filter({ reward_key: input.key }, null, 2).catch(() => []);
   if ((existing || []).length > 0) return { created: false, reason: 'already recorded' };
   const mine = await entities.RewardReceipt.filter({ player_id: input.playerId, status: 'deferred' }, null, DEFERRED_REVIEW_THRESHOLD + 1).catch(() => []);
-  await entities.RewardReceipt.create({
+  const created = await entities.RewardReceipt.create({
     reward_key: input.key,
     event_key: input.eventKey,
     player_id: input.playerId,
@@ -104,6 +117,16 @@ export async function deferEntitlement(
     deferred_reason: input.reason.slice(0, 200),
     deferred_at: new Date(input.now).toISOString()
   });
+  // The check above and the create are not atomic and the platform has no unique index, so two concurrent claims of one
+  // entitlement can both create a row. Every writer re-reads the key: the earliest row (created_date, then id) is the
+  // entitlement and a later one removes only the row it created itself, so exactly one durable entitlement survives.
+  const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
+  const all = (await entities.RewardReceipt.filter({ reward_key: input.key }, null, 10).catch(() => [])) || [];
+  const best = [...all].sort((a: any, b: any) => rank(a).localeCompare(rank(b)))[0];
+  if (best && created?.id && best.id !== created.id) {
+    await entities.RewardReceipt.delete(created.id).catch(() => {});
+    return { created: false, reason: 'already recorded' };
+  }
   return { created: true, ...((mine || []).length >= DEFERRED_REVIEW_THRESHOLD ? { review: true } : {}) };
 }
 
@@ -136,13 +159,17 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
     const dayTotal = p.reward_day === today ? Number(p.reward_day_total) || 0 : 0;
     const weekTotal = p.reward_week === week ? Number(p.reward_week_total) || 0 : 0;
     const once = new Set<string>(Array.isArray(p.reward_once) ? p.reward_once : []);
-    const recent = String(p.reward_recent || '').split(',').filter(Boolean);
+    const { keys: recent, stamps } = splitRecent(p.reward_recent);
     const paid = new Set<string>([...once, ...recent]);
+    const modeKey = cooldownModeKey(input.eventKey);
+    const stamp = modeKey ? stamps.get(modeKey) : undefined;
+    // Cooldown clock: last paid repeatable reward in this mode, ignoring other events of the same action.
+    const minutesSinceModeAward = !stamp || stamp.subject === input.subject ? 1e9 : (now - stamp.at) / 60000;
     const sim = simulate({
       enabled: true, policy: deps.policy, eventKey: input.eventKey, difficulty: input.difficulty, run: input.run,
-      rated: input.rated, opponentIsSameAccount: input.opponentIsSameAccount, opponentIsBot: input.opponentIsBot,
+      rated: input.rated, opponentIsSameAccount: input.opponentIsSameAccount, opponentIsBot: input.opponentIsBot, matchDurationMs: input.matchDurationMs,
       alreadyPaidKeys: paid, key, paidToday: dayTotal, paidThisWeek: weekTotal,
-      minutesSinceLastAward: p.reward_last_at ? (now - Number(p.reward_last_at)) / 60000 : 1e9
+      minutesSinceLastAward: minutesSinceModeAward
     });
     if (paid.has(key)) return { status: 'duplicate', key };
     if (sim.blocked.length || sim.would_award <= 0) {
@@ -157,6 +184,17 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
       }
       return { status: 'blocked', blocked: sim.blocked.length ? sim.blocked : ['nothing to award'] };
     }
+    // A once-ever entitlement is paid in FULL or deferred in full. Paying only the remaining capacity would settle the
+    // receipt at a truncated amount and silently forfeit the remainder, so insufficient capacity defers the whole amount.
+    const uncapped = isOnce(input.eventKey)
+      ? simulate({ enabled: true, policy: { ...deps.policy, daily_cap: 0, weekly_cap: 0 }, eventKey: input.eventKey, difficulty: input.difficulty, run: input.run, alreadyPaidKeys: new Set(), key, paidToday: 0, paidThisWeek: 0, minutesSinceLastAward: 1e9 }).would_award
+      : 0;
+    if (isOnce(input.eventKey) && sim.would_award < uncapped) {
+      const amount = uncapped;
+      const d = await deferEntitlement(entities, { key, eventKey: input.eventKey, playerId: p.id, subject: input.subject, amount, reason: 'earning cap capacity insufficient', now });
+      if (d.created) return { status: 'deferred', key, amount };
+      return { status: 'blocked', blocked: [`cap capacity insufficient; deferral not recorded (${d.reason})`] };
+    }
     if (isOnce(input.eventKey) && once.size >= ONCE_LIMIT) {
       // The bounded fast-path array is full. Never forfeit the entitlement and never pay without its atomic guard:
       // record it durably as deferred instead, so an operator can reconcile the account and settle it later.
@@ -166,7 +204,10 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
       return { status: 'blocked', blocked: [`once-ever list full; deferral not recorded (${d.reason})`] };
     }
     const amount = sim.would_award;
-    const nextRecent = isOnce(input.eventKey) ? recent : [...recent, key].slice(-RECENT_WINDOW);
+    const nextKeys = isOnce(input.eventKey) ? recent : [...recent, key].slice(-RECENT_WINDOW);
+    const nextStamps = new Map(stamps);
+    if (modeKey) nextStamps.set(modeKey, { at: now, subject: input.subject });
+    const nextRecent = joinRecent(nextKeys, nextStamps);
     const marker = pendingMarker(operationId, [{ entity: 'RewardReceipt', data: {
       reward_key: key, event_key: input.eventKey, player_id: p.id, subject: input.subject, amount, difficulty: input.difficulty || '', granted_at: new Date(now).toISOString(), status: 'granted'
     } }]);
@@ -174,7 +215,7 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
       $inc: { reputation_points: amount, economy_version: 1 },
       $set: {
         reward_day: today, reward_day_total: dayTotal + amount, reward_week: week, reward_week_total: weekTotal + amount,
-        reward_last_at: now, reward_recent: nextRecent.join(','), economy_pending: marker
+        reward_last_at: now, reward_recent: nextRecent, economy_pending: marker
       }
     };
     if (isOnce(input.eventKey)) update.$addToSet = { reward_once: key };
@@ -196,11 +237,14 @@ export async function loadRunEvidence(entities: any, runId: string, playerId: st
 }
 
 /** A rated, finished match the player won against a DIFFERENT account. */
-export async function loadMatchEvidence(entities: any, matchId: string, playerId: string): Promise<{ rated: boolean; opponentIsSameAccount: boolean; opponentIsBot: boolean } | null> {
+export async function loadMatchEvidence(entities: any, matchId: string, playerId: string): Promise<{ rated: boolean; opponentIsSameAccount: boolean; opponentIsBot: boolean; matchDurationMs: number } | null> {
   const m = (await entities.ArenaMatch.filter({ id: matchId }, null, 1))?.[0];
   if (!m || m.status !== 'finished' || !Array.isArray(m.player_ids)) return null;
   const seat = m.player_ids.indexOf(playerId);
   if (seat < 0 || m.winner_index !== seat) return null;
   const opp = m.player_ids[seat === 0 ? 1 : 0];
-  return { rated: m.rated === true, opponentIsSameAccount: !opp || opp === playerId, opponentIsBot: String(opp || '').startsWith('bot') };
+  // Server-recorded: creation time and the server's last-move time. Lobby waiting can only make a match look LONGER, so
+  // this never rejects a genuinely long match and a match this short is certainly short.
+  const matchDurationMs = Math.max(0, Date.parse(m.last_move_at || '') - Date.parse(m.created_date || '')) || 0;
+  return { rated: m.rated === true, opponentIsSameAccount: !opp || opp === playerId, opponentIsBot: String(opp || '').startsWith('bot'), matchDurationMs };
 }

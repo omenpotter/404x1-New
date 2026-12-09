@@ -1,72 +1,614 @@
 [
  {
-  "width": 1100,
+  "role": "member",
+  "width": 1000,
+  "links": 0,
   "overlap": false,
-  "over": 0,
   "burger": true,
+  "over": 0,
   "pass": true
  },
  {
-  "width": 1239,
+  "role": "member",
+  "width": 1121,
+  "links": 0,
   "overlap": false,
-  "over": 0,
   "burger": true,
+  "over": 0,
   "pass": true
  },
  {
+  "role": "member",
+  "width": 1240,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
   "width": 1241,
+  "links": 0,
   "overlap": false,
+  "burger": true,
   "over": 0,
-  "burger": false,
   "pass": true
  },
  {
+  "role": "member",
   "width": 1280,
+  "links": 0,
   "overlap": false,
+  "burger": true,
   "over": 0,
-  "burger": false,
   "pass": true
  },
  {
+  "role": "member",
   "width": 1366,
+  "links": 0,
   "overlap": false,
+  "burger": true,
   "over": 0,
-  "burger": false,
   "pass": true
  },
  {
+  "role": "member",
+  "width": 1400,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 1401,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
   "width": 1440,
+  "links": 10,
   "overlap": false,
-  "over": 0,
   "burger": false,
+  "over": 0,
   "pass": true
  },
  {
-  "width": 1500,
-  "overlap": false,
-  "over": 0,
-  "burger": false,
-  "pass": true
- },
- {
+  "role": "member",
   "width": 1560,
+  "links": 10,
   "overlap": false,
-  "over": 0,
   "burger": false,
+  "over": 0,
   "pass": true
  },
  {
+  "role": "member",
   "width": 1600,
+  "links": 10,
   "overlap": false,
-  "over": 0,
   "burger": false,
+  "over": 0,
   "pass": true
  },
  {
-  "width": 1920,
+  "role": "member",
+  "width": 1700,
+  "links": 10,
   "overlap": false,
-  "over": 0,
   "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 1800,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 1900,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 1901,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 1920,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "member",
+  "width": 2560,
+  "links": 10,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1000,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1121,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1240,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1241,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1280,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1366,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1400,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1401,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1440,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1560,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1600,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1700,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1800,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1900,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1901,
+  "links": 12,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 1920,
+  "links": 12,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "moderator",
+  "width": 2560,
+  "links": 12,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1000,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1121,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1240,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1241,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1280,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1366,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1400,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1401,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1440,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1560,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1600,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1700,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1800,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1900,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1901,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 1920,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "admin",
+  "width": 2560,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1000,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1121,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1240,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1241,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1280,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1366,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1400,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1401,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1440,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1560,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1600,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1700,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1800,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1900,
+  "links": 0,
+  "overlap": false,
+  "burger": true,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1901,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 1920,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
+  "pass": true
+ },
+ {
+  "role": "superuser",
+  "width": 2560,
+  "links": 15,
+  "overlap": false,
+  "burger": false,
+  "over": 0,
   "pass": true
  }
 ]
