@@ -5,6 +5,9 @@
 ## Account transition (10 December 2026)
 982 tests / 95 files (includes 3 critical-CSS tests), tsc 0, ESLint 0 warnings, audit 0, production/preview/demo builds + audio validate pass. Prod-build smoke 108/108 on Chromium, Firefox, WebKit. Pre-flight has four phases with attested evidence; platform restore tooling added (not executed). Gates closed; rewards NOT activated. Three unrelated legacy branches preserved, never merge. Full handover: `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md`.
 
+## Residual closure (10 Dec 2026)
+1012 tests / 97 files. Review findings: see `docs/multichain/SECURITY_FINDINGS_REGISTER_2026-12-10.md` (F7 awaiting owner approval, F15 partial). Four pages remain at Lighthouse 94. Gates closed.
+
 ## Final development closure (10 Dec 2026)
 990 tests / 95 files, tsc 0, ESLint 0, audit 0, builds pass. Attestation trust root now externally anchored (`docs/multichain/ATTESTATION_TRUST_ROOT.md`). Lighthouse for 7 pages and a fresh full security review remain open. Gates closed.
 
