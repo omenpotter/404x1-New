@@ -1,0 +1,51 @@
+# 404X1 — Account transition handover (2026-12-10)
+
+Evidence classes: [IMPL] code exists · [LOCAL] tested locally/in-memory · [ISO] isolated platform · [DIST] distribution · [PROD] production · [EXT] needs external party. **Nothing in this repo is [ISO], [DIST] or [PROD].**
+
+## A. Identity, architecture, workflow, deployment
+- 404x1 / 404 ARENA, owner ARKBS Labs. Base44 app `6988b1920d2dc3e06784fc73`, repo `omenpotter/404x1-New`, site https://404x1.xyz. Claude Code develops; Base44 hosts.
+- Vite + React; backend `base44/functions/*/entry.ts` with shared rules in `base44/shared/`. Four games (Snake, Merge, Signature/duel, No Cross), 19 modes, 700 No Cross levels, 12 masters, X1 + Solana wallet sign-in, chat, RP economy, cosmetics, global music toggle.
+- Workflow: branch → tests → fast-forward to `main` (no force). Published production is still `edd63c9` (2026-11-23). **Nothing was published or deployed.**
+
+## B. GitHub state
+- Final `main` SHA: see the final report / `git ls-remote origin main` (fast-forward of branch `claude/compassionate-heisenberg-h2k8os`).
+- Recovery refs (never delete): `backup/main-pre-final-correction-20261208`, `backup/pre-closure-round2-f5519f7`, `backup/pre-final-autonomous-4cc2695`, `backup/pre-music-toggle-8e052f4`, `backup/pre-stage7-closure-aa1218a`, `backup/pre-supply-correction-d44d238`, plus `backup/pre-account-transition-ac2d5db` (created this round, = `main` before consolidation).
+- Fully merged into main (0 ahead): all `backup/*`, `claude/final-correction-1`, `claude/sweet-rubin-3ssemn`, `claude/targeted-compat-1`, `final/closure-99a5962`, `final/closure-round2-81b6671`, `final/residual-closure-d44d238`, and the work branch.
+- **Unmerged, deliberately preserved, do NOT merge** (no common ancestor with `main`; unrelated histories, 283–349 commits, 1,177–1,377 differing files; superseded):
+  - `claude/404x1-upgrade` (78035e7, Nov 2026, phase‑3 hardening lineage)
+  - `claude/bold-ritchie-g1l48h` (1278573, Nov 2026, SEO/JSON‑LD/llms.txt, matrix rain)
+  - `claude/messaging-platform-core-AEtTk` (2a73477, Apr 2026, messaging core)
+  Recovery-only; mine for ideas by cherry-pick with review, never merge.
+- Open PRs: 0. Stashes: 0. No continuation branch needed (nothing unsafe/unfinished in code).
+
+## C. Approved scope (unchanged)
+X1 404 supply 404,404 (`src/lib/tokenSupply.js`; on-chain mint reads 404,402.625473771, documented); Solana 404 planned 1,000,000,000; RPX planned 1,000,000,000; 10 RP = 1 RPX. All unlaunched. 74 gaming reward amounts in `GAMING_RP_EVENT_TABLE.md`; caps 500/day, 2500/week; cooldown 5 min; per-game minimum durations; multipliers 1; no auto deferred settlement. Music toggle default OFF, key `404x1_music_enabled`.
+
+## D. Stage 1–7 matrix
+See `STAGE_1_7_CLOSURE_MATRIX_2026-12-10.md`. Summary: implementation complete [IMPL]/[LOCAL]; qualification NOT complete: platform probe, production backup, isolated restore, staging dry run, owner approval evidence all [EXT]. New this round: pre-flight four phases + strict attested evidence (`scripts/lib/activationEvidence.mjs`, `storedPolicy.mjs`); real-platform restore tooling (`scripts/restore-to-base44.mjs`, `PRODUCTION_RESTORE_PROCEDURE.md`) [LOCAL]; production-build smoke `tests/e2e/prod-build-smoke.cjs` (108/108 on Chromium, Firefox, WebKit, [LOCAL] only; the sandbox proxy blocks the real API host, so WebKit's CORS-style fetch errors to that host are filtered); mobile overflow fixes (home grid tracks, toast viewport, root clip).
+
+## E. Commands
+```bash
+git clone https://github.com/omenpotter/404x1-New && cd 404x1-New && npm ci
+npm test            # vitest
+npx tsc -p jsconfig.json && npx eslint . --max-warnings 0 && npm audit
+npm run build && npm run build:preview && npm run check:build && npm run audio:validate
+node scripts/serve-dist.mjs dist 4173 && PW_ENGINE=chromium node tests/e2e/prod-build-smoke.cjs   # also firefox|webkit
+node scripts/reward-activation-preflight.mjs --phase qualify|ready|post|pause [--policy row.json] [--evidence-dir dir]
+node scripts/restore-to-base44.mjs --help
+```
+Env var NAMES only: `BACKUP_PASSPHRASE`, `BASE44_TARGET_TOKEN`, `CHROME_PATH`, `PW_ENGINE`, `E2E_BASE`, `VITE_BASE44_APP_BASE_URL`, `AUTH_CHALLENGE_SECRET`, `CRON_SECRET` (platform-side). No values are stored in git. Probe: `PLATFORM_PROBE_RUNBOOK.md`; backup: `PRODUCTION_BACKUP_AND_ROLLBACK_RUNBOOK.md`; restore: `PRODUCTION_RESTORE_PROCEDURE.md`.
+
+## F. Outstanding defects / gaps
+- Mobile Lighthouse (5-run median, local gzip build): 7 pages still < 95 (Arena/Duel/Merge/Snake/Soundtrack 94, No Cross 93, Markets 92). Root cause: entry bundle carries Base44 SDK scaffold; AuthContext blocks first render on the platform public-settings call (platform-managed, untouched). Medium/low severity. Fix needs platform SDK bootstrap change or owner approval to alter auth gating. Not fixable safely here; threshold not lowered.
+- Fixed this round: pre-flight defects A/B/C; mobile `/` and `/Markets` 38 px overflow (grid auto track), toast viewport overflow, signed-in CLS.
+- No known failing test.
+
+## G. Financial safety state
+`EXECUTOR_ARMED=false`, `FINANCIAL_GATE='HOLD'`, `SETTLEMENT_ARMED=false`, stored `ArenaRewardPolicy(game_rewards).enabled=false`. Owner approval to activate exists in principle, but prerequisites are unevidenced; pre-flight `ready` phase exits BLOCKED (2). Pause: `--phase pause`; rollback: `GAMING_RP_ROLLBACK_RUNBOOK.md`. Activation: `GAMING_RP_ACTIVATION_RUNBOOK.md`. Rewards were NOT activated.
+
+## H. External blockers
+1. Base44 credentials/dashboard (owner): platform probe, production backup, isolated restore. 2. Live accounts for role/RLS tests (owner). 3. Owner ed25519 public key at `docs/multichain/owner-attestation.pub.pem` and signed evidence files (owner). 4. Human listening, real Safari/iOS/Android and screen-reader testing (people; see manual checklist in `ARENA_SOUNDTRACK_PRODUCTION_PACKAGE.md`/`GLOBAL_MUSIC_CONTROL_2026-12-10.md`). 5. Base44 answers to `BASE44_SUPPORT_REQUEST.md`. 6. Publish/deploy and Base44 sync verification (owner).
+
+## I. Continuation prompt
+> You are continuing 404X1 (repo omenpotter/404x1-New, Base44 app 6988b1920d2dc3e06784fc73). Read AGENTS.md, `docs/ai-framework/PROJECT_STATE.md` and `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md`. Verify `git fetch --all` and main's SHA. Never merge the three unrelated legacy branches, delete `backup/*`, force-push, publish, enable rewards, move funds or handle credentials in chat. If the owner supplies Base44 access: run the platform probe, create+verify an encrypted production backup, restore into a non-production app with `restore-to-base44.mjs`, produce attested evidence, then run the pre-flight `ready` phase. Otherwise work on mobile performance (entry bundle/auth gating) with 5-run Lighthouse and keep all gates closed.

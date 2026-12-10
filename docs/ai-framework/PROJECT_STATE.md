@@ -2,6 +2,9 @@
 
 **Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
 
+## Account transition (10 December 2026)
+982 tests / 95 files (includes 3 critical-CSS tests), tsc 0, ESLint 0 warnings, audit 0, production/preview/demo builds + audio validate pass. Prod-build smoke 108/108 on Chromium, Firefox, WebKit. Pre-flight has four phases with attested evidence; platform restore tooling added (not executed). Gates closed; rewards NOT activated. Three unrelated legacy branches preserved, never merge. Full handover: `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md`.
+
 ## Mandatory closure round (9 December 2026)
 925 tests / 90 files, tsc 0, ESLint 0, audit 0, builds + clean-checkout pass, nocross audit 13/3 skipped (opt-in generators). Report: `docs/multichain/FINAL_AUTONOMOUS_CLOSURE_REPORT.md`. Open and external: Base44 atomicity answers + probe (Stage 3), production backup/restore run (Stage 4), human listening, devices, screen reader, WebKit on real GPU. Stages 1-7 are NOT all complete; do not state otherwise.
 
