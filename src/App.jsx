@@ -1,4 +1,3 @@
-import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
@@ -12,6 +11,8 @@ const Router = import.meta.env.VITE_PREVIEW_DEMO === 'true' ? DemoRouter : Brows
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+// The toast UI (and the class-merging library behind it, ~90 KB) loads after first paint; toasts raised earlier wait in the global store.
+const Toaster = lazy(() => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster })))
 const About = lazy(() => import('@/pages/About'));
 const Contact = lazy(() => import('@/pages/Contact'));
 const Markets = lazy(() => import('@/pages/Markets'));
@@ -176,7 +177,7 @@ function App() {
           <NavigationTracker />
           <AuthenticatedApp />
         </Router>
-        <Toaster />
+        <Suspense fallback={null}><Toaster /></Suspense>
       </QueryClientProvider>
     </AuthProvider>
   )
