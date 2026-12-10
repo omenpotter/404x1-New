@@ -171,7 +171,7 @@ export function consumeNonces(ledgerFile, nonces) {
     try {
       const [pid, ts] = fs.readFileSync(lock, 'utf8').trim().split(' ').map(Number);
       let alive = true; try { process.kill(pid, 0); } catch (e) { alive = e.code === 'EPERM'; }
-      stale = !Number.isFinite(pid) || !alive || (Number.isFinite(ts) && Date.now() - ts > 600000);
+      stale = Number.isFinite(pid) && pid > 0 && !alive; // only a dead owner loses the lock: a slow but running process keeps it (no age-based theft)
     } catch { stale = false; }
     if (stale) { try { fs.unlinkSync(lock); take(); } catch { return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] }; } }
     else return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] };

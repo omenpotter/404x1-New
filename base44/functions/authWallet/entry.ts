@@ -86,11 +86,11 @@ Deno.serve(async (req) => {
                 if (checked.reason === 'secret_missing') console.error('authWallet: no challenge signing secret configured');
                 return new Response(JSON.stringify({ success: false, error }), { status: 200, headers });
             }
-            // Review F15 (partial): when the browser states its Origin, it must be the origin the challenge was issued for.
+            // Review F15 (partial): the browser's Origin must be present and must be the origin the challenge was issued for.
             // A relaying server can omit or forge this header, so it is defence in depth; the full fix is a standard SIWS/EIP-4361
             // message that the wallet itself checks against the page domain (needs real-wallet testing, see handover).
             const reqOrigin = req.headers.get('origin');
-            if (reqOrigin && String(reqOrigin).replace(/\/$/, '') !== String((challenge as any).origin || '').replace(/\/$/, '')) {
+            if (!reqOrigin || String(reqOrigin).replace(/\/$/, '') !== String((challenge as any).origin || '').replace(/\/$/, '')) {
                 return new Response(JSON.stringify({ success: false, error: 'This sign-in was started on another site. Connect from 404x1 to continue.' }), { status: 200, headers });
             }
             nonce = checked.nonce || '';

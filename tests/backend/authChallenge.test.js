@@ -161,3 +161,32 @@ describe('F15 (partial): request Origin must match the challenge origin', () => 
     expect(ok.json.success).toBe(true);
   });
 });
+
+describe('F15 behavioural origin binding (HTTP header is defence in depth; the signed origin and HMAC proof are the cryptographic part)', () => {
+  const mk = async () => { const w = newWallet(); const c = await challenge(w); return { w, message: c.json.message }; };
+  const redeem = (w, message, signature, headers) => call('authWallet', { wallet_address: w.address, message, signature, username: `f15_${Math.random().toString(36).slice(2, 8)}` }, headers);
+  it('missing Origin header is refused and the challenge stays redeemable from the right origin', async () => {
+    const { w, message } = await mk(); const sig = sign(w, message);
+    const noOrigin = await call('authWallet', { wallet_address: w.address, message, signature: sig, username: 'f15_noorigin' }, { origin: '' });
+    expect(noOrigin.json.success).toBe(false);
+    expect((await redeem(w, message, sig, { origin: ORIGIN })).json.success).toBe(true);
+  });
+  it('a forged Origin naming another ALLOWED site does not match the challenge origin', async () => {
+    const { w, message } = await mk();
+    const r = await redeem(w, message, sign(w, message), { origin: 'https://404x1.xyz' });
+    expect(r.json.success).toBe(false); expect(r.json.error).toMatch(/another site/);
+  });
+  it('a modified signed domain breaks the HMAC proof even when the wallet signs the altered text', async () => {
+    const { w, message } = await mk(); const altered = message.replace(ORIGIN, 'https://404x1.xyz');
+    expect(altered).not.toBe(message);
+    const r = await redeem(w, altered, sign(w, altered), { origin: 'https://404x1.xyz' });
+    expect(r.json.success).toBe(false);
+  });
+  it('invalid signature, cross-wallet replay and consumed challenges are refused', async () => {
+    const { w, message } = await mk(); const other = newWallet();
+    expect((await redeem(w, message, sign(other, message), { origin: ORIGIN })).json.success).toBe(false);
+    expect((await redeem(other, message, sign(other, message), { origin: ORIGIN })).json.success).toBe(false);
+    expect((await redeem(w, message, sign(w, message), { origin: ORIGIN })).json.success).toBe(true);
+    expect((await redeem(w, message, sign(w, message), { origin: ORIGIN })).json.success).toBe(false); // replay
+  });
+});
