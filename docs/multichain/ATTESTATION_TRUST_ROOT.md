@@ -16,3 +16,8 @@ Record the printed hash in the trusted channel (the owner's own secret manager /
 Sign `{old_fingerprint,new_fingerprint,rotated_at}` (canonical JSON) with the OLD key; `verifyRotation` confirms it but returns only a *candidate* fingerprint. Trust changes only when the owner provisions the new fingerprint through the trusted channel. A rotation signed by any other key is rejected.
 
 Limits: this proves the owner key signed the evidence; it does not prove the underlying platform tests were executed. The owner key and fingerprint have NOT been provisioned (EXT).
+
+## Mandatory replay protection and deployment binding (added)
+- Phases `ready`/`post` FAIL unless `ACTIVATION_NONCE_LEDGER` names a readable, writable file (created if absent). A nonce already in the ledger is rejected. After a fully passing run, add `--record-nonces` to consume the nonces (single use).
+- Every evidence file must carry `deployed_commit` (inside the signed content) equal to the externally supplied `EXPECTED_DEPLOYED_COMMIT` / `--deployed-commit` (the Base44 `last_deployed_git_commit_hash`, read by the owner from the Builder, not from this repo). Missing → fail closed.
+- Tests: 3 more adversarial tests (35 in the file).

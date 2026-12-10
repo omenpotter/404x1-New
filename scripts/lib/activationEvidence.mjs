@@ -146,8 +146,13 @@ export function validateEvidence(ev, kind, opts = {}) {
     try { ok = crypto.verify(null, Buffer.from(ev.integrity?.sha256 || ''), key, Buffer.from(att.signature, 'base64')); } catch { ok = false; }
     if (!ok) problems.push('attestation signature does not verify against the owner public key');
   }
+  // deployment identity: the evidence must name the exact deployed commit, supplied independently of the repo/evidence
+  const dep = String(opts.deployedCommit ?? process.env.EXPECTED_DEPLOYED_COMMIT ?? '').trim().toLowerCase();
+  if (!isHex(dep, 40)) problems.push('no expected deployed commit supplied (EXPECTED_DEPLOYED_COMMIT / --deployed-commit): deployment identity cannot be bound (fail closed)');
+  else if (ev.deployed_commit !== dep) problems.push('deployed_commit in the evidence does not equal the expected deployed commit');
   // replay: every evidence carries a unique nonce (inside the hashed, signed content); a nonce may be used once per ledger
   if (!isHex(ev.nonce, 32)) problems.push('nonce (32+ hex characters) missing: replay cannot be excluded');
-  else if (opts.seenNonces) { if (opts.seenNonces.has(ev.nonce)) problems.push('nonce already used (replayed or duplicated evidence)'); else opts.seenNonces.add(ev.nonce); }
+  else if (!opts.seenNonces) problems.push('durable nonce ledger not supplied: replay protection is mandatory (fail closed)');
+  else { if (opts.seenNonces.has(ev.nonce)) problems.push('nonce already used (replayed or duplicated evidence)'); else opts.seenNonces.add(ev.nonce); }
   return { ok: problems.length === 0, problems };
 }

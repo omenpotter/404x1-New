@@ -13,12 +13,13 @@ const NOW = new Date('2026-12-10T12:00:00Z');
 const COMMIT = 'a'.repeat(40);
 import { keyFingerprint, verifyRotation, canonical } from '../../scripts/lib/activationEvidence.mjs';
 const FP = keyFingerprint(publicKey);
-const opts = { now: NOW, publicKey, commitCheck: () => true, trustedFingerprint: FP };
-const sign = (e0, key = privateKey) => { const ev = { nonce: e0.nonce || crypto.randomBytes(16).toString('hex'), ...e0 }; const h = contentHash(ev); return { ...ev, integrity: { sha256: h }, attestation: { alg: 'ed25519', reference: 'OWNER-ATT-1', key_fingerprint: FP, signature: crypto.sign(null, Buffer.from(h), key).toString('base64') } }; };
+const DEP = 'c'.repeat(40);
+const opts = { now: NOW, publicKey, commitCheck: () => true, trustedFingerprint: FP, deployedCommit: DEP, seenNonces: new Set() };
+const sign = (e0, key = privateKey) => { const ev = { deployed_commit: DEP, nonce: e0.nonce || crypto.randomBytes(16).toString('hex'), ...e0 }; const h = contentHash(ev); return { ...ev, integrity: { sha256: h }, attestation: { alg: 'ed25519', reference: 'OWNER-ATT-1', key_fingerprint: FP, signature: crypto.sign(null, Buffer.from(h), key).toString('base64') } }; };
 const base = (kind, env, results, extra = {}) => ({ schema_version: 1, kind, app_id: env === 'production' ? APP_ID : 'staging-app-0001', environment: env, executed_at: '2026-12-09T10:00:00Z', repo_commit: COMMIT, source: { tool: 'x', operator: 'owner', run_id: 'r1' }, outcome: 'pass', results, ...extra });
 const probe = () => base('platform_probe', 'staging', { distinct_instances: 3, checks: ['conditional_write_atomicity', 'cross_instance_concurrency', 'gateway_retry_idempotency', 'lost_response_recovery', 'durable_replay_prevention', 'read_after_write', 'balance_receipt_reconciliation', 'process_restart_recovery', 'test_data_isolation', 'service_role_isolation', 'backend_version_attribution'].map((name) => ({ name, passed: true, expected: 'zero violations', measured: { trials: 500, violations: 0 } })) });
 const backup = () => base('production_backup', 'production', { encrypted: true, archive_sha256: 'b'.repeat(64), relationships_checked: true, rp_balances_reconciled: true, receipts_reconciled: true, counts_source: 'base44_dashboard', entities: REQUIRED_BACKUP_ENTITIES.map((name) => ({ name, count_exported: 10, count_expected_independent: 10, sha256: 'c'.repeat(64) })) });
-const good = (e) => validateEvidence(sign(e), e.kind, opts);
+const good = (e) => validateEvidence(sign(e), e.kind, { ...opts, seenNonces: new Set() });
 
 describe('Defect A: evidence is validated, never accepted for merely existing', () => {
   it('accepts complete, attested, hash-consistent evidence', () => {
@@ -224,5 +225,24 @@ describe('Trust root: externally anchored owner key fingerprint', () => {
     expect(verifyRotation(rec(attacker.privateKey), keyFingerprint(attacker.publicKey), attacker.publicKey).ok).toBe(false);
     // evidence signed by the new key is still rejected until the owner provisions the new fingerprint
     expect(validateEvidence(sign(probe(), next.privateKey), 'platform_probe', { ...opts, publicKey: next.publicKey }).ok).toBe(false);
+  });
+});
+
+describe('Mandatory durable replay protection and deployment identity binding', () => {
+  const e = () => sign(probe());
+  const o = () => ({ ...opts, seenNonces: new Set() });
+  it('fails closed without a ledger and without an expected deployed commit', () => {
+    expect(validateEvidence(e(), 'platform_probe', { ...opts, seenNonces: undefined }).problems.join()).toMatch(/ledger not supplied/);
+    const saved = process.env.EXPECTED_DEPLOYED_COMMIT; delete process.env.EXPECTED_DEPLOYED_COMMIT;
+    try { expect(validateEvidence(e(), 'platform_probe', { ...o(), deployedCommit: '' }).problems.join()).toMatch(/no expected deployed commit/); } finally { if (saved) process.env.EXPECTED_DEPLOYED_COMMIT = saved; }
+  });
+  it('rejects evidence bound to a different deployment, or with no deployed_commit', () => {
+    expect(validateEvidence(e(), 'platform_probe', { ...o(), deployedCommit: 'd'.repeat(40) }).problems.join()).toMatch(/deployed_commit/);
+    const x = probe(); const ev = sign(x); delete ev.deployed_commit; expect(validateEvidence(ev, 'platform_probe', o()).ok).toBe(false);
+  });
+  it('accepts correct deployment binding once, and rejects a replay against the same ledger', () => {
+    const o2 = o(); const ev = e();
+    expect(validateEvidence(ev, 'platform_probe', o2).ok).toBe(true);
+    expect(validateEvidence(ev, 'platform_probe', o2).ok).toBe(false);
   });
 });

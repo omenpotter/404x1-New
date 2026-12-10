@@ -60,21 +60,28 @@ if (row) {
 } else if (!pf) add('stored policy', 'live stored policy compared with the approved table', needStored ? 'BLOCKED' : 'INFO', 'supply the exported game_rewards row with --policy');
 
 // ---- D. external evidence (ready and post only): strict validation, never mere existence
+let ledgerFileGlobal = ''; const globalNonces = [];
 if (phase === 'ready' || phase === 'post') {
   const dir = arg('--evidence-dir') || 'docs/multichain/evidence/activation';
   const files = { platform_probe: 'platform-probe.json', production_backup: 'production-backup.json', isolated_restore: 'isolated-restore.json', staging_dry_run: 'staging-dry-run.json', owner_activation_approval: 'owner-activation-approval.json' };
   const ledgerFile = process.env.ACTIVATION_NONCE_LEDGER || '';
-  const seenNonces = new Set(ledgerFile && fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : []);
+  let ledgerOk = false; try { if (ledgerFile) { if (!fs.existsSync(ledgerFile)) fs.writeFileSync(ledgerFile, '', { flag: 'wx', mode: 0o600 }); fs.accessSync(ledgerFile, fs.constants.R_OK | fs.constants.W_OK); ledgerOk = true; } } catch { ledgerOk = false; }
+  if (!ledgerOk) add('evidence', 'durable nonce ledger (ACTIVATION_NONCE_LEDGER, readable and writable)', 'FAIL', 'replay protection is mandatory');
+  const seenNonces = ledgerOk ? new Set(fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)) : undefined;
+  const deployedCommit = arg('--deployed-commit') || undefined;
+  ledgerFileGlobal = ledgerOk ? ledgerFile : ''; const newNonces = globalNonces;
   const trustedFingerprint = arg('--owner-fingerprint') || undefined;
   for (const kind of EVIDENCE_KINDS) {
     const f = path.join(dir, files[kind]);
     if (!fs.existsSync(f)) { add('evidence', `${kind}`, 'BLOCKED', `no file ${f}`); continue; }
     let obj; try { obj = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { add('evidence', kind, 'FAIL', 'not valid JSON'); continue; }
-    const r = validateEvidence(obj, kind, { seenNonces, trustedFingerprint });
+    const r = validateEvidence(obj, kind, { seenNonces, trustedFingerprint, deployedCommit });
+    if (r.ok && obj.nonce) newNonces.push(obj.nonce);
     add('evidence', kind, r.ok ? 'PASS' : 'FAIL', r.problems.slice(0, 4).join(' | ').slice(0, 400));
   }
 }
 
+if (process.argv.includes('--record-nonces') && (phase === 'ready' || phase === 'post') && ledgerFileGlobal && rows.every((r) => ['PASS', 'INFO'].includes(r.status))) { fs.appendFileSync(ledgerFileGlobal, globalNonces.join('\n') + '\n'); add('evidence', `recorded ${globalNonces.length} nonces in the ledger (single use)`, 'INFO'); }
 const w = Math.max(...rows.map((r) => r.area.length));
 console.log(`phase: ${phase}`);
 for (const r of rows) console.log(`${r.status.padEnd(7)} ${r.area.padEnd(w)}  ${r.name}${r.detail ? '  [' + r.detail + ']' : ''}`);

@@ -60,3 +60,6 @@ Env var NAMES only: `BACKUP_PASSPHRASE`, `BASE44_TARGET_TOKEN`, `CHROME_PATH`, `
 - **Regression (commit after 4573ccc):** vitest 990 tests / 95 files (includes the 3 critical-CSS and 9 restore tests; no double count), tsc 0, ESLint 0 warnings, audit 0, production build + check:build pass. Browser suites, demo/preview builds and fresh-copy build were NOT re-run (no frontend change since the 108/108 smoke on 64924ec).
 - **Not done (usage exhausted):** Task 1 Lighthouse refactor of SDK/auth bootstrap (seven pages remain 92-94; still requires an owner-approved bootstrap refactor), fresh full adversarial security review, full browser regression. Recovery ref: `backup/pre-final-dev-closure-4573ccc`.
 - Gates unchanged: EXECUTOR_ARMED=false, FINANCIAL_GATE='HOLD', SETTLEMENT_ARMED=false, stored policy disabled.
+
+## Addendum 3
+Trust-root review completed: replay protection is now mandatory (durable ledger, fail closed) and deployment identity is bound via `deployed_commit` == externally supplied `EXPECTED_DEPLOYED_COMMIT`. See `ATTESTATION_TRUST_ROOT.md`. Still NOT done (usage): Lighthouse bootstrap refactor for the 7 pages (92-94), fresh full adversarial review, full browser/preview/demo/fresh-copy regression re-run. Vitest for the changed file: 35/35; full-suite re-run required next.
