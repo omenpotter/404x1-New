@@ -14,8 +14,10 @@ export const UNSUPPORTED_ENTITIES = Object.freeze({ User: 'users cannot be creat
 /** Throws unless `target` is an explicitly named non-production app and (for writes) the operator typed it again. */
 export function assertSafeTarget({ target, confirm, write, extraDeny = [], sourceAppId }) {
   if (!target || typeof target !== 'string') throw new Error('restore refused: --target-app-id is required');
-  const deny = new Set([...PRODUCTION_APP_IDS, ...extraDeny.filter(Boolean), sourceAppId].filter(Boolean));
-  if (deny.has(target)) throw new Error('restore refused: the target is a production (or source) application. Restoring over production is never allowed');
+  const norm = (v) => String(v).trim().toLowerCase();
+  if (norm(target) !== target) throw new Error('restore refused: the target app id must be given exactly (no whitespace or upper case)');
+  const deny = new Set([...PRODUCTION_APP_IDS, ...extraDeny.filter(Boolean), sourceAppId].filter(Boolean).map(norm));
+  if (deny.has(norm(target))) throw new Error('restore refused: the target is a production (or source) application. Restoring over production is never allowed');
   if (write && confirm !== target) throw new Error('restore refused: writing requires --confirm-write <exact target app id>');
   return true;
 }

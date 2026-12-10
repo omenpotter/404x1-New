@@ -96,3 +96,12 @@ describe('real-platform restore: behaviour', () => {
     await expect(runPlatformRestore({ entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false })).rejects.toThrow(/never overwrite/);
   });
 });
+
+import { assertSafeTarget as _guard } from '../../scripts/lib/platformRestore.mjs';
+describe('target guard hardening', () => {
+  it('rejects production id with padding or case changes, and env-supplied production ids', () => {
+    expect(() => _guard({ target: ' 6988b1920d2dc3e06784fc73', write: false })).toThrow();
+    expect(() => _guard({ target: '6988B1920D2DC3E06784FC73', write: false })).toThrow();
+    expect(() => _guard({ target: 'abc123', write: false, extraDeny: ['abc123'] })).toThrow(/production/);
+  });
+});

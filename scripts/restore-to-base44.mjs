@@ -15,7 +15,7 @@ if (!file || !target || !passphrase || !token) { console.error('Usage: BACKUP_PA
 try {
   const bundle = decryptBundle(JSON.parse(fs.readFileSync(file, 'utf8')), passphrase);
   const client = createClient({ appId: target, token, requiresAuth: false });
-  const r = await runPlatformRestore({ entities: client.entities, bundle, target, confirm, dryRun: !confirm, checkpointFile: arg('checkpoint') || undefined, auditFile: arg('audit') || undefined });
+  const r = await runPlatformRestore({ entities: client.entities, bundle, target, confirm, dryRun: !confirm, extraDeny: [process.env.VITE_BASE44_APP_ID, ...(process.env.BASE44_PRODUCTION_APP_IDS || '').split(',').map((x) => x.trim())], checkpointFile: arg('checkpoint') || undefined, auditFile: arg('audit') || undefined });
   console.log(JSON.stringify(r, null, 1).split(token).join('[redacted]'));
   process.exit(r.ok ? 0 : 1);
 } catch (e) { console.error('Restore failed:', String(e.message).split(token || '\u0000').join('[redacted]')); process.exit(1); }

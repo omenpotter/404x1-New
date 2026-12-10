@@ -49,3 +49,8 @@ Env var NAMES only: `BACKUP_PASSPHRASE`, `BASE44_TARGET_TOKEN`, `CHROME_PATH`, `
 
 ## I. Continuation prompt
 > You are continuing 404X1 (repo omenpotter/404x1-New, Base44 app 6988b1920d2dc3e06784fc73). Read AGENTS.md, `docs/ai-framework/PROJECT_STATE.md` and `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md`. Verify `git fetch --all` and main's SHA. Never merge the three unrelated legacy branches, delete `backup/*`, force-push, publish, enable rewards, move funds or handle credentials in chat. If the owner supplies Base44 access: run the platform probe, create+verify an encrypted production backup, restore into a non-production app with `restore-to-base44.mjs`, produce attested evidence, then run the pre-flight `ready` phase. Otherwise work on mobile performance (entry bundle/auth gating) with 5-run Lighthouse and keep all gates closed.
+
+## Addendum (10 December 2026, follow-up, short usage budget)
+- Independent review of `platformRestore.mjs`: hardened the target guard (rejects padded/upper-case ids; production ids may also be supplied through `VITE_BASE44_APP_ID` / `BASE44_PRODUCTION_APP_IDS`); +1 test (9 total).
+- Review note for the next account: the attestation trust root is `docs/multichain/owner-attestation.pub.pem` in the repo; anyone who can commit could replace it. Before activation, the owner must confirm the key fingerprint out of band.
+- Not re-attempted (no access / unchanged cause): Lighthouse for the 7 pages (needs SDK bootstrap or auth-gating change, owner approval), Base44 sync check, backup/restore/probe, rewards activation (gates remain closed).
