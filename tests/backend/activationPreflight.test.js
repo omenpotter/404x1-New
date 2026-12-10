@@ -11,8 +11,10 @@ import { OWNER_APPROVED_AMOUNTS } from '../../base44/shared/arena/rewardPolicy.t
 const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
 const NOW = new Date('2026-12-10T12:00:00Z');
 const COMMIT = 'a'.repeat(40);
-const opts = { now: NOW, publicKey, commitCheck: () => true };
-const sign = (ev) => { const h = contentHash(ev); return { ...ev, integrity: { sha256: h }, attestation: { alg: 'ed25519', reference: 'OWNER-ATT-1', signature: crypto.sign(null, Buffer.from(h), privateKey).toString('base64') } }; };
+import { keyFingerprint, verifyRotation, canonical } from '../../scripts/lib/activationEvidence.mjs';
+const FP = keyFingerprint(publicKey);
+const opts = { now: NOW, publicKey, commitCheck: () => true, trustedFingerprint: FP };
+const sign = (e0, key = privateKey) => { const ev = { nonce: e0.nonce || crypto.randomBytes(16).toString('hex'), ...e0 }; const h = contentHash(ev); return { ...ev, integrity: { sha256: h }, attestation: { alg: 'ed25519', reference: 'OWNER-ATT-1', key_fingerprint: FP, signature: crypto.sign(null, Buffer.from(h), key).toString('base64') } }; };
 const base = (kind, env, results, extra = {}) => ({ schema_version: 1, kind, app_id: env === 'production' ? APP_ID : 'staging-app-0001', environment: env, executed_at: '2026-12-09T10:00:00Z', repo_commit: COMMIT, source: { tool: 'x', operator: 'owner', run_id: 'r1' }, outcome: 'pass', results, ...extra });
 const probe = () => base('platform_probe', 'staging', { distinct_instances: 3, checks: ['conditional_write_atomicity', 'cross_instance_concurrency', 'gateway_retry_idempotency', 'lost_response_recovery', 'durable_replay_prevention', 'read_after_write', 'balance_receipt_reconciliation', 'process_restart_recovery', 'test_data_isolation', 'service_role_isolation', 'backend_version_attribution'].map((name) => ({ name, passed: true, expected: 'zero violations', measured: { trials: 500, violations: 0 } })) });
 const backup = () => base('production_backup', 'production', { encrypted: true, archive_sha256: 'b'.repeat(64), relationships_checked: true, rp_balances_reconciled: true, receipts_reconciled: true, counts_source: 'base44_dashboard', entities: REQUIRED_BACKUP_ENTITIES.map((name) => ({ name, count_exported: 10, count_expected_independent: 10, sha256: 'c'.repeat(64) })) });
@@ -177,5 +179,50 @@ describe('Defect B: qualification is separate from activation; phases have disti
     expect(fs.readFileSync('base44/shared/rewards/rewardExecutor.ts', 'utf8')).toMatch(/EXECUTOR_ARMED = false/);
     expect(fs.readFileSync('base44/shared/rewards/rewardGates.ts', 'utf8')).toMatch(/FINANCIAL_GATE: 'HOLD' \| 'OPEN' = 'HOLD'/);
     expect(fs.readFileSync('base44/shared/rewards/deferredSettlement.ts', 'utf8')).toMatch(/SETTLEMENT_ARMED = false/);
+  });
+});
+
+describe('Trust root: externally anchored owner key fingerprint', () => {
+  const ev = () => sign(probe());
+  const attacker = crypto.generateKeyPairSync('ed25519');
+  it('rejects when no external fingerprint is supplied, even with a valid repository key', () => {
+    const o = { ...opts, trustedFingerprint: '' }; const saved = process.env.OWNER_KEY_FINGERPRINT; delete process.env.OWNER_KEY_FINGERPRINT;
+    try { expect(validateEvidence(ev(), 'platform_probe', o).problems.join()).toMatch(/no trusted owner-key fingerprint/); } finally { if (saved) process.env.OWNER_KEY_FINGERPRINT = saved; }
+  });
+  it('rejects a replaced repository key (attacker key + attacker signature) against the owner fingerprint', () => {
+    const forged = sign(probe(), attacker.privateKey);
+    const r = validateEvidence(forged, 'platform_probe', { ...opts, publicKey: attacker.publicKey });
+    expect(r.ok).toBe(false); expect(r.problems.join()).toMatch(/does not match the trusted fingerprint/);
+  });
+  it('rejects a wrong or malformed fingerprint', () => {
+    for (const fp of ['abc', 'f'.repeat(64), FP.toUpperCase().slice(1)]) expect(validateEvidence(ev(), 'platform_probe', { ...opts, trustedFingerprint: fp }).ok).toBe(false);
+  });
+  it('rejects a forged attestation naming a different key fingerprint', () => {
+    const e = ev(); e.attestation.key_fingerprint = keyFingerprint(attacker.publicKey);
+    expect(validateEvidence(e, 'platform_probe', opts).problems.join()).toMatch(/key_fingerprint/);
+  });
+  it('rejects modified evidence, wrong app/environment, wrong commit and invalid signatures', () => {
+    const m = ev(); m.results.distinct_instances = 9; expect(validateEvidence(m, 'platform_probe', opts).ok).toBe(false);
+    expect(validateEvidence(ev(), 'platform_probe', { ...opts, commitCheck: () => false }).problems.join()).toMatch(/ancestor/);
+    const wrongEnv = sign({ ...probe(), environment: 'production' }); expect(validateEvidence(wrongEnv, 'platform_probe', opts).ok).toBe(false);
+    const bad = ev(); bad.attestation.signature = Buffer.from('x'.repeat(64)).toString('base64'); expect(validateEvidence(bad, 'platform_probe', opts).ok).toBe(false);
+  });
+  it('rejects expired evidence and replayed nonces', () => {
+    expect(validateEvidence(ev(), 'platform_probe', { ...opts, now: new Date('2027-03-01T00:00:00Z') }).problems.join()).toMatch(/stale/);
+    const seen = new Set(); const e = ev();
+    expect(validateEvidence(e, 'platform_probe', { ...opts, seenNonces: seen }).ok).toBe(true);
+    expect(validateEvidence(e, 'platform_probe', { ...opts, seenNonces: seen }).problems.join()).toMatch(/nonce already used/);
+    const noNonce = ev(); delete noNonce.nonce; expect(validateEvidence(noNonce, 'platform_probe', opts).ok).toBe(false);
+  });
+  it('key rotation: accepted only when signed by the trusted key, and never auto-trusted', () => {
+    const next = crypto.generateKeyPairSync('ed25519');
+    const rec = (signer) => { const r = { old_fingerprint: FP, new_fingerprint: keyFingerprint(next.publicKey), rotated_at: '2026-12-10T00:00:00Z', new_public_key_pem: next.publicKey.export({ type: 'spki', format: 'pem' }) }; return { ...r, signature: crypto.sign(null, Buffer.from(canonical({ old_fingerprint: r.old_fingerprint, new_fingerprint: r.new_fingerprint, rotated_at: r.rotated_at })), signer).toString('base64') }; };
+    const good2 = verifyRotation(rec(privateKey), FP, publicKey);
+    expect(good2.ok).toBe(true); expect(good2.note).toMatch(/NOT trusted/);
+    expect(verifyRotation(rec(attacker.privateKey), FP, publicKey).ok).toBe(false);
+    expect(verifyRotation(rec(privateKey), '', publicKey).ok).toBe(false);
+    expect(verifyRotation(rec(attacker.privateKey), keyFingerprint(attacker.publicKey), attacker.publicKey).ok).toBe(false);
+    // evidence signed by the new key is still rejected until the owner provisions the new fingerprint
+    expect(validateEvidence(sign(probe(), next.privateKey), 'platform_probe', { ...opts, publicKey: next.publicKey }).ok).toBe(false);
   });
 });

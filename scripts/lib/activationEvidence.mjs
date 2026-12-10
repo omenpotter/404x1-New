@@ -75,8 +75,32 @@ const KINDS = {
 };
 export const EVIDENCE_KINDS = Object.freeze(Object.keys(KINDS));
 
+/** sha256 (hex) of the DER SubjectPublicKeyInfo: the only identity of the owner key that is ever trusted. */
+export const keyFingerprint = (key) => crypto.createHash('sha256').update(key.export({ type: 'spki', format: 'der' })).digest('hex');
+const FP_RE = /^[0-9a-f]{64}$/;
+/** Trust anchor: the owner's fingerprint comes from OUTSIDE the repository (env OWNER_KEY_FINGERPRINT or --owner-fingerprint). */
+export const trustedFingerprint = (opts = {}) => String(opts.trustedFingerprint ?? process.env.OWNER_KEY_FINGERPRINT ?? '').trim().toLowerCase();
 function ownerKey(file = OWNER_KEY_FILE) {
   try { return crypto.createPublicKey(fs.readFileSync(file)); } catch { return null; }
+}
+/**
+ * Key rotation: a record signed by the CURRENTLY trusted key naming the new key. It never changes trust by itself: the owner must
+ * supply the new fingerprint through the trusted channel. Returns the new fingerprint to be confirmed out of band.
+ */
+export function verifyRotation(rec, trustedFp, oldPublicKey) {
+  const problems = [];
+  if (!FP_RE.test(String(trustedFp || ''))) return { ok: false, problems: ['no trusted fingerprint supplied'] };
+  if (!rec || typeof rec !== 'object') return { ok: false, problems: ['rotation record missing'] };
+  let newKey; try { newKey = crypto.createPublicKey(rec.new_public_key_pem); } catch { return { ok: false, problems: ['new public key invalid'] }; }
+  if (!oldPublicKey || keyFingerprint(oldPublicKey) !== trustedFp) problems.push('rotation must be verified with the currently trusted key (fingerprint mismatch)');
+  if (rec.old_fingerprint !== trustedFp) problems.push('old_fingerprint is not the trusted fingerprint');
+  const newFp = keyFingerprint(newKey);
+  if (rec.new_fingerprint !== newFp) problems.push('new_fingerprint does not match the new key');
+  if (newFp === trustedFp) problems.push('rotation to the same key');
+  let ok = false;
+  try { ok = crypto.verify(null, Buffer.from(canonical({ old_fingerprint: rec.old_fingerprint, new_fingerprint: rec.new_fingerprint, rotated_at: rec.rotated_at })), oldPublicKey, Buffer.from(rec.signature || '', 'base64')); } catch { ok = false; }
+  if (!ok) problems.push('rotation signature does not verify with the old key');
+  return { ok: problems.length === 0, problems, new_fingerprint: problems.length ? null : newFp, note: 'NOT trusted until the owner provisions this fingerprint through the trusted channel' };
 }
 function isAncestor(commit, head = 'HEAD') {
   return spawnSync('git', ['merge-base', '--is-ancestor', commit, head]).status === 0;
@@ -110,13 +134,20 @@ export function validateEvidence(ev, kind, opts = {}) {
   if (!ev.integrity || !isHex(ev.integrity.sha256, 64)) problems.push('integrity.sha256 missing');
   else if (ev.integrity.sha256 !== contentHash(ev)) problems.push('integrity hash does not match the content (file was altered or hand-written)');
   const key = opts.publicKey === undefined ? ownerKey(opts.keyFile) : opts.publicKey;
+  const fp = trustedFingerprint(opts);
   const att = ev.attestation;
-  if (!att || att.alg !== 'ed25519' || typeof att.signature !== 'string' || !att.reference) problems.push('owner attestation (ed25519 signature + reference) missing: a self-generated file is not independent confirmation');
+  if (!FP_RE.test(fp)) problems.push('no trusted owner-key fingerprint supplied (OWNER_KEY_FINGERPRINT / --owner-fingerprint): the repository key is never trusted on its own (fail closed)');
   else if (!key) problems.push(`owner public key ${OWNER_KEY_FILE} not present: attestation cannot be verified (fail closed)`);
-  else {
+  else if (keyFingerprint(key) !== fp) problems.push('repository public key does not match the trusted fingerprint (replaced or wrong key)');
+  if (!att || att.alg !== 'ed25519' || typeof att.signature !== 'string' || !att.reference) problems.push('owner attestation (ed25519 signature + reference) missing: a self-generated file is not independent confirmation');
+  else if (FP_RE.test(fp) && key && keyFingerprint(key) === fp) {
+    if (att.key_fingerprint !== fp) problems.push('attestation key_fingerprint missing or different from the trusted fingerprint');
     let ok = false;
     try { ok = crypto.verify(null, Buffer.from(ev.integrity?.sha256 || ''), key, Buffer.from(att.signature, 'base64')); } catch { ok = false; }
     if (!ok) problems.push('attestation signature does not verify against the owner public key');
   }
+  // replay: every evidence carries a unique nonce (inside the hashed, signed content); a nonce may be used once per ledger
+  if (!isHex(ev.nonce, 32)) problems.push('nonce (32+ hex characters) missing: replay cannot be excluded');
+  else if (opts.seenNonces) { if (opts.seenNonces.has(ev.nonce)) problems.push('nonce already used (replayed or duplicated evidence)'); else opts.seenNonces.add(ev.nonce); }
   return { ok: problems.length === 0, problems };
 }

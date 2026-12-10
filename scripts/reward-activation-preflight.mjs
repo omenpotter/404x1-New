@@ -63,11 +63,14 @@ if (row) {
 if (phase === 'ready' || phase === 'post') {
   const dir = arg('--evidence-dir') || 'docs/multichain/evidence/activation';
   const files = { platform_probe: 'platform-probe.json', production_backup: 'production-backup.json', isolated_restore: 'isolated-restore.json', staging_dry_run: 'staging-dry-run.json', owner_activation_approval: 'owner-activation-approval.json' };
+  const ledgerFile = process.env.ACTIVATION_NONCE_LEDGER || '';
+  const seenNonces = new Set(ledgerFile && fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : []);
+  const trustedFingerprint = arg('--owner-fingerprint') || undefined;
   for (const kind of EVIDENCE_KINDS) {
     const f = path.join(dir, files[kind]);
     if (!fs.existsSync(f)) { add('evidence', `${kind}`, 'BLOCKED', `no file ${f}`); continue; }
     let obj; try { obj = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { add('evidence', kind, 'FAIL', 'not valid JSON'); continue; }
-    const r = validateEvidence(obj, kind);
+    const r = validateEvidence(obj, kind, { seenNonces, trustedFingerprint });
     add('evidence', kind, r.ok ? 'PASS' : 'FAIL', r.problems.slice(0, 4).join(' | ').slice(0, 400));
   }
 }
