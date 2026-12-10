@@ -152,3 +152,12 @@ describe('server-issued sign-in challenge', () => {
     expect(r.json.error).toMatch(/temporarily unavailable/);
   });
 });
+describe('F15 (partial): request Origin must match the challenge origin', () => {
+  it('refuses redemption from a different browser origin and does not consume the challenge; accepts the matching one', async () => {
+    const w = newWallet(); const c = await challenge(w); const message = c.json.message; const signature = sign(w, message);
+    const wrong = await call('authWallet', { wallet_address: w.address, message, signature, username: 'f15_user' }, { origin: 'https://evil.example' });
+    expect(wrong.json.success).toBe(false); expect(wrong.json.error).toMatch(/another site/);
+    const ok = await call('authWallet', { wallet_address: w.address, message, signature, username: 'f15_user' }, { origin: ORIGIN });
+    expect(ok.json.success).toBe(true);
+  });
+});

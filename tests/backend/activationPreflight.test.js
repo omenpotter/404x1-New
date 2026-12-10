@@ -288,3 +288,13 @@ describe('Review regressions F1/F2/F3/F5', () => {
     expect(fs.readFileSync(l, 'utf8').split('\n')).toContain('f'.repeat(32));
   });
 });
+
+describe('F4: stale ledger lock', () => {
+  it('a lock whose owner process is gone is recovered; a live-owner lock still refuses', () => {
+    const l = path.join(os.tmpdir(), `st-${crypto.randomBytes(4).toString('hex')}`);
+    fs.writeFileSync(`${l}.lock`, `999999999 ${Date.now()}`);
+    expect(consumeNonces(l, ['9'.repeat(32)]).ok).toBe(true);
+    fs.writeFileSync(`${l}.lock`, `${process.pid} ${Date.now()}`);
+    expect(consumeNonces(l, ['8'.repeat(32)]).ok).toBe(false);
+  });
+});

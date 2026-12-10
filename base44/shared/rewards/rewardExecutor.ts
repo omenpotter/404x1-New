@@ -136,6 +136,9 @@ export async function claimReward(deps: ClaimDeps, input: ClaimInput): Promise<C
   if (deps.armed !== true || deps.enabled !== true || deps.gate !== true) return { status: 'disabled' };
   const known = rewardEvents().find((e) => e.key === input.eventKey);
   if (!known) return { status: 'blocked', blocked: ['unknown event'] };
+  // Fail closed on caps: zero, missing, negative or malformed caps never mean "unlimited".
+  const dc = Number(deps.policy?.daily_cap), wc = Number(deps.policy?.weekly_cap);
+  if (!(Number.isFinite(dc) && dc > 0 && Number.isFinite(wc) && wc > 0)) return { status: 'blocked', blocked: ['invalid cap configuration'] };
   const now = deps.now ?? Date.now();
   const key = rewardKey(input.playerId, input.eventKey, input.subject);
   const operationId = `reward:${key}`.slice(0, 120);

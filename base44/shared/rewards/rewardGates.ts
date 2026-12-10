@@ -15,7 +15,29 @@ export const FINANCIAL_GATE: 'HOLD' | 'OPEN' = 'HOLD';
 /** The number of events the owner approved; a policy that configures fewer fails closed. */
 export const REQUIRED_CONFIGURED_EVENTS = 74;
 
+/** Approved financial limits (owner-approved, 10 December 2026). The gate re-verifies them independently of every other check. */
+export const APPROVED_DAILY_CAP = 500;
+export const APPROVED_WEEKLY_CAP = 2500;
+export const APPROVED_COOLDOWN_MINUTES = 5;
+
+/**
+ * The deployment that passed financial qualification (40-hex commit). Empty until the owner records it after external
+ * qualification; while empty the gate stays closed. Activation additionally requires the running deployment to equal it.
+ */
+export const QUALIFIED_DEPLOYMENT_COMMIT = '';
+const HEX40 = /^[0-9a-f]{40}$/;
+export const deployedCommitFromEnv = (): string => {
+  try { return String((globalThis as any).Deno?.env?.get?.('DEPLOYED_COMMIT') ?? '').trim().toLowerCase(); } catch { return ''; }
+};
+
 export type GateInput = {
+  /** Simulation-only override of the approved limits (tests use small caps); production callers never pass it. */
+  approvedLimits?: { daily: number; weekly: number; cooldown: number };
+  dailyCap?: unknown;
+  weeklyCap?: unknown;
+  cooldownMinutes?: unknown;
+  deployedCommit?: string;
+  qualifiedCommit?: string;
   armed?: boolean;
   policyEnabled?: boolean;
   emergencyPaused?: boolean;
@@ -32,6 +54,13 @@ export function payoutGate(i: GateInput): GateResult {
   if (i.armed !== true) reasons.push('reward executor is not armed');
   if (i.policyEnabled !== true) reasons.push('stored reward policy is disabled');
   if (i.emergencyPaused === true) reasons.push('emergency pause is on');
+  // Financial limits must be exactly the approved values: missing, zero, negative, malformed or different values never mean "unlimited".
+  const ap = i.approvedLimits ?? { daily: APPROVED_DAILY_CAP, weekly: APPROVED_WEEKLY_CAP, cooldown: APPROVED_COOLDOWN_MINUTES };
+  if (!(Number(i.dailyCap) > 0 && Number(i.weeklyCap) > 0) || Number(i.dailyCap) !== ap.daily || Number(i.weeklyCap) !== ap.weekly || Number(i.cooldownMinutes) !== ap.cooldown) reasons.push('caps or cooldown are not the approved values (500 / 2500 / 5)');
+  // Deployment identity: the running deployment must be the qualified one.
+  const q = String(i.qualifiedCommit ?? QUALIFIED_DEPLOYMENT_COMMIT).toLowerCase();
+  if (!HEX40.test(q)) reasons.push('no qualified deployment commit is recorded');
+  else if (String(i.deployedCommit ?? '').toLowerCase() !== q) reasons.push('running deployment is not the qualified deployment');
   const configured = Number(i.configuredEvents) || 0;
   if (configured < REQUIRED_CONFIGURED_EVENTS) reasons.push(`configuration incomplete (${configured}/${REQUIRED_CONFIGURED_EVENTS} events)`);
   return { open: reasons.length === 0, reasons };

@@ -20,7 +20,7 @@
 //  * history    every attempt (settled, refused, recovered) is appended to the policy row's bounded history.
 import { type PolicyInput } from '../arena/rewardPolicy.ts';
 import { MAX_DEBIT_ATTEMPTS, versionFilter, reconcilePending } from '../economy.ts';
-import { payoutGate, FINANCIAL_GATE } from './rewardGates.ts';
+import { payoutGate, FINANCIAL_GATE, deployedCommitFromEnv } from './rewardGates.ts';
 import { DEFERRED_REVIEW_THRESHOLD } from './rewardConstants.ts';
 import { appendHistory, configuredEventCount, parseStoredPolicy } from './rewardPolicyStore.ts';
 
@@ -98,6 +98,8 @@ export async function listPending(entities: any, policy: Required<PolicyInput>, 
 }
 
 export type SettleDeps = {
+  /** Simulation-only overrides (tests); production never sets these. */
+  deployedCommit?: string; qualifiedCommit?: string; approvedLimits?: { daily: number; weekly: number; cooldown: number };
   entities: any;
   /** The compile-time arming, passed explicitly so tests exercise the executor on synthetic data only. */
   armed: boolean;
@@ -132,6 +134,8 @@ export async function settleDeferred(deps: SettleDeps, receiptId: string): Promi
     policyEnabled: row?.enabled === true,
     emergencyPaused: row?.paused === true,
     configuredEvents: configuredEventCount(row),
+    dailyCap: row?.daily_cap, weeklyCap: row?.weekly_cap, cooldownMinutes: row?.cooldown_minutes,
+    deployedCommit: deps.deployedCommit ?? deployedCommitFromEnv(), qualifiedCommit: deps.qualifiedCommit, approvedLimits: deps.approvedLimits,
     financialGate: deps.gate === true ? 'OPEN' : FINANCIAL_GATE
   });
   if (!SETTLEMENT_ARMED && deps.armed !== true) return { status: 'disabled', reasons: ['settlement is not armed', ...gate.reasons.filter((r) => r !== 'reward executor is not armed')] };

@@ -21,7 +21,17 @@ describe('financial gates', () => {
     expect(closed.reasons).toContain('financial qualification is HOLD');
     expect(closed.reasons).toContain('reward executor is not armed');
     expect(closed.reasons).toContain('stored reward policy is disabled');
-    const open = payoutGate({ armed: true, policyEnabled: true, emergencyPaused: false, configuredEvents: REQUIRED_CONFIGURED_EVENTS, financialGate: 'OPEN' });
+    const C = 'c'.repeat(40);
+    const full = { armed: true, policyEnabled: true, emergencyPaused: false, configuredEvents: REQUIRED_CONFIGURED_EVENTS, financialGate: 'OPEN', dailyCap: 500, weeklyCap: 2500, cooldownMinutes: 5, deployedCommit: C, qualifiedCommit: C };
+    const open = payoutGate(full);
+    // F8: invalid caps never mean unlimited; F9: deployment must equal the qualified commit
+    for (const bad of [0, -1, '', null, undefined, NaN, 'abc', 499, 501, 1e9]) expect(payoutGate({ ...full, dailyCap: bad }).open).toBe(false);
+    for (const bad of [0, -5, null, undefined, 2499, 2501]) expect(payoutGate({ ...full, weeklyCap: bad }).open).toBe(false);
+    for (const bad of [0, null, 4, 6]) expect(payoutGate({ ...full, cooldownMinutes: bad }).open).toBe(false);
+    expect(payoutGate({ ...full, deployedCommit: 'd'.repeat(40) }).open).toBe(false);
+    expect(payoutGate({ ...full, deployedCommit: '' }).open).toBe(false);
+    expect(payoutGate({ ...full, qualifiedCommit: '' }).open).toBe(false);
+    expect(payoutGate({ ...full, qualifiedCommit: 'xyz', deployedCommit: 'xyz' }).open).toBe(false);
     expect(open).toEqual({ open: true, reasons: [] });
     // the emergency pause closes it again on its own
     expect(payoutGate({ armed: true, policyEnabled: true, emergencyPaused: true, configuredEvents: 74, financialGate: 'OPEN' }).open).toBe(false);

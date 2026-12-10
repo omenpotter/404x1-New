@@ -42,7 +42,7 @@ describe('real-platform restore: target safety', () => {
   });
   it('the production id is refused even when typed as the confirmation', async () => {
     const b = await bundle(); db.resetDb();
-    await expect(runPlatformRestore({ entities: withSchema(E()), bundle: b, target: PRODUCTION_APP_IDS[0], confirm: PRODUCTION_APP_IDS[0], dryRun: false })).rejects.toThrow(/production/);
+    await expect(runPlatformRestore({ sourceAppId: 'src-app-test', entities: withSchema(E()), bundle: b, target: PRODUCTION_APP_IDS[0], confirm: PRODUCTION_APP_IDS[0], dryRun: false })).rejects.toThrow(/production/);
     expect(db.dump('Player').length).toBe(0);
   });
 });
@@ -56,20 +56,20 @@ describe('real-platform restore: behaviour', () => {
   });
   it('dry run writes nothing', async () => {
     const b = await bundle(); db.resetDb();
-    const r = await runPlatformRestore({ entities: withSchema(E()), bundle: b, target: TARGET });
+    const r = await runPlatformRestore({ sourceAppId: 'src-app-test', entities: withSchema(E()), bundle: b, target: TARGET });
     expect(r.dry_run).toBe(true); expect(r.note).toMatch(/nothing was written/);
     expect(db.dump('Player').length).toBe(0); expect(db.dump('Message').length).toBe(0);
   });
   it('schema incompatibility blocks the write', async () => {
     const b = await bundle(); db.resetDb();
     b.entities.Player[0].field_from_the_future = 1;
-    await expect(runPlatformRestore({ entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false })).rejects.toThrow(/schema compatibility/);
+    await expect(runPlatformRestore({ sourceAppId: 'src-app-test', entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false })).rejects.toThrow(/schema compatibility/);
     expect(db.dump('Player').length).toBe(0);
   });
   it('restores with remapped ids, reconciles, reports the User limitation, and is not a no-op on an empty target', async () => {
     const b = await bundle(); db.resetDb(); globalThis.__b44db.seq = 7000;
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-')); const audit = path.join(dir, 'audit.json');
-    const r = await runPlatformRestore({ entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: path.join(dir, 'cp.json'), auditFile: audit });
+    const r = await runPlatformRestore({ sourceAppId: 'src-app-test', entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: path.join(dir, 'cp.json'), auditFile: audit });
     expect(r.ok, JSON.stringify(r.verification?.problems)).toBe(true);
     expect(db.dump('Player').length).toBe(b.entities.Player.length);
     expect(r.limitations.join()).toMatch(/auth\.register/);
@@ -81,19 +81,19 @@ describe('real-platform restore: behaviour', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-')); const cp = path.join(dir, 'cp.json');
     const real = withSchema(E()); let n = 0;
     const flaky = new Proxy({}, { get: (_, name) => { const h = real[name]; if (!h) return h; return new Proxy(h, { get: (t, m) => (m === 'create' ? async (...a) => { if (++n === 4) throw new Error('simulated connection loss'); return t.create(...a); } : (typeof t[m] === 'function' ? t[m].bind(t) : t[m])) }); } });
-    await expect(runPlatformRestore({ entities: flaky, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp, flushEvery: 1 })).rejects.toThrow(/connection loss/);
+    await expect(runPlatformRestore({ sourceAppId: 'src-app-test', entities: flaky, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp, flushEvery: 1 })).rejects.toThrow(/connection loss/);
     expect(fs.existsSync(cp)).toBe(true);
     const partial = db.dump('Player').length + db.dump('Message').length;
-    const r = await runPlatformRestore({ entities: real, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp });
+    const r = await runPlatformRestore({ sourceAppId: 'src-app-test', entities: real, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp });
     expect(r.ok, JSON.stringify(r.verification?.problems)).toBe(true);
     expect(db.dump('Player').length).toBe(b.entities.Player.length);
     expect(r.created_this_run + partial).toBeGreaterThanOrEqual(b.entities.Player.length);
-    const again = await runPlatformRestore({ entities: real, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp });
+    const again = await runPlatformRestore({ sourceAppId: 'src-app-test', entities: real, bundle: b, target: TARGET, confirm: TARGET, dryRun: false, checkpointFile: cp });
     expect(again.created_this_run).toBe(0); expect(db.dump('Player').length).toBe(b.entities.Player.length);
   });
   it('a non-empty target without a checkpoint is refused (never overwrite)', async () => {
     const b = await bundle();
-    await expect(runPlatformRestore({ entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false })).rejects.toThrow(/never overwrite/);
+    await expect(runPlatformRestore({ sourceAppId: 'src-app-test', entities: withSchema(E()), bundle: b, target: TARGET, confirm: TARGET, dryRun: false })).rejects.toThrow(/never overwrite/);
   });
 });
 
@@ -103,5 +103,18 @@ describe('target guard hardening', () => {
     expect(() => _guard({ target: ' 6988b1920d2dc3e06784fc73', write: false })).toThrow();
     expect(() => _guard({ target: '6988B1920D2DC3E06784FC73', write: false })).toThrow();
     expect(() => _guard({ target: 'abc123', write: false, extraDeny: ['abc123'] })).toThrow(/production/);
+  });
+});
+
+import { runPlatformRestore as _run } from '../../scripts/lib/platformRestore.mjs';
+describe('review F13/F14', () => {
+  const bundle = { entities: { Player: [{ id: 'p1' }] } };
+  it('F14: a write is refused when the source app id is unknown, and the source is denied as a target', async () => {
+    await expect(_run({ entities: {}, bundle, target: 'tgt1', confirm: 'tgt1', dryRun: false })).rejects.toThrow(/source application id is unknown/);
+    await expect(_run({ entities: {}, bundle, target: 'src1', confirm: 'src1', dryRun: false, sourceAppId: 'src1' })).rejects.toThrow(/production \(or source\)/);
+  });
+  it('F13: a checkpoint from another target or archive is refused', async () => {
+    const f = path.join(os.tmpdir(), `cp-${Date.now()}.json`); fs.writeFileSync(f, JSON.stringify({ done: { Player: ['p1'] }, binding: 'other' }));
+    await expect(_run({ entities: {}, bundle, target: 'tgt1', confirm: 'tgt1', dryRun: false, sourceAppId: 'src1', checkpointFile: f })).rejects.toThrow(/schema|checkpoint/);
   });
 });

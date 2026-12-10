@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
         // So every claimant re-reads the rows for this operation: the earliest row wins, each later claimant removes its
         // own row and answers from the winner's state. Only the winner ever moves a balance.
         const rank = (row: any) => `${String(new Date(row.created_date || 0).getTime()).padStart(15, '0')}|${row.id}`;
-        const winner = (await opRows('pending'))
+        const winner = [...(await opRows('pending')), ...(await opRows('applied'))] // an already-applied rival counts too (review F6)
             .sort((a: any, b: any) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0))[0];
         if (winner && winner.id !== audit.id) {
             await base44.asServiceRole.entities.RpGrant.delete(audit.id).catch(() => {});

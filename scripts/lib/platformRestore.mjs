@@ -5,6 +5,7 @@
 // created through entities.create (the docs direct to auth.register), so the User entity is NOT restored here and the
 // identity limitation is reported. Nothing here invents an endpoint: it only drives the SDK's entity methods.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { restore, verifyRestore, ENTITY_ORDER } from './recovery.mjs';
 
 export const PRODUCTION_APP_IDS = Object.freeze(['6988b1920d2dc3e06784fc73']);
@@ -53,8 +54,13 @@ export async function schemaCompatibility(entities, bundle) {
  * Run (or dry-run) a restore. `entities` is the TARGET app's entity interface. Dry run performs reads only.
  * The checkpoint file makes an interrupted restore resumable without duplicating a record, and a finished restore re-run is a no-op.
  */
-export async function runPlatformRestore({ entities, bundle, target, confirm, dryRun = true, checkpointFile, auditFile, extraDeny = [], flushEvery = 25 }) {
-  assertSafeTarget({ target, confirm, write: !dryRun, extraDeny, sourceAppId: bundle.source_app_id });
+export async function runPlatformRestore({ entities, bundle, target, confirm, dryRun = true, checkpointFile, auditFile, extraDeny = [], flushEvery = 25, sourceAppId }) {
+  const source = bundle.source_app_id || sourceAppId;
+  // F14: exporters do not record the source app, so a write needs it stated explicitly (it is added to the denylist).
+  assertSafeTarget({ target, confirm, write: !dryRun, extraDeny, sourceAppId: source });
+  if (!dryRun && !source) throw new Error('restore refused: the source application id is unknown; pass it explicitly (--source-app-id) so it can be denied as a target');
+  // F13: a checkpoint is bound to this target and this archive's content.
+  const binding = crypto.createHash('sha256').update(JSON.stringify({ target, counts: Object.fromEntries(Object.entries(bundle.entities).map(([k, v]) => [k, v.length])), ids: Object.fromEntries(Object.entries(bundle.entities).map(([k, v]) => [k, v.slice(0, 3).map((r) => r.id)])) })).digest('hex');
   const plan = buildPlan(bundle);
   const compat = await schemaCompatibility(entities, bundle);
   const report = { target, dry_run: dryRun, plan, schema_compatibility: compat, limitations: Object.values(UNSUPPORTED_ENTITIES).concat(['created_date/created_by are assigned by the platform at restore time; original timestamps are kept only in fields the application stores itself']) };
@@ -62,7 +68,11 @@ export async function runPlatformRestore({ entities, bundle, target, confirm, dr
   if (!compat.ok) throw new Error(`restore refused: schema compatibility problems: ${compat.problems.slice(0, 3).join('; ')}`);
   const toRestore = { ...bundle, entities: Object.fromEntries(Object.entries(bundle.entities).filter(([n]) => !UNSUPPORTED_ENTITIES[n])) };
   let checkpoint = { done: {} };
-  if (checkpointFile && fs.existsSync(checkpointFile)) checkpoint = JSON.parse(fs.readFileSync(checkpointFile, 'utf8'));
+  if (checkpointFile && fs.existsSync(checkpointFile)) {
+    checkpoint = JSON.parse(fs.readFileSync(checkpointFile, 'utf8'));
+    if (checkpoint.binding !== binding) throw new Error('restore refused: the checkpoint belongs to a different target or archive');
+  }
+  checkpoint.binding = binding;
   const save = () => { if (checkpointFile) fs.writeFileSync(checkpointFile, JSON.stringify(checkpoint), { mode: 0o600 }); };
   let n = 0;
   let result;

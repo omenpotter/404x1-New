@@ -52,8 +52,13 @@ export default async function (req: Request): Promise<Response> {
       if (wallet.toLowerCase() === String(player.wallet_address || '').toLowerCase()) {
         return Response.json({ error: 'That is already your sign-in wallet' }, { status: 400 });
       }
-      if (mine.filter((r: any) => r.status === 'verified').length >= MAX_WALLETS) {
+      // The limit counts ALL verified wallets (not just the newest 20 rows), and pending challenges are bounded (review F17).
+      const verifiedAll = await base44.asServiceRole.entities.LinkedWallet.filter({ player_id: player.id, status: 'verified' }, null, 100);
+      if ((verifiedAll || []).length >= MAX_WALLETS) {
         return Response.json({ error: `You can link at most ${MAX_WALLETS} wallets` }, { status: 400 });
+      }
+      if (mine.filter((r: any) => r.status === 'pending').length >= 10) {
+        return Response.json({ error: 'Too many pending link challenges; complete or wait for expiry before starting another' }, { status: 429 });
       }
       // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
       const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);

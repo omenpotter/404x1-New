@@ -22,7 +22,8 @@ async function policyRow(over = {}) {
   const fresh = { ...defaultPolicyRow(), enabled: true, ...over }; delete fresh.persisted;
   return E().ArenaRewardPolicy.create(fresh);
 }
-const OPEN = { armed: true, gate: true };
+const SIM_COMMIT = 'a'.repeat(40);
+const OPEN = { armed: true, gate: true, deployedCommit: SIM_COMMIT, qualifiedCommit: SIM_COMMIT };
 const operator = { id: 'op1', username: 'owner', role: 'superuser' };
 async function defer(p, policy, eventKey, subject, now = T0) {
   // fill today's cap with a repeatable grant, then earn the once-ever event: it lands on a reached cap and is deferred
@@ -31,7 +32,7 @@ async function defer(p, policy, eventKey, subject, now = T0) {
   return { capFill, out };
 }
 const POL = validatePolicy({ amounts: { 'run:snake:classic': 10, 'achievement:merge_512': 50, 'achievement:merge_2048': 100, 'achievement:merge_4096': 250 }, daily_cap: 10, weekly_cap: 1000 }).policy;
-const settle = (row, receipt, over = {}) => settleDeferred({ entities: E(), policyRow: row, operator, confirm: confirmationPhrase(receipt.reward_key), now: T0 + DAY, ...OPEN, ...over }, receipt.id);
+const settle = (row, receipt, over = {}) => settleDeferred({ entities: E(), policyRow: row, approvedLimits: { daily: row.daily_cap, weekly: row.weekly_cap, cooldown: row.cooldown_minutes }, operator, confirm: confirmationPhrase(receipt.reward_key), now: T0 + DAY, ...OPEN, ...over }, receipt.id);
 
 describe('gates: settlement stays disabled until separate owner activation', () => {
   it('is not armed in this repository', () => { expect(SETTLEMENT_ARMED).toBe(false); });

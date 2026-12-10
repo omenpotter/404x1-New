@@ -28,7 +28,7 @@ describe('durable reward identity', () => {
   });
 
   it('replays are refused after 45 later rewards, when the key has already left the 40-key window', async () => {
-    const policy = validatePolicy({ amounts: { 'run:snake:classic': 1 } }).policy; // no caps, so the run is about the window
+    const policy = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'run:snake:classic': 1 } }).policy; // no caps, so the run is about the window
     const p = await mk('dur_b');
     expect((await claim(policy, p, { subject: 'first' })).status).toBe('granted');
     for (let i = 0; i < 45; i++) expect((await claim(policy, p, { subject: `later${i}` })).status).toBe('granted');
@@ -40,7 +40,7 @@ describe('durable reward identity', () => {
   });
 
   it('replays are refused after 105 later rewards', async () => {
-    const policy = validatePolicy({ amounts: { 'run:snake:classic': 1 } }).policy;
+    const policy = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'run:snake:classic': 1 } }).policy;
     const p = await mk('dur_c');
     expect((await claim(policy, p, { subject: 'origin' })).status).toBe('granted');
     for (let i = 0; i < 105; i++) await claim(policy, p, { subject: `x${i}` });
@@ -49,7 +49,7 @@ describe('durable reward identity', () => {
   });
 
   it('a lost response is answered without a second credit and without a second receipt', async () => {
-    const policy = validatePolicy({ amounts: { 'run:snake:classic': 10 } }).policy;
+    const policy = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'run:snake:classic': 10 } }).policy;
     const p = await mk('dur_d');
     const first = await claim(policy, p);
     expect(first.status).toBe('granted');
@@ -59,7 +59,7 @@ describe('durable reward identity', () => {
   });
 
   it('a once-ever event that lands on a reached cap is deferred, never forfeited and never paid', async () => {
-    const policy = validatePolicy({ amounts: { 'run:snake:classic': 10, 'achievement:merge_512': 50 }, daily_cap: 10 }).policy;
+    const policy = validatePolicy({ amounts: { 'run:snake:classic': 10, 'achievement:merge_512': 50 }, weekly_cap: 100000, daily_cap: 10 }).policy;
     const p = await mk('dur_e');
     expect((await claim(policy, p)).status).toBe('granted'); // uses the whole daily cap
     const def = await claim(policy, p, { eventKey: 'achievement:merge_512', subject: 'merge_512', run: undefined });
@@ -88,7 +88,7 @@ describe('durable reward identity', () => {
   });
 
   it('a full once-ever fast-path list defers the entitlement instead of forfeiting or over-paying it', async () => {
-    const policy = validatePolicy({ amounts: { 'achievement:merge_512': 50 } }).policy;
+    const policy = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'achievement:merge_512': 50 } }).policy;
     const p = await mk('dur_once');
     const once = Array.from({ length: ONCE_LIMIT }, (_, i) => `p|achievement:seed${i}`);
     await E().Player.update(p.id, { reward_once: once });
@@ -99,7 +99,7 @@ describe('durable reward identity', () => {
   });
 
   it('refuses replay after more than 1,000 later reward events, for every identity type', async () => {
-    const policy = validatePolicy({ amounts: {
+    const policy = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: {
       'run:snake:classic': 1, 'achievement:merge_512': 50, 'campaign:medium': 15, 'daily:nocross': 50, 'duel_win:classic': 15
     } }).policy;
     const p = await mk('dur_long');
@@ -124,7 +124,7 @@ describe('durable reward identity', () => {
   });
 
   it('50 concurrent mixed attempts across five players never exceed a cap and conserve the balance', async () => {
-    const policy = validatePolicy({ amounts: { 'run:snake:classic': 5 }, daily_cap: 20 }).policy;
+    const policy = validatePolicy({ amounts: { 'run:snake:classic': 5 }, weekly_cap: 100000, daily_cap: 20 }).policy;
     const players = await Promise.all([0, 1, 2, 3, 4].map((i) => mk(`dur_mix${i}`)));
     const attempts = [];
     for (const p of players) for (let i = 0; i < 10; i++) attempts.push(claim(policy, p, { subject: `run${i}` }));
@@ -141,8 +141,8 @@ describe('durable reward identity', () => {
   });
 
   it('a policy change between attempts cannot re-price an event that was already paid', async () => {
-    const before = validatePolicy({ amounts: { 'run:snake:classic': 10 } }).policy;
-    const after = validatePolicy({ amounts: { 'run:snake:classic': 90 } }).policy;
+    const before = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'run:snake:classic': 10 } }).policy;
+    const after = validatePolicy({ daily_cap: 100000, weekly_cap: 100000, amounts: { 'run:snake:classic': 90 } }).policy;
     const p = await mk('dur_g');
     expect((await claim(before, p, { subject: 'same' })).status).toBe('granted');
     expect((await claim(after, p, { subject: 'same' })).status).toBe('duplicate');

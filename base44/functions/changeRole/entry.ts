@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
 
         // Identify caller from session — never trust client-supplied admin_id.
         const admin = await getSessionPlayer(base44, session_token);
-        if (!admin || admin.user_role !== 'superuser') {
+        if (!admin || admin.user_role !== 'superuser' || admin.is_banned === true) { // a banned superuser keeps no authority (review F16)
             return Response.json({
                 success: false,
                 error: 'Only superuser can assign or change roles'

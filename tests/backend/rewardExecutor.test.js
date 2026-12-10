@@ -9,7 +9,7 @@ import { validatePolicy } from '../../base44/shared/arena/rewardPolicy.ts';
 beforeEach(() => { db.resetDb(); globalThis.__env = {}; });
 afterAll(cleanup);
 const E = () => createClientFromRequest().asServiceRole.entities;
-const pol = (o) => validatePolicy(o).policy;
+const pol = (o) => validatePolicy({ daily_cap: 100000, weekly_cap: 100000, ...o }).policy; // caps are mandatory (F8): zero never means unlimited
 const mk = async (name, rp = 1000) => { const p = await newPlayer(name); await E().Player.update(p.id, { reputation_points: rp, is_verified: true }); return p; };
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const GOOD = { verified: true, flagged: false, duration_ms: 60000 };
@@ -152,3 +152,13 @@ for (const weak of [false, true]) {
     });
   });
 }
+describe('F8: executor fails closed on invalid caps', () => {
+  it('zero, missing, negative or malformed caps block every claim and write nothing', async () => {
+    const p = await mk('capbad');
+    for (const caps of [{ daily_cap: 0, weekly_cap: 2500 }, { daily_cap: 500, weekly_cap: 0 }, { daily_cap: -1, weekly_cap: 5 }, { daily_cap: NaN, weekly_cap: 5 }, { daily_cap: undefined, weekly_cap: undefined }]) {
+      const policy = { ...pol({ amounts: { 'run:snake:classic': 10 } }), ...caps };
+      const out = await claim(policy, p);
+      expect(out.status).toBe('blocked'); expect(out.blocked.join()).toMatch(/invalid cap/);
+    }
+  });
+});

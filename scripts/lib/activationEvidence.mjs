@@ -164,7 +164,18 @@ export function validateEvidence(ev, kind, opts = {}) {
 export function consumeNonces(ledgerFile, nonces) {
   const lock = `${ledgerFile}.lock`;
   let fd;
-  try { fd = fs.openSync(lock, 'wx', 0o600); } catch { return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] }; }
+  const take = () => { fd = fs.openSync(lock, 'wx', 0o600); fs.writeSync(fd, `${process.pid} ${Date.now()}`); };
+  try { take(); } catch {
+    // F4: a lock left by a crashed run is removed only when its owner process is gone (or it is older than 10 minutes), then taken once.
+    let stale = false;
+    try {
+      const [pid, ts] = fs.readFileSync(lock, 'utf8').trim().split(' ').map(Number);
+      let alive = true; try { process.kill(pid, 0); } catch (e) { alive = e.code === 'EPERM'; }
+      stale = !Number.isFinite(pid) || !alive || (Number.isFinite(ts) && Date.now() - ts > 600000);
+    } catch { stale = false; }
+    if (stale) { try { fs.unlinkSync(lock); take(); } catch { return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] }; } }
+    else return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] };
+  }
   try {
     const have = new Set(fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : []);
     const list = [...nonces];

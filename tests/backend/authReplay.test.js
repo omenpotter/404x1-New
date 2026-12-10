@@ -38,7 +38,7 @@ async function challenge(wallet, at = nextInstant()) {
   if (!r.ok) throw new Error(`issue failed: ${r.reason}`);
   return r.message;
 }
-const redeem = (w, message) => call('authWallet', { wallet_address: w.address, message, signature: sign(w, message) });
+const redeem = (w, message) => call('authWallet', { wallet_address: w.address, message, signature: sign(w, message) }, { origin: ORIGIN });
 const storedRow = () => db.dump('Player')[0];
 
 describe('a redeemed challenge stays redeemed after history eviction', () => {
@@ -163,7 +163,7 @@ describe('challenge validity, binding and malformed input', () => {
   it('refuses a challenge signed by a different key', async () => {
     const p = await newPlayer('rp_lee'), other = newWallet();
     const m = await challenge(p.wallet);
-    const r = await call('authWallet', { wallet_address: p.wallet.address, message: m, signature: sign(other, m) });
+    const r = await call('authWallet', { wallet_address: p.wallet.address, message: m, signature: sign(other, m) }, { origin: ORIGIN });
     expect(r.json.success).toBe(false);
     expect(r.json.error).toMatch(/Invalid wallet signature/);
   });
@@ -235,8 +235,8 @@ describe('storage bounds, corruption and interruption', () => {
   async function registrationRace(w) {
     const a = await challenge(w), b = await challenge(w);
     return Promise.all([
-      call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_race_one' }),
-      call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_race_two' })
+      call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_race_one' }, { origin: ORIGIN }),
+      call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_race_two' }, { origin: ORIGIN })
     ]);
   }
   function expectOneAccount(w, rs) {
@@ -265,8 +265,8 @@ describe('storage bounds, corruption and interruption', () => {
   it('a registration arriving after the first completed is an ordinary sign-in to that account, not a second account', async () => {
     const w = newWallet();
     const a = await challenge(w), b = await challenge(w);
-    const first = await call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_serial_one' });
-    const second = await call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_serial_two' });
+    const first = await call('authWallet', { wallet_address: w.address, message: a, signature: sign(w, a), username: 'rp_serial_one' }, { origin: ORIGIN });
+    const second = await call('authWallet', { wallet_address: w.address, message: b, signature: sign(w, b), username: 'rp_serial_two' }, { origin: ORIGIN });
     expect(first.json.success).toBe(true);
     expect(second.json.success).toBe(true);
     expect(second.json.user.id).toBe(first.json.user.id);

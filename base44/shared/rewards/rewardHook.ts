@@ -4,7 +4,7 @@
 // WOULD have earned, without reading or writing a single record. That keeps gameplay latency untouched and makes the
 // disabled guarantee structural rather than a policy that someone has to remember.
 import { claimReward, EXECUTOR_ARMED, loadMatchEvidence, loadRunEvidence } from './rewardExecutor.ts';
-import { FINANCIAL_GATE, payoutGate, REQUIRED_CONFIGURED_EVENTS } from './rewardGates.ts';
+import { FINANCIAL_GATE, payoutGate, deployedCommitFromEnv, REQUIRED_CONFIGURED_EVENTS } from './rewardGates.ts';
 import { configuredEventCount, parseStoredPolicy, readPolicyRow } from './rewardPolicyStore.ts';
 import { stackForMatch, stackForRun, type MatchRewardInput, type RewardCandidate, type RunRewardInput } from './rewardStack.ts';
 
@@ -33,6 +33,8 @@ async function settle(base44: any, playerId: string, candidates: RewardCandidate
     policyEnabled: row?.enabled === true,
     emergencyPaused: row?.paused === true,
     configuredEvents: configuredEventCount(row),
+    dailyCap: row?.daily_cap, weeklyCap: row?.weekly_cap, cooldownMinutes: row?.cooldown_minutes,
+    deployedCommit: deployedCommitFromEnv(),
     financialGate: FINANCIAL_GATE
   });
   if (!gate.open || !REWARDS_LIVE) return closed(candidates, gate.reasons.map((r) => ({ event: 'policy', reasons: [r] })));
