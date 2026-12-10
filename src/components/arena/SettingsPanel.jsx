@@ -73,6 +73,7 @@ export default function SettingsPanel({ onChange }) {
 
       <p className="hint" style={{ marginTop: 10 }}>
         {Object.keys(TRACKS).length} original tracks, synthesised live in your browser. Nothing is downloaded.
+        {' '}Background music follows the speaker button in the header; sound effects are controlled here.
       </p>
     </div>
   );

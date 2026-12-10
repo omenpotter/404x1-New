@@ -18,7 +18,7 @@ const OUT = path.resolve('docs/multichain/evidence/audio'); fs.mkdirSync(OUT, { 
   const res = await page.evaluate(async ({ HOLD, LOOPS }) => {
     const { audio } = await import('/src/arena/audio.js'); const { MANIFEST } = await import('/src/arena/soundtrackManifest.js');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    audio.init(); await audio.ctx.resume(); audio.setSettings({ music: 0.8, sfx: 0.7, master: 0.9, muted: false });
+    audio.musicOn = true; audio.init(); await audio.ctx.resume(); audio.setSettings({ music: 0.8, sfx: 0.7, master: 0.9, muted: false });
     const an = audio.ctx.createAnalyser(); an.fftSize = 2048; audio.master.connect(an); const buf = new Float32Array(an.fftSize);
     const rms = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
     const heap = () => (performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null);

@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const { audio, TRACKS } = await import('/src/arena/audio.js');
     const { SOUNDTRACK, loopSeconds } = await import('/src/arena/soundtrack.js');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    audio.init();
+    audio.musicOn = true; audio.init();
     await audio.ctx.resume();
     const an = audio.ctx.createAnalyser();
     an.fftSize = 2048;

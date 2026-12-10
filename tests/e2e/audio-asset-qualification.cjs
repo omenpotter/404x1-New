@@ -34,7 +34,7 @@ async function run(browser, mode) {
     const { MANIFEST_BY_ID } = await import('/src/arena/soundtrackManifest.js');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const e = MANIFEST_BY_ID.arena_main; e.supplied = true; e.sha256 = { ogg: mode === 'badhash' ? '0'.repeat(64) : hash, m4a: mode === 'badhash' ? '0'.repeat(64) : hash, mp3: mode === 'badhash' ? '0'.repeat(64) : hash };
-    audio.init(); await audio.ctx.resume();
+    audio.musicOn = true; audio.init(); await audio.ctx.resume();
     const an = audio.ctx.createAnalyser(); an.fftSize = 2048; audio.master.connect(an); const buf = new Float32Array(an.fftSize);
     const rms = () => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
     const avg = async (ms) => { const a = []; const t0 = performance.now(); while (performance.now() - t0 < ms) { a.push(rms()); await sleep(30); } return a.reduce((x, y) => x + y, 0) / a.length; };

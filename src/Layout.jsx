@@ -10,6 +10,7 @@ import { NetworkProvider } from '@/lib/NetworkContext';
 import { useNetworkStatus } from '@/lib/xchart/useNetworkStatus';
 import { FUNCTIONS_BASE } from '@/lib/api';
 import usePageMeta from '@/lib/seoMeta';
+import MusicToggle from '@/components/MusicToggle';
 
 const BASE = FUNCTIONS_BASE;
 
@@ -160,6 +161,7 @@ export default function Layout({ children, currentPageName }) {
             <span className="label">{net.state === 'down' ? 'X1 RPC OFFLINE' : 'X1 MAINNET'}</span>
             {net.state === 'ok' && net.slot != null && <span className="num">{net.slot.toLocaleString('en-US')}</span>}
           </span>
+          <MusicToggle routeKey={currentPageName} />
           {user ? (
             <>
               <span className="ds-user"><span className="name">{user.username || user.chat_username}</span><span className="rp">{rp.toLocaleString()} RP</span></span>

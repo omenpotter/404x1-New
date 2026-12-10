@@ -8,6 +8,8 @@ import '@/styles/arena.css';
 
 export default function Soundtrack() {
   const [playing, setPlaying] = useState(null);
+  const [musicOn, setMusicOn] = useState(audio.musicOn);
+  useEffect(() => { const off = audio.subscribe(setMusicOn); return () => { off(); }; }, []);
 
   useEffect(() => {
     audio.init();
@@ -33,6 +35,12 @@ export default function Soundtrack() {
             <Link to="/Arena" className="abtn abtn-sm">BACK TO ARENA</Link>
           </div>
         </div>
+
+        {!musicOn && (
+          <p className="hint" role="status" data-music-off-notice>
+            Background music is OFF, so previews are silent. Turn it on with the speaker button in the header.
+          </p>
+        )}
 
         <dl className="snd-album">
           <div><dt>ALBUM</dt><dd>{ALBUM.title}</dd></div>

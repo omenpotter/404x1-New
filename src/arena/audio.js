@@ -12,6 +12,15 @@ const A4 = 440;
 /** Seconds a track change takes to cross from the old bus to the new one. */
 const CROSSFADE_S = 1.4;
 
+/** Global website music preference. Persisted per browser; OFF for a first-time visitor and never stored on the account,
+ *  so it survives page loads, browser restarts and login/logout. */
+export const MUSIC_KEY = '404x1_music_enabled';
+/** The site-wide bed played outside the games while music is ON: the quietest, least assertive master. */
+export const SITE_BED = 'arena_lobby';
+function readMusicPref() {
+  try { return localStorage.getItem(MUSIC_KEY) === '1'; } catch { return false; }
+}
+
 /** One loop is eight bars: the second half plays a varied pattern so the loop does not feel like a four-bar repeat. */
 export const LOOP_BARS = 8;
 const LOOP_STEPS = LOOP_BARS * 16;
@@ -109,6 +118,60 @@ class ArenaAudio {
     this.paused = false;
     this.hiddenSuspended = false;
     this.assets = new Map(); // trackId -> Promise<AudioBuffer | null>
+    this.musicOn = readMusicPref();
+    this.desired = null;      // the track the current page asked for; played once music is ON
+    this.listeners = new Set();
+    this._gestureBound = false;
+  }
+
+  // ---- global music switch -------------------------------------------------
+
+  /** Subscribe to preference changes (toggle UI, other tabs). Returns an unsubscribe function. */
+  subscribe(fn) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
+  emit() { this.listeners.forEach((fn) => { try { fn(this.musicOn); } catch { /* a listener must not break audio */ } }); }
+
+  /** True when music is ON and a voice is actually sounding (false while waiting for the first user gesture). */
+  isSounding() { return !!(this.musicOn && this.voice && this.ctx && this.ctx.state === 'running'); }
+
+  /** Turn website background music ON or OFF. Call from a user gesture when enabling, so autoplay rules are met. */
+  setMusicEnabled(on, { persist = true } = {}) {
+    on = !!on;
+    const changed = on !== this.musicOn;
+    this.musicOn = on;
+    if (persist) { try { localStorage.setItem(MUSIC_KEY, on ? '1' : '0'); } catch { /* blocked storage: preference lasts this session */ } }
+    if (on) {
+      this.init();
+      this.applyVolumes();
+      this.play(this.desired || SITE_BED);
+    } else {
+      // Silence now: a short fade rather than a click, and the music bus closes immediately for anything still scheduled.
+      this.stopMusic(0.12, { keepDesired: true }); // keep the page's track so turning music back ON resumes it
+      this.applyVolumes();
+    }
+    if (changed) this.emit();
+  }
+
+  /** After a reload with music saved ON the browser blocks audio until a gesture: start on the first one. */
+  armGestureStart() {
+    if (this._gestureBound || typeof document === 'undefined') return;
+    this._gestureBound = true;
+    const go = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('[data-music-toggle]')) return; // the toggle handles itself
+      document.removeEventListener('pointerdown', go, true);
+      document.removeEventListener('keydown', go, true);
+      this._gestureBound = false;
+      if (this.musicOn) { this.init(); this.play(this.desired || SITE_BED); }
+    };
+    document.addEventListener('pointerdown', go, true);
+    document.addEventListener('keydown', go, true);
+  }
+
+  /** Called on route changes. Outside the Arena the site bed takes over from any Arena track (one crossfaded voice, never two);
+   *  inside it, a page that did not start its own track gets the bed. Never duplicates a voice. */
+  ensureBed(inArena = true) {
+    if (!this.musicOn || !this.ctx || this.ctx.state !== 'running') return;
+    if (!inArena && this.current && this.current !== SITE_BED) { this.desired = null; this.play(SITE_BED); return; }
+    if (!this.voice) this.play(this.desired || SITE_BED);
   }
 
   init() {
@@ -185,7 +248,7 @@ class ArenaAudio {
     const s = this.settings;
     const master = s.muted ? 0 : s.master;
     this.master.gain.setTargetAtTime(master, this.ctx.currentTime, 0.05);
-    this.musicBus.gain.setTargetAtTime(s.music * 1.3, this.ctx.currentTime, 0.05);
+    this.musicBus.gain.setTargetAtTime(this.musicOn ? s.music * 1.3 : 0, this.ctx.currentTime, this.musicOn ? 0.05 : 0.01);
     this.sfxBus.gain.setTargetAtTime(s.sfx * 1.6, this.ctx.currentTime, 0.05);
   }
 
@@ -278,6 +341,9 @@ class ArenaAudio {
   // ---- scheduler ---------------------------------------------------------
 
   play(trackId) {
+    if (TRACKS[trackId]) this.desired = trackId;
+    // The global switch wins over every caller: Arena, previews and the site bed all stay silent while music is OFF.
+    if (!this.musicOn) return;
     if (this.current === trackId && this.voice) return;
     this.init();
     if (!this.ctx) return;
@@ -407,7 +473,8 @@ class ArenaAudio {
     return curve;
   }
 
-  stopMusic(fadeS = 0.6) {
+  stopMusic(fadeS = 0.6, { keepDesired = false } = {}) {
+    if (!keepDesired) this.desired = null; // a page leaving its track hands the bed back
     const voice = this.voice;
     this.voice = null;
     this.timer = null;

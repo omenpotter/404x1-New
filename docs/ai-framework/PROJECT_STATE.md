@@ -190,3 +190,6 @@ Collusion review console (`/AdminCollusion`, function `collusionReview`), gamepl
 
 ## 2026-12-10 X1 supply
 Canonical `src/lib/tokenSupply.js` (404,404). On-chain mint is 404,402.625473771 (discrepancy reported, owner decision open). 940 tests. See `docs/multichain/X1_SUPPLY_CORRECTION_2026-12-10.md`.
+
+## 2026-12-10 global music control
+Header toggle (`MusicToggle.jsx`) over the single Arena audio engine; default OFF, persisted. 946 tests; music suite 51/51 on 3 engines. See `docs/multichain/GLOBAL_MUSIC_CONTROL_2026-12-10.md`.

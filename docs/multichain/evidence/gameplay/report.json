@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-09T22:10:53.175Z",
+ "generatedAt": "2026-12-10T06:35:34.644Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
   {
-   "name": "snake CLASSIC: run reaches the playing state (start latency 63 ms)",
+   "name": "snake CLASSIC: run reaches the playing state (start latency 76 ms)",
    "pass": true,
    "detail": ""
   },
@@ -16,7 +16,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "60fps (idle before start 57fps, rain block)"
+   "detail": "60fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -34,7 +34,7 @@
    "detail": ""
   },
   {
-   "name": "snake ENDLESS: run reaches the playing state (start latency 76 ms)",
+   "name": "snake ENDLESS: run reaches the playing state (start latency 75 ms)",
    "pass": true,
    "detail": ""
   },
@@ -46,7 +46,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "61fps (idle before start 52fps, rain block)"
+   "detail": "61fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -64,7 +64,7 @@
    "detail": ""
   },
   {
-   "name": "snake SURVIVAL: run reaches the playing state (start latency 97 ms)",
+   "name": "snake SURVIVAL: run reaches the playing state (start latency 91 ms)",
    "pass": true,
    "detail": ""
   },
@@ -76,7 +76,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "57fps (idle before start 60fps, rain block)"
+   "detail": "61fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -94,7 +94,7 @@
    "detail": ""
   },
   {
-   "name": "snake MAZE: run reaches the playing state (start latency 66 ms)",
+   "name": "snake MAZE: run reaches the playing state (start latency 79 ms)",
    "pass": true,
    "detail": ""
   },
@@ -106,7 +106,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "59fps (idle before start 60fps, rain block)"
+   "detail": "61fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -136,7 +136,7 @@
   {
    "name": "merge MINI: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 240"
+   "detail": "score 0 -> 212"
   },
   {
    "name": "merge MINI: renders >= 30fps",
@@ -151,12 +151,12 @@
   {
    "name": "merge CLASSIC: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "59fps"
   },
   {
    "name": "merge ADVANCED: server run started",
@@ -166,7 +166,7 @@
   {
    "name": "merge ADVANCED: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 276"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge ADVANCED: renders >= 30fps",
@@ -181,12 +181,12 @@
   {
    "name": "merge MASTER: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "60fps"
   },
   {
    "name": "merge ENDLESS: server run started",
@@ -196,7 +196,7 @@
   {
    "name": "merge ENDLESS: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge ENDLESS: renders >= 30fps",
@@ -291,21 +291,22 @@
  ],
  "groups": {
   "snake": {
-   "seconds": 31
+   "seconds": 54
   },
   "merge": {
-   "seconds": 27
+   "seconds": 479
   },
   "duel": {
    "seconds": 2
   },
   "nocross": {
-   "seconds": 52
+   "seconds": 76
   }
  },
  "duelSelectors": [
   "X1",
   "SOL",
+  "",
   "X1",
   "SOL",
   "CLASSIC",

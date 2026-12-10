@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T22:25:09.919Z",
+  "generatedAt": "2026-12-10T06:19:02.688Z",
   "kind": "accessibility-tree checks in Chromium; no screen reader",
   "pages": [
     {
@@ -11,7 +11,7 @@
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA — Four Games, One Identity",
-      "ariaSnapshotChars": 3583
+      "ariaSnapshotChars": 3729
     },
     {
       "name": "snake",
@@ -22,7 +22,7 @@
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA | 404X1",
-      "ariaSnapshotChars": 1221
+      "ariaSnapshotChars": 1273
     },
     {
       "name": "merge",
@@ -33,7 +33,7 @@
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA | 404X1",
-      "ariaSnapshotChars": 1102
+      "ariaSnapshotChars": 1154
     },
     {
       "name": "duel",
@@ -44,7 +44,7 @@
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA | 404X1",
-      "ariaSnapshotChars": 1666
+      "ariaSnapshotChars": 1718
     },
     {
       "name": "nocross",
@@ -55,18 +55,18 @@
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA | 404X1",
-      "ariaSnapshotChars": 4452
+      "ariaSnapshotChars": 4504
     },
     {
       "name": "soundtrack",
       "h1": 1,
       "main": 1,
       "nav": 1,
-      "liveRegions": 1,
+      "liveRegions": 2,
       "unnamed": 0,
       "lang": "en",
       "title": "404 ARENA | 404X1",
-      "ariaSnapshotChars": 8487
+      "ariaSnapshotChars": 8650
     }
   ],
   "dialogs": [
