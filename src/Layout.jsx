@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import WalletModal from '@/components/WalletModalLoader';
+import WalletModal from '@/components/WalletModal';
 import { getSessionToken } from '@/lib/auth';
 import BrandMark from '@/components/BrandMark';
 import MatrixRain from '@/components/MatrixRain';
