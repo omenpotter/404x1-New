@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-10T17:10:52.052Z",
+  "generatedAt": "2026-12-10T19:02:44.988Z",
   "note": "in-memory store; handler and shared-rule cost only",
   "msPerCall": {
-    "buildFlags(5000 matches, 30d)": 59.88,
-    "buildMonitoring(5000 receipts, 30d)": 7.34,
-    "collusionReview scan (1000 matches)": 18.69,
-    "30 concurrent arenaLeaderboard (total ms)": 19.1
+    "buildFlags(5000 matches, 30d)": 43.1,
+    "buildMonitoring(5000 receipts, 30d)": 1.12,
+    "collusionReview scan (1000 matches)": 17.16,
+    "30 concurrent arenaLeaderboard (total ms)": 26.3
   }
 }

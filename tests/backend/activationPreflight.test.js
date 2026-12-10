@@ -298,3 +298,12 @@ describe('F4: stale ledger lock', () => {
     expect(consumeNonces(l, ['8'.repeat(32)]).ok).toBe(false);
   });
 });
+
+describe('F9: deployment gate recorded in code is checked by the pre-flight', () => {
+  const run2 = (args) => spawnSync('node', ['scripts/reward-activation-preflight.mjs', ...args], { encoding: 'utf8' });
+  it('qualify/ready require the recorded qualified commit to be empty; post requires equality with the external commit', () => {
+    const q = run2(['--phase', 'qualify']); expect(q.status).toBe(0); expect(q.stdout).toMatch(/QUALIFIED_DEPLOYMENT_COMMIT is empty/);
+    const p = run2(['--phase', 'post', '--deployed-commit', 'e'.repeat(40)]); expect(p.status).toBe(2); expect(p.stdout).toMatch(/FAIL.*QUALIFIED_DEPLOYMENT_COMMIT equals/);
+    const none = run2(['--phase', 'post']); expect(none.stdout).toMatch(/FAIL.*QUALIFIED_DEPLOYMENT_COMMIT equals/);
+  });
+});

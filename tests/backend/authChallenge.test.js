@@ -29,11 +29,13 @@ describe('server-issued sign-in challenge', () => {
 
     const r = await challenge(w);
     expect(r.json.success).toBe(true);
-    expect(r.json.message).toContain(`Wallet: ${w.address}`);
-    expect(r.json.message).toContain('Origin: http://localhost:5173');
-    expect(r.json.message).toContain('Purpose: sign-in');
+    expect(r.json.message).toContain(`\n${w.address}\n`);
+    expect(r.json.message).toMatch(/^localhost:5173 wants you to sign in with your Solana account:/); // EIP-4361 / SIWS layout
+    expect(r.json.message).toContain('Version: 1'); expect(r.json.message).toContain('Chain ID: solana');
+    expect(r.json.message).toContain('URI: http://localhost:5173');
+    expect(r.json.message).toContain('authorises no transfer');
     expect(r.json.message).toMatch(/Nonce: [0-9a-f]{32}/);
-    expect(r.json.message).toMatch(/Proof: [0-9a-f]{64}/);
+    expect(r.json.message).toMatch(/Request ID: [0-9a-f]{64}/);
     const ttl = Date.parse(r.json.expires_at) - Date.now();
     expect(ttl).toBeGreaterThan(4 * 60 * 1000);
     expect(ttl).toBeLessThanOrEqual(5 * 60 * 1000 + 1000);
@@ -54,7 +56,7 @@ describe('server-issued sign-in challenge', () => {
     const c = await challenge(a);
     const good = c.json.message;
 
-    const forged = good.replace(/Proof: [0-9a-f]{64}/, `Proof: ${'a'.repeat(64)}`);
+    const forged = good.replace(/Request ID: [0-9a-f]{64}/, `Request ID: ${'a'.repeat(64)}`);
     expect((await call('authWallet', { wallet_address: a.address, message: forged, signature: sign(a, forged) })).json.error)
       .toMatch(/not issued by 404x1/);
 
@@ -93,7 +95,7 @@ describe('server-issued sign-in challenge', () => {
     const message = c.json.message;
     // Simulate the clock moving past the expiry by shifting both timestamps inside the signed text and re-signing:
     // the proof no longer matches, so this also proves the timestamps are inside the signed material.
-    const stale = message.replace(/Expires: (\S+)/, `Expires: ${new Date(Date.now() - 1000).toISOString()}`);
+    const stale = message.replace(/Expiration Time: (\S+)/, `Expiration Time: ${new Date(Date.now() - 1000).toISOString()}`);
     const r = await call('authWallet', { wallet_address: w.address, username: 'ch_dave', message: stale, signature: sign(w, stale) });
     expect(r.json.success).toBe(false);
     expect(r.json.error).toMatch(/not issued by 404x1|expired/);
@@ -188,5 +190,23 @@ describe('F15 behavioural origin binding (HTTP header is defence in depth; the s
     expect((await redeem(other, message, sign(other, message), { origin: ORIGIN })).json.success).toBe(false);
     expect((await redeem(w, message, sign(w, message), { origin: ORIGIN })).json.success).toBe(true);
     expect((await redeem(w, message, sign(w, message), { origin: ORIGIN })).json.success).toBe(false); // replay
+  });
+});
+
+describe('SIWS/EIP-4361 binding: signed domain, URI, chain, nonce and window', () => {
+  it('domain and URI must agree: a signed domain edited to another allowed host is refused even with a valid wallet signature', async () => {
+    const w = newWallet(); const c = await challenge(w); const m = c.json.message;
+    const edited = m.replace(/^localhost:5173/, '404x1.xyz');
+    const r = await call('authWallet', { wallet_address: w.address, message: edited, signature: sign(w, edited), username: 'siws_dom' }, { origin: ORIGIN });
+    expect(r.json.success).toBe(false);
+  });
+  it('chain identity is signed: a challenge issued for x1 cannot be redeemed as solana, nor with another chain id', async () => {
+    const w = newWallet();
+    const c = await call('authChallenge', { wallet_address: w.address, network: 'x1' }, { origin: ORIGIN });
+    expect(c.json.message).toContain('Chain ID: x1'); expect(c.json.message).toContain('your X1 account');
+    const swapped = c.json.message.replace('Chain ID: x1', 'Chain ID: solana');
+    expect((await call('authWallet', { wallet_address: w.address, message: swapped, signature: sign(w, swapped), username: 'siws_ch' }, { origin: ORIGIN })).json.success).toBe(false);
+    expect((await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'siws_ch2', network: 'solana' }, { origin: ORIGIN })).json.success).toBe(false);
+    expect((await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'siws_ch3', network: 'x1' }, { origin: ORIGIN })).json.success).toBe(true);
   });
 });

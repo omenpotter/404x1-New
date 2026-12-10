@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ success: false, error: 'Too many sign-in attempts. Please wait a moment.' }), { status: 200, headers });
         }
 
-        const issued = await issueChallenge({ secret: challengeSecret(), wallet, origin, now });
+        const issued = await issueChallenge({ secret: challengeSecret(), wallet, origin, chain: network ? String(network) : undefined, now });
         if (!issued.ok) {
             const error = issued.reason === 'origin_not_allowed'
                 ? 'This site is not authorised to start a 404x1 sign-in.'
