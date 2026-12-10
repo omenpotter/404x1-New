@@ -18,3 +18,6 @@ Canonical `src/lib/tokenSupply.js` (404,404). On-chain mint is 404,402.625473771
 
 ## 2026-12-10 global music control
 Header toggle (`MusicToggle.jsx`) over the single Arena audio engine; default OFF, persisted. 946 tests; music suite 51/51 on 3 engines. See `docs/multichain/GLOBAL_MUSIC_CONTROL_2026-12-10.md`.
+
+## 2026-12-10 stages 1–7 closure attempt
+Not closed; rewards NOT activated (external prerequisites). Critical-CSS and route-chunk preload cut inner-page FCP to ~1.05 s; Lighthouse 7/14 pages >= 95. Activation pre-flight added. See `docs/multichain/STAGE_1_7_CLOSURE_MATRIX_2026-12-10.md`.

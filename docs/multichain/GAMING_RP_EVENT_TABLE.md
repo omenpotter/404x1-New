@@ -6,8 +6,7 @@ without a new written owner approval. **Configuration is not activation:** the s
 unarmed and the financial gate is HOLD, so nothing is paid.
 
 - Collective earning caps: **500 RP per UTC day, 2,500 RP per UTC week**, applied across all four games and all 74 events.
-- Difficulty multipliers: **1.0** (approved initial configuration). Cooldown and minimum run duration are **proposed only**
-  and are not applied (`PROPOSED_SETTINGS`, awaiting owner confirmation).
+- Difficulty multipliers: **1.0** (approved initial configuration). Cooldown (5 minutes per mode) and minimum run durations (15/20/20/30 s) are **owner-approved and enforced in code (`APPROVED_COOLDOWN_MINUTES`, `APPROVED_MIN_RUN_MS`)**; formerly "proposed only"
 - Eligibility, duplicate identity and anti-farming rules are unchanged from the original specification and are restated in
   `GAMING_RP_CONFIGURATION_HANDOVER.md` and `GAMING_RP_FINANCIAL_QUALIFICATION.md`.
 

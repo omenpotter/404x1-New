@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import path from 'node:path'
 import { buildPreviewBackend } from './scripts/build-preview-backend.mjs'
+import { criticalCss } from './scripts/critical-css.mjs'
 
 // The private demo build (VITE_PREVIEW_DEMO=true) runs the real backend handlers in the browser.
 // Every other build (production, Base44 checkpoints, dev) must not resolve any of that code, so the
@@ -43,7 +44,34 @@ const deferEntry = () => ({
       const m = html.match(/<script type="module"[^>]*\ssrc="([^"]+)"[^>]*><\/script>/)
       if (!m) return html
       const pre = [...html.matchAll(/<link rel="modulepreload"[^>]*href="([^"]+)"[^>]*>/g)].map((x) => x[1])
-      const loader = `<script>(function(){var d=0;function go(){if(d)return;d=1;${JSON.stringify(pre)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var e=document.createElement("script");e.type="module";e.crossOrigin="";e.src=${JSON.stringify(m[1])};document.head.appendChild(e)}if(document.hidden){go()}else{try{new PerformanceObserver(function(l){if(l.getEntries().some(function(e){return e.name==='first-contentful-paint'}))setTimeout(go,0)}).observe({type:'paint',buffered:true})}catch(x){requestAnimationFrame(function(){requestAnimationFrame(go)})}setTimeout(go,2500)}})()</script>`
+      let loader = `<script>(function(){var d=0;function go(){if(d)return;d=1;${JSON.stringify(pre)}.forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=h;document.head.appendChild(l)});var e=document.createElement("script");e.type="module";e.crossOrigin="";e.src=${JSON.stringify(m[1])};document.head.appendChild(e)}if(document.hidden){go()}else{try{new PerformanceObserver(function(l){if(l.getEntries().some(function(e){return e.name==='first-contentful-paint'}))setTimeout(go,0)}).observe({type:'paint',buffered:true})}catch(x){requestAnimationFrame(function(){requestAnimationFrame(go)})}setTimeout(go,2500)}})()</script>`
+      // Critical CSS: the rules the static first-paint shell needs are inlined; the full stylesheet loads without blocking the first
+      // paint, and the app only starts once it has loaded (or after the 2.5 s safety timer).
+      // Route chunk hint: the loader preloads the chunk of the page being opened in parallel with the entry, instead of
+      // discovering it only after the entry has run (one fewer sequential round trip on every inner page).
+      const routes = {}
+      for (const [file, c] of Object.entries(ctx.bundle)) {
+        const id = c && c.type === 'chunk' && c.facadeModuleId
+        if (!id) continue
+        const a = id.match(/\/src\/pages\/arena\/(\w+?)(Game)?\.jsx$/)
+        const g = id.match(/\/src\/pages\/(\w+)\.jsx$/)
+        // The page chunk plus its static imports and stylesheet, so the second level of the waterfall starts at the same time.
+        const deps = [file, ...(c.imports || []).filter((f) => !pre.includes('/' + f) && !html.includes(f))].map((f) => '/' + f)
+        const css = [...((c.viteMetadata && c.viteMetadata.importedCss) || [])].map((f) => '/' + f)
+        if (a) routes['/Arena/' + a[1]] = [deps, css]
+        else if (g && g[1] !== 'Home') routes['/' + g[1]] = [deps, css]
+      }
+      if (Object.keys(routes).length) {
+        loader = loader.replace('var e=document.createElement("script")', 'var r=' + JSON.stringify(routes) + '[location.pathname.replace(/\\/+$/,"")];if(r){r[0].forEach(function(h){var q=document.createElement("link");q.rel="modulepreload";q.crossOrigin="";q.href=h;document.head.appendChild(q)});r[1].forEach(function(h){var q=document.createElement("link");q.rel="preload";q.as="style";q.crossOrigin="";q.href=h;document.head.appendChild(q)})}var e=document.createElement("script")')
+      }
+      const crit = criticalCss(html, ctx.bundle)
+      if (crit) {
+        html = crit.html
+        loader = loader
+          .replace('var d=0;function go(){if(d)return;d=1;', 'var d=0,w=0;function go(f){if(d)return;if(!f&&!window.__css){w=1;return}d=1;')
+          .replace('if(document.hidden){go()}', 'window.__go=function(){if(w)go()};if(document.hidden){go(1)}')
+          .replace('setTimeout(go,2500)', 'setTimeout(function(){go(1)},2500)')
+      }
       return html.replace(m[0], loader).replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
     },
   },
