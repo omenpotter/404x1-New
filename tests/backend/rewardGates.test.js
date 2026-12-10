@@ -58,9 +58,13 @@ describe('financial gates', () => {
 
     for (const p of [member, admin]) {
       expect((await call('arenaAdmin', { session_token: p.token, action: 'reward_configure' })).status).toBe(403);
-      expect((await call('arenaAdmin', { session_token: p.token, action: 'reward_pause' })).status).toBe(403);
+      if (p === member) expect((await call('arenaAdmin', { session_token: p.token, action: 'reward_pause' })).status).toBe(403);
       expect((await call('arenaAdmin', { session_token: p.token, action: 'reward_activate' })).status).toBe(403);
     }
+    // F7 (deliberate revision): an administrator MAY pause (emergency stop) but can never resume; only the owner resumes
+    expect((await call('arenaAdmin', { session_token: admin.token, action: 'reward_pause' })).json.success).toBe(true);
+    expect((await call('arenaAdmin', { session_token: admin.token, action: 'reward_resume' })).status).toBe(403);
+    expect((await call('arenaAdmin', { session_token: owner.token, action: 'reward_resume' })).json.success).toBe(true);
 
     const configured = await call('arenaAdmin', { session_token: owner.token, action: 'reward_configure', reason: 'Stage 7 approved table' });
     expect(configured.status).toBe(200);
