@@ -54,3 +54,9 @@ Env var NAMES only: `BACKUP_PASSPHRASE`, `BASE44_TARGET_TOKEN`, `CHROME_PATH`, `
 - Independent review of `platformRestore.mjs`: hardened the target guard (rejects padded/upper-case ids; production ids may also be supplied through `VITE_BASE44_APP_ID` / `BASE44_PRODUCTION_APP_IDS`); +1 test (9 total).
 - Review note for the next account: the attestation trust root is `docs/multichain/owner-attestation.pub.pem` in the repo; anyone who can commit could replace it. Before activation, the owner must confirm the key fingerprint out of band.
 - Not re-attempted (no access / unchanged cause): Lighthouse for the 7 pages (needs SDK bootstrap or auth-gating change, owner approval), Base44 sync check, backup/restore/probe, rewards activation (gates remain closed).
+
+## Addendum 2 (final development closure)
+- **Trust root fixed** (`ATTESTATION_TRUST_ROOT.md`): the repo key is trusted only if its fingerprint equals an externally supplied `OWNER_KEY_FINGERPRINT`; nonce replay checks (`ACTIVATION_NONCE_LEDGER`); attestation fingerprint binding; rotation verification never auto-trusts. 7 adversarial tests. **Owner must provision the fingerprint (EXT); evidence files still do not exist.**
+- **Regression (commit after 4573ccc):** vitest 990 tests / 95 files (includes the 3 critical-CSS and 9 restore tests; no double count), tsc 0, ESLint 0 warnings, audit 0, production build + check:build pass. Browser suites, demo/preview builds and fresh-copy build were NOT re-run (no frontend change since the 108/108 smoke on 64924ec).
+- **Not done (usage exhausted):** Task 1 Lighthouse refactor of SDK/auth bootstrap (seven pages remain 92-94; still requires an owner-approved bootstrap refactor), fresh full adversarial security review, full browser regression. Recovery ref: `backup/pre-final-dev-closure-4573ccc`.
+- Gates unchanged: EXECUTOR_ARMED=false, FINANCIAL_GATE='HOLD', SETTLEMENT_ARMED=false, stored policy disabled.
