@@ -101,7 +101,7 @@ async function readBalance(page) {
   const srv = process.env.NOSERVE ? null : spawn('npx', ['vite', 'preview', '--port', PORT, '--strictPort'], { stdio: 'ignore' });
   await new Promise((r) => setTimeout(r, 3000));
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
   const failures = [];
   const check = (label, ok, detail = '') => {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${detail ? ' — ' + detail : ''}`);
@@ -164,7 +164,9 @@ async function readBalance(page) {
   const state = mockState();
   if (MODE === 'mock') await installMock(page, state); else await installLive(page);
   await page.goto(`http://localhost:${PORT}/Profile`, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
+  // The inventory link is in the Economy tab of the profile (not the default Overview tab).
+  await page.getByRole('button', { name: /^ECONOMY$/i }).first().click({ timeout: 15000 }).catch(() => {});
+  await page.getByRole('link', { name: /MY INVENTORY/i }).first().waitFor({ timeout: 10000 }).catch(() => {});
   check('desktop: profile links to the inventory', (await page.getByRole('link', { name: /MY INVENTORY/i }).count()) > 0);
   await page.screenshot({ path: path.join(SHOTS, 'profile-desktop.png'), fullPage: true });
   await ctx.close();
