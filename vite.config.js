@@ -80,6 +80,13 @@ const deferEntry = () => ({
 // https://vite.dev/config/
 export default defineConfig({
   logLevel: 'error', // Suppress warnings, only show errors
+  resolve: {
+    // The SDK imports socket.io-client statically; serve it through a lazy adapter so it leaves the entry bundle (src/lib/lazySocketIo.js).
+    alias: [
+      { find: /^socket\.io-client$/, replacement: path.join(here, 'src/lib/lazySocketIo.js') },
+      { find: /^real-socket-io-client$/, replacement: path.join(here, 'node_modules/socket.io-client/build/esm/index.js') },
+    ],
+  },
   plugins: [
     previewIsolation(),
     base44({

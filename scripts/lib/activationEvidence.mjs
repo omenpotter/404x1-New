@@ -156,3 +156,23 @@ export function validateEvidence(ev, kind, opts = {}) {
   else { if (opts.seenNonces.has(ev.nonce)) problems.push('nonce already used (replayed or duplicated evidence)'); else opts.seenNonces.add(ev.nonce); }
   return { ok: problems.length === 0, problems };
 }
+
+/**
+ * Atomic single-use consumption of nonces. A lock file (O_EXCL) serialises concurrent runs; under the lock the ledger is re-read,
+ * any already-present nonce aborts the whole consumption, and the new nonces are appended and fsynced. Returns {ok, problems}.
+ */
+export function consumeNonces(ledgerFile, nonces) {
+  const lock = `${ledgerFile}.lock`;
+  let fd;
+  try { fd = fs.openSync(lock, 'wx', 0o600); } catch { return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] }; }
+  try {
+    const have = new Set(fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : []);
+    const list = [...nonces];
+    if (new Set(list).size !== list.length) return { ok: false, problems: ['duplicate nonces within one consumption'] };
+    const dup = list.filter((n) => have.has(n));
+    if (dup.length) return { ok: false, problems: [`nonce already consumed (replay): ${dup.length}`] };
+    const wfd = fs.openSync(ledgerFile, 'a', 0o600);
+    try { fs.writeSync(wfd, list.join('\n') + '\n'); fs.fsyncSync(wfd); } finally { fs.closeSync(wfd); }
+    return { ok: true, problems: [] };
+  } finally { fs.closeSync(fd); try { fs.unlinkSync(lock); } catch { /* already gone */ } }
+}

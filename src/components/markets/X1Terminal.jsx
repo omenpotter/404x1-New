@@ -27,6 +27,12 @@ export default function X1Terminal() {
     return () => io.disconnect();
   }, [near]);
   const [ohlcv, setOhlcv] = useState(null);
+  // The chart library is mounted when the browser is idle (never before first content); its real data is unaffected.
+  const [chartReady, setChartReady] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback; const h = ric ? ric(() => setChartReady(true), { timeout: 2000 }) : setTimeout(() => setChartReady(true), 800);
+    return () => { if (ric) window.cancelIdleCallback?.(h); else clearTimeout(h); };
+  }, []);
   const [currentTF, setCurrentTF] = useState(60);
   const [showVol, setShowVol] = useState(false);
   const [feedTab, setFeedTab] = useState('transactions');
@@ -130,7 +136,7 @@ export default function X1Terminal() {
           </div>
         )}
         <div className="chart-canvas404 hm-canvas">
-          <Suspense fallback={null}><PriceChart trades={trades} tf={currentTF} showVol={showVol} onHover={setOhlcv} /></Suspense>
+          <Suspense fallback={null}>{chartReady && <PriceChart trades={trades} tf={currentTF} showVol={showVol} onHover={setOhlcv} />}</Suspense>
           {tradeStatus === 'loading' && <div className="chart-loading404 hm-overlay"><span className="ds-spinner" aria-hidden="true" />Loading verified swaps from X1 RPC…</div>}
           {tradeStatus === 'empty' && <div className="chart-loading404 hm-overlay">No 404/XNT swaps found yet. Nothing is shown rather than invented.</div>}
           {tradeStatus === 'error' && (

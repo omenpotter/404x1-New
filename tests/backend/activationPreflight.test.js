@@ -11,7 +11,7 @@ import { OWNER_APPROVED_AMOUNTS } from '../../base44/shared/arena/rewardPolicy.t
 const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
 const NOW = new Date('2026-12-10T12:00:00Z');
 const COMMIT = 'a'.repeat(40);
-import { keyFingerprint, verifyRotation, canonical } from '../../scripts/lib/activationEvidence.mjs';
+import { keyFingerprint, verifyRotation, canonical, consumeNonces } from '../../scripts/lib/activationEvidence.mjs';
 const FP = keyFingerprint(publicKey);
 const DEP = 'c'.repeat(40);
 const opts = { now: NOW, publicKey, commitCheck: () => true, trustedFingerprint: FP, deployedCommit: DEP, seenNonces: new Set() };
@@ -244,5 +244,28 @@ describe('Mandatory durable replay protection and deployment identity binding', 
     const o2 = o(); const ev = e();
     expect(validateEvidence(ev, 'platform_probe', o2).ok).toBe(true);
     expect(validateEvidence(ev, 'platform_probe', o2).ok).toBe(false);
+  });
+});
+
+describe('Atomic nonce consumption', () => {
+  const f = () => path.join(os.tmpdir(), `ledger-${crypto.randomBytes(6).toString('hex')}.txt`);
+  it('consumes once; a second consumption of the same nonce is refused', () => {
+    const l = f(); expect(consumeNonces(l, ['a'.repeat(32)]).ok).toBe(true);
+    expect(consumeNonces(l, ['a'.repeat(32)]).ok).toBe(false);
+    expect(consumeNonces(l, ['b'.repeat(32), 'a'.repeat(32)]).ok).toBe(false); // all-or-nothing
+    expect(fs.readFileSync(l, 'utf8')).not.toMatch(/b{32}/);
+  });
+  it('refuses while another run holds the lock (concurrent replay) and rejects duplicates inside one batch', () => {
+    const l = f(); fs.writeFileSync(`${l}.lock`, '');
+    expect(consumeNonces(l, ['c'.repeat(32)]).problems.join()).toMatch(/locked/);
+    fs.unlinkSync(`${l}.lock`);
+    expect(consumeNonces(l, ['d'.repeat(32), 'd'.repeat(32)]).ok).toBe(false);
+  });
+  it('two racing child processes: exactly one wins', async () => {
+    const l = f(); const { spawn } = await import('node:child_process');
+    const code = `import('${path.resolve('scripts/lib/activationEvidence.mjs')}').then(m=>{const r=m.consumeNonces(process.argv[1],['e'.repeat(32)]);process.exit(r.ok?0:3)})`;
+    const run = () => new Promise((res) => spawn('node', ['-e', code, l]).on('close', res));
+    const codes = await Promise.all([run(), run(), run()]);
+    expect(codes.filter((c) => c === 0).length).toBe(1);
   });
 });

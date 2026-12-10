@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as P from '../base44/shared/arena/rewardPolicy.ts';
 import { validateStoredPolicy, pauseVerified } from './lib/storedPolicy.mjs';
-import { validateEvidence, EVIDENCE_KINDS } from './lib/activationEvidence.mjs';
+import { validateEvidence, consumeNonces, EVIDENCE_KINDS } from './lib/activationEvidence.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const read = (f) => fs.readFileSync(path.resolve(f), 'utf8');
@@ -81,7 +81,7 @@ if (phase === 'ready' || phase === 'post') {
   }
 }
 
-if (process.argv.includes('--record-nonces') && (phase === 'ready' || phase === 'post') && ledgerFileGlobal && rows.every((r) => ['PASS', 'INFO'].includes(r.status))) { fs.appendFileSync(ledgerFileGlobal, globalNonces.join('\n') + '\n'); add('evidence', `recorded ${globalNonces.length} nonces in the ledger (single use)`, 'INFO'); }
+if (process.argv.includes('--record-nonces') && (phase === 'ready' || phase === 'post') && ledgerFileGlobal && rows.every((r) => ['PASS', 'INFO'].includes(r.status))) { const c = consumeNonces(ledgerFileGlobal, globalNonces); add('evidence', `atomic single-use consumption of ${globalNonces.length} nonces`, c.ok ? 'INFO' : 'FAIL', c.problems.join(' | ')); }
 const w = Math.max(...rows.map((r) => r.area.length));
 console.log(`phase: ${phase}`);
 for (const r of rows) console.log(`${r.status.padEnd(7)} ${r.area.padEnd(w)}  ${r.name}${r.detail ? '  [' + r.detail + ']' : ''}`);
