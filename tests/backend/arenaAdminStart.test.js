@@ -43,6 +43,9 @@ describe('arenaAdmin: read-only actions write nothing; mutations are explicit (P
     expect(db.dump('Achievement').length).toBe(0);
     expect((await call('arenaAdmin', { session_token: adm.token, action: 'seed_achievements', confirm: true })).json.success).toBe(true);
     expect(db.dump('Achievement').length).toBeGreaterThan(0);
-    expect((await call('arenaAdmin', { session_token: adm.token, action: 'update_policy', enabled: true })).status).toBe(409);
+    // F7: an ordinary administrator cannot modify financial policy at all; the owner can, but still cannot enable
+    expect((await call('arenaAdmin', { session_token: adm.token, action: 'update_policy', enabled: true })).status).toBe(403);
+    const own = await user('aa_owner', 'superuser');
+    expect((await call('arenaAdmin', { session_token: own.token, action: 'update_policy', enabled: true })).status).toBe(409);
   });
 });

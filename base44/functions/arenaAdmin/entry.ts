@@ -24,6 +24,10 @@ Deno.serve(async (req) => {
     const platformAdmin = await base44.auth.me().catch(() => null);
     const isAdmin = (player && ['admin', 'superuser'].includes(player.user_role) && player.is_banned !== true) || platformAdmin?.role === 'admin';
     if (!isAdmin) return Response.json({ success: false, error: 'Forbidden' }, { status: 403, headers });
+    // F7: financial configuration, activation and resumption are owner-only (superuser or the app owner's platform admin).
+    // An ordinary administrator may read state and may PAUSE (emergency stop) but can never change or resume.
+    const isOwner = player?.user_role === 'superuser' || platformAdmin?.role === 'admin';
+    const ownerOnly = () => (isOwner ? null : Response.json({ success: false, error: 'Only the owner may change financial reward configuration' }, { status: 403, headers }));
 
     // Read-only actions never create records. Mutating actions: invalidate, update_policy, seed_achievements, and the
     // owner-only financial controls (reward_configure, reward_pause, reward_resume). reward_activate always refuses.
@@ -77,6 +81,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'update_policy') {
+      { const denied = ownerOnly(); if (denied) return denied; }
       if (body.enabled === true) {
         return Response.json({
           success: false,
@@ -158,8 +163,6 @@ Deno.serve(async (req) => {
     // ---- Stage 7 financial controls ------------------------------------------------------------------------------
     // Reading the state is open to administrators. Anything that can change what money is owed, or that could ever
     // move a balance, is owner-only (superuser, or the app owner's platform admin account). No action here enables payouts.
-    const isOwner = player?.user_role === 'superuser' || platformAdmin?.role === 'admin';
-    const ownerOnly = () => (isOwner ? null : Response.json({ success: false, error: 'Only the owner may change financial reward configuration' }, { status: 403, headers }));
 
     if (action === 'reward_status') {
       const row = await readPolicy();
@@ -243,7 +246,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'reward_pause' || action === 'reward_resume') {
-      const denied = ownerOnly(); if (denied) return denied;
+      if (action === 'reward_resume') { const denied = ownerOnly(); if (denied) return denied; } // pause: any administrator; resume: owner only
       const row = await policyRow();
       const paused = action === 'reward_pause';
       const updated = await base44.asServiceRole.entities.ArenaRewardPolicy.update(row.id, {

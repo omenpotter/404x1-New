@@ -53,7 +53,9 @@ describe('gaming RP is disabled: no Arena pathway can award, spend or convert RP
     expect(pol.json.policy).toMatchObject({ key: 'game_rewards', enabled: false, daily_cap: 500, weekly_cap: 2500 });
     expect(Object.keys(JSON.parse(pol.json.policy.amounts_json).amounts).length).toBe(74);
     const en = await call('arenaAdmin', { session_token: adm.token, action: 'update_policy', enabled: true, amounts_json: '{"snake":100}' });
-    expect(en.status).toBe(409);
+    expect(en.status).toBe(403); // F7: administrators cannot touch financial policy
+    const owner0 = await newPlayer('qa_owner0'); await Player().update(owner0.id, { user_role: 'superuser', is_verified: true });
+    expect((await call('arenaAdmin', { session_token: owner0.token, action: 'update_policy', enabled: true, amounts_json: '{"snake":100}' })).status).toBe(409); // owner still cannot enable here
     const after = await call('arenaAdmin', { session_token: adm.token, action: 'reward_policy' });
     expect(after.json.policy.enabled).toBe(false);
     const mem = await newPlayer('qa_member');
@@ -83,13 +85,16 @@ describe('reward tooling stays inert', () => {
     expect(inv.json.enabled).toBe(false); expect(inv.json.events.length).toBeGreaterThan(40);
     const sim = await call('arenaAdmin', { session_token: p.token, action: 'reward_simulate', event_key: 'run:snake:classic', policy: { amounts: { 'run:snake:classic': 7 } }, run: { verified: true, flagged: false, duration_ms: 9000 } });
     expect(sim.json.awarded).toBe(0); expect(sim.json.rewards_enabled).toBe(false);
-    expect((await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: { amounts: { bogus: 1 } } })).status).toBe(400);
-    expect((await call('arenaAdmin', { session_token: p.token, action: 'update_policy', enabled: true })).status).toBe(409);
-    const ok = await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: { amounts: { 'run:snake:classic': 7 } } });
+    // F7: administrators are refused; the owner (superuser) performs the policy writes
+    expect((await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: { amounts: { 'run:snake:classic': 7 } } })).status).toBe(403);
+    const ow = await newPlayer('qa_owner1'); await Player().update(ow.id, { user_role: 'superuser', is_verified: true });
+    expect((await call('arenaAdmin', { session_token: ow.token, action: 'update_policy', policy: { amounts: { bogus: 1 } } })).status).toBe(400);
+    expect((await call('arenaAdmin', { session_token: ow.token, action: 'update_policy', enabled: true })).status).toBe(409);
+    const ok = await call('arenaAdmin', { session_token: ow.token, action: 'update_policy', policy: { amounts: { 'run:snake:classic': 7 } } });
     expect(ok.json.rewards_enabled).toBe(false); expect(ok.json.policy.enabled).toBe(false);
     expect(db.dump('Player').find((x) => x.id === p.id).reputation_points).toBe(777);
     // reset: no amounts remain configured
-    await call('arenaAdmin', { session_token: p.token, action: 'update_policy', policy: {} });
+    await call('arenaAdmin', { session_token: ow.token, action: 'update_policy', policy: {} });
   });
   it('reward receipts are readable by admins only, and empty while rewards are off', async () => {
     const adm = await newPlayer('qa_rcpt_admin'); await Player().update(adm.id, { user_role: 'admin' });
