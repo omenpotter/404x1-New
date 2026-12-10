@@ -1,10 +1,10 @@
 /* Home — market terminal. Namespaced .hm-*; tokens come from design-system.css */
 .hm .up { color: var(--green); } .hm .down { color: var(--red); } .hm .faint { color: var(--text-faint); } .hm .bad { color: var(--red); }
-.hm-page { max-width: 1180px; display: grid; gap: clamp(22px, 3.4vw, 36px); }
-.hm-section { display: grid; gap: 14px; }
+.hm-page { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3.4vw, 36px); }
+.hm-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
 /* hero */
-.hm-hero { text-align: center; display: grid; justify-items: center; gap: 14px; padding: clamp(16px, 4vw, 48px) 0 4px; }
+.hm-hero { text-align: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: clamp(16px, 4vw, 48px) 0 4px; }
 .hm-title { margin: 6px 0 0; display: grid; justify-items: center; line-height: .9; }
 .hm-404 { font-family: var(--font-display); font-weight: 700; font-size: clamp(104px, 26vw, 250px); letter-spacing: -.02em; color: var(--green); text-shadow: 0 0 40px rgba(0,255,136,.45), 0 0 120px rgba(0,255,136,.18); background: linear-gradient(180deg, #7dffbf 0%, var(--green) 45%, var(--green-2) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 22px rgba(0,255,136,.35)); }
 .hm-404.ds-glitch::before, .hm-404.ds-glitch::after { -webkit-text-fill-color: currentColor; }
