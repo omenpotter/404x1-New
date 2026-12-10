@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-10T19:27:16.048Z",
+ "generatedAt": "2026-12-10T21:04:13.116Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
   {
-   "name": "snake CLASSIC: run reaches the playing state (start latency 96 ms)",
+   "name": "snake CLASSIC: run reaches the playing state (start latency 90 ms)",
    "pass": true,
    "detail": ""
   },
@@ -16,7 +16,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "59fps (idle before start 60fps, rain none+lite)"
+   "detail": "62fps (idle before start 63fps, rain none+lite)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -34,234 +34,47 @@
    "detail": ""
   },
   {
-   "name": "snake ENDLESS: run reaches the playing state (start latency 71 ms)",
+   "name": "snake ENDLESS: run reaches the playing state (start latency 72 ms)",
    "pass": true,
    "detail": ""
   },
   {
-   "name": "snake ENDLESS: run started via server token",
-   "pass": true,
-   "detail": ""
+   "name": "snake: driver",
+   "pass": false,
+   "detail": "Error: page.waitForTimeout: Target page, context or browser has been closed"
   },
   {
-   "name": "snake ENDLESS: renders >= 30fps",
-   "pass": true,
-   "detail": "60fps (idle before start 60fps, rain none+lite)"
+   "name": "merge: driver",
+   "pass": false,
+   "detail": "Error: browser.newContext: Target page, context or browser has been closed"
   },
   {
-   "name": "snake ENDLESS: pause shows state",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake ENDLESS: wraps at the edge instead of dying (8s straight run, still alive)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake ENDLESS: Space resumes after pause (keyboard)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake SURVIVAL: run reaches the playing state (start latency 74 ms)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake SURVIVAL: run started via server token",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake SURVIVAL: renders >= 30fps",
-   "pass": true,
-   "detail": "60fps (idle before start 61fps, rain none+lite)"
-  },
-  {
-   "name": "snake SURVIVAL: pause shows state",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake SURVIVAL: run ends on collision and submits inputs",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake SURVIVAL: Space resumes after pause (keyboard)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake MAZE: run reaches the playing state (start latency 87 ms)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake MAZE: run started via server token",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake MAZE: renders >= 30fps",
-   "pass": true,
-   "detail": "57fps (idle before start 61fps, rain none+lite)"
-  },
-  {
-   "name": "snake MAZE: pause shows state",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake MAZE: run ends on collision and submits inputs",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake MAZE: Space resumes after pause (keyboard)",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "snake: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge MINI: server run started",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge MINI: moves change score/board",
-   "pass": true,
-   "detail": "score 0 -> 212"
-  },
-  {
-   "name": "merge MINI: renders >= 30fps",
-   "pass": true,
-   "detail": "61fps"
-  },
-  {
-   "name": "merge CLASSIC: server run started",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge CLASSIC: moves change score/board",
-   "pass": true,
-   "detail": "score 0 -> 228"
-  },
-  {
-   "name": "merge CLASSIC: renders >= 30fps",
-   "pass": true,
-   "detail": "58fps"
-  },
-  {
-   "name": "merge ADVANCED: server run started",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge ADVANCED: moves change score/board",
-   "pass": true,
-   "detail": "score 0 -> 228"
-  },
-  {
-   "name": "merge ADVANCED: renders >= 30fps",
-   "pass": true,
-   "detail": "58fps"
-  },
-  {
-   "name": "merge MASTER: server run started",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge MASTER: moves change score/board",
-   "pass": true,
-   "detail": "score 0 -> 228"
-  },
-  {
-   "name": "merge MASTER: renders >= 30fps",
-   "pass": true,
-   "detail": "61fps"
-  },
-  {
-   "name": "merge ENDLESS: server run started",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "merge ENDLESS: moves change score/board",
-   "pass": true,
-   "detail": "score 0 -> 228"
-  },
-  {
-   "name": "merge ENDLESS: renders >= 30fps",
-   "pass": true,
-   "detail": "60fps"
-  },
-  {
-   "name": "merge: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "duel: match vs AI starts",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "duel: no page errors",
-   "pass": true,
-   "detail": ""
+   "name": "duel: driver",
+   "pass": false,
+   "detail": "Error: browser.newContext: Target page, context or browser has been closed"
   },
   {
    "name": "nocross: driver",
    "pass": false,
-   "detail": "Error: page.screenshot: Target page, context or browser has been closed"
+   "detail": "Error: browser.newContext: Target page, context or browser has been closed"
   }
  ],
  "groups": {
   "snake": {
-   "seconds": 53
+   "seconds": 20
   },
   "merge": {
-   "seconds": 479
+   "seconds": 0
   },
   "duel": {
-   "seconds": 2
+   "seconds": 0
   },
   "nocross": {
-   "seconds": 2
+   "seconds": 0
   }
  },
- "duelSelectors": [
-  "X1",
-  "SOL",
-  "",
-  "X1",
-  "SOL",
-  "CLASSIC",
-  "ADVANCED",
-  "MASTER",
-  "SEQUENCE MINI",
-  "SEQUENCE CLASSIC",
-  "SEQUENCE MASTER",
-  "SEQUENCE LEGENDARY",
-  "VS COMPUTER",
-  "LOCAL 2P",
-  "ONLINE",
-  "BEGINNER",
-  "EASY",
-  "NORMAL",
-  "HARD",
-  "EXPERT"
- ],
  "totals": {
-  "pass": 43,
-  "fail": 1
+  "pass": 7,
+  "fail": 4
  }
 }
