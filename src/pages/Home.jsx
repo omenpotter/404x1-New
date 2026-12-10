@@ -5,6 +5,11 @@ import MultichainHero from '@/components/home/MultichainHero';
 import NetworkCards from '@/components/home/NetworkCards';
 import HolderRewards from '@/components/launch/HolderRewards';
 // below the fold on Home: loaded as its own chunk so it is not part of the entry bundle every page downloads
+class ChunkBoundary extends React.Component {
+  constructor(p) { super(p); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? <div className="ds-card" role="status" style={{ padding: 16 }}>Market terminal could not load. <button type="button" className="ds-btn" onClick={() => window.location.reload()}>Reload</button></div> : this.props.children; }
+}
 const X1Terminal = lazy(() => import('@/components/markets/X1Terminal'));
 import PhilosophySection from '@/components/home/PhilosophySection';
 import CommunitySection from '@/components/home/CommunitySection';
@@ -18,7 +23,7 @@ export default function Home() {
         <MultichainHero />
         <NetworkCards />
         <HolderRewards compact />
-        <Suspense fallback={<div aria-hidden="true" style={{ minHeight: 640 }} />}><X1Terminal /></Suspense>
+        <ChunkBoundary><Suspense fallback={<div aria-hidden="true" style={{ minHeight: 640 }} />}><X1Terminal /></Suspense></ChunkBoundary>
         <PhilosophySection />
         <CommunitySection />
 

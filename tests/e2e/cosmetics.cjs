@@ -8,7 +8,7 @@
 // Requires Playwright with a browser installed (`npx playwright install chromium`).
 // Mock mode intercepts every function call, so it proves the interface only. Live mode is the one
 // that proves the server. A trace is saved on failure to docs/upgrade/screenshots/cosmetics/.
-const { chromium } = require('playwright');
+const { chromium } = require('./support/engine.cjs'); // same launcher as the other suites (supported browser executable, PW_ENGINE)
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');

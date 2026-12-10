@@ -60,7 +60,8 @@ export async function runPlatformRestore({ entities, bundle, target, confirm, dr
   assertSafeTarget({ target, confirm, write: !dryRun, extraDeny, sourceAppId: source });
   if (!dryRun && !source) throw new Error('restore refused: the source application id is unknown; pass it explicitly (--source-app-id) so it can be denied as a target');
   // F13: a checkpoint is bound to this target and this archive's content.
-  const binding = crypto.createHash('sha256').update(JSON.stringify({ target, counts: Object.fromEntries(Object.entries(bundle.entities).map(([k, v]) => [k, v.length])), ids: Object.fromEntries(Object.entries(bundle.entities).map(([k, v]) => [k, v.slice(0, 3).map((r) => r.id)])) })).digest('hex');
+  const binding = crypto.createHash('sha256').update(JSON.stringify({ target, bundle: bundle.entities })).digest('hex'); // every row, not a sample
+  if (!dryRun && checkpointFile && fs.existsSync(checkpointFile) && JSON.parse(fs.readFileSync(checkpointFile, 'utf8')).binding !== binding) throw new Error('restore refused: the checkpoint belongs to a different target or archive'); // checked before anything else
   const plan = buildPlan(bundle);
   const compat = await schemaCompatibility(entities, bundle);
   const report = { target, dry_run: dryRun, plan, schema_compatibility: compat, limitations: Object.values(UNSUPPORTED_ENTITIES).concat(['created_date/created_by are assigned by the platform at restore time; original timestamps are kept only in fields the application stores itself']) };

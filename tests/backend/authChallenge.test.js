@@ -210,3 +210,11 @@ describe('SIWS/EIP-4361 binding: signed domain, URI, chain, nonce and window', (
     expect((await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'siws_ch3', network: 'x1' }, { origin: ORIGIN })).json.success).toBe(true);
   });
 });
+
+describe('review: chain is mandatory at redemption; EVM addresses default to the evm chain', () => {
+  it('a challenge cannot be redeemed without stating the network', async () => {
+    const w = newWallet(); const c = await challenge(w);
+    const r = await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'chain_req', network: null }, { origin: ORIGIN });
+    expect(r.json.success).toBe(false); expect(r.json.error).toMatch(/different network/);
+  });
+});

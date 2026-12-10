@@ -163,18 +163,23 @@ export function validateEvidence(ev, kind, opts = {}) {
  */
 export function consumeNonces(ledgerFile, nonces) {
   const lock = `${ledgerFile}.lock`;
-  let fd;
-  const take = () => { fd = fs.openSync(lock, 'wx', 0o600); fs.writeSync(fd, `${process.pid} ${Date.now()}`); };
+  const token = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  let fd = null;
+  const take = () => { fd = fs.openSync(lock, 'wx', 0o600); fs.writeSync(fd, `${process.pid} ${Date.now()} ${token}`); };
+  const busy = { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] };
   try { take(); } catch {
-    // F4: a lock left by a crashed run is removed only when its owner process is gone (or it is older than 10 minutes), then taken once.
+    // A lock left by a crashed run is taken over only when its owner process is gone. The takeover is a single atomic rename
+    // to a name unique to this process, so two runs can never both "remove" the lock and both take it (review finding 4).
     let stale = false;
     try {
-      const [pid, ts] = fs.readFileSync(lock, 'utf8').trim().split(' ').map(Number);
+      const [pid] = fs.readFileSync(lock, 'utf8').trim().split(' ').map(Number);
       let alive = true; try { process.kill(pid, 0); } catch (e) { alive = e.code === 'EPERM'; }
-      stale = Number.isFinite(pid) && pid > 0 && !alive; // only a dead owner loses the lock: a slow but running process keeps it (no age-based theft)
+      stale = Number.isFinite(pid) && pid > 0 && !alive;
     } catch { stale = false; }
-    if (stale) { try { fs.unlinkSync(lock); take(); } catch { return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] }; } }
-    else return { ok: false, problems: ['ledger is locked by another run (concurrent consumption refused)'] };
+    if (!stale) return busy;
+    try { fs.renameSync(lock, `${lock}.stale-${token}`); } catch { return busy; } // another run won the takeover
+    try { fs.unlinkSync(`${lock}.stale-${token}`); } catch { /* best effort */ }
+    try { take(); } catch { return busy; }
   }
   try {
     const have = new Set(fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) : []);
@@ -187,5 +192,9 @@ export function consumeNonces(ledgerFile, nonces) {
     const wfd = fs.openSync(ledgerFile, 'a', 0o600);
     try { let off = 0; while (off < buf.length) off += fs.writeSync(wfd, buf, off); fs.fsyncSync(wfd); } finally { fs.closeSync(wfd); }
     return { ok: true, problems: [] };
-  } finally { fs.closeSync(fd); try { fs.unlinkSync(lock); } catch { /* already gone */ } }
+  } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch { /* closed */ } }
+    // release only a lock this run owns
+    try { if (fs.readFileSync(lock, 'utf8').endsWith(token)) fs.unlinkSync(lock); } catch { /* not ours or gone */ }
+  }
 }

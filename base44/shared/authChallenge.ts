@@ -128,7 +128,7 @@ export interface IssuedChallenge {
 /** Issue a fresh challenge for `wallet` on `origin`. The nonce is generated here, never by the caller. */
 export async function issueChallenge(input: { secret: string | null; wallet: unknown; origin: unknown; chain?: string; now?: number }): Promise<IssuedChallenge> {
   const { secret, wallet, origin, now = Date.now() } = input;
-  const chain = (CHAINS as readonly string[]).includes(String(input.chain)) ? String(input.chain) : 'solana';
+  const chain = (CHAINS as readonly string[]).includes(String(input.chain)) ? String(input.chain) : (/^0x/i.test(String(wallet)) ? 'evm' : 'solana');
   if (!secret) return { ok: false, reason: 'secret_missing' };
   if (!isOriginAllowed(origin)) return { ok: false, reason: 'origin_not_allowed' };
   const normal = normalizeWallet(wallet);

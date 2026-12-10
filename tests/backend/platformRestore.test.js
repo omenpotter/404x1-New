@@ -118,3 +118,16 @@ describe('review F13/F14', () => {
     await expect(_run({ entities: {}, bundle, target: 'tgt1', confirm: 'tgt1', dryRun: false, sourceAppId: 'src1', checkpointFile: f })).rejects.toThrow(/schema|checkpoint/);
   });
 });
+
+describe('review finding 6: checkpoint binds the whole archive', () => {
+  it('an archive with an edited later row is refused against an old checkpoint', async () => {
+    const b1 = { entities: { Player: [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }, { id: 'p4', n: 1 }] } };
+    const b2 = { entities: { Player: [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }, { id: 'p4', n: 2 }] } };
+    const f = path.join(os.tmpdir(), `cpb-${Date.now()}.json`);
+    await _run({ entities: {}, bundle: b1, target: 'tgt1', confirm: 'tgt1', dryRun: false, sourceAppId: 'src1', checkpointFile: f }).catch(() => {});
+    // write a checkpoint bound to b1 by hand using the same digest, then try b2
+    const crypto = await import('node:crypto');
+    fs.writeFileSync(f, JSON.stringify({ done: {}, binding: crypto.createHash('sha256').update(JSON.stringify({ target: 'tgt1', bundle: b1.entities })).digest('hex') }));
+    await expect(_run({ entities: {}, bundle: b2, target: 'tgt1', confirm: 'tgt1', dryRun: false, sourceAppId: 'src1', checkpointFile: f })).rejects.toThrow(/different target or archive/);
+  });
+});

@@ -17,7 +17,7 @@ export function io(...args) {
       if (real) real.off(ev, fn); return adapter;
     },
     emit(ev, ...a) { if (real) real.emit(ev, ...a); else if (!cancelled && queue.length < 1000) queue.push([ev, a]); return adapter; },
-    connect() { const was = cancelled; cancelled = false; if (real) real.connect(); else if (was && !loading) start(); return adapter; },
+    connect() { const was = cancelled; cancelled = false; if (real) real.connect(); else if (!loading) start(); return adapter; },
     disconnect() { cancelled = true; queue.length = 0; if (real) real.disconnect(); return adapter; },
     close() { return adapter.disconnect(); },
   };

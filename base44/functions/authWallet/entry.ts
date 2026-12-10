@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
                 return new Response(JSON.stringify({ success: false, error: 'This sign-in was started on another site. Connect from 404x1 to continue.' }), { status: 200, headers });
             }
             // chain identity is signed: a stated network must equal the challenge's chain (no cross-network redemption)
-            if (body_network && body_network !== (checked as any).chain) {
+            if (!body_network || body_network !== (checked as any).chain) { // the network must be stated and equal the signed chain
                 return new Response(JSON.stringify({ success: false, error: 'This sign-in was issued for a different network. Please connect again.' }), { status: 200, headers });
             }
             nonce = checked.nonce || '';
