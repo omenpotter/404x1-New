@@ -1,62 +1,83 @@
 #!/usr/bin/env node
-// Gaming RP activation pre-flight. Read-only: it inspects the repository and (optionally) a stored policy JSON.
-// It NEVER opens a gate. It prints which approved settings are verified in code, the current gate state, and which
-// prerequisites can only be proven outside this repository (status BLOCKED until their evidence file exists).
-//   node scripts/reward-activation-preflight.mjs [--policy stored-policy.json] [--evidence-dir <dir>]
-// Exit 0 only when every item is PASS (that is, activation could be started); otherwise exit 2.
+// Gaming RP verification, in four DISTINCT phases. It is read-only and never opens or closes a gate.
+//   node scripts/reward-activation-preflight.mjs --phase qualify|ready|post|pause [--policy row.json] [--evidence-dir dir]
+//
+//  qualify  PRE-ACTIVATION QUALIFICATION. The gates are EXPECTED to be closed. Passes when the approved configuration is
+//           intact in code, the executor/financial gate/settlement are closed, and (if supplied) the stored row is exactly right.
+//           Exit 0 here says "safe to keep qualifying", never "ready".
+//  ready    ACTIVATION READINESS. Everything in qualify, plus the stored row has enabled=false and every external prerequisite
+//           has strictly validated, attested evidence (see scripts/lib/activationEvidence.mjs). Gates are still closed.
+//  post     POST-ACTIVATION. Gates EXPECTED open (EXECUTOR_ARMED, FINANCIAL_GATE OPEN), stored row enabled and not paused,
+//           policy still exact, evidence still valid. Automatic settlement must still be disarmed.
+//  pause    EMERGENCY PAUSE. Issuance must be stopped (stored paused=true or enabled=false); settlement disarmed; policy intact.
+// Exit 0 only when every line of the chosen phase is PASS; otherwise 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as P from '../base44/shared/arena/rewardPolicy.ts';
+import { validateStoredPolicy, pauseVerified } from './lib/storedPolicy.mjs';
+import { validateEvidence, EVIDENCE_KINDS } from './lib/activationEvidence.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const read = (f) => fs.readFileSync(path.resolve(f), 'utf8');
+const phase = arg('--phase') || 'qualify';
+if (!['qualify', 'ready', 'post', 'pause'].includes(phase)) { console.error('--phase must be qualify, ready, post or pause'); process.exit(64); }
 const rows = [];
 const add = (area, name, status, detail = '') => rows.push({ area, name, status, detail });
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// ---- A. approved configuration, verified in code --------------------------------------------------------------
+// ---- A. approved configuration in code (every phase)
 const ev = P.rewardEvents();
 add('config', '74 approved events, amounts equal the owner table', ev.length === 74 && ev.every((e) => P.rewardAmount(e.key) === P.OWNER_APPROVED_AMOUNTS[e.key]) ? 'PASS' : 'FAIL', `${ev.length} events`);
-add('config', 'daily cap 500 / weekly cap 2,500', P.APPROVED_DAILY_CAP === 500 && P.APPROVED_WEEKLY_CAP === 2500 ? 'PASS' : 'FAIL');
-add('config', 'cooldown 5 min per mode (repeatable rewards only)', P.APPROVED_COOLDOWN_MINUTES === 5 ? 'PASS' : 'FAIL');
+add('config', 'daily cap 500 / weekly cap 2,500 (resets: UTC midnight / Monday UTC)', P.APPROVED_DAILY_CAP === 500 && P.APPROVED_WEEKLY_CAP === 2500 ? 'PASS' : 'FAIL');
+add('config', 'cooldown 5 min per mode, repeatable rewards only', P.APPROVED_COOLDOWN_MINUTES === 5 ? 'PASS' : 'FAIL');
 add('config', 'minimum durations snake 15 s / merge 20 s / signature 20 s / no cross 30 s', eq(P.APPROVED_MIN_RUN_MS, { snake: 15000, merge: 20000, duel: 20000, nocross: 30000 }) ? 'PASS' : 'FAIL');
-const ap = P.approvedPolicy();
-add('config', 'approved policy multiplier 1 everywhere', Object.values(ap.difficulty_multipliers).every((m) => m === 1) ? 'PASS' : 'FAIL');
+add('config', 'approved policy multiplier 1 everywhere', Object.values(P.approvedPolicy().difficulty_multipliers).every((m) => m === 1) ? 'PASS' : 'FAIL');
 
-// ---- B. gates (must be as the owner left them until every prerequisite below is evidenced) --------------------
+// ---- B. compile-time gates, judged against the phase's EXPECTATION (this is what removes the circular dependency)
 const exec = read('base44/shared/rewards/rewardExecutor.ts'), gates = read('base44/shared/rewards/rewardGates.ts'), sett = read('base44/shared/rewards/deferredSettlement.ts');
 const armed = /export const EXECUTOR_ARMED = (true|false)/.exec(exec)?.[1];
 const gate = /export const FINANCIAL_GATE: [^=]+= '(\w+)'/.exec(gates)?.[1];
 const settle = /export const SETTLEMENT_ARMED = (true|false)/.exec(sett)?.[1];
-add('gates', `EXECUTOR_ARMED = ${armed}`, armed === 'true' ? 'PASS' : 'CLOSED', 'opens only together with FINANCIAL_GATE and an owner approval reference');
-add('gates', `FINANCIAL_GATE = ${gate}`, gate === 'OPEN' ? 'PASS' : 'CLOSED');
-add('gates', `SETTLEMENT_ARMED = ${settle} (must stay false)`, settle === 'false' ? 'PASS' : 'FAIL', 'automatic deferred settlement is never enabled by this milestone');
+const wantOpen = phase === 'post';
+const wantClosed = phase === 'qualify' || phase === 'ready';
+if (phase !== 'pause') {
+  add('gates', `EXECUTOR_ARMED = ${armed} (expected ${wantOpen ? 'true' : 'false'} in phase ${phase})`, armed === String(wantOpen) ? 'PASS' : 'FAIL');
+  add('gates', `FINANCIAL_GATE = ${gate} (expected ${wantOpen ? 'OPEN' : 'HOLD'} in phase ${phase})`, gate === (wantOpen ? 'OPEN' : 'HOLD') ? 'PASS' : 'FAIL');
+}
+add('gates', `SETTLEMENT_ARMED = ${settle} (automatic deferred settlement must always be false)`, settle === 'false' ? 'PASS' : 'FAIL');
 
-// ---- C. stored production policy (supplied by the owner from the live row; compared field by field) ---------------
+// ---- C. stored policy (live row exported by the owner; fail closed when absent in phases that need it)
 const pf = arg('--policy');
-if (pf) {
-  const s = JSON.parse(read(pf));
-  const amounts = s.amounts || {};
-  const diffs = ev.filter((e) => amounts[e.key] !== P.OWNER_APPROVED_AMOUNTS[e.key]).map((e) => e.key);
-  add('stored policy', 'all 74 stored amounts equal the approved table', diffs.length === 0 ? 'PASS' : 'FAIL', diffs.slice(0, 5).join(', '));
-  add('stored policy', 'caps / cooldown / min duration match', s.daily_cap === 500 && s.weekly_cap === 2500 && s.cooldown_minutes === 5 ? 'PASS' : 'FAIL', JSON.stringify({ d: s.daily_cap, w: s.weekly_cap, c: s.cooldown_minutes }));
-  add('stored policy', 'stored enabled flag', s.enabled === false ? 'CLOSED' : 'PASS', 'set by the owner as the last step only');
-} else add('stored policy', 'live stored policy compared with the approved table', 'BLOCKED', 'needs the live game_rewards row exported by the owner (--policy file)');
+let row = null;
+if (pf) { try { row = JSON.parse(read(pf)); } catch (e) { add('stored policy', 'policy file readable JSON', 'FAIL', String(e.message).slice(0, 80)); } }
+const needStored = phase !== 'qualify';
+if (row) {
+  const expectEnabled = phase === 'post' ? true : phase === 'ready' ? false : undefined;
+  const v = validateStoredPolicy(row, { expectEnabled });
+  add('stored policy', `all 74 keys and amounts, caps, cooldown, durations, multipliers, stacking, state${v.ok ? '' : ''}`, v.ok ? 'PASS' : 'FAIL', v.problems.join(' | ').slice(0, 400));
+  v.notes.forEach((n) => add('stored policy', n, 'INFO'));
+  if (phase === 'pause') add('pause', 'issuance is stopped (paused=true or enabled=false)', pauseVerified(row) ? 'PASS' : 'FAIL');
+} else if (!pf) add('stored policy', 'live stored policy compared with the approved table', needStored ? 'BLOCKED' : 'INFO', 'supply the exported game_rewards row with --policy');
 
-// ---- D. external prerequisites: each needs an evidence file that only a real platform run can create -----------
-const dir = arg('--evidence-dir') || 'docs/multichain/evidence/activation';
-const need = [
-  ['platform-probe-pass.json', 'Real-platform probe (cross-instance conditional-write atomicity, read-after-write, retries) executed in isolation'],
-  ['production-backup-verified.json', 'Encrypted production backup with verified counts and hashes'],
-  ['isolated-restore-verified.json', 'Restoration into an isolated non-production app, counts and relationships verified'],
-  ['staging-dry-run.json', 'Executor dry run against the real database with low caps and non-convertible accounts'],
-  ['owner-activation-approval.json', 'Written owner activation approval reference'],
-];
-for (const [f, name] of need) add('external', name, fs.existsSync(path.join(dir, f)) ? 'PASS' : 'BLOCKED', `evidence file ${path.join(dir, f)}`);
+// ---- D. external evidence (ready and post only): strict validation, never mere existence
+if (phase === 'ready' || phase === 'post') {
+  const dir = arg('--evidence-dir') || 'docs/multichain/evidence/activation';
+  const files = { platform_probe: 'platform-probe.json', production_backup: 'production-backup.json', isolated_restore: 'isolated-restore.json', staging_dry_run: 'staging-dry-run.json', owner_activation_approval: 'owner-activation-approval.json' };
+  for (const kind of EVIDENCE_KINDS) {
+    const f = path.join(dir, files[kind]);
+    if (!fs.existsSync(f)) { add('evidence', `${kind}`, 'BLOCKED', `no file ${f}`); continue; }
+    let obj; try { obj = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { add('evidence', kind, 'FAIL', 'not valid JSON'); continue; }
+    const r = validateEvidence(obj, kind);
+    add('evidence', kind, r.ok ? 'PASS' : 'FAIL', r.problems.slice(0, 4).join(' | ').slice(0, 400));
+  }
+}
 
 const w = Math.max(...rows.map((r) => r.area.length));
-for (const r of rows) console.log(`${r.status.padEnd(8)} ${r.area.padEnd(w)}  ${r.name}${r.detail ? '  [' + r.detail + ']' : ''}`);
-const bad = rows.filter((r) => r.status !== 'PASS');
-console.log(`\n${rows.length - bad.length}/${rows.length} PASS; ${rows.filter((r) => r.status === 'FAIL').length} FAIL; ${rows.filter((r) => r.status === 'BLOCKED').length} BLOCKED; ${rows.filter((r) => r.status === 'CLOSED').length} CLOSED`);
-console.log(bad.length ? 'ACTIVATION NOT READY: this script never opens a gate.' : 'All prerequisites evidenced: activation may start from GAMING_RP_ACTIVATION_RUNBOOK.md §4.');
+console.log(`phase: ${phase}`);
+for (const r of rows) console.log(`${r.status.padEnd(7)} ${r.area.padEnd(w)}  ${r.name}${r.detail ? '  [' + r.detail + ']' : ''}`);
+const bad = rows.filter((r) => !['PASS', 'INFO'].includes(r.status));
+const count = (s) => rows.filter((r) => r.status === s).length;
+console.log(`\n${count('PASS')} PASS; ${count('FAIL')} FAIL; ${count('BLOCKED')} BLOCKED`);
+const verdict = { qualify: 'Pre-activation qualification holds (gates closed as required). This is NOT activation readiness.', ready: 'ACTIVATION READY: every prerequisite is evidenced and attested. Follow GAMING_RP_ACTIVATION_RUNBOOK.md.', post: 'Post-activation state verified.', pause: 'Emergency pause verified.' }[phase];
+console.log(bad.length ? `PHASE ${phase.toUpperCase()} NOT SATISFIED. This script never opens a gate.` : verdict);
 process.exit(bad.length ? 2 : 0);
