@@ -7,9 +7,9 @@
    "name": "SYSTEM AWAKENING",
    "bpm": 96,
    "loopSeconds": 20,
-   "rmsDb": -29.8,
-   "peakDb": -15.8,
-   "quietestWindowDb": -40.3,
+   "rmsDb": -28.9,
+   "peakDb": -15.1,
+   "quietestWindowDb": -32.8,
    "clipped": false
   },
   {
@@ -18,8 +18,8 @@
    "bpm": 82,
    "loopSeconds": 23.4,
    "rmsDb": -30.5,
-   "peakDb": -15.4,
-   "quietestWindowDb": -33.2,
+   "peakDb": -15.3,
+   "quietestWindowDb": -33.3,
    "clipped": false
   },
   {
@@ -29,7 +29,7 @@
    "loopSeconds": 15,
    "rmsDb": -27.1,
    "peakDb": -14,
-   "quietestWindowDb": -33,
+   "quietestWindowDb": -33.5,
    "clipped": false
   },
   {
@@ -37,9 +37,9 @@
    "name": "CRITICAL VELOCITY",
    "bpm": 150,
    "loopSeconds": 12.8,
-   "rmsDb": -28.4,
+   "rmsDb": -28.3,
    "peakDb": -11.9,
-   "quietestWindowDb": -30.3,
+   "quietestWindowDb": -30.2,
    "clipped": false
   },
   {
@@ -49,7 +49,7 @@
    "loopSeconds": 16.6,
    "rmsDb": -26.4,
    "peakDb": -15,
-   "quietestWindowDb": -29.8,
+   "quietestWindowDb": -30.8,
    "clipped": false
   },
   {
@@ -57,9 +57,9 @@
    "name": "INFINITE NUMBERS",
    "bpm": 74,
    "loopSeconds": 25.9,
-   "rmsDb": -23.9,
-   "peakDb": -10.5,
-   "quietestWindowDb": -32.7,
+   "rmsDb": -24,
+   "peakDb": -10.7,
+   "quietestWindowDb": -32.4,
    "clipped": false
   },
   {
@@ -67,9 +67,9 @@
    "name": "QUANTUM FUSION",
    "bpm": 88,
    "loopSeconds": 21.8,
-   "rmsDb": -27,
+   "rmsDb": -27.1,
    "peakDb": -14.7,
-   "quietestWindowDb": -31.7,
+   "quietestWindowDb": -33.8,
    "clipped": false
   },
   {
@@ -77,9 +77,9 @@
    "name": "ZERO FOUR ZERO",
    "bpm": 100,
    "loopSeconds": 19.2,
-   "rmsDb": -26.5,
+   "rmsDb": -26.6,
    "peakDb": -10.4,
-   "quietestWindowDb": -36.5,
+   "quietestWindowDb": -36.3,
    "clipped": false
   },
   {
@@ -87,9 +87,9 @@
    "name": "STRATEGIC WARFARE",
    "bpm": 108,
    "loopSeconds": 17.8,
-   "rmsDb": -29.8,
+   "rmsDb": -29.7,
    "peakDb": -18,
-   "quietestWindowDb": -36.8,
+   "quietestWindowDb": -35,
    "clipped": false
   },
   {
@@ -98,8 +98,8 @@
    "bpm": 80,
    "loopSeconds": 24,
    "rmsDb": -27.5,
-   "peakDb": -14.8,
-   "quietestWindowDb": -30.5,
+   "peakDb": -14.7,
+   "quietestWindowDb": -30.9,
    "clipped": false
   },
   {
@@ -117,9 +117,9 @@
    "name": "PERFECT HARMONY",
    "bpm": 70,
    "loopSeconds": 27.4,
-   "rmsDb": -23.5,
+   "rmsDb": -23.4,
    "peakDb": -10,
-   "quietestWindowDb": -30.3,
+   "quietestWindowDb": -30.2,
    "clipped": false
   }
  ],
@@ -135,36 +135,36 @@
    "min": 0
   },
   "unmuted": {
-   "rms": 0.0479,
+   "rms": 0.0476,
    "peak": 0.283,
-   "min": 0.0286
+   "min": 0.0246
   },
   "musicScaling": {
-   "music025Db": -31.6,
+   "music025Db": -31.7,
    "music050Db": -26.1,
-   "differenceDb": 5.5
+   "differenceDb": 5.6
   },
   "ducking": {
    "beforeDb": -25.6,
-   "duringDb": -30.4,
+   "duringDb": -30.3,
    "afterDb": -25.7,
-   "dipDb": -4.8
+   "dipDb": -4.7
   },
   "pause": {
-   "pausedDb": -34.3,
+   "pausedDb": -34,
    "resumedDb": -22
   },
   "crossfade": {
-   "minRmsDb": -33,
-   "maxPeakDb": -8.2,
-   "samples": 137,
+   "minRmsDb": -32.6,
+   "maxPeakDb": -9.4,
+   "samples": 138,
    "longestQuietMs": 0
   }
  },
  "sfx": [
   {
    "name": "ui_hover",
-   "peakDb": -26,
+   "peakDb": -44.4,
    "audible": true
   },
   {
@@ -179,7 +179,7 @@
   },
   {
    "name": "start",
-   "peakDb": -18.6,
+   "peakDb": -18.1,
    "audible": true
   },
   {
@@ -194,7 +194,7 @@
   },
   {
    "name": "merge_big",
-   "peakDb": -15.7,
+   "peakDb": -15,
    "audible": true
   },
   {
@@ -249,12 +249,12 @@
   },
   {
    "name": "place",
-   "peakDb": -21.9,
+   "peakDb": -20.8,
    "audible": true
   },
   {
    "name": "sequence",
-   "peakDb": -17.7,
+   "peakDb": -17.1,
    "audible": true
   }
  ],

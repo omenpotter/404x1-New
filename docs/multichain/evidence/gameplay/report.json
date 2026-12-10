@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-10T18:58:05.013Z",
+ "generatedAt": "2026-12-10T19:27:16.048Z",
  "base": "http://localhost:5174",
  "mode": "real Chromium, real client engines, stubbed server",
  "checks": [
   {
-   "name": "snake CLASSIC: run reaches the playing state (start latency 88 ms)",
+   "name": "snake CLASSIC: run reaches the playing state (start latency 96 ms)",
    "pass": true,
    "detail": ""
   },
@@ -16,7 +16,7 @@
   {
    "name": "snake CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "61fps (idle before start 60fps, rain block)"
+   "detail": "59fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake CLASSIC: pause shows state",
@@ -34,7 +34,7 @@
    "detail": ""
   },
   {
-   "name": "snake ENDLESS: run reaches the playing state (start latency 86 ms)",
+   "name": "snake ENDLESS: run reaches the playing state (start latency 71 ms)",
    "pass": true,
    "detail": ""
   },
@@ -46,7 +46,7 @@
   {
    "name": "snake ENDLESS: renders >= 30fps",
    "pass": true,
-   "detail": "60fps (idle before start 58fps, rain block)"
+   "detail": "60fps (idle before start 60fps, rain none+lite)"
   },
   {
    "name": "snake ENDLESS: pause shows state",
@@ -64,7 +64,7 @@
    "detail": ""
   },
   {
-   "name": "snake SURVIVAL: run reaches the playing state (start latency 116 ms)",
+   "name": "snake SURVIVAL: run reaches the playing state (start latency 74 ms)",
    "pass": true,
    "detail": ""
   },
@@ -76,7 +76,7 @@
   {
    "name": "snake SURVIVAL: renders >= 30fps",
    "pass": true,
-   "detail": "44fps (idle before start 46fps, rain block)"
+   "detail": "60fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake SURVIVAL: pause shows state",
@@ -94,7 +94,7 @@
    "detail": ""
   },
   {
-   "name": "snake MAZE: run reaches the playing state (start latency 118 ms)",
+   "name": "snake MAZE: run reaches the playing state (start latency 87 ms)",
    "pass": true,
    "detail": ""
   },
@@ -106,7 +106,7 @@
   {
    "name": "snake MAZE: renders >= 30fps",
    "pass": true,
-   "detail": "52fps (idle before start 58fps, rain block)"
+   "detail": "57fps (idle before start 61fps, rain none+lite)"
   },
   {
    "name": "snake MAZE: pause shows state",
@@ -136,12 +136,12 @@
   {
    "name": "merge MINI: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 240"
+   "detail": "score 0 -> 212"
   },
   {
    "name": "merge MINI: renders >= 30fps",
    "pass": true,
-   "detail": "60fps"
+   "detail": "61fps"
   },
   {
    "name": "merge CLASSIC: server run started",
@@ -151,12 +151,12 @@
   {
    "name": "merge CLASSIC: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge CLASSIC: renders >= 30fps",
    "pass": true,
-   "detail": "62fps"
+   "detail": "58fps"
   },
   {
    "name": "merge ADVANCED: server run started",
@@ -166,12 +166,12 @@
   {
    "name": "merge ADVANCED: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 276"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge ADVANCED: renders >= 30fps",
    "pass": true,
-   "detail": "61fps"
+   "detail": "58fps"
   },
   {
    "name": "merge MASTER: server run started",
@@ -181,12 +181,12 @@
   {
    "name": "merge MASTER: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge MASTER: renders >= 30fps",
    "pass": true,
-   "detail": "60fps"
+   "detail": "61fps"
   },
   {
    "name": "merge ENDLESS: server run started",
@@ -196,7 +196,7 @@
   {
    "name": "merge ENDLESS: moves change score/board",
    "pass": true,
-   "detail": "score 0 -> 224"
+   "detail": "score 0 -> 228"
   },
   {
    "name": "merge ENDLESS: renders >= 30fps",
@@ -219,88 +219,23 @@
    "detail": ""
   },
   {
-   "name": "nocross beginner: 5x5, 3 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=3"
-  },
-  {
-   "name": "nocross beginner: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross easy: 6x6, 7 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=7"
-  },
-  {
-   "name": "nocross easy: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross medium: 7x7, 8 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=8"
-  },
-  {
-   "name": "nocross medium: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross hard: 8x8, 8 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=8"
-  },
-  {
-   "name": "nocross hard: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross expert: 9x9, 9 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=9"
-  },
-  {
-   "name": "nocross expert: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross legendary: 10x10, 16 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=16"
-  },
-  {
-   "name": "nocross legendary: no page errors",
-   "pass": true,
-   "detail": ""
-  },
-  {
-   "name": "nocross impossible: 12x12, 19 pairs solved by real pointer drag → completion detected & submitted",
-   "pass": true,
-   "detail": "paths=19"
-  },
-  {
-   "name": "nocross impossible: no page errors",
-   "pass": true,
-   "detail": ""
+   "name": "nocross: driver",
+   "pass": false,
+   "detail": "Error: page.screenshot: Target page, context or browser has been closed"
   }
  ],
  "groups": {
   "snake": {
-   "seconds": 44
+   "seconds": 53
   },
   "merge": {
-   "seconds": 30
+   "seconds": 479
   },
   "duel": {
    "seconds": 2
   },
   "nocross": {
-   "seconds": 68
+   "seconds": 2
   }
  },
  "duelSelectors": [
@@ -326,7 +261,7 @@
   "EXPERT"
  ],
  "totals": {
-  "pass": 57,
-  "fail": 0
+  "pass": 43,
+  "fail": 1
  }
 }
