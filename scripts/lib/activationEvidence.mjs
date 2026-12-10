@@ -171,8 +171,10 @@ export function consumeNonces(ledgerFile, nonces) {
     if (new Set(list).size !== list.length) return { ok: false, problems: ['duplicate nonces within one consumption'] };
     const dup = list.filter((n) => have.has(n));
     if (dup.length) return { ok: false, problems: [`nonce already consumed (replay): ${dup.length}`] };
+    const cur = fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, 'utf8') : '';
+    const buf = Buffer.from((cur && !cur.endsWith('\n') ? '\n' : '') + list.join('\n') + '\n'); // never glue onto a torn last line
     const wfd = fs.openSync(ledgerFile, 'a', 0o600);
-    try { fs.writeSync(wfd, list.join('\n') + '\n'); fs.fsyncSync(wfd); } finally { fs.closeSync(wfd); }
+    try { let off = 0; while (off < buf.length) off += fs.writeSync(wfd, buf, off); fs.fsyncSync(wfd); } finally { fs.closeSync(wfd); }
     return { ok: true, problems: [] };
   } finally { fs.closeSync(fd); try { fs.unlinkSync(lock); } catch { /* already gone */ } }
 }

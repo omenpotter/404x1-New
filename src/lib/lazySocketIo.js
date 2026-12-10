@@ -6,32 +6,39 @@
 // a load failure surfaces as a "connect_error" event to the registered handlers and never throws into the caller.
 export function io(...args) {
   let real = null; let cancelled = false;
-  const handlers = []; const once = []; const queue = [];
+  const handlers = []; const queue = []; // handlers: [event, fn, isOnce] in registration order
   const adapter = {
     get id() { return real ? real.id : undefined; },
     get connected() { return real ? real.connected : false; },
-    on(ev, fn) { handlers.push([ev, fn]); if (real) real.on(ev, fn); return adapter; },
-    once(ev, fn) { once.push([ev, fn]); if (real) real.once(ev, fn); return adapter; },
+    on(ev, fn) { handlers.push([ev, fn, false]); if (real) real.on(ev, fn); return adapter; },
+    once(ev, fn) { handlers.push([ev, fn, true]); if (real) real.once(ev, fn); return adapter; },
     off(ev, fn) {
-      for (const list of [handlers, once]) for (let i = list.length - 1; i >= 0; i--) if (list[i][0] === ev && (!fn || list[i][1] === fn)) list.splice(i, 1);
+      for (let i = handlers.length - 1; i >= 0; i--) if (handlers[i][0] === ev && (!fn || handlers[i][1] === fn)) handlers.splice(i, 1);
       if (real) real.off(ev, fn); return adapter;
     },
-    emit(ev, ...a) { if (real) real.emit(ev, ...a); else if (!cancelled) queue.push([ev, a]); return adapter; },
-    connect() { cancelled = false; if (real) real.connect(); return adapter; },
+    emit(ev, ...a) { if (real) real.emit(ev, ...a); else if (!cancelled && queue.length < 1000) queue.push([ev, a]); return adapter; },
+    connect() { const was = cancelled; cancelled = false; if (real) real.connect(); else if (was && !loading) start(); return adapter; },
     disconnect() { cancelled = true; queue.length = 0; if (real) real.disconnect(); return adapter; },
     close() { return adapter.disconnect(); },
   };
-  loadRealClient().then((make) => {
-    if (cancelled) return; // disconnected before the client arrived: never open a socket
-    real = make(...args);
-    for (const [ev, fn] of handlers) real.on(ev, fn);
-    for (const [ev, fn] of once) real.once(ev, fn);
-    for (const [ev, a] of queue.splice(0)) real.emit(ev, ...a);
-  }).catch((e) => {
-    for (const [ev, fn] of handlers) if (ev === 'connect_error') { try { fn(e); } catch { /* handler error must not escape */ } }
-  });
+  let loading = false;
+  function start() {
+    loading = true;
+    loadRealClient().then((make) => {
+      loading = false;
+      if (cancelled) return; // disconnected before the client arrived: never open a socket
+      real = make(...args);
+      for (const [ev, fn, o] of handlers) { if (o) real.once(ev, fn); else real.on(ev, fn); }
+      for (const [ev, a] of queue.splice(0)) real.emit(ev, ...a);
+    }).catch((e) => {
+      loading = false;
+      for (const [ev, fn] of handlers) if (ev === 'connect_error') { try { fn(e); } catch { /* handler error must not escape */ } }
+    });
+  }
+  start();
   return adapter;
 }
 let loader = null;
-function loadRealClient() { loader ||= import('real-socket-io-client').then((m) => m.io); return loader; }
+// a failed load is not cached: the next socket (e.g. re-created after sign-in) retries
+function loadRealClient() { loader ||= import('real-socket-io-client').then((m) => m.io).catch((e) => { loader = null; throw e; }); return loader; }
 export default io;

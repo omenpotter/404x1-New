@@ -269,3 +269,22 @@ describe('Atomic nonce consumption', () => {
     expect(codes.filter((c) => c === 0).length).toBe(1);
   });
 });
+
+describe('Review regressions F1/F2/F3/F5', () => {
+  const run = (args, env = {}) => spawnSync('node', ['scripts/reward-activation-preflight.mjs', ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+  it('F1: null/0/false/empty policy files never verify a pause', () => {
+    for (const body of ['null', '0', 'false', '""', '[]']) {
+      const f = path.join(os.tmpdir(), `pol-${crypto.randomBytes(4).toString('hex')}.json`); fs.writeFileSync(f, body);
+      expect(run(['--phase', 'pause', '--policy', f]).status).toBe(2);
+    }
+  });
+  it('F3: a missing ledger is never auto-created (ready fails closed)', () => {
+    const l = path.join(os.tmpdir(), `nolg-${crypto.randomBytes(4).toString('hex')}`);
+    run(['--phase', 'ready'], { ACTIVATION_NONCE_LEDGER: l }); expect(fs.existsSync(l)).toBe(false);
+  });
+  it('F5: consumption never glues a nonce onto a torn last line', () => {
+    const l = path.join(os.tmpdir(), `torn-${crypto.randomBytes(4).toString('hex')}`); fs.writeFileSync(l, 'deadbeef'); // no trailing newline
+    expect(consumeNonces(l, ['f'.repeat(32)]).ok).toBe(true);
+    expect(fs.readFileSync(l, 'utf8').split('\n')).toContain('f'.repeat(32));
+  });
+});

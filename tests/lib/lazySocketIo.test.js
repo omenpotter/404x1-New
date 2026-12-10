@@ -26,3 +26,14 @@ describe('lazy socket.io adapter', () => {
     a.disconnect(); expect(made[0].disconnected).toBe(1); expect(made[1].disconnected).toBe(0);
   });
 });
+
+describe('lazy socket adapter: review regressions', () => {
+  it('connect() after a pre-load disconnect re-creates the socket', async () => {
+    made.length = 0; const s = io('u'); s.disconnect(); await tick(); expect(made.length).toBe(0);
+    s.connect(); await tick(); expect(made.length).toBe(1);
+  });
+  it('binds on and once handlers in registration order', async () => {
+    made.length = 0; const s = io('u'); s.on('a', () => {}); s.once('b', () => {}); s.on('c', () => {}); await tick();
+    expect(Object.keys(made[0].h)).toEqual(['a', 'b', 'c']);
+  });
+});

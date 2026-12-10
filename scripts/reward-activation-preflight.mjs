@@ -49,7 +49,11 @@ add('gates', `SETTLEMENT_ARMED = ${settle} (automatic deferred settlement must a
 // ---- C. stored policy (live row exported by the owner; fail closed when absent in phases that need it)
 const pf = arg('--policy');
 let row = null;
-if (pf) { try { row = JSON.parse(read(pf)); } catch (e) { add('stored policy', 'policy file readable JSON', 'FAIL', String(e.message).slice(0, 80)); } }
+if (pf) {
+  try { row = JSON.parse(read(pf)); } catch (e) { add('stored policy', 'policy file readable JSON', 'FAIL', String(e.message).slice(0, 80)); }
+  if (row !== null && (typeof row !== 'object' || Array.isArray(row))) { add('stored policy', 'policy file is a JSON object', 'FAIL', 'not an object'); row = null; }
+  else if (row === null && !rows.some((r) => r.area === 'stored policy' && r.status === 'FAIL')) add('stored policy', 'policy file is a JSON object', 'FAIL', 'null is not a policy row');
+}
 const needStored = phase !== 'qualify';
 if (row) {
   const expectEnabled = phase === 'post' ? true : phase === 'ready' ? false : undefined;
@@ -65,8 +69,8 @@ if (phase === 'ready' || phase === 'post') {
   const dir = arg('--evidence-dir') || 'docs/multichain/evidence/activation';
   const files = { platform_probe: 'platform-probe.json', production_backup: 'production-backup.json', isolated_restore: 'isolated-restore.json', staging_dry_run: 'staging-dry-run.json', owner_activation_approval: 'owner-activation-approval.json' };
   const ledgerFile = process.env.ACTIVATION_NONCE_LEDGER || '';
-  let ledgerOk = false; try { if (ledgerFile) { if (!fs.existsSync(ledgerFile)) fs.writeFileSync(ledgerFile, '', { flag: 'wx', mode: 0o600 }); fs.accessSync(ledgerFile, fs.constants.R_OK | fs.constants.W_OK); ledgerOk = true; } } catch { ledgerOk = false; }
-  if (!ledgerOk) add('evidence', 'durable nonce ledger (ACTIVATION_NONCE_LEDGER, readable and writable)', 'FAIL', 'replay protection is mandatory');
+  let ledgerOk = false; try { if (ledgerFile) { fs.accessSync(ledgerFile, fs.constants.R_OK | fs.constants.W_OK); ledgerOk = true; } } catch { ledgerOk = false; }
+  if (!ledgerOk) add('evidence', 'durable nonce ledger (ACTIVATION_NONCE_LEDGER, readable and writable)', 'FAIL', 'replay protection is mandatory; the owner creates the ledger once (touch) and keeps it durable: a missing ledger is never auto-created');
   const seenNonces = ledgerOk ? new Set(fs.readFileSync(ledgerFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)) : undefined;
   const deployedCommit = arg('--deployed-commit') || undefined;
   ledgerFileGlobal = ledgerOk ? ledgerFile : ''; const newNonces = globalNonces;
@@ -81,7 +85,8 @@ if (phase === 'ready' || phase === 'post') {
   }
 }
 
-if (process.argv.includes('--record-nonces') && (phase === 'ready' || phase === 'post') && ledgerFileGlobal && rows.every((r) => ['PASS', 'INFO'].includes(r.status))) { const c = consumeNonces(ledgerFileGlobal, globalNonces); add('evidence', `atomic single-use consumption of ${globalNonces.length} nonces`, c.ok ? 'INFO' : 'FAIL', c.problems.join(' | ')); }
+// post consumes the nonces automatically (single use at activation); ready is read-only so it can be repeated
+if (phase === 'post' && ledgerFileGlobal && rows.every((r) => ['PASS', 'INFO'].includes(r.status))) { const c = consumeNonces(ledgerFileGlobal, globalNonces); add('evidence', `atomic single-use consumption of ${globalNonces.length} nonces`, c.ok ? 'INFO' : 'FAIL', c.problems.join(' | ')); }
 const w = Math.max(...rows.map((r) => r.area.length));
 console.log(`phase: ${phase}`);
 for (const r of rows) console.log(`${r.status.padEnd(7)} ${r.area.padEnd(w)}  ${r.name}${r.detail ? '  [' + r.detail + ']' : ''}`);
