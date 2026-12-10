@@ -187,3 +187,6 @@ Collusion review console (`/AdminCollusion`, function `collusionReview`), gamepl
 
 ## 2026-12-09 residual closure
 932 tests/90 files, tsc/eslint/audit clean. Gameplay 57/57 on Chromium, Firefox, WebKit (WebKit ×3). Mobile Lighthouse Home 97 median. Details: `docs/multichain/RESIDUAL_CLOSURE_2026-12-09.md`. Still [EXT]: authenticated platform probe, production backup run, human audio/screen-reader review.
+
+## 2026-12-10 X1 supply
+Canonical `src/lib/tokenSupply.js` (404,404). On-chain mint is 404,402.625473771 (discrepancy reported, owner decision open). 940 tests. See `docs/multichain/X1_SUPPLY_CORRECTION_2026-12-10.md`.

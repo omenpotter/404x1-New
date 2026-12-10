@@ -1,3 +1,4 @@
+import { X1_SUPPLY_DISPLAY } from '@/lib/tokenSupply';
 import React from 'react';
 import { createPageUrl } from '@/utils';
 
@@ -58,7 +59,7 @@ export default function About() {
         <h2>What it is not</h2>
         <p>
           404X1 is not a financial product. Nothing on this site is financial advice, there was no presale, and no
-          return is promised. The token's mint authority is disabled, so the supply is fixed at 404,404.
+          return is promised. The token's mint authority is disabled, so the supply is fixed at {X1_SUPPLY_DISPLAY}.
         </p>
       </section>
 

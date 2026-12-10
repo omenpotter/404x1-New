@@ -2,6 +2,7 @@
 // venue, which lifecycle state" so no page has to hardcode a chain assumption.
 // Pure data + pure functions only: this module is imported by tests and by the UI.
 import { TOKEN_MINT as X1_MINT } from './xchart/config.js';
+import { X1_TOTAL_SUPPLY, X1_DECIMALS } from './tokenSupply.js';
 
 export const NETWORK_KEYS = ['x1', 'solana'];
 
@@ -13,8 +14,8 @@ export const CHAINS = {
     edition: 'Genesis Edition',
     tone: 'matrix',
     mint: X1_MINT,
-    decimals: 9,
-    supply: 404404,
+    decimals: X1_DECIMALS,
+    supply: X1_TOTAL_SUPPLY,
     supplyFixed: true,
     explorer: 'https://explorer.mainnet.x1.xyz',
     venue: 'xDEX',

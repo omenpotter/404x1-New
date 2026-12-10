@@ -12,3 +12,6 @@ Continued from `main` `f5519f7`. Collusion review follows the owner policy (advi
 
 ## 2026-12-09 residual closure
 Work branch `claude/compassionate-heisenberg-h2k8os` merged to `main` by fast-forward. See `docs/multichain/RESIDUAL_CLOSURE_2026-12-09.md`. Owner actions: run `scripts/owner-backup.sh`, the platform probe runbook, and manual screen-reader/listening checks.
+
+## 2026-12-10 X1 supply
+Canonical `src/lib/tokenSupply.js` (404,404). On-chain mint is 404,402.625473771 (discrepancy reported, owner decision open). 940 tests. See `docs/multichain/X1_SUPPLY_CORRECTION_2026-12-10.md`.

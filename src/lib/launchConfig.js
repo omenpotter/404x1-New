@@ -1,3 +1,4 @@
+import { X1_TOTAL_SUPPLY } from './tokenSupply.js';
 // Owner launch decisions for the Solana edition, in one place so the UI, the docs and the
 // tests cannot drift apart. Nothing here is an on-chain fact: `status` stays 'proposed'
 // until the mint is verified on chain and the owner approves the confirmed configuration.
@@ -22,7 +23,7 @@ export const SOLANA_LAUNCH = {
 };
 
 /** The X1 edition is unchanged and its supply is final. */
-export const X1_SUPPLY = 404404;
+export const X1_SUPPLY = X1_TOTAL_SUPPLY;
 
 /** Every claim the holder rewards section has to carry while the programme is only proposed. */
 export const REWARDS_DISCLOSURES = [

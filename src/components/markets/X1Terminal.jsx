@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { X1_SUPPLY_DISPLAY, supplyDiscrepancy } from '@/lib/tokenSupply';
 import { lazy, Suspense } from 'react';
 // The chart library is ~150 KB and sits below the fold: load it after first paint, not in the entry bundle.
 const PriceChart = lazy(() => import('@/components/chart/PriceChart'));
@@ -84,7 +85,7 @@ export default function X1Terminal() {
           <Metric label="PRICE · XNT" value={spot ? nf(spot, 6, 6) : 'N/A'} sub="XNT per 1 404 (pool spot)" loading={!spot && !poolError} tone="hero" title={poolError || undefined} />
           <Metric label="24H CHANGE" value={change24 == null ? '—' : (change24 >= 0 ? '+' : '') + change24.toFixed(2) + '%'} sub={change24 == null ? 'needs a swap ≥ 24h old' : 'vs last swap ≥ 24h ago'} tone={change24 == null ? '' : change24 >= 0 ? 'up' : 'down'} loading={tradeStatus === 'loading'} />
           <Metric label="MARKET CAP · XNT" value={marketCap ? compact(marketCap) : 'N/A'} sub={marketCap ? `${nf(marketCap, 2)} XNT = price × supply` : 'price × supply'} loading={!marketCap && !poolError} />
-          <Metric label="SUPPLY · 404" value={supply ? nf(supply, 2) : 'N/A'} sub="mint supply · authority revoked" loading={!supply && !poolError} />
+          <Metric label="SUPPLY · 404" value={supply ? nf(supply, 2) : 'N/A'} sub={supply ? (supplyDiscrepancy(supply).matches ? "mint supply · authority revoked" : `on-chain mint · owner-confirmed ${X1_SUPPLY_DISPLAY} · authority revoked`) : "mint supply · authority revoked"} loading={!supply && !poolError} />
           <Metric label="24H VOLUME · XNT" value={vol24 ? nf(vol24.xnt, 2) : tradeStatus === 'empty' ? '0.00' : 'N/A'} sub={vol24 ? `${vol24.n} swaps${vol24.full ? '' : ' since ' + new Date(vol24.since * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'from verified pool swaps'} loading={tradeStatus === 'loading' && !vol24} />
           <Metric label="HOLDERS" value={holdersCount != null ? nf(holdersCount) : 'N/A'} sub="unique wallets · excl. AMM" loading={holdersCount == null && !holdersError} title={holdersError || undefined} />
           <Metric label="LIQUIDITY · XNT" value={pool ? compact(pool.quoteReserve * 2) : 'N/A'} sub={pool ? `${nf(pool.quoteReserve, 2)} XNT + ${nf(pool.tokenReserve, 0)} 404` : 'pool reserves'} loading={!pool && !poolError} />

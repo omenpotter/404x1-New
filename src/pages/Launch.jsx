@@ -1,3 +1,4 @@
+import { X1_SUPPLY_DISPLAY } from '@/lib/tokenSupply';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -124,7 +125,7 @@ export default function Launch() {
             <div className="mc-panel">
               <h3 role="heading" aria-level={2}>Two editions, one identity</h3>
               <p>
-                The X1 edition is the original 404 token: fixed at 404,404, live on xDEX, unchanged by this expansion.
+                The X1 edition is the original 404 token: fixed at {X1_SUPPLY_DISPLAY}, live on xDEX, unchanged by this expansion.
               </p>
               <p>
                 The Solana edition is a separate asset launched independently through Pump.fun. It has its own

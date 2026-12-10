@@ -1,3 +1,4 @@
+import { X1_SUPPLY_DISPLAY } from '@/lib/tokenSupply';
 import React from 'react';
 import { createPageUrl } from '@/utils';
 import { officialTradeUrl, explorerAddressUrl } from '@/lib/networks';
@@ -73,7 +74,7 @@ export default function NetworkCards() {
               <a className="ds-btn solid" href={x1Trade} target="_blank" rel="noopener noreferrer">Trade on xDEX ↗</a>
             )}
           </div>
-          <p className="mc-card-note">The original 404. Supply expansion not found: 404,404 is final for this edition.</p>
+          <p className="mc-card-note">The original 404. Supply expansion not found: {X1_SUPPLY_DISPLAY} is final for this edition.</p>
         </article>
 
         {/* ---- SOLANA ---- */}

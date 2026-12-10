@@ -1,9 +1,10 @@
+import { X1_SUPPLY_DISPLAY } from '@/lib/tokenSupply';
 import React from 'react';
 
 const ITEMS = [
   { t: 'Roadmap Not Found', d: 'No phases, no quarters, no theatre. The token exists and the community runs on it.' },
   { t: 'Utility Not Found', d: 'No staking module, no yield promise. Chat, games and reputation points are the product.' },
-  { t: 'Supply Expansion Not Found', d: 'The X1 edition is fixed at 404,404. This does not describe the separate Solana token.' },
+  { t: 'Supply Expansion Not Found', d: `The X1 edition is fixed at ${X1_SUPPLY_DISPLAY}. This does not describe the separate Solana token.` },
   { t: 'Guarantees Not Found', d: 'Nothing here is an investment. Prices move, liquidity moves, and no one promises otherwise.' },
 ];
 
@@ -24,7 +25,7 @@ export default function PhilosophySection() {
         ))}
       </div>
       <p className="mc-src" style={{ marginTop: 12 }}>
-        Supply Expansion Not Found refers to the fixed 404,404 supply of the original X1 edition.
+        Supply Expansion Not Found refers to the fixed {X1_SUPPLY_DISPLAY} supply of the original X1 edition.
         It is not a claim about the separate Solana edition, which is its own asset with its own supply.
       </p>
     </section>

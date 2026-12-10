@@ -1,3 +1,4 @@
+import { X1_SUPPLY_DISPLAY } from '@/lib/tokenSupply';
 import React, { useState, useMemo } from 'react';
 import { createPageUrl } from '@/utils';
 
@@ -13,7 +14,7 @@ const sections = [
       },
       {
         heading: 'Token Contract Address',
-        body: '4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2\n\nFixed supply: 404,404 tokens. No minting. No admin keys. Only supply, liquidity, and the market.'
+        body: '4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2\n\nFixed supply: ' + X1_SUPPLY_DISPLAY + ' tokens. No minting. No admin keys. Only supply, liquidity, and the market.'
       },
       {
         heading: 'Authentication',
@@ -145,7 +146,7 @@ const sections = [
     content: [
       {
         heading: 'Supply Information',
-        body: 'Token name: 404\nTotal supply: 404,404 (fixed — cannot be changed)\nSupply type: Fixed\nMint Authority: Not Set\nDecimals: 9\nChain: X1 SVM (Solana Virtual Machine)\nContract: 4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2'
+        body: 'Token name: 404\nTotal supply: ' + X1_SUPPLY_DISPLAY + ' (fixed — cannot be changed)\nSupply type: Fixed\nMint Authority: Not Set\nDecimals: 9\nChain: X1 SVM (Solana Virtual Machine)\nContract: 4o4UheANLdqF4gSV4zWTbCTCercQNSaTm6nVcDetzPb2'
       },
       {
         heading: 'Trading',
@@ -153,7 +154,7 @@ const sections = [
       },
       {
         heading: 'Token Pools Summary',
-        body: '💎 Initial Liquidity: 100 XNT paired against full 404,404 supply (Fair Launch Base)\n\n🛒 Market Purchases:\n  · 54.35 XNT → 15,003 404\n  · 22.45 XNT → 23,123 404\n  · 10 XNT → 4,999 404\n  · 19.46 XNT → 2,269+ XEN\n  Subtotal: 116.57 XNT\n\n🔗 Paired Liquidity Equivalents:\n  rXNT, PXNT, USDC.X, PEPE, XEN Pools\n  ~22–22.5 XNT per pool × 5 = 88.6 XNT\n\n🔒 Grand Total: ~305 XNT committed\n   All liquidity locked / burned — no withdrawals possible.'
+        body: '💎 Initial Liquidity: 100 XNT paired against full ' + X1_SUPPLY_DISPLAY + ' supply (Fair Launch Base)\n\n🛒 Market Purchases:\n  · 54.35 XNT → 15,003 404\n  · 22.45 XNT → 23,123 404\n  · 10 XNT → 4,999 404\n  · 19.46 XNT → 2,269+ XEN\n  Subtotal: 116.57 XNT\n\n🔗 Paired Liquidity Equivalents:\n  rXNT, PXNT, USDC.X, PEPE, XEN Pools\n  ~22–22.5 XNT per pool × 5 = 88.6 XNT\n\n🔒 Grand Total: ~305 XNT committed\n   All liquidity locked / burned — no withdrawals possible.'
       },
       {
         heading: '👤 Creator Transparency — 4.04%',
