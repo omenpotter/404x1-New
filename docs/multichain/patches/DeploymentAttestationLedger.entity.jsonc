@@ -1,0 +1,25 @@
+// PROPOSED entity schema: NOT applied. Pending owner approval (SCHEMA_CHANGES_FOR_APPROVAL.md, "Pending:
+// DeploymentAttestationLedger"). Deliberately kept OUTSIDE base44/entities/ because GitHub synchronisation applies any
+// schema file merged to main to production. If approved, copy this file to base44/entities/DeploymentAttestationLedger.jsonc.
+{
+  "name": "DeploymentAttestationLedger",
+  "type": "object",
+  "properties": {
+    "key": { "type": "string", "description": "Ledger slot. Exactly one slot exists: 'deployment_attestation'. The earliest record is authoritative." },
+    "version": { "type": "number", "default": 0, "description": "Compare-and-set guard: every change is an updateMany filtered by plain id AND this version, then increments it." },
+    "paused": { "type": "boolean", "default": false, "description": "Emergency pause of deployment-attestation verification. Anything but an explicit false counts as paused (fail closed)." },
+    "active_digest": { "type": "string", "description": "sha256 of the canonical statement of the active attestation." },
+    "active_nonce": { "type": "string", "description": "Nonce (32 hex) of the active attestation." },
+    "active_issued_ms": { "type": "number", "default": 0, "description": "issued_at (epoch ms) of the active attestation. A new attestation must be strictly newer." },
+    "active_commit": { "type": "string", "description": "Commit (40 hex) named by the active attestation. Informational." },
+    "active_source_fingerprint": { "type": "string", "description": "Backend source fingerprint named by the active attestation. Informational." },
+    "consumed_nonces": { "type": "string", "description": "Comma-joined nonces already consumed (max 256). A consumed nonce can never be used again." }
+  },
+  "required": ["key"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -3,6 +3,8 @@
 > **UPDATE (platform compatibility milestone): superseded status.** Base44 reports that the 23 additive `Player`/`ArenaMatch`/ledger fields and the `RewardReceipt` entity listed here are now **present** in the production schema, applied automatically by GitHub synchronisation when `main` (`e5e65d0`) was merged. Statements below that these are "not applied", "not deployed" or "awaiting approval" describe the earlier state. This is the owner-supplied Base44 report; it was not re-verified from this sandbox. See `PLATFORM_COMPATIBILITY_FINDINGS.md` for the six-layer status table. **GitHub synchronisation applies any schema change merged to `main` to production, so no schema file may be merged without separate owner approval.**
 
 
+> **Pending (2026-12-11): `DeploymentAttestationLedger` (new entity, NOT applied, NOT in `base44/entities/`).** See the section "Pending: DeploymentAttestationLedger" at the end.
+
 Generated from `base44/entities/*.jsonc` versus the protected baseline `c1ab188`. **23 optional field additions across 6 existing entities (ArenaMatch 4, CosmeticOwnership 1, Player 15, RpAward 1, RpConversion 1, RpSpend 1) plus 1 new entity (RewardReceipt, 9 fields). No field is removed. No existing field changes type.** Per the owner's documented findings some schema changes are main-only, so applying them is a production change needing your separate approval. Nothing here has been enabled, created, merged or deployed, and Test Data was never enabled.
 
 ## 1. Field inventory
@@ -64,3 +66,19 @@ None required: no backfill, no rewrite, no index (Base44 offers none). Optional 
 
 ## 5. Risks stated plainly
 Schema changes are main-only per the owner's notes (a production change). The new `$regex` lookup on `economy_pending` has unknown cost on large tables (support request Q27). Derived ledger rows are at-least-once, not exactly-once (`DATABASE_ATOMICITY_ANALYSIS.md`).
+
+
+## Pending: DeploymentAttestationLedger (new entity, awaiting owner approval)
+Status: **proposed only.** The definition is in `docs/multichain/patches/DeploymentAttestationLedger.entity.jsonc`, deliberately outside `base44/entities/` so GitHub synchronisation cannot apply it. No existing entity fits: the ledger needs one record with a compare-and-set `version`, consumed nonces and a pause flag, and reusing `ArenaRewardPolicy` or `NetworkConfig` slots would overload their meaning and their readers.
+
+| Field | Type | Written / read by | Purpose |
+|---|---|---|---|
+| `key` | string | `deploymentAttestationLedger.ts` | single slot `deployment_attestation`; earliest record authoritative |
+| `version` | number | same (CAS filter `{id, version}`) | compare-and-set guard |
+| `paused` | boolean | same; owner via data editor | emergency pause; anything but `false` = paused |
+| `active_digest`, `active_nonce` | string | same | the active attestation |
+| `active_issued_ms` | number | same | monotonic: a new attestation must be newer |
+| `active_commit`, `active_source_fingerprint` | string | same (informational) | what the active attestation names |
+| `consumed_nonces` | string | same | comma-joined consumed nonces (max 256); never reusable |
+
+RLS: admin read/create/update/delete (written only through the service role by backend code). Compatibility: new entity, no existing data touched, no backfill. Until it exists, every deployment-attestation check fails closed (the reward gate is closed regardless). Rollback: delete the entity (the gate then fails closed again). Tested against the fake SDK in `tests/backend/deploymentAttestation.test.js`, including a check that every field written is declared here. See `DEPLOYMENT_ATTESTATION.md`.

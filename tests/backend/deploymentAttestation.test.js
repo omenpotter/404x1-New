@@ -415,3 +415,15 @@ describe('activation pre-flight checks the deployment attestation (ready/post)',
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   });
 });
+
+describe('proposed ledger schema (pending owner approval) covers every field the ledger writes', () => {
+  it('no undeclared field, and the schema is NOT in base44/entities (nothing syncs before approval)', async () => {
+    const txt = fs.readFileSync(path.join(ROOT, 'docs/multichain/patches/DeploymentAttestationLedger.entity.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    const props = new Set(Object.keys(JSON.parse(txt).properties));
+    expect((await check(envelope())).ok).toBe(true);
+    await entityNonceLedger(E()).setPaused(false);
+    const sys = new Set(['id', 'created_date', 'updated_date']);
+    for (const row of dump(LEDGER_ENTITY)) for (const k of Object.keys(row)) expect(props.has(k) || sys.has(k), k).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'base44/entities/DeploymentAttestationLedger.jsonc'))).toBe(false);
+  });
+});
