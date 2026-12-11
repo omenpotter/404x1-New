@@ -34,8 +34,11 @@ The site is a single-page app. `vercel.json` rewrites every non-asset path to `/
 * It is `aria-hidden` and `inert`, and contains no input, link target, script or live value.
 * It is a faithful first paint, not a different picture: `tests/e2e/prerender-qualification.cjs` checks, for every route at
   mobile and desktop width in Chromium, Firefox and WebKit, that the shell's largest element has the **same text, font,
-  size, position and dimensions (±2 px)** as the same element in the started app. LCP is therefore measured on the real
-  content, drawn earlier; nothing is hidden, faked, delayed or shrunk to move the metric.
+  size, position and dimensions (±2 px)** as the same element in the started app. On 13 of the 14 pages LCP is therefore
+  measured on the real content, drawn earlier; nothing is hidden, faked, delayed or shrunk to move the metric. The
+  exception is Markets: its largest element is the loading placeholder of the price (`0000.00`), which the started app
+  also draws until the price arrives. Its LCP measures that placeholder, not the live price, and the page's
+  time-to-price is bound by the outside price request, which these local runs hold.
 * Classic (space-taking) scrollbars: the real page shows one when it is taller than the viewport, the short shell would
   not, and the two would then lay out at different widths (WebKit found a 4–8 px drift). The picker shows a scrollbar
   during the shell exactly when the recorded real-page height exceeds the viewport (`html[data-shell-scroll]`).
@@ -71,10 +74,13 @@ because only rules matched by shown markup are kept.
 | `font-display:block` makes text wait for a font | Only the latin files a route's shell uses get `block`, and only those are preloaded for that route; the full stylesheet's own faces keep `swap` for the rest of the app. |
 | Larger HTML for every route | Measured above; all 14 routes scored ≥ 95 with it. |
 | Platform build without a browser | The build reads the committed JSON; capture is a developer step. `ROUTE_SHELLS=off` disables injection. |
+| A future Content-Security-Policy | The site sends no CSP today. One without `'unsafe-inline'` must list hashes for the inline picker script and the critical style block, which change whenever shells are recaptured. |
+| The app bundle never loads | The picker clears the shell after 15 s if it is still in the page, so a failed load shows the plain boot screen, not a page that looks ready and does nothing. |
+| Text that depends on a saved setting | `data-shell-unless="key=value"` removes it when localStorage holds that value (Soundtrack hint with music on); the browser suite runs that variant. The Arena hero for a signed-in user is not varied separately. |
 
 ## Evidence
 
-* `tests/routeShells.test.js` (61 tests), `tests/criticalCss.test.js` (7 tests).
+* `tests/routeShells.test.js` (71 tests), `tests/criticalCss.test.js` (7 tests).
 * `tests/e2e/prerender-qualification.cjs`: Chromium 84/84, Firefox 84/84, WebKit 84/84.
 * Lighthouse: `docs/multichain/evidence/lighthouse/shells-*` (14 routes × 5 runs, mobile default preset, local gzip server
   `scripts/serve-dist.mjs`). The earlier `final-home-*` runs are kept unchanged as the pre-shell record.
@@ -104,5 +110,6 @@ Every median is 99 or 100; the lowest of the 70 single runs is 94 (Arena, run 1)
 so the LCP element was recorded separately with a `PerformanceObserver` (Chromium, 412×823, outside requests held): on all
 14 pages the LCP entry is a shell element carrying the page's real heading or lead text (for example `h1.lb-title`
 "LEADERBOARD", `p.snd-intro` on Soundtrack, the Markets loading skeleton), which the browser suite shows is identical in text,
-font and geometry to the element the started app draws. These are local measurements, not field data from the published
-site.
+font and geometry to the element the started app draws. Markets is the one data page whose LCP entry is a loading
+placeholder, as noted above. On the other data pages (Leaderboard, Chat) the heading was the only LCP entry, but outside
+requests were held in these runs, so whether live rows would later replace it is not measured here. These are local measurements, not field data from the published site.

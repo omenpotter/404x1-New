@@ -5,7 +5,8 @@
 // owner and outcome:
 //   - started / ok            : answered;
 //   - aborted                 : cancelled through its own AbortSignal (component unmount, or the app's pagehide teardown in
-//                               src/lib/xchart/rpc.js);
+//                               src/lib/xchart/rpc.js). A timeout also aborts that signal, but with reason TimeoutError,
+//                               and is recorded as a real error;
 //   - torn down               : started by a document whose page had already begun a main-frame navigation (a goto or
 //                               reload the test itself made) — in flight at that moment, or started by the outgoing
 //                               document afterwards (WebKit can run a visibilitychange handler while it unloads). Every
@@ -14,7 +15,9 @@
 //                               and the new document is never confused with it;
 //   - error                   : failed while nobody had cancelled it — a real failure, never excused.
 // A WebKit "access control checks" message for the RPC host is excused only by one cancelled or torn-down request
-// of the same page; any message left over, and any real error, fails the suite.
+// of the same page; any message left over, and any real error, fails the suite. WebKit's message names only the host, so
+// an excuse cannot be matched to the exact request; each owned request excuses at most one message, and every request's own
+// failure is judged separately. A navigation that never replaces the document (failed, 204/205, download) is undone.
 const RPC_HOST = /^https:\/\/rpc\.(mainnet\.x1\.xyz|x1galaxy\.io)\//;
 const DEBUG = !!process.env.RPC_LEDGER_DEBUG; // prints every ledger event
 const CORS_TEXT = /rpc\.(mainnet\.x1\.xyz|x1galaxy\.io).*access control checks/;
@@ -33,14 +36,14 @@ const INIT = () => {
     try { window.__rpcLedger({ t: 'start', id, doc, at: Date.now() }); } catch { /* binding missing */ }
     return of(input, init).then(
       (r) => { try { window.__rpcLedger({ t: 'ok', id, doc }); } catch { /* */ } return r; },
-      (e) => { try { window.__rpcLedger({ t: sig && sig.aborted ? 'aborted' : 'error', id, doc, at: Date.now(), name: e && e.name, msg: String(e && e.message).slice(0, 140) }); } catch { /* */ } throw e; },
+      (e) => { try { window.__rpcLedger({ t: sig && sig.aborted && !(sig.reason && sig.reason.name === 'TimeoutError') ? 'aborted' : 'error', id, doc, at: Date.now(), name: e && e.name, msg: String(e && e.message).slice(0, 140) }); } catch { /* */ } throw e; },
     );
   };
 };
 
 function ledgerFor(page) {
   if (page.__rpcLedger) return page.__rpcLedger;
-  const L = { started: 0, ok: 0, aborted: 0, tornDown: 0, inflight: new Set(), owned: new Set(), docs: new Set(), leaving: new Set(), explainedBy: new Set(), realErrors: [], cors: 0, corsExplained: 0, unexplained: [] };
+  const L = { started: 0, ok: 0, aborted: 0, tornDown: 0, inflight: new Set(), owned: new Set(), docs: new Set(), leaving: new Set(), explainedBy: new Set(), navs: new Map(), realErrors: [], cors: 0, corsExplained: 0, unexplained: [] };
   L.on = (ev) => {
     if (DEBUG) console.log('[rpc-ledger]', Date.now(), JSON.stringify(ev));
     L.docs.add(ev.doc);
@@ -66,10 +69,25 @@ function ledgerFor(page) {
   page.on('request', (r) => {
     if (!(r.isNavigationRequest() && r.frame() === page.mainFrame())) return;
     if (DEBUG) console.log('[rpc-ledger] navigation', Date.now(), r.url(), [...L.docs]);
-    for (const id of L.inflight) { L.owned.add(id); L.tornDown++; }
+    const nav = { ids: [], docs: [] };
+    for (const id of L.inflight) { if (!L.owned.has(id)) { L.owned.add(id); L.tornDown++; nav.ids.push(id); } }
     L.inflight.clear();
-    for (const d of L.docs) L.leaving.add(d); // the new document cannot exist before its request is sent, so every document announced so far is outgoing
+    // the new document cannot exist before its request is sent, so every document announced so far is outgoing
+    for (const d of L.docs) if (!L.leaving.has(d)) { L.leaving.add(d); nav.docs.push(d); }
+    L.navs.set(r, nav);
   });
+  // A navigation that never replaces the document (failed, cancelled, 204/205, download) leaves the old document alive:
+  // take back everything it marked, so later failures of that document count as real again.
+  const undo = (r) => {
+    const nav = L.navs.get(r); if (!nav) return;
+    L.navs.delete(r);
+    for (const id of nav.ids) { L.owned.delete(id); L.tornDown--; L.inflight.add(id); }
+    for (const d of nav.docs) L.leaving.delete(d);
+    if (DEBUG) console.log('[rpc-ledger] navigation did not replace the document', r.url());
+  };
+  page.on('requestfailed', (r) => undo(r));
+  page.on('response', (r) => { const q = r.request(); if (L.navs.has(q) && (r.status() === 204 || r.status() === 205 || /attachment/i.test(r.headers()['content-disposition'] || ''))) undo(q); });
+  page.on('framenavigated', (f) => { if (f === page.mainFrame()) L.navs.clear(); }); // committed: the marks are final
   return L;
 }
 

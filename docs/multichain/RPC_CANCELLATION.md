@@ -32,7 +32,8 @@ is created. The Node side keeps a ledger per page:
 | Outcome | Meaning | Counted as |
 |---|---|---|
 | ok | answered | fine |
-| aborted | cancelled through its own `AbortSignal` (unmount or the page's own `pagehide` teardown) | owned |
+| aborted | cancelled through its own `AbortSignal` with an `AbortError` reason (unmount or the page's own `pagehide` teardown) | owned |
+| timed out | aborted by the client's own timeout (`TimeoutError` reason) | real failure, fails the suite |
 | torn down | in flight when the page's main frame started a navigation the test made, or started afterwards by the outgoing document (WebKit can run a `visibilitychange` handler while it unloads) | owned |
 | error | failed while nobody had cancelled it | real failure, fails the suite |
 
@@ -42,6 +43,17 @@ each owned request can excuse at most one message. Any message left over, and an
 Two ordering defects were found and fixed while qualifying this: a document that had made no request yet was not known to
 be outgoing (fixed by the announcement), and an excuse used to remove the request's ownership before its own failure
 arrived (ownership is now permanent; excuses are tracked separately).
+
+The independent review (`SECURITY_REVIEW_2026-12-11.md`, A1, A5, A6) led to three more changes:
+* A timeout is not a cancellation. `rpc.js` aborts a timed-out attempt with a `TimeoutError` reason and a cancelled call
+  with an `AbortError` reason, and the ledger counts only the second as owned.
+* Teardown also stops retry backoff: each call has one lifetime controller that covers every attempt and the wait between
+  them, and `abortAllRpc` aborts it.
+* A navigation that does not replace the document (it fails, answers 204 or 205, or is a download) is undone: the
+  requests it marked as torn down become the document's own again, so a later failure is still reported.
+
+Known limit: a WebKit CORS message names the host, not the request, so an excuse is matched to one owned request of the
+same page and not to a specific request id.
 
 ## Evidence
 

@@ -3,6 +3,7 @@ import { getSessionPlayer } from '../../shared/session.ts';
 import { addressFitsChain } from '../../shared/addressFormat.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
 import { issueMessage, messageSecret, verifyMessage, walletKey } from '../../shared/signInMessage.ts';
+import { rowsForWallet, storedWallet } from '../../shared/walletOwnership.ts';
 
 // Secure multichain wallet linking. A wallet is only attached to a player after the
 // wallet signs a server-issued, single-use challenge. Nothing here signs or moves funds.
@@ -38,7 +39,7 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'challenge') {
-      const wallet = String(body.wallet_address || '').trim();
+      const wallet = storedWallet(String(body.wallet_address || '').trim()); // EVM: one stored spelling (EIP-55)
       const chain = String(body.chain || 'solana');
       if (!CHAINS.includes(chain) || !addressFitsChain(wallet, chain)) {
         return Response.json({ error: 'That address does not match the selected chain' }, { status: 400 });
@@ -55,12 +56,12 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'Too many pending link challenges; complete or wait for expiry before starting another' }, { status: 429 });
       }
       // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
-      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      const primaryOwners = await rowsForWallet(base44.asServiceRole.entities.Player, wallet, {}, 2);
       if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
         return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
       }
       // A wallet belongs to one player only. Checked here and again on link.
-      const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
+      const claimed = await rowsForWallet(base44.asServiceRole.entities.LinkedWallet, wallet, {}, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
         return Response.json({ error: 'That wallet is already linked to another account' }, { status: 409 });
       }
@@ -102,7 +103,7 @@ export default async function (req: Request): Promise<Response> {
     }
 
     if (action === 'link') {
-      const wallet = String(body.wallet_address || '').trim();
+      const wallet = storedWallet(String(body.wallet_address || '').trim()); // EVM: one stored spelling (EIP-55)
       const message = String(body.message || '');
       const signature = String(body.signature || '');
       if (!wallet || !message || !signature) return Response.json({ error: 'Wallet, message and signature are required' }, { status: 400 });
@@ -132,11 +133,11 @@ export default async function (req: Request): Promise<Response> {
       }
 
       // A wallet that is another account's sign-in wallet cannot also be linked here: one wallet, one identity.
-      const primaryOwners = await base44.asServiceRole.entities.Player.filter({ wallet_address: wallet }, null, 2);
+      const primaryOwners = await rowsForWallet(base44.asServiceRole.entities.Player, wallet, {}, 2);
       if ((primaryOwners || []).some((p: any) => p.id !== player.id)) {
         return Response.json({ error: 'That wallet is already the sign-in wallet of another account' }, { status: 409 });
       }
-      const claimed = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 5);
+      const claimed = await rowsForWallet(base44.asServiceRole.entities.LinkedWallet, wallet, {}, 5);
       if ((claimed || []).some((r: any) => r.status === 'verified' && r.player_id !== player.id)) {
         return Response.json({ error: 'That wallet is already linked to another account' }, { status: 409 });
       }
@@ -157,7 +158,7 @@ export default async function (req: Request): Promise<Response> {
       const rank = (r: any) => `${r.created_date || ''}|${r.id}`;
       const liveClaim = (r: any) => r.status === 'pending' && !r.nonce && r.expires_at && new Date(r.expires_at).getTime() > Date.now();
       const contenders = async () => {
-        const rows = await base44.asServiceRole.entities.LinkedWallet.filter({ wallet_address: wallet }, null, 20);
+        const rows = await rowsForWallet(base44.asServiceRole.entities.LinkedWallet, wallet, {}, 20);
         return (rows || []).filter((r: any) => r.id !== pending.id && r.player_id !== player.id && (r.status === 'verified' || liveClaim(r)));
       };
       const standDown = async (status: number) => {

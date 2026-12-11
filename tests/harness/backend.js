@@ -23,7 +23,7 @@ const secrets = new WeakMap(); // key material lives only here, in memory
 // needs it absent sets AUTH_CHALLENGE_SECRET: '' (and no CRON_SECRET) in its __env.
 // LEGACY_SIGNIN_MODE defaults to 'closed': every suite runs in the post-release state, so nothing silently depends on the
 // legacy client-composed sign-in (which also closes by date on 2026-12-22). Legacy-retirement tests opt in explicitly.
-const HARNESS_ENV_DEFAULTS = { AUTH_CHALLENGE_SECRET: 'harness-only-auth-challenge-secret-not-a-real-key', LEGACY_SIGNIN_MODE: 'closed' };
+const HARNESS_ENV_DEFAULTS = { AUTH_CHALLENGE_SECRET: 'harness-only-auth-challenge-secret-not-a-real-key', LEGACY_SIGNIN_MODE: 'closed', AUTH_ALLOW_LOCAL_ORIGINS: '1' }; // the harness serves the app on localhost
 function harnessEnv(k) {
   const env = globalThis.__env || {};
   if (Object.prototype.hasOwnProperty.call(env, k)) return env[k];

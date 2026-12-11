@@ -6,11 +6,13 @@ import { usernameKey, validateUsername } from '../../shared/usernames.ts';
 import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, readMark, challengeConsumed, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
 import { challengeSecret, legacySigninClosed, parseChallenge, verifyChallenge } from '../../shared/authChallenge.ts';
 import { parseMessage } from '../../shared/signInMessage.ts';
-import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
+import { walletOwners, claimRank, AMBIGUOUS_MESSAGE, storedWallet } from '../../shared/walletOwnership.ts';
+import { walletKey } from '../../shared/signInMessage.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
 // (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
 const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
+const LEGACY_FUTURE_SKEW_MS = 60 * 1000; // clock skew tolerated for a legacy message dated ahead of the server
 
 // Signature verification lives in base44/shared/walletSignature.ts and is shared with
 // the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
@@ -20,12 +22,12 @@ const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
 // stored username instead. That fallback is a bounded scan and drains as players return.
 async function usernameTaken(base44: any, key: string, walletAddress: string): Promise<boolean> {
     const byKey = await base44.asServiceRole.entities.Player.filter({ username_key: key }, null, 50);
-    if ((byKey || []).some((p: any) => p.wallet_address !== walletAddress)) return true;
+    if ((byKey || []).some((p: any) => walletKey(p.wallet_address) !== walletKey(walletAddress))) return true;
 
     const existing = await base44.asServiceRole.entities.Player.filter({}, null, 1000);
     return (existing || []).some((p: any) =>
         !p.username_key &&
-        p.wallet_address !== walletAddress &&
+        walletKey(p.wallet_address) !== walletKey(walletAddress) &&
         usernameKey(p.username) === key
     );
 }
@@ -107,7 +109,7 @@ Deno.serve(async (req) => {
                 return new Response(JSON.stringify({ success: false, error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
             }
             const msgTime = messageTime(rawMessage);
-            if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
+            if (msgTime === null || Date.now() - msgTime > MAX_AGE_MS || msgTime - Date.now() > LEGACY_FUTURE_SKEW_MS) { // a client-chosen time may not be in the future
                 return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
             }
             const nonceMatch = rawMessage.match(/Nonce: ([0-9a-fA-F]{16,64})/);
@@ -227,7 +229,7 @@ Deno.serve(async (req) => {
         let p;
         try {
             p = await base44.asServiceRole.entities.Player.create({
-                wallet_address,
+                wallet_address: storedWallet(wallet_address), // EVM: one stored spelling (EIP-55)
                 username,
                 username_key: key,
                 reputation_points: 0,
@@ -293,6 +295,6 @@ Deno.serve(async (req) => {
 
     } catch (error) {
         console.error('authWallet error:', error);
-        return new Response(JSON.stringify({ success: false, error: error.message || 'Authentication failed' }), { status: 200, headers });
+        return new Response(JSON.stringify({ success: false, error: 'Authentication failed' }), { status: 200, headers }); // details stay in the log
     }
 });

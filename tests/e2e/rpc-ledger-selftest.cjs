@@ -35,6 +35,31 @@ const check = (n, ok, d = '') => { (ok ? pass++ : fail++); console.log(`${ok ? '
   await p.waitForTimeout(1500);
   check('reloads made by the test leave no unexplained error', L.clean(), L.summary());
   await p.context().close();
+  // 4. a timeout is a real failure, not a cancellation (the app's own rpc.js aborts with reason TimeoutError)
+  p = await page(false);
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+  await p.context().route(/^https:\/\/rpc\.(mainnet\.x1\.xyz|x1galaxy\.io)\//, () => { /* never answer */ });
+  L = ledgerFor(p);
+  const msg = await p.evaluate(async () => {
+    const m = await import('/src/lib/xchart/rpc.js');
+    try { await m.rpcPost({ jsonrpc: '2.0', id: 1, method: 'getSlot', params: [] }, { url: 'https://rpc.mainnet.x1.xyz/', retries: 0, timeoutMs: 300 }); return 'answered'; }
+    catch (e) { return e.message; }
+  });
+  await p.waitForTimeout(300);
+  check('an RPC timeout is reported as a real error (never excused as a cancellation)', msg === 'RPC request timed out' && L.realErrors.length >= 1 && !L.clean(), `${msg}; ${L.summary()}`);
+  await p.context().close();
+  // 5. a navigation that does not replace the document (204) is undone: later failures of that document count again
+  p = await page(false);
+  await p.context().route(BASE + '/__no-content', (r) => r.fulfill({ status: 204, body: '' }));
+  await p.goto(BASE + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+  await p.goto(BASE + '/__no-content').catch(() => {});
+  await p.waitForTimeout(500);
+  await p.context().route(/^https:\/\/rpc\.(mainnet\.x1\.xyz|x1galaxy\.io)\//, (r) => r.abort('connectionrefused'));
+  L = ledgerFor(p);
+  await p.evaluate(() => fetch('https://rpc.mainnet.x1.xyz/', { method: 'POST', body: '{}' }).catch(() => {}));
+  await p.waitForTimeout(500);
+  check('after a navigation that kept the document, a failure of that document is still real', L.realErrors.length >= 1, L.summary());
+  await p.context().close();
   await b.close();
   console.log(`\n${engineName}: ${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

@@ -11,6 +11,7 @@ import { useNetworkStatus } from '@/lib/xchart/useNetworkStatus';
 import { FUNCTIONS_BASE } from '@/lib/api';
 import usePageMeta from '@/lib/seoMeta';
 import MusicToggle from '@/components/MusicToggle';
+import { useRemoveBootShell } from '@/lib/bootShell';
 
 const BASE = FUNCTIONS_BASE;
 
@@ -122,7 +123,7 @@ export default function Layout({ children, currentPageName }) {
   const connect = () => { setMenuOpen(false); window.dispatchEvent(new CustomEvent('open_wallet_modal')); };
 
   // The static first-paint shell (index.html) comes off once the real page has painted underneath it.
-  useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('boot-shell')?.remove())); }, []);
+  useRemoveBootShell();
 
   // close the drawer on page change / Escape
   useEffect(() => { setMenuOpen(false); }, [currentPageName]);

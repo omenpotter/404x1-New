@@ -58,6 +58,15 @@ export function normaliseSignInOutput(out) {
   return { address, signedMessage, signature };
 }
 
+const DISPLAY_ENCODING_WALLETS = new Set(['phantom', 'solflare']);
+
+/** Expiry of an issued sign-in message in ms since epoch, or 0 when it has none (canonical `Expiration Time:` or legacy `Expires:`). */
+export function issuedMessageExpiry(message) {
+  const m = typeof message === 'string' ? message.match(/^(?:Expiration Time|Expires): (.+)$/m) : null;
+  const t = m ? Date.parse(m[1].trim()) : NaN;
+  return Number.isFinite(t) ? t : 0;
+}
+
 const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
@@ -87,7 +96,9 @@ export async function signIssuedMessage(walletType, address, issued, provider = 
     return toHex(out.signature);
   }
 
-  const res = await provider.signMessage(expected, 'utf8');
+  // Phantom and Solflare take a display-encoding argument; X1 Wallet and Backpack take none (Backpack's second
+  // parameter is a public key), so they get exactly the one argument the earlier client sent them.
+  const res = DISPLAY_ENCODING_WALLETS.has(walletType) ? await provider.signMessage(expected, 'utf8') : await provider.signMessage(expected);
   const sig = asBytes(res?.signature ?? res);
   if (!sig) throw new Error('Wallet signature failed');
   return toHex(sig);

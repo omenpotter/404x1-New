@@ -5,7 +5,7 @@ import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 import fs from 'node:fs';
 import path from 'node:path';
-import { signIssuedMessage, normaliseSignInOutput, supportsSignIn, toHex } from '../../src/lib/walletSign.js';
+import { signIssuedMessage, normaliseSignInOutput, supportsSignIn, toHex, issuedMessageExpiry } from '../../src/lib/walletSign.js';
 import { composeMessage } from '../../base44/shared/signInMessage.ts';
 
 const kp = nacl.sign.keyPair();
@@ -113,5 +113,24 @@ describe('the frontend never composes a legacy sign-in text', () => {
     const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(jsx?|tsx?)$/.test(e.name) && !/\.generated\./.test(e.name) && /404x1 Authentication/.test(fs.readFileSync(p, 'utf8'))) hits.push(p); } };
     walk(path.resolve(import.meta.dirname, '../../src'));
     expect(hits).toEqual([]);
+  });
+});
+
+describe('review fixes (docs/multichain/SECURITY_REVIEW_2026-12-11.md)', () => {
+  it('each wallet gets the signMessage arguments its API takes (review #7)', async () => {
+    for (const [type, args] of [['x1', 1], ['backpack', 1], ['phantom', 2], ['solflare', 2]]) {
+      const provider = { signMessage: vi.fn(async (bytes) => ({ signature: signBytes(bytes) })) };
+      const sig = await signIssuedMessage(type, address, { message: issued.message }, provider);
+      expect(provider.signMessage.mock.calls[0].length, type).toBe(args);
+      if (args === 2) expect(provider.signMessage.mock.calls[0][1]).toBe('utf8');
+      expect(verify(sig)).toBe(true);
+    }
+  });
+  it('reads the expiry of a canonical message, so a fresh signature is reused for the username step (review #6)', () => {
+    expect(issuedMessageExpiry(issued.message)).toBe(Date.parse('2026-12-11T10:05:00.000Z'));
+    expect(issuedMessageExpiry('404x1\nExpires: 2026-12-11T10:05:00.000Z')).toBe(Date.parse('2026-12-11T10:05:00.000Z'));
+    expect(issuedMessageExpiry('no expiry here')).toBe(0);
+    expect(issuedMessageExpiry('Expiration Time: not a date')).toBe(0);
+    expect(issuedMessageExpiry(undefined)).toBe(0);
   });
 });

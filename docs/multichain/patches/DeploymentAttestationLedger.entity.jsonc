@@ -1,6 +1,8 @@
 // PROPOSED entity schema: NOT applied. Pending owner approval (SCHEMA_CHANGES_FOR_APPROVAL.md, "Pending:
 // DeploymentAttestationLedger"). Deliberately kept OUTSIDE base44/entities/ because GitHub synchronisation applies any
 // schema file merged to main to production. If approved, copy this file to base44/entities/DeploymentAttestationLedger.jsonc.
+// RLS: admin only, like every server-owned entity. A Base44 admin can still edit the record in the data editor, so the
+// admin account is part of the trust root (DEPLOYMENT_ATTESTATION.md section 6a). Keep the app's admin list to the owner.
 {
   "name": "DeploymentAttestationLedger",
   "type": "object",

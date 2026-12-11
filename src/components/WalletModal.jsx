@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { signIssuedMessage } from '@/lib/walletSign';
+import { signIssuedMessage, issuedMessageExpiry } from '@/lib/walletSign';
 
 function saveUser(u) { localStorage.setItem('404x1_user', JSON.stringify(u)); }
 
@@ -124,8 +124,7 @@ export default function WalletModal() {
       // Reuse the signature from connect if still fresh; otherwise re-sign.
       let sig = authSignature;
       let msg = authMessage;
-      const expMatch = msg.match(/Expires: (.+)/);
-      const expiresAt = expMatch ? new Date(expMatch[1]).getTime() : 0;
+      const expiresAt = issuedMessageExpiry(msg);
       if (!sig || !msg || !expiresAt || expiresAt - Date.now() < 60 * 1000) {
         const fresh = await signChallenge(authWalletType, tempWalletAddress);
         sig = fresh.signature;

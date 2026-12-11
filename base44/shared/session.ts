@@ -97,7 +97,13 @@ export async function getSessionPlayer(base44: any, sessionToken: string | undef
     // concurrent first sign-in only becomes visible after both rows exist.
     if (player.ownership_hold === true) return null;
     if (player.wallet_address && Date.now() - Date.parse(player.created_date || '') < NEW_ACCOUNT_RECHECK_MS) {
-      const same = await base44.asServiceRole.entities.Player.filter({ wallet_address: player.wallet_address }, null, 3);
+      // New rows store one spelling (EIP-55 for EVM), so a race between two first sign-ins writes the same text; the lower-case
+      // spelling of older rows is checked too. (Full spelling coverage at sign-in: walletOwnership.ts.)
+      const w = String(player.wallet_address);
+      const spellings = /^0x[0-9a-fA-F]{40}$/.test(w) ? [...new Set([w, w.toLowerCase()])] : [w];
+      const found = new Map<string, any>();
+      for (const sp of spellings) for (const r of (await base44.asServiceRole.entities.Player.filter({ wallet_address: sp }, null, 3)) || []) found.set(r.id, r);
+      const same = [...found.values()];
       if ((same || []).length > 1) {
         await holdPlayers(base44, same.map((p: any) => p.id));
         return null;

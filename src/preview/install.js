@@ -154,6 +154,7 @@ export async function installDemoBackend() {
   env.LAUNCH_DATE = '2026-01-01';
   env.AUTH_CHALLENGE_SECRET = rnd(32); // per page load, in memory only: the demo's simulated backend signs its own challenges
   env.LEGACY_SIGNIN_MODE = 'closed'; // the new frontend never needs the legacy sign-in text
+  env.AUTH_ALLOW_LOCAL_ORIGINS = '1'; // the simulated backend presents itself as the local preview origin (DEMO_ORIGIN)
   env.NOCROSS_CANDIDATE_PREVIEW = '1'; // private preview only: serve the experimental long-path levels on request
   installNetwork();
   CATALOGUE.forEach(([slug, name, category, tier, price_rp, color], i) => seed('Cosmetic', { slug, name, category, tier, price_rp, active: true, sort_order: i, preview_color: color, preview_glow: category === 'frame' ? GLOW[slug] : null, description: '' }));

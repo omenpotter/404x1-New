@@ -55,10 +55,23 @@ export const ALLOWED_ORIGINS = [
   'https://404x1.xyz',
   'https://www.404x1.xyz',
   'https://404x1.base44.app',
+];
+/**
+ * Local development and preview origins. Accepted only where the deployment says so (AUTH_ALLOW_LOCAL_ORIGINS=1: the test
+ * harness, the e2e server and the in-browser demo). Production never sets it, so a page served on a visitor's own machine
+ * (any local dev server) cannot obtain a message the production backend would accept.
+ */
+export const LOCAL_ORIGINS = [
   'http://localhost:5173',
   'http://localhost:4173',
   'http://127.0.0.1:5173',
 ];
+function localOriginsAllowed(): boolean {
+  try {
+    const env = typeof Deno !== 'undefined' && Deno && typeof Deno.env?.get === 'function' ? Deno.env : null;
+    return !!env && String(env.get('AUTH_ALLOW_LOCAL_ORIGINS') || '').trim() === '1';
+  } catch { return false; }
+}
 
 const NONCE_RE = /^[0-9a-f]{32}$/;
 const PROOF_RE = /^[0-9a-f]{64}$/;
@@ -82,7 +95,9 @@ export const isNetwork = (v: unknown): v is Network => (NETWORKS as readonly str
 export const isPurpose = (v: unknown): v is Purpose => (PURPOSES as readonly string[]).includes(String(v));
 
 export function isOriginAllowed(origin: unknown): boolean {
-  return typeof origin === 'string' && ALLOWED_ORIGINS.includes(origin.trim().toLowerCase());
+  if (typeof origin !== 'string') return false;
+  const o = origin.trim().toLowerCase();
+  return ALLOWED_ORIGINS.includes(o) || (LOCAL_ORIGINS.includes(o) && localOriginsAllowed());
 }
 
 /** The address exactly as it appears in the message: EIP-55 checksum for EVM, base58 as given for SVM. '' if invalid. */

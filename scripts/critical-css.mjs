@@ -81,5 +81,5 @@ export function criticalCss(html, bundle, opts = {}) {
   if (css.length < 500 || css.length > (opts.maxBytes || 60000)) return null; // nothing useful, or the shells are not as small as intended
   const tag = link[0].replace('<link rel="stylesheet"', '<link rel="stylesheet" media="print" onload="this.media=\'all\';window.__css=1;if(window.__go)window.__go()"');
   const replacement = `<style data-critical>${css}</style>\n    ${tag}\n    <noscript>${link[0]}</noscript>`;
-  return { html: html.replace(link[0], replacement), bytes: css.length };
+  return { html: html.replace(link[0], () => replacement), bytes: css.length }; // a function: CSS may contain $ sequences
 }

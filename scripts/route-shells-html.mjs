@@ -4,6 +4,10 @@
 // Instead each route's shell travels as an inert <template>; a tiny inline script right after the shell copies the one for
 // the current path into the shell's <main> before the first paint. Routes without a template keep the brand-only header.
 // A small script in <head> preloads only the latin font files the current route's shell actually uses.
+// Elements marked data-shell-unless="key=value" (a placeholder that the real page shows only in one stored state) are
+// dropped when the visitor's stored value says the real page will not show them. If the app never starts (the entry module
+// failed to load), the route content is cleared after 15 s so the shell does not pretend to be loading forever; main.jsx
+// removes the whole shell at 12 s whenever the app is running.
 import fs from 'node:fs';
 import path from 'node:path';
 import { SHELL_FILE, SHELL_SANITISE_VERSION } from './lib/routeShells.mjs';
@@ -51,10 +55,10 @@ export function injectRouteShells(html, bundle, shells) {
   // Real-page heights at capture (412 px and 1366 px wide): where scrollbars take space, the shell shows one exactly when the
   // real page will, so both lay out at the same width (index.html: html[data-shell-scroll]:has(#boot-shell)).
   const heights = Object.fromEntries(Object.entries(shells.routes).filter(([, s]) => s.pageHeight).map(([r, s]) => [r, [s.pageHeight.w412, s.pageHeight.w1366]]));
-  const pick = `<script>(function(){var s=document.getElementById("boot-shell");if(!s)return;${norm}var m=s.querySelector("main[data-shell-slot]"),t=s.querySelectorAll("template[data-route]"),i;for(i=0;i<t.length;i++)if(t[i].getAttribute("data-route")===p){m.appendChild(t[i].content.cloneNode(true));s.setAttribute("data-route",p);break}for(i=t.length-1;i>=0;i--)t[i].remove();var h=${JSON.stringify(heights)}[p];if(h&&h[innerWidth<900?0:1]>innerHeight)document.documentElement.setAttribute("data-shell-scroll","")})()</script>`;
+  const pick = `<script>(function(){var s=document.getElementById("boot-shell");if(!s)return;${norm}var m=s.querySelector("main[data-shell-slot]"),t=s.querySelectorAll("template[data-route]"),i;for(i=0;i<t.length;i++)if(t[i].getAttribute("data-route")===p){m.appendChild(t[i].content.cloneNode(true));s.setAttribute("data-route",p);break}for(i=t.length-1;i>=0;i--)t[i].remove();var c=m.querySelectorAll("[data-shell-unless]");for(i=0;i<c.length;i++){var kv=c[i].getAttribute("data-shell-unless").split("=");try{if(localStorage.getItem(kv[0])===kv[1])c[i].remove()}catch(e){}}setTimeout(function(){if(s.isConnected){m.innerHTML="";s.removeAttribute("data-route")}},15000);var h=${JSON.stringify(heights)}[p];if(h&&h[innerWidth<900?0:1]>innerHeight)document.documentElement.setAttribute("data-shell-scroll","")})()</script>`;
   const preload = `<script>(function(){${norm}var f=${JSON.stringify(fontsByRoute)}[p]||[];f.forEach(function(h){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="";l.href=h;document.head.appendChild(l)})})()</script>`;
-  html = html.replace(/(<main[^>]*data-shell-slot[^>]*>)(<\/main>)/, `$1$2${templates}`);
-  html = html.replace('<!--/boot-shell-->', '<!--/boot-shell-->\n    ' + pick);
-  html = html.replace('</head>', `    ${preload}\n  </head>`);
+  html = html.replace(/(<main[^>]*data-shell-slot[^>]*>)(<\/main>)/, (_, open, close) => open + close + templates); // a function: shell text may contain $ sequences
+  html = html.replace('<!--/boot-shell-->', () => '<!--/boot-shell-->\n    ' + pick);
+  html = html.replace('</head>', () => `    ${preload}\n  </head>`);
   return { html, fonts: [...allFonts] };
 }

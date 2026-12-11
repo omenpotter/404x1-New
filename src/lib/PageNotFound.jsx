@@ -4,9 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import MatrixRain from '@/components/MatrixRain';
 import BrandMark from '@/components/BrandMark';
 import usePageMeta from '@/lib/seoMeta';
+import { useRemoveBootShell } from '@/lib/bootShell';
 
 export default function PageNotFound({}) {
     const location = useLocation();
+    useRemoveBootShell(); // this screen renders outside Layout
     usePageMeta(false); // noindex, nofollow and no canonical for unknown routes
     const pageName = location.pathname.substring(1);
 

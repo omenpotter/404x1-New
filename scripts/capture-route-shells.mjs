@@ -45,7 +45,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // Runs in the page. Keeps allowlisted subtrees plus their ancestors (other siblings removed), then sanitises.
-function extract({ keep, mask, drop }) {
+function extract({ keep, mask, drop, unlessStorage }) {
   const main = document.querySelector('#root main');
   if (!main) return { error: 'no <main> rendered' };
   const clone = main.cloneNode(true);
@@ -92,14 +92,27 @@ function extract({ keep, mask, drop }) {
   clone.querySelectorAll('[data-shell-drop]').forEach((el) => el.remove());
   for (const sel of drop || []) clone.querySelectorAll(sel).forEach((el) => el.remove());
   // Sanitise: no scripts, media, frames or form state; no ids or id references (the real page keeps those); no handlers.
-  clone.querySelectorAll('script,noscript,iframe,object,embed,canvas,video,audio,img,picture,source,template').forEach((el) => el.remove());
-  const ALLOWED_ATTR = new Set(['class', 'style', 'href', 'role', 'aria-hidden', 'viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'd', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'xmlns', 'type', 'placeholder', 'rows', 'disabled', 'data-text', 'data-state', 'data-tone', 'data-shell-mask']);
+  clone.querySelectorAll('script,noscript,iframe,object,embed,canvas,video,audio,img,picture,source,template,link,base,meta,foreignObject').forEach((el) => el.remove());
+  // A form element becomes a plain div (same class), so nothing in a shell can ever submit.
+  for (const f of clone.querySelectorAll('form')) { const d = document.createElement('div'); if (f.className) d.className = f.className; while (f.firstChild) d.appendChild(f.firstChild); f.replaceWith(d); }
+  // A page's own <style> is kept only if it cannot load anything (no url(), @import, escapes or script-like values).
+  for (const st of clone.querySelectorAll('style')) if (/url\(|@import|expression|javascript:|\\/i.test(st.textContent)) st.remove();
+  const ALLOWED_ATTR = new Set(['class', 'style', 'href', 'role', 'aria-hidden', 'viewBox', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'd', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'xmlns', 'type', 'placeholder', 'rows', 'disabled', 'data-text', 'data-state', 'data-tone', 'data-shell-mask', 'data-shell-unless']);
   for (const el of [clone, ...clone.querySelectorAll('*')]) {
     for (const a of [...el.attributes]) {
       const n = a.name.toLowerCase();
-      if (!ALLOWED_ATTR.has(a.name) || /^on/.test(n) || (n === 'href' && !/^\/[A-Za-z0-9/_-]*$/.test(a.value)) || (n === 'style' && /url\(|expression|javascript:/i.test(a.value))) el.removeAttribute(a.name);
+      if (!ALLOWED_ATTR.has(a.name) || /^on/.test(n) || (n === 'href' && !/^\/(?![/\\])[A-Za-z0-9/_-]*$/.test(a.value)) || (n === 'style' && /url\(|expression|javascript:|\\|@import/i.test(a.value))) el.removeAttribute(a.name);
     }
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') { el.removeAttribute('value'); el.textContent = ''; el.setAttribute('disabled', ''); }
+    if (el.tagName === 'BUTTON' || el.tagName === 'SELECT') el.setAttribute('disabled', '');
+  }
+  // A placeholder the real page shows only in one stored state (for example the "music is off" hint on Soundtrack) is
+  // marked with that state; the picker drops it for visitors whose stored value says the real page will not show it.
+  for (const u of unlessStorage || []) {
+    if (!/^[\w-]+$/.test(u.key) || !/^[\w-]+$/.test(u.value)) { missing.push('bad unlessStorage ' + u.key); continue; }
+    const hits = [...clone.querySelectorAll(u.selector)].filter((el) => el.hasAttribute('data-shell-mask'));
+    if (!hits.length) missing.push('unlessStorage ' + u.selector);
+    hits.forEach((el) => el.setAttribute('data-shell-unless', `${u.key}=${u.value}`));
   }
   for (const el of clone.querySelectorAll('[data-shell-mask]')) {
     el.removeAttribute('data-shell-mask');
@@ -121,7 +134,7 @@ for (const r of ROUTE_SHELLS) {
   await page.goto(base + r.path, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(r.ready, { timeout: 15000 });
   await page.waitForTimeout(800); // let lazy page chunks and their styles settle
-  const res = await page.evaluate(extract, { keep: r.keep, mask: r.mask, drop: r.drop });
+  const res = await page.evaluate(extract, { keep: r.keep, mask: r.mask, drop: r.drop, unlessStorage: r.unlessStorage });
   // Height of the real page in this first state: decides whether a classic (space-taking) scrollbar will be showing, so the
   // shell can show one too and both lay out at the same width.
   const tall = async () => page.evaluate(() => document.documentElement.scrollHeight);
@@ -129,7 +142,7 @@ for (const r of ROUTE_SHELLS) {
   // A second viewport proves the kept markup does not depend on JavaScript-driven responsive branches.
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.waitForTimeout(300);
-  const wide = await page.evaluate(extract, { keep: r.keep, mask: r.mask, drop: r.drop });
+  const wide = await page.evaluate(extract, { keep: r.keep, mask: r.mask, drop: r.drop, unlessStorage: r.unlessStorage });
   const heightWide = await tall();
   if (res.error) problems.push(`${r.path}: ${res.error}`);
   if (res.missing?.length) problems.push(`${r.path}: allowlisted selector(s) not found: ${res.missing.join(', ')}`);

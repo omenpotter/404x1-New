@@ -57,4 +57,40 @@ describe('rpc teardown ownership', () => {
     const http = vi.fn(async () => ({ ok: false, status: 403, json: async () => ({}) }));
     await expect(rpcPost({}, { fetchImpl: http, url: 'https://x.test' })).rejects.toThrow('RPC HTTP 403');
   });
+  it('teardown also stops a call waiting in retry backoff (no second attempt)', async () => {
+    vi.useFakeTimers();
+    try {
+      const f = vi.fn(async () => { throw new TypeError('network down'); });
+      const a = rpcPost({}, { fetchImpl: f, url: 'https://x.test', retries: 3 });
+      const done = expect(a).rejects.toMatchObject({ name: 'AbortError' });
+      await vi.advanceTimersByTimeAsync(0); // first attempt failed, now sleeping before the retry
+      expect(f).toHaveBeenCalledTimes(1);
+      expect(rpcInFlight()).toBe(1);
+      expect(abortAllRpc()).toBe(1);
+      await vi.advanceTimersByTimeAsync(10000);
+      await done;
+      expect(f).toHaveBeenCalledTimes(1);
+      expect(rpcInFlight()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+  it('a timeout aborts the request signal with reason TimeoutError, never as a cancellation', async () => {
+    let seen;
+    const f = vi.fn((url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => { seen = init.signal.reason; rej(init.signal.reason); }, { once: true })));
+    await expect(rpcPost({}, { fetchImpl: f, url: 'https://x.test', retries: 0, timeoutMs: 20 })).rejects.toThrow('RPC request timed out');
+    expect(seen && seen.name).toBe('TimeoutError');
+    expect(rpcInFlight()).toBe(0);
+  });
+  it('teardown and caller aborts carry reason AbortError on the request signal', async () => {
+    let seen;
+    const f = vi.fn((url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => { seen = init.signal.reason; rej(init.signal.reason); }, { once: true })));
+    const a = rpcPost({}, { fetchImpl: f, url: 'https://x.test' });
+    await Promise.resolve(); abortAllRpc();
+    await expect(a).rejects.toMatchObject({ name: 'AbortError' });
+    expect(seen && seen.name).toBe('AbortError');
+    const c = new AbortController();
+    const b = rpcPost({}, { fetchImpl: f, url: 'https://x.test', signal: c.signal });
+    await Promise.resolve(); c.abort();
+    await expect(b).rejects.toMatchObject({ name: 'AbortError' });
+    expect(seen && seen.name).toBe('AbortError');
+  });
 });

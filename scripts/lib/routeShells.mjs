@@ -8,9 +8,11 @@
 // `mask` names parts that are NOT shown but still decide where the shown parts sit (a button row beside a title, a status line
 // above the text): they are kept as hidden placeholders (visibility:hidden) so the shell lines up with the real page. Anything
 // that comes before shown content in the same container is masked automatically; anything after it is dropped.
+// `unlessStorage` marks a placeholder the real page shows only in one stored state; the picker drops it for visitors whose
+// stored value says the real page will not show it.
 // `ready` is the element the capture waits for (normally the route's largest paint). Paths are matched case-insensitively.
 export const SHELL_FILE = 'src/shells/route-shells.generated.json';
-export const SHELL_SANITISE_VERSION = 2;
+export const SHELL_SANITISE_VERSION = 3;
 
 export const ROUTE_SHELLS = [
   { path: '/', ready: '.hm-title', keep: ['.hm-hero > .ds-eyebrow', '.hm-title', '.hm-tagline', '.hm-intro'] },
@@ -26,7 +28,9 @@ export const ROUTE_SHELLS = [
   { path: '/Arena/Duel', ready: '.game-title p', keep: ['.game-title'], mask: ['.game-hud'] },
   { path: '/Arena/Merge', ready: '.game-title p', keep: ['.game-title'], mask: ['.game-hud'] },
   { path: '/Arena/NoCross', ready: '.game-title p', keep: ['.game-title'], mask: ['.game-hud'] },
-  { path: '/Arena/Soundtrack', ready: '.snd-intro', keep: ['.arena-section-head h2', '.snd-album', '.snd-intro'], mask: ['.arena-section-head > *:not(h2)'] },
+  { path: '/Arena/Soundtrack', ready: '.snd-intro', keep: ['.arena-section-head h2', '.snd-album', '.snd-intro'], mask: ['.arena-section-head > *:not(h2)'],
+    // The real page shows the "music is off" hint only while music is off; visitors with music on get the shell without it.
+    unlessStorage: [{ selector: 'p.hint', key: '404x1_music_enabled', value: '1' }] },
 ];
 
 // Text that must never appear in a shell: live or personal values and calls to action.

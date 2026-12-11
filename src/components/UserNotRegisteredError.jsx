@@ -1,7 +1,9 @@
 import React from 'react';
 import MatrixRain from '@/components/MatrixRain';
+import { useRemoveBootShell } from '@/lib/bootShell';
 
 const UserNotRegisteredError = () => {
+  useRemoveBootShell(); // this screen renders outside Layout
   return (
     <div className="ds-shell ds-center">
       <div className="ds-atmos" aria-hidden="true"><div className="ds-vignette" /><div className="ds-grid" /><MatrixRain /><div className="ds-scan" /></div>
