@@ -29,7 +29,10 @@ export const ALLOWED_ORIGINS = [
 export const LEGACY_SIGNIN_SUNSET = '2026-12-22T00:00:00.000Z';
 
 const NONCE_RE = /^[0-9a-f]{32}$/;
-const MESSAGE_RE = /^404x1 Authentication\nOrigin: (\S+)\nWallet: (\S+)\nPurpose: sign-in\nIssued: (\S+)\nExpires: (\S+)\nNonce: ([0-9a-f]{32})\nProof: ([0-9a-f]{64})$/;
+const CHAINS = ['solana', 'x1', 'evm'] as const;
+// EIP-4361 / Sign-In-With-Solana layout. The wallet shows the domain it is asked to sign in to; the server binds the same
+// domain, URI, chain, nonce and validity window into an HMAC proof carried as the Request ID.
+const MESSAGE_RE = /^(\S+) wants you to sign in with your (Solana|X1|Ethereum) account:\n(\S+)\n\nSign in to 404x1\. This request does not cost anything and authorises no transfer\.\n\nURI: (\S+)\nVersion: 1\nChain ID: (solana|x1|evm)\nNonce: ([0-9a-f]{32})\nIssued At: (\S+)\nExpiration Time: (\S+)\nRequest ID: ([0-9a-f]{64})$/;
 
 /** EVM addresses are case-insensitive; SVM addresses are case-sensitive base58. */
 export function normalizeWallet(address: unknown): string {
@@ -58,31 +61,39 @@ export function challengeSecret(): string | null {
 
 export interface ChallengeFields {
   origin: string;
+  chain?: string;
   wallet: string;
   issued: string;
   expires: string;
   nonce: string;
 }
 
-/** The exact text the wallet signs. Field order is fixed and every field is bound into the proof. */
+const hostOf = (origin: string) => origin.replace(/^https?:\/\//, '');
+const chainLabel = (c: string) => (c === 'evm' ? 'Ethereum' : c === 'x1' ? 'X1' : 'Solana');
+/** The exact text the wallet signs (without the Request ID line, which carries the server proof). Canonical: fixed field order. */
 export function challengeText(f: ChallengeFields): string {
+  const chain = f.chain && (CHAINS as readonly string[]).includes(f.chain) ? f.chain : 'solana';
   return [
-    '404x1 Authentication',
-    `Origin: ${f.origin}`,
-    `Wallet: ${normalizeWallet(f.wallet)}`,
-    'Purpose: sign-in',
-    `Issued: ${f.issued}`,
-    `Expires: ${f.expires}`,
+    `${hostOf(f.origin)} wants you to sign in with your ${chainLabel(chain)} account:`,
+    normalizeWallet(f.wallet),
+    '',
+    'Sign in to 404x1. This request does not cost anything and authorises no transfer.',
+    '',
+    `URI: ${f.origin}`,
+    'Version: 1',
+    `Chain ID: ${chain}`,
     `Nonce: ${f.nonce}`,
+    `Issued At: ${f.issued}`,
+    `Expiration Time: ${f.expires}`,
   ].join('\n');
 }
 
-export function parseChallenge(message: unknown): (ChallengeFields & { proof: string }) | null {
+export function parseChallenge(message: unknown): (ChallengeFields & { proof: string; chain: string; domain: string }) | null {
   const m = MESSAGE_RE.exec(String(message));
   if (!m) return null;
-  const [, origin, wallet, issued, expires, nonce, proof] = m;
+  const [, domain, , wallet, origin, chain, nonce, issued, expires, proof] = m;
   if (!NONCE_RE.test(nonce)) return null;
-  return { origin, wallet: normalizeWallet(wallet), issued, expires, nonce, proof };
+  return { domain, origin, chain, wallet: normalizeWallet(wallet), issued, expires, nonce, proof };
 }
 
 function hex(bytes: ArrayBuffer): string {
@@ -115,8 +126,9 @@ export interface IssuedChallenge {
 }
 
 /** Issue a fresh challenge for `wallet` on `origin`. The nonce is generated here, never by the caller. */
-export async function issueChallenge(input: { secret: string | null; wallet: unknown; origin: unknown; now?: number }): Promise<IssuedChallenge> {
+export async function issueChallenge(input: { secret: string | null; wallet: unknown; origin: unknown; chain?: string; now?: number }): Promise<IssuedChallenge> {
   const { secret, wallet, origin, now = Date.now() } = input;
+  const chain = (CHAINS as readonly string[]).includes(String(input.chain)) ? String(input.chain) : (/^0x/i.test(String(wallet)) ? 'evm' : 'solana');
   if (!secret) return { ok: false, reason: 'secret_missing' };
   if (!isOriginAllowed(origin)) return { ok: false, reason: 'origin_not_allowed' };
   const normal = normalizeWallet(wallet);
@@ -128,11 +140,11 @@ export async function issueChallenge(input: { secret: string | null; wallet: unk
   const issued = new Date(now).toISOString();
   const expires = new Date(now + CHALLENGE_TTL_MS).toISOString();
 
-  const fields: ChallengeFields = { origin: String(origin).trim().toLowerCase(), wallet: normal, issued, expires, nonce };
+  const fields: ChallengeFields = { origin: String(origin).trim().toLowerCase(), chain, wallet: normal, issued, expires, nonce };
   const proof = await sign(secret, challengeText(fields));
   return {
     ok: true,
-    message: `${challengeText(fields)}\nProof: ${proof}`,
+    message: `${challengeText(fields)}\nRequest ID: ${proof}`,
     nonce,
     expires_at: expires,
   };
@@ -141,13 +153,14 @@ export async function issueChallenge(input: { secret: string | null; wallet: unk
 export type ChallengeFailure = 'secret_missing' | 'not_a_challenge' | 'origin_not_allowed' | 'wallet_mismatch' | 'bad_proof' | 'malformed' | 'not_yet_valid' | 'expired';
 
 /** Verify that `message` is a live challenge this server issued for `wallet`. */
-export async function verifyChallenge(input: { secret: string | null; message: unknown; wallet: unknown; now?: number }): Promise<{ ok: boolean; reason?: ChallengeFailure; nonce?: string }> {
+export async function verifyChallenge(input: { secret: string | null; message: unknown; wallet: unknown; now?: number }): Promise<{ ok: boolean; reason?: ChallengeFailure; nonce?: string; chain?: string }> {
   const { secret, message, wallet, now = Date.now() } = input;
   if (!secret) return { ok: false, reason: 'secret_missing' };
 
   const parsed = parseChallenge(message);
   if (!parsed) return { ok: false, reason: 'not_a_challenge' };
   if (!isOriginAllowed(parsed.origin)) return { ok: false, reason: 'origin_not_allowed' };
+  if (parsed.domain !== hostOf(parsed.origin)) return { ok: false, reason: 'origin_not_allowed' }; // signed domain must match the signed URI
   if (normalizeWallet(wallet) !== parsed.wallet) return { ok: false, reason: 'wallet_mismatch' };
 
   const expected = await sign(secret, challengeText(parsed));
@@ -159,7 +172,7 @@ export async function verifyChallenge(input: { secret: string | null; message: u
   if (now < issued - 60_000) return { ok: false, reason: 'not_yet_valid' };
   if (now > expires) return { ok: false, reason: 'expired' };
 
-  return { ok: true, nonce: parsed.nonce };
+  return { ok: true, nonce: parsed.nonce, chain: parsed.chain };
 }
 
 /**

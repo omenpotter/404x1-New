@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
         //   2. the legacy client-composed message, accepted only until LEGACY_SIGNIN_SUNSET because the published
         //      frontend does not request a challenge yet. Delete that branch once the new client is live.
         const rawMessage = String(message);
+        const body_network = payload.network ? String(payload.network) : '';
         let nonce = '';
         // Issue time of a server-issued challenge. It is the server's clock, so it can serve as the account's
         // monotonic mark; the legacy message has only a client timestamp and is left at 0.
@@ -92,6 +93,10 @@ Deno.serve(async (req) => {
             const reqOrigin = req.headers.get('origin');
             if (!reqOrigin || String(reqOrigin).replace(/\/$/, '') !== String((challenge as any).origin || '').replace(/\/$/, '')) {
                 return new Response(JSON.stringify({ success: false, error: 'This sign-in was started on another site. Connect from 404x1 to continue.' }), { status: 200, headers });
+            }
+            // chain identity is signed: a stated network must equal the challenge's chain (no cross-network redemption)
+            if (!body_network || body_network !== (checked as any).chain) { // the network must be stated and equal the signed chain
+                return new Response(JSON.stringify({ success: false, error: 'This sign-in was issued for a different network. Please connect again.' }), { status: 200, headers });
             }
             nonce = checked.nonce || '';
             challengeIssuedMs = Date.parse(challenge.issued) || 0;

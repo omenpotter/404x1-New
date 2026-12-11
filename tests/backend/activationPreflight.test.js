@@ -298,3 +298,27 @@ describe('F4: stale ledger lock', () => {
     expect(consumeNonces(l, ['8'.repeat(32)]).ok).toBe(false);
   });
 });
+
+describe('F9: deployment gate recorded in code is checked by the pre-flight', () => {
+  const run2 = (args) => spawnSync('node', ['scripts/reward-activation-preflight.mjs', ...args], { encoding: 'utf8' });
+  it('qualify/ready require the recorded qualified commit to be empty; post requires equality with the external commit', () => {
+    const q = run2(['--phase', 'qualify']); expect(q.status).toBe(0); expect(q.stdout).toMatch(/QUALIFIED_DEPLOYMENT_COMMIT is empty/);
+    const p = run2(['--phase', 'post', '--deployed-commit', 'e'.repeat(40)]); expect(p.status).toBe(2); expect(p.stdout).toMatch(/FAIL.*QUALIFIED_DEPLOYMENT_COMMIT equals/);
+    const none = run2(['--phase', 'post']); expect(none.stdout).toMatch(/FAIL.*QUALIFIED_DEPLOYMENT_COMMIT equals/);
+  });
+});
+
+describe('review finding 4: stale-lock takeover is atomic', () => {
+  it('12 racing processes over a dead owner lock: exactly one consumes the nonce, the ledger has no duplicates', async () => {
+    const { spawn } = await import('node:child_process');
+    for (let trial = 0; trial < 6; trial++) {
+      const l = path.join(os.tmpdir(), `race-${crypto.randomBytes(5).toString('hex')}`);
+      fs.writeFileSync(`${l}.lock`, `999999999 ${Date.now()} deadtoken`);
+      const code = `import('${path.resolve('scripts/lib/activationEvidence.mjs')}').then(m=>{const r=m.consumeNonces(process.argv[1],['a'.repeat(32)]);process.exit(r.ok?0:3)})`;
+      const run = () => new Promise((res) => spawn('node', ['-e', code, l]).on('close', res));
+      const codes = await Promise.all(Array.from({ length: 12 }, run));
+      expect(codes.filter((c) => c === 0).length, `trial ${trial}`).toBe(1);
+      expect(fs.readFileSync(l, 'utf8').split('\n').filter(Boolean).length).toBe(1);
+    }
+  }, 120000);
+});

@@ -44,6 +44,11 @@ if (phase !== 'pause') {
   add('gates', `EXECUTOR_ARMED = ${armed} (expected ${wantOpen ? 'true' : 'false'} in phase ${phase})`, armed === String(wantOpen) ? 'PASS' : 'FAIL');
   add('gates', `FINANCIAL_GATE = ${gate} (expected ${wantOpen ? 'OPEN' : 'HOLD'} in phase ${phase})`, gate === (wantOpen ? 'OPEN' : 'HOLD') ? 'PASS' : 'FAIL');
 }
+// F9: the qualified deployment commit recorded in code must be empty before activation and, in `post`, equal the externally supplied deployed commit
+const qdc = /export const QUALIFIED_DEPLOYMENT_COMMIT = '([0-9a-f]*)'/.exec(gates)?.[1];
+const extDeployed = String(arg('--deployed-commit') || process.env.EXPECTED_DEPLOYED_COMMIT || '').trim().toLowerCase();
+if (phase === 'post') add('gates', 'QUALIFIED_DEPLOYMENT_COMMIT equals the externally supplied, independently read deployed commit', /^[0-9a-f]{40}$/.test(extDeployed) && qdc === extDeployed ? 'PASS' : 'FAIL', qdc ? 'recorded' : 'empty');
+else if (phase !== 'pause') add('gates', 'QUALIFIED_DEPLOYMENT_COMMIT is empty before activation (deployment gate closed)', qdc === '' ? 'PASS' : 'FAIL', qdc || '');
 add('gates', `SETTLEMENT_ARMED = ${settle} (automatic deferred settlement must always be false)`, settle === 'false' ? 'PASS' : 'FAIL');
 
 // ---- C. stored policy (live row exported by the owner; fail closed when absent in phases that need it)

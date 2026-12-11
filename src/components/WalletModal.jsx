@@ -5,8 +5,11 @@ function saveUser(u) { localStorage.setItem('404x1_user', JSON.stringify(u)); }
 
 // The server issues the sign-in text; the wallet signs it. The challenge is bound to this wallet, this origin, the
 // sign-in purpose and a short expiry, and its nonce is single-use, so a captured signature cannot be replayed.
-async function requestChallenge(address) {
-  const res = await base44.functions.invoke('authChallenge', { wallet_address: address });
+// The chain is part of the signed sign-in text (Chain ID) and is checked again when the signature is redeemed.
+const chainFor = (walletType) => (walletType === 'x1' ? 'x1' : walletType === 'metamask' ? 'evm' : 'solana');
+
+async function requestChallenge(address, chain) {
+  const res = await base44.functions.invoke('authChallenge', { wallet_address: address, network: chain });
   const data = res.data;
   if (!data?.success || !data.message) throw new Error(data?.error || 'Could not start sign-in. Please try again.');
   return data;
@@ -32,7 +35,7 @@ async function signMessage(walletType, address, message) {
 }
 
 async function signChallenge(walletType, address) {
-  const { message } = await requestChallenge(address);
+  const { message } = await requestChallenge(address, chainFor(walletType));
   const signature = await signMessage(walletType, address, message);
   return { message, signature };
 }
@@ -109,7 +112,7 @@ export default function WalletModal() {
       setAuthWalletType(walletType);
       setAuthSignature(signature);
       setAuthMessage(message);
-      const response = await base44.functions.invoke('authWallet', { wallet_address: address, signature, message });
+      const response = await base44.functions.invoke('authWallet', { wallet_address: address, signature, message, network: chainFor(walletType) });
       const data = response.data;
 
       if (data.success && data.user) {
@@ -147,7 +150,7 @@ export default function WalletModal() {
         setAuthSignature(sig);
         setAuthMessage(msg);
       }
-      const response = await base44.functions.invoke('authWallet', { wallet_address: tempWalletAddress, username: usernameInput, signature: sig, message: msg });
+      const response = await base44.functions.invoke('authWallet', { wallet_address: tempWalletAddress, username: usernameInput, signature: sig, message: msg, network: chainFor(authWalletType) });
       const data = response.data;
       if (data.success) {
         const u = data.user || data.player;

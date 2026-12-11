@@ -149,13 +149,13 @@ describe('challenge validity, binding and malformed input', () => {
   it('rejects a tampered challenge: changed purpose, changed proof, changed expiry', async () => {
     const p = await newPlayer('rp_kai');
     const m = await challenge(p.wallet);
-    const purpose = m.replace('Purpose: sign-in', 'Purpose: link-wallet');
+    const purpose = m.replace('Sign in to 404x1.', 'Sign in to Another.');
     expect((await redeem(p.wallet, purpose)).json.success).toBe(false);
-    const proof = m.replace(/Proof: [0-9a-f]{64}/, `Proof: ${'0'.repeat(64)}`);
+    const proof = m.replace(/Request ID: [0-9a-f]{64}/, `Request ID: ${'0'.repeat(64)}`);
     const proofRes = await redeem(p.wallet, proof);
     expect(proofRes.json.success).toBe(false);
     expect(proofRes.json.error).toMatch(/not issued by 404x1/);
-    const expiry = m.replace(/Expires: \S+/, 'Expires: 2030-01-01T00:00:00.000Z');
+    const expiry = m.replace(/Expiration Time: \S+/, 'Expiration Time: 2030-01-01T00:00:00.000Z');
     expect((await redeem(p.wallet, expiry)).json.success).toBe(false);
     expect(db.dump('Player')[0].last_auth_nonce).toBeDefined();
   });

@@ -46,6 +46,11 @@ async function loadOnce(name) {
 
 /** Call a function like the Base44 gateway would: POST JSON, get {status, json}. */
 export async function call(name, body = {}, headers = {}) {
+  // The web client always states the network of the sign-in it is redeeming. Mirror that here unless a test sets `network: null`
+  // explicitly to exercise the missing-network refusal.
+  if (name === 'authWallet' && body.network === undefined && typeof body.message === 'string') {
+    const m = /\nChain ID: (solana|x1|evm)\n/.exec(body.message); if (m) body = { ...body, network: m[1] };
+  }
   const handler = await load(name);
   const req = new Request(`http://isolated.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', ...headers }, body: JSON.stringify(body) });
   const res = await handler(req);
