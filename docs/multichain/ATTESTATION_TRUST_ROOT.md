@@ -21,3 +21,6 @@ Limits: this proves the owner key signed the evidence; it does not prove the und
 - Phases `ready`/`post` FAIL unless `ACTIVATION_NONCE_LEDGER` names a readable, writable file (created if absent). A nonce already in the ledger is rejected. After a fully passing run, add `--record-nonces` to consume the nonces (single use).
 - Every evidence file must carry `deployed_commit` (inside the signed content) equal to the externally supplied `EXPECTED_DEPLOYED_COMMIT` / `--deployed-commit` (the Base44 `last_deployed_git_commit_hash`, read by the owner from the Builder, not from this repo). Missing → fail closed.
 - Tests: 3 more adversarial tests (35 in the file).
+
+## Deployment attestation (added 2026-12-11)
+The same externally anchored fingerprint (`OWNER_KEY_FINGERPRINT`, sha256 of the owner key's DER SPKI) is the trust root of the owner-signed **deployment attestation**: a statement naming a commit and the deterministic fingerprint of that commit's backend source, with expiry and a single-use nonce recorded in a durable ledger. The runtime reward gate requires it in addition to the existing deployment-commit checks. It proves what the owner signed and that the platform secret matches; it does **not** prove which code Base44 executes. Full description, provisioning, signing, pause/rollback and tests: `DEPLOYMENT_ATTESTATION.md`.

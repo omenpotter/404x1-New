@@ -47,3 +47,6 @@ Server-authoritative timers, turn deadlines and results are untouched; only the 
 | Actors (one per match) | **not created**: guarantees, SDK compatibility and plan eligibility are unestablished, and it needs your approval (blocker 7) |
 | long-polling / server-sent events from a function | not documented as supported |
 | response compression / smaller payload | negligible vs. call count; not done |
+
+## Page load (11 Dec 2026)
+Route-level first-paint shells (`ROUTE_FIRST_PAINT_SHELLS.md`) brought every one of the 14 public pages to a Lighthouse mobile median of 99 or 100 (5 runs each, lowest single run 96) on the final build. Cost: `index.html` grows from about 7.9 KB to 17.9 KB gzip (70,038 B raw on the final build), roughly 50 ms on Lighthouse's simulated mobile link; no new runtime dependency.

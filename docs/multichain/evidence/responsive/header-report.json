@@ -65,9 +65,9 @@
  {
   "role": "member",
   "width": 1401,
-  "links": 10,
+  "links": 0,
   "overlap": false,
-  "burger": false,
+  "burger": true,
   "over": 0,
   "pass": true
  },
@@ -281,9 +281,9 @@
  {
   "role": "moderator",
   "width": 1901,
-  "links": 12,
+  "links": 0,
   "overlap": false,
-  "burger": false,
+  "burger": true,
   "over": 0,
   "pass": true
  },
@@ -434,9 +434,9 @@
  {
   "role": "admin",
   "width": 1901,
-  "links": 16,
+  "links": 0,
   "overlap": false,
-  "burger": false,
+  "burger": true,
   "over": 0,
   "pass": true
  },
@@ -587,9 +587,9 @@
  {
   "role": "superuser",
   "width": 1901,
-  "links": 16,
+  "links": 0,
   "overlap": false,
-  "burger": false,
+  "burger": true,
   "over": 0,
   "pass": true
  },

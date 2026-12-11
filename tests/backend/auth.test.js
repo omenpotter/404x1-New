@@ -1,7 +1,10 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, afterAll } from 'vitest';
 import { call, login, newWallet, sign, authMessage, nonce, db, newPlayer, destroyWallet, cleanup } from '../harness/backend.js';
 
-beforeEach(() => db.resetDb());
+// This file also covers the LEGACY client-composed sign-in (freshness windows, nonce history) for as long as that path
+// exists, so it runs with the legacy path explicitly open. The harness default is 'closed' (the post-release state).
+beforeEach(() => { db.resetDb(); globalThis.__env = { LEGACY_SIGNIN_MODE: 'open' }; });
+afterEach(() => { globalThis.__env = {}; });
 afterAll(cleanup);
 
 describe('wallet authentication (real authWallet handler, isolated in-memory backend)', () => {
@@ -31,7 +34,7 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
   });
 
   it('single-use nonce: the same signed message cannot be used twice for an existing account', async () => {
-    const p = await newPlayer('qa_bob');
+    const p = await newPlayer('qa_bob', { legacy: true });
     const m = authMessage();
     expect((await login(p.wallet, null, { message: m })).json.success).toBe(true);
     const replay = await login(p.wallet, null, { message: m });
@@ -39,7 +42,7 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
   });
 
   it('REGRESSION: an OLDER captured signature is rejected after a newer login (the previous scheme accepted it)', async () => {
-    const p = await newPlayer('qa_carol');
+    const p = await newPlayer('qa_carol', { legacy: true });
     const a = authMessage(), b = authMessage();
     expect((await login(p.wallet, null, { message: a })).json.success).toBe(true);
     expect((await login(p.wallet, null, { message: b })).json.success).toBe(true);
@@ -48,14 +51,14 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
   });
 
   it('concurrent replay: 12 simultaneous submissions of one signed message mint exactly one session', async () => {
-    const p = await newPlayer('qa_dave');
+    const p = await newPlayer('qa_dave', { legacy: true });
     const m = authMessage(); const sig = sign(p.wallet, m);
     const rs = await Promise.all(Array.from({ length: 12 }, () => login(p.wallet, null, { message: m, signature: sig })));
     expect(rs.filter((r) => r.json.success).length).toBe(1);
   });
 
   it('survives a process restart: nonce history lives in the database row, not in memory', async () => {
-    const p = await newPlayer('qa_erin'); const m = authMessage();
+    const p = await newPlayer('qa_erin', { legacy: true }); const m = authMessage();
     await login(p.wallet, null, { message: m });
     const row = db.dump('Player')[0];
     expect(row.last_auth_nonce).toContain(m.match(/Nonce: (\w+)/)[1]);
@@ -65,7 +68,7 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
   });
 
   it('freshness: 5 minutes for a returning account, future-dated messages refused, 30 minutes only for a new wallet', async () => {
-    const p = await newPlayer('qa_frank');
+    const p = await newPlayer('qa_frank', { legacy: true });
     const stale = authMessage(nonce(), Date.now() - 6 * 60 * 1000);
     expect((await login(p.wallet, null, { message: stale })).json.error).toMatch(/expired/);
     expect((await login(p.wallet, null, { message: authMessage(nonce(), Date.now() + 10 * 60 * 1000) })).json.success).toBe(false);
@@ -76,10 +79,24 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
     expect((await login(old, 'qa_hank', { message: authMessage(nonce(), Date.now() - 31 * 60 * 1000) })).json.error).toMatch(/expired/);
   });
 
+  it('no downgrade: once an account has used the server-issued sign-in, a legacy message no longer signs it in', async () => {
+    const p = await newPlayer('qa_mia'); // registered with a server challenge, so the account carries a mark
+    const r = await login(p.wallet, null, { message: authMessage() });
+    expect(r.json.success).toBe(false);
+    expect(r.json.code).toBe('LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT');
+    // a legacy-only account still works while the window is open, and stops after its first challenge sign-in
+    const q = await newPlayer('qa_noa', { legacy: true });
+    expect((await login(q.wallet, null, { message: authMessage() })).json.success).toBe(true);
+    expect((await login(q.wallet)).json.success).toBe(true);
+    expect((await login(q.wallet, null, { message: authMessage() })).json.code).toBe('LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT');
+  });
+
   it('keeps only a bounded nonce history (no unbounded growth) and stays replay-safe inside it', async () => {
-    const p = await newPlayer('qa_ivy'); const used = [];
+    const p = await newPlayer('qa_ivy', { legacy: true }); const used = [];
     for (let i = 0; i < 12; i++) { const m = authMessage(); used.push(m); expect((await login(p.wallet, null, { message: m })).json.success).toBe(true); }
     expect(db.dump('Player')[0].last_auth_nonce.split(',').length).toBeLessThanOrEqual(8);
+    // A legacy-only account has no monotonic mark, so all 8 slots hold nonces. (Legacy messages carry no server time,
+    // which is one reason the legacy path is being retired.)
     for (const m of used.slice(-8)) expect((await login(p.wallet, null, { message: m })).json.success).toBe(false);
   });
 

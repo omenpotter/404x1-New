@@ -5,11 +5,14 @@ import { corsHeaders } from '../../shared/cors.ts';
 import { usernameKey, validateUsername } from '../../shared/usernames.ts';
 import { isAuthMessage, isFresh, messageTime, nonceSeen, recordNonce, readMark, challengeConsumed, NEW_WALLET_MAX_AGE_MS } from '../../shared/authNonce.ts';
 import { challengeSecret, legacySigninClosed, parseChallenge, verifyChallenge } from '../../shared/authChallenge.ts';
-import { walletOwners, claimRank, AMBIGUOUS_MESSAGE } from '../../shared/walletOwnership.ts';
+import { parseMessage } from '../../shared/signInMessage.ts';
+import { walletOwners, claimRank, AMBIGUOUS_MESSAGE, storedWallet } from '../../shared/walletOwnership.ts';
+import { walletKey } from '../../shared/signInMessage.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
 // (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
 const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
+const LEGACY_FUTURE_SKEW_MS = 60 * 1000; // clock skew tolerated for a legacy message dated ahead of the server
 
 // Signature verification lives in base44/shared/walletSignature.ts and is shared with
 // the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
@@ -19,12 +22,12 @@ const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
 // stored username instead. That fallback is a bounded scan and drains as players return.
 async function usernameTaken(base44: any, key: string, walletAddress: string): Promise<boolean> {
     const byKey = await base44.asServiceRole.entities.Player.filter({ username_key: key }, null, 50);
-    if ((byKey || []).some((p: any) => p.wallet_address !== walletAddress)) return true;
+    if ((byKey || []).some((p: any) => walletKey(p.wallet_address) !== walletKey(walletAddress))) return true;
 
     const existing = await base44.asServiceRole.entities.Player.filter({}, null, 1000);
     return (existing || []).some((p: any) =>
         !p.username_key &&
-        p.wallet_address !== walletAddress &&
+        walletKey(p.wallet_address) !== walletKey(walletAddress) &&
         usernameKey(p.username) === key
     );
 }
@@ -74,10 +77,19 @@ Deno.serve(async (req) => {
 
         const challenge = parseChallenge(rawMessage);
         if (challenge) {
-            const checked = await verifyChallenge({ secret: challengeSecret(), message: rawMessage, wallet: wallet_address });
+            // Every binding is checked in one place (signInMessage.ts): signed purpose = sign-in, allowlisted origin with
+            // domain == URI host, the browser Origin present and equal to the signed URI, the stated network equal to the
+            // signed network, wallet match, HMAC proof, validity window. The Origin header is defence in depth: a relaying
+            // server can forge it, which is why wallet-native domain checking (SIWS signIn / EIP-4361 aware wallets) matters.
+            const checked = await verifyChallenge({
+                secret: challengeSecret(), message: rawMessage, wallet: wallet_address,
+                network: body_network, requestOrigin: req.headers.get('origin'),
+            });
             if (!checked.ok) {
                 const error = {
                     origin_not_allowed: 'This sign-in was started on another site. Connect from 404x1 to continue.',
+                    origin_mismatch: 'This sign-in was started on another site. Connect from 404x1 to continue.',
+                    wrong_network: 'This sign-in was issued for a different network. Please connect again.',
                     wallet_mismatch: 'This signature was issued for a different wallet.',
                     expired: 'Your sign-in expired — please connect again.',
                     not_yet_valid: 'This sign-in is not valid yet — please connect again.',
@@ -87,25 +99,17 @@ Deno.serve(async (req) => {
                 if (checked.reason === 'secret_missing') console.error('authWallet: no challenge signing secret configured');
                 return new Response(JSON.stringify({ success: false, error }), { status: 200, headers });
             }
-            // Review F15 (partial): the browser's Origin must be present and must be the origin the challenge was issued for.
-            // A relaying server can omit or forge this header, so it is defence in depth; the full fix is a standard SIWS/EIP-4361
-            // message that the wallet itself checks against the page domain (needs real-wallet testing, see handover).
-            const reqOrigin = req.headers.get('origin');
-            if (!reqOrigin || String(reqOrigin).replace(/\/$/, '') !== String((challenge as any).origin || '').replace(/\/$/, '')) {
-                return new Response(JSON.stringify({ success: false, error: 'This sign-in was started on another site. Connect from 404x1 to continue.' }), { status: 200, headers });
-            }
-            // chain identity is signed: a stated network must equal the challenge's chain (no cross-network redemption)
-            if (!body_network || body_network !== (checked as any).chain) { // the network must be stated and equal the signed chain
-                return new Response(JSON.stringify({ success: false, error: 'This sign-in was issued for a different network. Please connect again.' }), { status: 200, headers });
-            }
-            nonce = checked.nonce || '';
-            challengeIssuedMs = Date.parse(challenge.issued) || 0;
+            nonce = challenge.nonce;
+            challengeIssuedMs = Date.parse(challenge.issuedAt) || 0;
+        } else if (parseMessage(rawMessage)) {
+            // A canonical message for another purpose (wallet linking) is never a sign-in proof.
+            return new Response(JSON.stringify({ success: false, error: 'This signature was made for another purpose and cannot sign you in.' }), { status: 200, headers });
         } else if (isAuthMessage(rawMessage)) {
             if (legacySigninClosed()) {
                 return new Response(JSON.stringify({ success: false, error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
             }
             const msgTime = messageTime(rawMessage);
-            if (msgTime === null || Math.abs(Date.now() - msgTime) > MAX_AGE_MS) {
+            if (msgTime === null || Date.now() - msgTime > MAX_AGE_MS || msgTime - Date.now() > LEGACY_FUTURE_SKEW_MS) { // a client-chosen time may not be in the future
                 return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
             }
             const nonceMatch = rawMessage.match(/Nonce: ([0-9a-fA-F]{16,64})/);
@@ -135,6 +139,11 @@ Deno.serve(async (req) => {
         let existing = owners.players[0] || null;
 
         // A challenge already carries its own expiry, checked above; the legacy window still needs its freshness rule.
+        // No downgrade: once an account has redeemed a server-issued challenge (it then carries a mark), the weaker
+        // client-composed message never signs it in again, even while the legacy window is still open for others.
+        if (existing && !challenge && readMark(existing.last_auth_nonce) > 0) {
+            return new Response(JSON.stringify({ success: false, code: 'LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT', error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
+        }
         if (existing && !challenge && !isFresh(rawMessage, Date.now(), true)) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
         }
@@ -220,7 +229,7 @@ Deno.serve(async (req) => {
         let p;
         try {
             p = await base44.asServiceRole.entities.Player.create({
-                wallet_address,
+                wallet_address: storedWallet(wallet_address), // EVM: one stored spelling (EIP-55)
                 username,
                 username_key: key,
                 reputation_points: 0,
@@ -286,6 +295,6 @@ Deno.serve(async (req) => {
 
     } catch (error) {
         console.error('authWallet error:', error);
-        return new Response(JSON.stringify({ success: false, error: error.message || 'Authentication failed' }), { status: 200, headers });
+        return new Response(JSON.stringify({ success: false, error: 'Authentication failed' }), { status: 200, headers }); // details stay in the log
     }
 });

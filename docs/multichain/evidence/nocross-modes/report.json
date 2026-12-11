@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-10T19:09:22.016Z",
+ "generatedAt": "2026-12-11T12:46:43.932Z",
  "mode": "real Chromium, real client engine, stubbed server, server-rule validation",
  "checks": [
   {
-   "name": "nocross-daily: served 7x7 puzzle with 7 pairs and 6 blocked cells is proved unique by the independent solver",
+   "name": "nocross-daily: served 7x7 puzzle with 8 pairs and 6 blocked cells is proved unique by the independent solver",
    "pass": true,
    "detail": "solutions=1"
   },
@@ -20,7 +20,7 @@
   {
    "name": "nocross-daily: first connection registers",
    "pass": true,
-   "detail": "1/7"
+   "detail": "1/8"
   },
   {
    "name": "nocross-daily: a path cannot be drawn over an occupied cell (count unchanged)",

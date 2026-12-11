@@ -54,3 +54,39 @@ Vitest 1024 / 97 files; tsc 0; ESLint 0 warnings; `npm audit` 0; production, pre
 
 ## Ratings (evidence-based, no inflation; 9.5 is the owner standard and is NOT reached on every axis)
 Code/tests 9.3 · Security design 8.5 (F15 not wallet-verified, F7 pending, legacy path open) · Performance 8.8 (10/14 pages at 95) · Browser compatibility 9.2 (one engine-level intermittency, explained) · Financial safety 9.5 (all gates closed) · Operational readiness 7.5 (no platform credentials, no real-wallet or human testing).
+
+---
+
+# Account transition 2 (11 Dec 2026)
+Running handover with every SHA: `ACCOUNT_TRANSITION_2_HANDOVER_2026-12-11.md`. Work branch `claude/code-run-ba3lr9`, built on `b45de8eb`.
+
+## Delivered
+- **Performance:** route-level first-paint shells captured from the real app, critical CSS with route chunk CSS, font preload for the shell's fonts (`ROUTE_FIRST_PAINT_SHELLS.md`). Lighthouse mobile, 14 pages × 5 runs on the final build: every median 99 or 100, lowest single run 96, CLS 0 on all 70 runs. LCP is the page's real heading or text drawn earlier, except Markets, whose LCP is the app's own loading placeholder (stated, not hidden).
+- **Sign-in:** canonical SIWS and EIP-4361 messages from one server module, native SIWS `signIn` on the client with exact-text and account checks (`CANONICAL_WALLET_SIGN_IN.md`). F15 now follows the published layouts.
+- **Legacy closure:** per-account no-downgrade, lifecycle tests, runbook and readiness script (`LEGACY_SIGNIN_CLOSURE.md`). The live `LEGACY_SIGNIN_MODE` was not changed.
+- **Deployment attestation:** owner-signed backend source fingerprint, nonce ledger, pause, fail closed (`DEPLOYMENT_ATTESTATION.md`). Gate still closed; nothing provisioned.
+- **RPC cancellation:** request ownership and page teardown in `rpc.js`; the music suite's 250 ms window is replaced by a per-document RPC ledger that still reports real failures and timeouts (`RPC_CANCELLATION.md`).
+- **Independent review:** two separate-context reviewers, 19 findings, 0 critical or high (`SECURITY_REVIEW_2026-12-11.md`); every fixed finding has a regression test that fails before the fix.
+
+## Final regression
+Vitest 1,195 / 105 files; tsc 0; ESLint 0; `npm audit` 0 vulnerabilities; production, preview (demo) and fresh-copy builds pass; `npm run audit:nocross` 13 passed (700 levels audited by two separate solvers), 3 opt-in generators skipped; audio validation 12/12 masters and gain check pass; committed shells match a fresh capture. Preserved counts are enforced by passing tests: 4 games, 19 modes, 700 levels, 12 soundtrack masters, 12 cosmetics, 74 RP reward amounts, X1 404 supply 404,404, Solana proposed supply 1,000,000,000.
+
+## Browser matrix (final code)
+| Suite | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| Header | 68/68 | 68/68 | 68/68 |
+| Responsive | 24 rows, 0 failing | 24, 0 | 24, 0 |
+| Duel | 61/61 | 61/61 | 61/61 |
+| No Cross modes | 90/90 | 90/90 | 90/90 |
+| No Cross keyboard | 23/23 | 23/23 | 23/23 |
+| Gameplay | 57/57 | 57/57 | 57/57 |
+| Music | 51/51 | 51/51 | 51/51 |
+| A11y (axe) | 0 violations | 0 | 0 |
+| A11y semantics | pass | pass | pass |
+| Cosmetics (mock) | pass | pass | pass |
+| Production smoke | 108/108 | 108/108 | 108/108 |
+| Prerender and shells | 91/91 | 91/91 | 91/91 |
+WebKit music: 51/51 on every run since the ledger replaced the timing window (10 runs across this round). The earlier intermittency is explained and closed in `RPC_CANCELLATION.md`.
+
+## What is still not proven here
+Real wallets, real Safari/iOS/Android, human listening and screen readers, live Base44 behaviour (Origin forwarding, atomicity), production backup and restore. These are owner checklist items, not development work.

@@ -22,7 +22,7 @@ describe('financial gates', () => {
     expect(closed.reasons).toContain('reward executor is not armed');
     expect(closed.reasons).toContain('stored reward policy is disabled');
     const C = 'c'.repeat(40);
-    const full = { armed: true, policyEnabled: true, emergencyPaused: false, configuredEvents: REQUIRED_CONFIGURED_EVENTS, financialGate: 'OPEN', dailyCap: 500, weeklyCap: 2500, cooldownMinutes: 5, deployedCommit: C, qualifiedCommit: C };
+    const full = { armed: true, policyEnabled: true, emergencyPaused: false, configuredEvents: REQUIRED_CONFIGURED_EVENTS, financialGate: 'OPEN', dailyCap: 500, weeklyCap: 2500, cooldownMinutes: 5, deployedCommit: C, qualifiedCommit: C, deploymentAttestation: { ok: true, commit: C } };
     const open = payoutGate(full);
     // F8: invalid caps never mean unlimited; F9: deployment must equal the qualified commit
     for (const bad of [0, -1, '', null, undefined, NaN, 'abc', 499, 501, 1e9]) expect(payoutGate({ ...full, dailyCap: bad }).open).toBe(false);
@@ -33,6 +33,12 @@ describe('financial gates', () => {
     expect(payoutGate({ ...full, qualifiedCommit: '' }).open).toBe(false);
     expect(payoutGate({ ...full, qualifiedCommit: 'xyz', deployedCommit: 'xyz' }).open).toBe(false);
     expect(open).toEqual({ open: true, reasons: [] });
+    // deployment attestation: absent, not ok, or naming another commit keeps the gate closed
+    expect(payoutGate({ ...full, deploymentAttestation: undefined }).reasons).toEqual(['no valid owner-signed deployment attestation']);
+    expect(payoutGate({ ...full, deploymentAttestation: { ok: false, commit: C } }).open).toBe(false);
+    expect(payoutGate({ ...full, deploymentAttestation: { ok: 'true', commit: C } }).open).toBe(false);
+    expect(payoutGate({ ...full, deploymentAttestation: { ok: true, commit: 'd'.repeat(40) } }).open).toBe(false);
+    expect(payoutGate({ ...full, deploymentAttestation: { ok: true } }).open).toBe(false);
     // the emergency pause closes it again on its own
     expect(payoutGate({ armed: true, policyEnabled: true, emergencyPaused: true, configuredEvents: 74, financialGate: 'OPEN' }).open).toBe(false);
     // incomplete configuration fails closed even with everything else open

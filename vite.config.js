@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import path from 'node:path'
 import { buildPreviewBackend } from './scripts/build-preview-backend.mjs'
 import { criticalCss } from './scripts/critical-css.mjs'
+import { injectRouteShells, loadRouteShells } from './scripts/route-shells-html.mjs'
 
 // The private demo build (VITE_PREVIEW_DEMO=true) runs the real backend handlers in the browser.
 // Every other build (production, Base44 checkpoints, dev) must not resolve any of that code, so the
@@ -64,7 +65,15 @@ const deferEntry = () => ({
       if (Object.keys(routes).length) {
         loader = loader.replace('var e=document.createElement("script")', 'var r=' + JSON.stringify(routes) + '[location.pathname.replace(/\\/+$/,"")];if(r){r[0].forEach(function(h){var q=document.createElement("link");q.rel="modulepreload";q.crossOrigin="";q.href=h;document.head.appendChild(q)});r[1].forEach(function(h){var q=document.createElement("link");q.rel="preload";q.as="style";q.crossOrigin="";q.href=h;document.head.appendChild(q)})}var e=document.createElement("script")')
       }
-      const crit = criticalCss(html, ctx.bundle)
+      // Route shells (captured from the real app by scripts/capture-route-shells.mjs) go in before the critical CSS is cut, so the
+      // critical CSS covers every route's shell. ROUTE_SHELLS=off is used by the capture build itself.
+      let shellFonts = []
+      if (!DEMO && process.env.ROUTE_SHELLS !== 'off') {
+        const r = injectRouteShells(html, ctx.bundle, loadRouteShells(here))
+        html = r.html
+        shellFonts = r.fonts
+      }
+      const crit = criticalCss(html, ctx.bundle, { fonts: shellFonts, maxBytes: 90000 })
       if (crit) {
         html = crit.html
         loader = loader

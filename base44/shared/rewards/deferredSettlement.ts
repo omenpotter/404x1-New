@@ -20,7 +20,8 @@
 //  * history    every attempt (settled, refused, recovered) is appended to the policy row's bounded history.
 import { type PolicyInput } from '../arena/rewardPolicy.ts';
 import { MAX_DEBIT_ATTEMPTS, versionFilter, reconcilePending } from '../economy.ts';
-import { payoutGate, FINANCIAL_GATE, deployedCommitFromEnv } from './rewardGates.ts';
+import { payoutGateWithAttestation, FINANCIAL_GATE, deployedCommitFromEnv, type DeploymentAttestationVerdict } from './rewardGates.ts';
+import { deploymentAttestationFromEnv } from '../deploymentAttestationLedger.ts';
 import { DEFERRED_REVIEW_THRESHOLD } from './rewardConstants.ts';
 import { appendHistory, configuredEventCount, parseStoredPolicy } from './rewardPolicyStore.ts';
 
@@ -100,6 +101,8 @@ export async function listPending(entities: any, policy: Required<PolicyInput>, 
 export type SettleDeps = {
   /** Simulation-only overrides (tests); production never sets these. */
   deployedCommit?: string; qualifiedCommit?: string; approvedLimits?: { daily: number; weekly: number; cooldown: number };
+  /** Simulation-only: a deployment-attestation verdict (tests). Production reads the platform secrets and the ledger. */
+  deploymentAttestation?: DeploymentAttestationVerdict;
   entities: any;
   /** The compile-time arming, passed explicitly so tests exercise the executor on synthetic data only. */
   armed: boolean;
@@ -129,15 +132,16 @@ export async function settleDeferred(deps: SettleDeps, receiptId: string): Promi
   const now = deps.now ?? Date.now();
   const row = deps.policyRow;
   // ---- gates: checked first, before a single financial read -------------------------------------------------------
-  const gate = payoutGate({
+  const gate = await payoutGateWithAttestation({
     armed: SETTLEMENT_ARMED || deps.armed === true,
     policyEnabled: row?.enabled === true,
     emergencyPaused: row?.paused === true,
     configuredEvents: configuredEventCount(row),
     dailyCap: row?.daily_cap, weeklyCap: row?.weekly_cap, cooldownMinutes: row?.cooldown_minutes,
     deployedCommit: deps.deployedCommit ?? deployedCommitFromEnv(), qualifiedCommit: deps.qualifiedCommit, approvedLimits: deps.approvedLimits,
-    financialGate: deps.gate === true ? 'OPEN' : FINANCIAL_GATE
-  });
+    financialGate: deps.gate === true ? 'OPEN' : FINANCIAL_GATE,
+    deploymentAttestation: deps.deploymentAttestation
+  }, () => deploymentAttestationFromEnv(entities, now));
   if (!SETTLEMENT_ARMED && deps.armed !== true) return { status: 'disabled', reasons: ['settlement is not armed', ...gate.reasons.filter((r) => r !== 'reward executor is not armed')] };
   if (!gate.open) return { status: 'disabled', reasons: gate.reasons };
   if (!OPERATOR_ROLES.includes(String(deps.operator?.role))) return { status: 'refused', reasons: ['operator is not authorised to settle'] };

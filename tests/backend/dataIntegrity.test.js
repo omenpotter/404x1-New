@@ -54,7 +54,8 @@ for (const weak of [false, true]) {
 
     it('signature replay: 12 simultaneous submissions mint exactly one session', async () => {
       const p = await newPlayer('qa_replay');
-      const message = authMessage();
+      const c = await call('authChallenge', { wallet_address: p.wallet.address, network: 'solana' });
+      const message = c.json.message;
       const signature = sign(p.wallet, message);
       const rs = await Promise.all(Array.from({ length: 12 }, () => login(p.wallet, null, { message, signature })));
       expect(rs.filter((r) => r.json?.success).length).toBe(1);

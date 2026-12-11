@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FUNCTIONS_BASE } from '@/lib/api';
 import { getSessionToken } from '@/lib/auth';
+import { providerFor, signIssuedMessage } from '@/lib/walletSign';
 
 const CHAINS = [
   ['solana', 'Solana (Phantom, Solflare, Backpack)'],
@@ -9,7 +10,6 @@ const CHAINS = [
 ];
 
 const short = (a) => (a && a.length > 16 ? `${a.slice(0, 7)}…${a.slice(-6)}` : a || '');
-const toHex = (bytes) => Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
 
 async function call(payload) {
   const res = await fetch(`${FUNCTIONS_BASE}linkWallet`, {
@@ -22,31 +22,27 @@ async function call(payload) {
   return body;
 }
 
-/** Connect the requested wallet and hand back a signer for the server challenge. */
+/** Connect the requested wallet and hand back a signer for the server-issued link message. */
 async function connectFor(chain) {
   if (chain === 'evm') {
-    if (!window.ethereum) throw new Error('MetaMask is not installed');
-    const [address] = await window.ethereum.request({ method: 'eth_requestAccounts' });
-    return { address, sign: (message) => window.ethereum.request({ method: 'personal_sign', params: [message, address] }) };
+    const provider = providerFor('metamask');
+    if (!provider) throw new Error('MetaMask is not installed');
+    const [address] = await provider.request({ method: 'eth_requestAccounts' });
+    return { address, sign: (issued) => signIssuedMessage('metamask', address, issued, provider) };
   }
   if (chain === 'x1') {
-    if (!window.x1Wallet) throw new Error('X1 Wallet is not installed');
-    const resp = await window.x1Wallet.connect();
-    return {
-      address: resp.publicKey.toString(),
-      sign: async (m) => toHex((await window.x1Wallet.signMessage(new TextEncoder().encode(m))).signature),
-    };
+    const provider = providerFor('x1');
+    if (!provider) throw new Error('X1 Wallet is not installed');
+    const resp = await provider.connect();
+    const address = resp.publicKey.toString();
+    return { address, sign: (issued) => signIssuedMessage('x1', address, issued, provider) };
   }
-  const provider = window.phantom?.solana || window.solflare || window.backpack;
-  if (!provider) throw new Error('Install Phantom, Solflare or Backpack first');
+  const type = ['phantom', 'solflare', 'backpack'].find((t) => providerFor(t));
+  if (!type) throw new Error('Install Phantom, Solflare or Backpack first');
+  const provider = providerFor(type);
   const resp = await provider.connect();
-  return {
-    address: resp.publicKey.toString(),
-    sign: async (m) => {
-      const out = await provider.signMessage(new TextEncoder().encode(m), 'utf8');
-      return toHex(out.signature);
-    },
-  };
+  const address = resp.publicKey.toString();
+  return { address, sign: (issued) => signIssuedMessage(type, address, issued, provider) };
 }
 
 /** Multichain wallet linking. Every link is proven by a signature, never by typing an address. */
@@ -70,7 +66,7 @@ export default function LinkedWallets() {
     try {
       const wallet = await connectFor(chain);
       const challenge = await call({ action: 'challenge', wallet_address: wallet.address, chain });
-      const signature = await wallet.sign(challenge.message);
+      const signature = await wallet.sign(challenge);
       const out = await call({ action: 'link', wallet_address: wallet.address, message: challenge.message, signature });
       setState((s) => ({ ...s, wallets: out.wallets || s.wallets }));
       setMessage({ text: 'Wallet linked and verified.' });

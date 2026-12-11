@@ -1,0 +1,131 @@
+{
+  "note": "Largest-contentful-paint entries per route (Chromium, 412x823, outside requests held). where=shell means the entry was drawn by the route first-paint shell.",
+  "routes": {
+    "/": [
+      {
+        "t": 80,
+        "size": 96996,
+        "where": "shell",
+        "sel": "span.hm-404.ds-glitch",
+        "text": "404"
+      }
+    ],
+    "/Leaderboard": [
+      {
+        "t": 60,
+        "size": 19694,
+        "where": "shell",
+        "sel": "h1.lb-title",
+        "text": "LEADERBOARD"
+      }
+    ],
+    "/Chat": [
+      {
+        "t": 64,
+        "size": 2625,
+        "where": "shell",
+        "sel": "span.chat-title",
+        "text": "GLOBAL CHAT"
+      }
+    ],
+    "/About": [
+      {
+        "t": 60,
+        "size": 115536,
+        "where": "shell",
+        "sel": "p",
+        "text": "404X1 puts the whole 404 token in one place: the c"
+      }
+    ],
+    "/Contact": [
+      {
+        "t": 164,
+        "size": 21440,
+        "where": "shell",
+        "sel": "p",
+        "text": "Live chat with members and moderators. Use it for "
+      }
+    ],
+    "/Docs": [
+      {
+        "t": 216,
+        "size": 47517,
+        "where": "shell",
+        "sel": "div.docs-card-body",
+        "text": "404x1 is a community platform built around the 404"
+      }
+    ],
+    "/Launch": [
+      {
+        "t": 132,
+        "size": 14001,
+        "where": "shell",
+        "sel": "p.ds-sub",
+        "text": "The official record for the Solana edition. Born o"
+      }
+    ],
+    "/Markets": [
+      {
+        "t": 80,
+        "size": 19992,
+        "where": "shell",
+        "sel": "div.hm-metric-value.num.ds-skeleton.hero",
+        "text": "0000.00"
+      }
+    ],
+    "/Arena": [
+      {
+        "t": 216,
+        "size": 63434,
+        "where": "shell",
+        "sel": "h1.arena-title",
+        "text": "GAME OVERNOT FOUND."
+      }
+    ],
+    "/Arena/Snake": [
+      {
+        "t": 112,
+        "size": 20412,
+        "where": "shell",
+        "sel": "p",
+        "text": "SURVIVE. COLLECT. GROW."
+      }
+    ],
+    "/Arena/Duel": [
+      {
+        "t": 128,
+        "size": 27540,
+        "where": "shell",
+        "sel": "p",
+        "text": "VICTORY FOUND. OPPONENT NOT FOUND."
+      }
+    ],
+    "/Arena/Merge": [
+      {
+        "t": 160,
+        "size": 21060,
+        "where": "shell",
+        "sel": "p",
+        "text": "MERGE. MULTIPLY. MASTER."
+      }
+    ],
+    "/Arena/Soundtrack": [
+      {
+        "t": 204,
+        "size": 37900,
+        "where": "shell",
+        "sel": "p.snd-intro",
+        "text": "The album is 12 original recordings by ARKBS Labs."
+      }
+    ],
+    "/Arena/NoCross": [
+      {
+        "t": 376,
+        "size": 21708,
+        "where": "shell",
+        "sel": "p",
+        "text": "CONNECT. SOLVE. NEVER CROSS."
+      }
+    ]
+  }
+}

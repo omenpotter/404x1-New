@@ -2,6 +2,9 @@
 
 **Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
 
+## Account transition 2 (11 Dec 2026)
+Branch `claude/code-run-ba3lr9` merged to `main` by fast-forward after qualification (SHAs in `docs/multichain/ACCOUNT_TRANSITION_2_HANDOVER_2026-12-11.md`). Vitest 1,195 / 105 files, tsc 0, ESLint 0, audit 0, all builds pass, 700-level audit pass, audio pass. Browser matrix: 12 suites × Chromium, Firefox, WebKit all green (music 51/51 on all three). Lighthouse mobile: all 14 pages median 99–100. Canonical SIWS/EIP-4361 sign-in, legacy closure tooling (live mode unchanged), deployment attestation (not provisioned), RPC cancellation by ownership. Independent review: 19 findings, 0 high or critical (`SECURITY_REVIEW_2026-12-11.md`). F7 refreshed on its own branch, not merged. Gates closed. Owner decision due before 22 Dec 2026: the legacy sunset (`OWNER_FINAL_ACTION_CHECKLIST.md` #14).
+
 ## Final outstanding tasks round (11 Dec 2026)
 1024 tests / 97 files, tsc 0, ESLint 0, audit 0, builds/audio pass, nocross audit 13/3 skipped. Lighthouse: 10/14 pages >= 95; Launch, Markets, Soundtrack, No Cross 94 (see FINAL_DEVELOPMENT_CLOSURE_REPORT.md). All suites on Chromium/Firefox/WebKit incl. cosmetics; WebKit music flake documented. 700-level audit documented. Second review in the register (F15 not conformant). F7 branch refreshed, not merged. Gates closed.
 

@@ -98,7 +98,7 @@ function entity(name) {
   const now = () => new Date(g.__b44now ? g.__b44now() : Date.now()).toISOString();
   return {
     // g.__b44staleMs = { Entity: ms } simulates read lag: rows of that entity created less than ms ago are not visible to filter() (get() stays fresh).
-    async filter(q = {}, sort = null, limit = 1000) { await tick(); const stale = (g.__b44staleMs && g.__b44staleMs[name]) || 0; return clone(sorted(table(name).filter((r) => matches(r, q) && (!stale || Date.now() - Date.parse(r.created_date) >= stale)), sort).slice(0, limit)); },
+    async filter(q = {}, sort = null, limit = 1000) { await tick(); if (g.__b44failFilter?.[name]) throw new Error(g.__b44failFilter[name]); const stale = (g.__b44staleMs && g.__b44staleMs[name]) || 0; return clone(sorted(table(name).filter((r) => matches(r, q) && (!stale || Date.now() - Date.parse(r.created_date) >= stale)), sort).slice(0, limit)); },
     async list(sort = null, limit = 1000) { await tick(); return clone(sorted(table(name), sort).slice(0, limit)); },
     async get(id) { await tick(); return clone(table(name).find((r) => r.id === id)) || null; },
     async create(rec) { await tick(); checkEnums(name, rec); if (g.__b44failCreate?.[name] > 0) { g.__b44failCreate[name]--; throw new Error('injected create failure'); } const row = { id: `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: now(), updated_date: now(), ...clone(rec) }; table(name).push(row); return clone(row); },
@@ -125,6 +125,6 @@ export function createClientFromRequest(req) {
     auth: { me: async () => { if (!user) { const e = new Error('Unauthorized'); e.status = 401; throw e; } return user; } }
   };
 }
-export const resetDb = () => { g.__b44db.tables.clear(); g.__b44db.seq = 0; g.__b44platformUser = null; g.__b44weak = false; g.__b44failCreate = {}; g.__b44staleMs = {}; g.__b44hook = null; };
+export const resetDb = () => { g.__b44db.tables.clear(); g.__b44db.seq = 0; g.__b44platformUser = null; g.__b44weak = false; g.__b44failCreate = {}; g.__b44failFilter = {}; g.__b44staleMs = {}; g.__b44hook = null; };
 export const dump = (name) => clone(table(name));
 export const seed = (name, rec) => { const row = { id: rec.id || `${name.toLowerCase()}_${++g.__b44db.seq}`, created_date: new Date().toISOString(), updated_date: new Date().toISOString(), ...clone(rec) }; table(name).push(row); return clone(row); };

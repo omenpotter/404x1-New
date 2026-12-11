@@ -24,6 +24,8 @@ const MARK_RE = /^~t(\d{1,15})$/;
 export const RETURNING_MAX_AGE_MS = 5 * 60 * 1000;
 /** A brand-new wallet needs time to choose a username before the signature is spent. */
 export const NEW_WALLET_MAX_AGE_MS = 30 * 60 * 1000;
+/** A legacy message may be dated at most this far ahead of the server clock. */
+export const FUTURE_SKEW_MS = 60 * 1000;
 
 /** Every nonce in the stored column, oldest first. Unknown or malformed tokens are ignored, never trusted. */
 export function parseNonces(stored: unknown): string[] {
@@ -107,5 +109,6 @@ export function isFresh(message: string, now: number, returning: boolean): boole
   const t = messageTime(message);
   if (t === null) return false;
   const limit = returning ? RETURNING_MAX_AGE_MS : NEW_WALLET_MAX_AGE_MS;
-  return Math.abs(now - t) <= limit;
+  // The timestamp is chosen by the client, so a future date would stretch the window; only clock skew is tolerated ahead.
+  return now - t <= limit && t - now <= FUTURE_SKEW_MS;
 }

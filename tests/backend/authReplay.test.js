@@ -19,12 +19,16 @@ const admin = () => createClientFromRequest(new Request('http://isolated.local/a
 // Challenges are issued at controlled instants: the mark is millisecond-precise, so a test that issued two challenges in
 // the same millisecond would be testing clock resolution rather than replay protection.
 let clock = 0;
-const nextInstant = () => (clock += 1000);
+// Never behind the real clock: registration redeems a challenge issued at the real time, which can be later than the
+// test's start under load, and the controlled instants must come after that mark.
+const nextInstant = () => (clock = Math.max(clock, Date.now()) + 1000);
 
 beforeEach(() => {
   db.resetDb();
   globalThis.__env = { CRON_SECRET: SECRET };
-  clock = Date.now() - 60_000; // 4 minutes of validity remain at redemption
+  // Registration (newPlayer) redeems a real challenge issued now, so the controlled instants start just after it and stay
+  // well inside the 60 s issue skew and the 5 minute validity window.
+  clock = Date.now();
 });
 afterEach(() => {
   globalThis.__b44hook = null;
@@ -149,7 +153,8 @@ describe('challenge validity, binding and malformed input', () => {
   it('rejects a tampered challenge: changed purpose, changed proof, changed expiry', async () => {
     const p = await newPlayer('rp_kai');
     const m = await challenge(p.wallet);
-    const purpose = m.replace('Sign in to 404x1.', 'Sign in to Another.');
+    const purpose = m.replace('Sign in to 404x1 with', 'Sign in to Another with');
+    expect(purpose).not.toBe(m);
     expect((await redeem(p.wallet, purpose)).json.success).toBe(false);
     const proof = m.replace(/Request ID: [0-9a-f]{64}/, `Request ID: ${'0'.repeat(64)}`);
     const proofRes = await redeem(p.wallet, proof);

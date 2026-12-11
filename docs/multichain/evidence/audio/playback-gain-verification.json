@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-09T22:27:49.454Z",
+ "generatedAt": "2026-12-11T11:56:00.071Z",
  "method": "ffmpeg volume + loudnorm analysis on the unmodified masters",
  "limits": {
   "truePeakDbTP": -1,

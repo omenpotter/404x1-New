@@ -13,6 +13,7 @@ stops the run.
 | 3 | Configuration reviewed | `arenaAdmin reward_status` shows `configured_events: 74`, caps 500 / 2500 |
 | 4 | Proposed settings decided | owner confirms cooldown, minimum durations, stacking order |
 | 5 | Staging dry run | executor run against the real database, low caps, non-convertible accounts |
+| 5a | Deployment attestation provisioned | `DeploymentAttestationLedger` entity approved, owner-signed `DEPLOYMENT_ATTESTATION` for the deployed commit, `node scripts/deployment-attestation.mjs verify` PASS (`DEPLOYMENT_ATTESTATION.md`). Without it the reward gate stays closed even with every other condition met |
 
 ## 1. Read the current state (writes nothing)
 

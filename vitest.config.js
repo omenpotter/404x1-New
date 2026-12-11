@@ -8,7 +8,7 @@ export default defineConfig({
       // Backend functions import npm: specifiers (Deno). In unit tests they resolve to the installed packages.
       { find: /^npm:tweetnacl@.*$/, replacement: 'tweetnacl' },
       { find: /^npm:bs58@.*$/, replacement: 'bs58' },
-      { find: /^npm:ethers@.*$/, replacement: path.resolve(import.meta.dirname, 'tests/stubs/ethers.js') }
+      { find: /^npm:ethers@.*$/, replacement: 'ethers' }
     ]
   },
   test: { include: ['tests/**/*.test.js'], environment: 'node' },

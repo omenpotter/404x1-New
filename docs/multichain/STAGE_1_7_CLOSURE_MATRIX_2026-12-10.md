@@ -55,3 +55,14 @@ Engineering 9.5 · Gameplay 9.4 · Performance 9.0 (7/14 pages at target) · Acc
 
 ## 2026-12-11 update
 Browser matrix (header, responsive, duel, No Cross modes/keyboard, gameplay, music, a11y, cosmetics, prod smoke) on Chromium/Firefox/WebKit all green on the final code (WebKit music intermittency documented); 700-level audit documented; Lighthouse 10/14 pages >= 95 (Launch, Markets, Soundtrack, No Cross 94). Stages needing credentials/people remain external; see the checklist.
+
+## 2026-12-11 account transition 2 update
+| Item | Status | Evidence |
+|---|---|---|
+| 5 Security and permissions | PARTLY [LOCAL/ISO] | Canonical SIWS/EIP-4361 sign-in; independent review of 19 findings (0 high/critical), every fix with a regression test (`SECURITY_REVIEW_2026-12-11.md`). Live role matrix and real wallets still owner items |
+| 6 Performance >= 95 on every major page | **DONE [LOCAL]** | 14/14 pages median 99–100, 5 mobile runs each, lowest single run 96 (`ROUTE_FIRST_PAINT_SHELLS.md`). Local lab measurements, not field data |
+| 7 Audio / accessibility | PARTLY | Automated suites green on three engines (music 51/51 each, axe 0). Human listening, devices and screen readers still owner items |
+| 8–9 Reward activation | **NOT ACTIVATED (correctly)** | Gates unchanged; deployment attestation added as one more closed condition, not provisioned |
+| 10 Regression | DONE [LOCAL] | Vitest 1,195; tsc 0; ESLint 0; audit 0; builds; 36/36 browser suite runs |
+| 11 Independent adversarial review | DONE (this round) | Two separate-context reviewers |
+| 3, 4 | **BLOCKED [EXT]** | Unchanged: need Base44 access and production credentials |
