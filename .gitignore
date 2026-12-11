@@ -32,3 +32,4 @@ base44/.app.jsonc
 src/preview/backend.generated.js
 dist-preview
 tests/e2e/.build
+dist-shell-capture

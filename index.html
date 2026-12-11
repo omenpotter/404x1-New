@@ -27,19 +27,19 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- First-paint shell for the landing page only. It uses the app's own classes and copy (src/components/home/MultichainHero.jsx),
-         so the first paint and largest paint do not wait for the scripts or the settings request. It sits absolutely over the page,
-         so it cannot shift layout, is hidden from assistive technology, and is removed by Layout after the real page has painted. -->
-    <div id="boot-shell" aria-hidden="true" style="position:absolute;top:0;left:0;right:0;min-height:100vh;z-index:2000;background:var(--bg,#030504)">
+    <!-- First-paint shell. At build time the route shells captured from the real app (src/shells/route-shells.generated.json,
+         scripts/capture-route-shells.mjs) are added here as inert templates, and an inline script copies the current route's one
+         into <main> before the first paint, so the first and largest paints do not wait for the scripts or any request. The shell
+         sits absolutely over the page, so it cannot shift layout, is hidden from assistive technology and inert, and Layout removes
+         it once the real page has painted underneath. -->
+    <!-- Where scrollbars take space (classic desktop scrollbars), the long real page has one and the short shell would not:
+         the shell shows a scrollbar exactly when the first state of the real page will (heights recorded at capture),
+         so the shell and the page lay out at the same width. -->
+    <style>html[data-shell-scroll]:has(#boot-shell){overflow-y:scroll}</style>
+    <div id="boot-shell" aria-hidden="true" inert style="position:absolute;top:0;left:0;right:0;min-height:100vh;z-index:2000;background:var(--bg,#030504)">
       <header class="ds-nav"><span class="ds-brand"><span style="display:inline-block;width:30px;height:30px"></span><span class="ds-brand-word">404<b>X1</b></span></span></header>
-      <main class="ds-main"><div class="hm"><div class="ds-page hm-page"><section class="hm-hero mc-hero">
-        <p class="ds-eyebrow">404 · MULTICHAIN · X1 + SOLANA</p>
-        <h1 class="hm-title"><span class="hm-404 ds-glitch" data-text="404">404</span><span class="hm-sysnf">SYSTEM NOT FOUND</span></h1>
-        <p class="hm-tagline">Network limits not found.</p>
-        <p class="hm-intro"><strong>Born on X1. Expanding to Solana.</strong> <span>Two chains, one identity, one community. No bridge, no parity, no promises.</span></p>
-      </section></div></div></main>
-    </div>
-    <script>if (location.pathname !== '/') { var h = document.querySelector('#boot-shell .hm-page'); if (h) h.remove(); }</script>
+      <main class="ds-main" data-shell-slot></main>
+    </div><!--/boot-shell-->
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
