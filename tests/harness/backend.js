@@ -92,7 +92,7 @@ export function newEvmWallet() {
 }
 export const sign = (w, message) => {
   const k = secrets.get(w); if (!k) throw new Error('wallet destroyed');
-  if (k instanceof EvmWallet) return k.signMessageSync(message);
+  if (typeof k.signMessageSync === "function") return k.signMessageSync(message);
   return Buffer.from(nacl.sign.detached(new TextEncoder().encode(message), k)).toString('hex');
 };
 export const nonce = () => crypto.randomBytes(16).toString('hex');

@@ -10,21 +10,38 @@ const hex = (u8) => Array.from(u8).map((b) => b.toString(16).padStart(2, '0')).j
 const rnd = (n = 16) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const Player = () => createClientFromRequest().asServiceRole.entities.Player;
 
+// The demo can be opened from any host (it is built with a relative base), but the real handlers only accept the origins
+// the app serves. The simulated backend therefore presents itself as the local preview origin; nothing leaves the page.
+// Browsers drop an Origin header passed to `new Request(...)` (it is a forbidden request header), so it is presented on
+// the request object the handler reads, the way a real server sees it.
+const DEMO_ORIGIN = 'http://localhost:4173';
+function demoRequest(name, body) {
+  const req = new Request(`https://demo.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  const headers = new Headers(req.headers);
+  const get = headers.get.bind(headers);
+  headers.get = (k) => (String(k).toLowerCase() === 'origin' ? DEMO_ORIGIN : get(k));
+  Object.defineProperty(req, 'headers', { configurable: true, value: headers });
+  return req;
+}
+
 async function callFn(name, body) {
   const h = handlers[name];
   if (!h) return { status: 404, json: { error: 'not available in the demo' } };
-  const res = await h(new Request(`https://demo.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: location.origin }, body: JSON.stringify(body) }));
+  const res = await h(demoRequest(name, JSON.stringify(body)));
   let json = null; try { json = await res.json(); } catch { json = null; }
   return { status: res.status, json };
 }
 
-/** A demo identity: an in-memory ed25519 key pair that signs the real challenge and gets a real session from authWallet. */
+/** A demo identity: an in-memory ed25519 key pair that signs the real server-issued sign-in message (the canonical
+ * Sign In With Solana text from authChallenge) and gets a real session from authWallet. Legacy sign-in is closed here. */
 async function demoPlayer(username, extra = {}) {
   const kp = nacl.sign.keyPair();
   const address = b58(kp.publicKey);
-  const message = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${rnd()}`;
+  const issued = await callFn('authChallenge', { wallet_address: address, network: 'solana' });
+  const message = issued.json?.message;
+  if (!message) throw new Error(`demo challenge failed: ${issued.json?.error || issued.status}`);
   const signature = hex(nacl.sign.detached(new TextEncoder().encode(message), kp.secretKey));
-  const r = await callFn('authWallet', { wallet_address: address, signature, message, username });
+  const r = await callFn('authWallet', { wallet_address: address, signature, message, username, network: 'solana' });
   if (!r.json?.success) throw new Error('demo registration failed');
   await Player().update(r.json.user.id, { is_verified: true, reputation_points: 60000, ...extra });
   return { ...r.json.user, wallet_address: address };
@@ -86,7 +103,7 @@ function installNetwork() {
     const name = route(url);
     if (name) {
       const body = init && init.body ? init.body : typeof input !== 'string' ? await input.text() : '{}';
-      const res = await (handlers[name] ? handlers[name](new Request(`https://demo.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: location.origin }, body })) : new Response('{"error":"not available in the demo"}', { status: 404 }));
+      const res = await (handlers[name] ? handlers[name](demoRequest(name, body)) : new Response('{"error":"not available in the demo"}', { status: 404 }));
       return res;
     }
     if (isApi(url)) return new Response(String(url).includes('/entities/') ? '[]' : '{}', { status: 200, headers: { 'content-type': 'application/json' } });
@@ -101,7 +118,7 @@ function installNetwork() {
     (async () => {
       let status = 200, text = url.includes('/entities/') ? '[]' : '{}';
       if (name) {
-        const res = handlers[name] ? await handlers[name](new Request(`https://demo.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: location.origin }, body: typeof body === 'string' ? body : '{}' })) : new Response('{"error":"not available in the demo"}', { status: 404 });
+        const res = handlers[name] ? await handlers[name](demoRequest(name, typeof body === 'string' ? body : '{}')) : new Response('{"error":"not available in the demo"}', { status: 404 });
         status = res.status; text = await res.text();
       }
       const define = (k, v) => Object.defineProperty(xhr, k, { configurable: true, value: v });
@@ -135,6 +152,8 @@ function banner() {
 
 export async function installDemoBackend() {
   env.LAUNCH_DATE = '2026-01-01';
+  env.AUTH_CHALLENGE_SECRET = rnd(32); // per page load, in memory only: the demo's simulated backend signs its own challenges
+  env.LEGACY_SIGNIN_MODE = 'closed'; // the new frontend never needs the legacy sign-in text
   env.NOCROSS_CANDIDATE_PREVIEW = '1'; // private preview only: serve the experimental long-path levels on request
   installNetwork();
   CATALOGUE.forEach(([slug, name, category, tier, price_rp, color], i) => seed('Cosmetic', { slug, name, category, tier, price_rp, active: true, sort_order: i, preview_color: color, preview_glow: category === 'frame' ? GLOW[slug] : null, description: '' }));

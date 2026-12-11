@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { signIssuedMessage } from '@/lib/walletSign';
 
 function saveUser(u) { localStorage.setItem('404x1_user', JSON.stringify(u)); }
 
 // The server issues the sign-in text; the wallet signs it. The challenge is bound to this wallet, this origin, the
 // sign-in purpose and a short expiry, and its nonce is single-use, so a captured signature cannot be replayed.
-// The chain is part of the signed sign-in text (Chain ID) and is checked again when the signature is redeemed.
+// The network is a signed resource of the sign-in text and is checked again when the signature is redeemed. Wallets
+// that implement Sign In With Solana get the structured input and show their own verified sign-in screen.
 const chainFor = (walletType) => (walletType === 'x1' ? 'x1' : walletType === 'metamask' ? 'evm' : 'solana');
 
 async function requestChallenge(address, chain) {
@@ -15,29 +17,10 @@ async function requestChallenge(address, chain) {
   return data;
 }
 
-async function signMessage(walletType, address, message) {
-  if (walletType === 'metamask') {
-    return window.ethereum.request({ method: 'personal_sign', params: [message, address] });
-  }
-  const msgBytes = new TextEncoder().encode(message);
-  let signResult;
-  if (walletType === 'x1') {
-    signResult = await window.x1Wallet.signMessage(msgBytes);
-  } else if (walletType === 'phantom') {
-    signResult = await window.phantom.solana.signMessage(msgBytes, 'utf8');
-  } else if (walletType === 'backpack') {
-    signResult = await window.backpack.signMessage(msgBytes);
-  } else if (walletType === 'solflare') {
-    signResult = await window.solflare.signMessage(msgBytes, 'utf8');
-  }
-  if (!signResult?.signature) throw new Error('Wallet signature failed');
-  return Array.from(signResult.signature).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
 async function signChallenge(walletType, address) {
-  const { message } = await requestChallenge(address, chainFor(walletType));
-  const signature = await signMessage(walletType, address, message);
-  return { message, signature };
+  const issued = await requestChallenge(address, chainFor(walletType));
+  const signature = await signIssuedMessage(walletType, address, issued);
+  return { message: issued.message, signature };
 }
 
 function detectWallets() {

@@ -91,7 +91,17 @@ export function canonicalAddress(address: unknown, network: Network): string {
     if (!isEvmAddress(address)) return '';
     try { return ethers.getAddress(String(address).toLowerCase()); } catch { return ''; }
   }
-  return isBase58Address(address) ? String(address) : '';
+  return isBase58Address(address) && base58ByteLength(String(address)) === 32 ? String(address) : '';
+}
+
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+/** Decoded length of a base58 string (an ed25519 public key is exactly 32 bytes); -1 if it is not base58. */
+function base58ByteLength(s: string): number {
+  let n = 0n;
+  for (const ch of s) { const d = B58.indexOf(ch); if (d < 0) return -1; n = n * 58n + BigInt(d); }
+  let zeros = 0; while (zeros < s.length && s[zeros] === '1') zeros++;
+  let bytes = 0; while (n > 0n) { n >>= 8n; bytes++; }
+  return zeros + bytes;
 }
 
 /** Comparison key: EVM addresses are case-insensitive; SVM addresses are case-sensitive base58. */
