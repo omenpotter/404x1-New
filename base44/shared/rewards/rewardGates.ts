@@ -6,6 +6,13 @@
 //  3. policy.enabled        the stored master switch (the admin endpoint refuses to set it)
 //  4. policy.paused         the emergency pause, usable by the owner at any time
 //  5. configuration         all 74 events configured; a missing or invalid table fails closed
+//  6. deployment identity   QUALIFIED_DEPLOYMENT_COMMIT recorded, the running DEPLOYED_COMMIT equal to it, AND a valid
+//                           owner-signed deployment attestation for that commit (deploymentAttestation.ts / ...Ledger.ts)
+//
+// The attestation is necessary, never sufficient: it proves what the owner signed about a source tree and that the
+// platform secret matches the owner key; it does NOT prove which code Base44 is executing (no runtime code attestation
+// exists on the platform). The gate is closed today regardless, because QUALIFIED_DEPLOYMENT_COMMIT is empty and
+// FINANCIAL_GATE is HOLD.
 //
 // Gaming RP activation and future RPX conversion are independent: nothing here can enable a conversion.
 
@@ -30,6 +37,12 @@ export const deployedCommitFromEnv = (): string => {
   try { return String((globalThis as any).Deno?.env?.get?.('DEPLOYED_COMMIT') ?? '').trim().toLowerCase(); } catch { return ''; }
 };
 
+/** Reason reported while no verified deployment attestation was supplied to the gate. */
+export const ATTESTATION_NOT_VERIFIED = 'no valid owner-signed deployment attestation';
+
+/** The outcome of checkDeploymentAttestation (deploymentAttestationLedger.ts). Only `ok === true` with a commit counts. */
+export type DeploymentAttestationVerdict = { ok: boolean; commit?: string; reasons?: string[] };
+
 export type GateInput = {
   /** Simulation-only override of the approved limits (tests use small caps); production callers never pass it. */
   approvedLimits?: { daily: number; weekly: number; cooldown: number };
@@ -43,6 +56,8 @@ export type GateInput = {
   emergencyPaused?: boolean;
   configuredEvents?: number;
   financialGate?: 'HOLD' | 'OPEN';
+  /** Verdict of the runtime attestation check. Absent -> closed. */
+  deploymentAttestation?: DeploymentAttestationVerdict;
 };
 
 export type GateResult = { open: boolean; reasons: string[] };
@@ -61,9 +76,29 @@ export function payoutGate(i: GateInput): GateResult {
   const q = String(i.qualifiedCommit ?? QUALIFIED_DEPLOYMENT_COMMIT).toLowerCase();
   if (!HEX40.test(q)) reasons.push('no qualified deployment commit is recorded');
   else if (String(i.deployedCommit ?? '').toLowerCase() !== q) reasons.push('running deployment is not the qualified deployment');
+  // ...and the owner must have attested that exact commit (signature, external trust root, expiry, single-use nonce).
+  const att = i.deploymentAttestation;
+  if (!att || att.ok !== true) reasons.push(ATTESTATION_NOT_VERIFIED);
+  else if (!HEX40.test(String(att.commit ?? '')) || att.commit !== String(i.deployedCommit ?? '').toLowerCase()) reasons.push('deployment attestation names a different commit than the running deployment');
   const configured = Number(i.configuredEvents) || 0;
   if (configured < REQUIRED_CONFIGURED_EVENTS) reasons.push(`configuration incomplete (${configured}/${REQUIRED_CONFIGURED_EVENTS} events)`);
   return { open: reasons.length === 0, reasons };
+}
+
+/**
+ * payoutGate, consulting the deployment attestation only when it is the ONE remaining closed condition, so the ledger is
+ * never read or written while any other gate is closed (always, in this repository). `verify` is normally
+ * `() => deploymentAttestationFromEnv(entities)`; a verdict already in `i` is used as is.
+ */
+export async function payoutGateWithAttestation(i: GateInput, verify: () => Promise<DeploymentAttestationVerdict>): Promise<GateResult> {
+  const first = payoutGate(i);
+  if (first.open || i.deploymentAttestation) return first;
+  if (!(first.reasons.length === 1 && first.reasons[0] === ATTESTATION_NOT_VERIFIED)) return first;
+  let verdict: DeploymentAttestationVerdict;
+  try { verdict = await verify(); } catch { verdict = { ok: false, reasons: ['deployment attestation check failed'] }; }
+  const second = payoutGate({ ...i, deploymentAttestation: verdict });
+  if (!second.open && verdict?.ok !== true && Array.isArray(verdict?.reasons)) return { open: false, reasons: [...second.reasons, ...verdict.reasons.map((r) => `attestation: ${r}`)] };
+  return second;
 }
 
 /** Static description of the payout state, safe to show to players and staff: it names no secret and no key. */

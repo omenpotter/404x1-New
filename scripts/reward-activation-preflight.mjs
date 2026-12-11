@@ -9,6 +9,7 @@
 //           has strictly validated, attested evidence (see scripts/lib/activationEvidence.mjs). Gates are still closed.
 //  post     POST-ACTIVATION. Gates EXPECTED open (EXECUTOR_ARMED, FINANCIAL_GATE OPEN), stored row enabled and not paused,
 //           policy still exact, evidence still valid. Automatic settlement must still be disarmed.
+//           ready/post also verify the owner-signed deployment attestation (--deployment-attestation file).
 //  pause    EMERGENCY PAUSE. Issuance must be stopped (stored paused=true or enabled=false); settlement disarmed; policy intact.
 // Exit 0 only when every line of the chosen phase is PASS; otherwise 2.
 import fs from 'node:fs';
@@ -16,6 +17,7 @@ import path from 'node:path';
 import * as P from '../base44/shared/arena/rewardPolicy.ts';
 import { validateStoredPolicy, pauseVerified } from './lib/storedPolicy.mjs';
 import { validateEvidence, consumeNonces, EVIDENCE_KINDS } from './lib/activationEvidence.mjs';
+import { verifyFile as verifyDeploymentAttestationFile } from './deployment-attestation.mjs';
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const read = (f) => fs.readFileSync(path.resolve(f), 'utf8');
@@ -87,6 +89,19 @@ if (phase === 'ready' || phase === 'post') {
     const r = validateEvidence(obj, kind, { seenNonces, trustedFingerprint, deployedCommit });
     if (r.ok && obj.nonce) newNonces.push(obj.nonce);
     add('evidence', kind, r.ok ? 'PASS' : 'FAIL', r.problems.slice(0, 4).join(' | ').slice(0, 400));
+  }
+}
+
+// ---- E. owner-signed deployment attestation (ready and post): verified with the runtime verifier, bound to the commit tree.
+// Proves what the owner signed and that the trust root matches; it does NOT prove which code Base44 executes.
+if (phase === 'ready' || phase === 'post') {
+  const af = arg('--deployment-attestation') || process.env.DEPLOYMENT_ATTESTATION_FILE || '';
+  if (!af) add('deployment', 'owner-signed deployment attestation (--deployment-attestation file)', 'BLOCKED', 'see docs/multichain/DEPLOYMENT_ATTESTATION.md');
+  else {
+    let araw = ''; try { araw = fs.readFileSync(af, 'utf8').trim(); } catch { araw = ''; }
+    const dep = String(arg('--deployed-commit') || process.env.EXPECTED_DEPLOYED_COMMIT || '').trim().toLowerCase();
+    const r = await verifyDeploymentAttestationFile({ raw: araw, trustedFingerprint: String(arg('--owner-fingerprint') ?? process.env.OWNER_KEY_FINGERPRINT ?? ''), deployedCommit: dep || 'missing' });
+    add('deployment', 'owner-signed deployment attestation: trust root, signature, validity window, deployed commit, commit tree fingerprint', r.ok ? 'PASS' : 'FAIL', r.problems.slice(0, 4).join(' | ').slice(0, 400));
   }
 }
 

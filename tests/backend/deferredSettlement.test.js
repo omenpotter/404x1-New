@@ -23,7 +23,9 @@ async function policyRow(over = {}) {
   return E().ArenaRewardPolicy.create(fresh);
 }
 const SIM_COMMIT = 'a'.repeat(40);
-const OPEN = { armed: true, gate: true, deployedCommit: SIM_COMMIT, qualifiedCommit: SIM_COMMIT };
+// Simulation-only: the gate now also requires a verified deployment attestation; the real verifier, ledger and failure
+// modes are exercised in deploymentAttestation.test.js, so the simulation supplies an accepted verdict for the same commit.
+const OPEN = { armed: true, gate: true, deployedCommit: SIM_COMMIT, qualifiedCommit: SIM_COMMIT, deploymentAttestation: { ok: true, commit: SIM_COMMIT } };
 const operator = { id: 'op1', username: 'owner', role: 'superuser' };
 async function defer(p, policy, eventKey, subject, now = T0) {
   // fill today's cap with a repeatable grant, then earn the once-ever event: it lands on a reached cap and is deferred

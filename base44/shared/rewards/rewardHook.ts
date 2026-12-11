@@ -4,7 +4,8 @@
 // WOULD have earned, without reading or writing a single record. That keeps gameplay latency untouched and makes the
 // disabled guarantee structural rather than a policy that someone has to remember.
 import { claimReward, EXECUTOR_ARMED, loadMatchEvidence, loadRunEvidence } from './rewardExecutor.ts';
-import { FINANCIAL_GATE, payoutGate, deployedCommitFromEnv, REQUIRED_CONFIGURED_EVENTS } from './rewardGates.ts';
+import { FINANCIAL_GATE, payoutGateWithAttestation, deployedCommitFromEnv, REQUIRED_CONFIGURED_EVENTS } from './rewardGates.ts';
+import { deploymentAttestationFromEnv } from '../deploymentAttestationLedger.ts';
 import { configuredEventCount, parseStoredPolicy, readPolicyRow } from './rewardPolicyStore.ts';
 import { stackForMatch, stackForRun, type MatchRewardInput, type RewardCandidate, type RunRewardInput } from './rewardStack.ts';
 
@@ -28,7 +29,7 @@ const closed = (candidates: RewardCandidate[], blocked: RewardOutcome['blocked']
 async function settle(base44: any, playerId: string, candidates: RewardCandidate[], evidence: (c: RewardCandidate) => Promise<{ ok: boolean; input?: Record<string, unknown>; reasons?: string[] }>): Promise<RewardOutcome> {
   const entities = base44.asServiceRole.entities;
   const row = await readPolicyRow(entities);
-  const gate = payoutGate({
+  const gate = await payoutGateWithAttestation({
     armed: EXECUTOR_ARMED,
     policyEnabled: row?.enabled === true,
     emergencyPaused: row?.paused === true,
@@ -36,7 +37,7 @@ async function settle(base44: any, playerId: string, candidates: RewardCandidate
     dailyCap: row?.daily_cap, weeklyCap: row?.weekly_cap, cooldownMinutes: row?.cooldown_minutes,
     deployedCommit: deployedCommitFromEnv(),
     financialGate: FINANCIAL_GATE
-  });
+  }, () => deploymentAttestationFromEnv(entities));
   if (!gate.open || !REWARDS_LIVE) return closed(candidates, gate.reasons.map((r) => ({ event: 'policy', reasons: [r] })));
   const policy = parseStoredPolicy(row);
   if (configuredEventCount(row) < REQUIRED_CONFIGURED_EVENTS) return closed(candidates, [{ event: 'policy', reasons: ['configuration incomplete'] }]);
