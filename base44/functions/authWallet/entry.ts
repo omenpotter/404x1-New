@@ -137,6 +137,11 @@ Deno.serve(async (req) => {
         let existing = owners.players[0] || null;
 
         // A challenge already carries its own expiry, checked above; the legacy window still needs its freshness rule.
+        // No downgrade: once an account has redeemed a server-issued challenge (it then carries a mark), the weaker
+        // client-composed message never signs it in again, even while the legacy window is still open for others.
+        if (existing && !challenge && readMark(existing.last_auth_nonce) > 0) {
+            return new Response(JSON.stringify({ success: false, code: 'LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT', error: 'Sign-in has been upgraded — refresh the page and connect again' }), { status: 200, headers });
+        }
         if (existing && !challenge && !isFresh(rawMessage, Date.now(), true)) {
             return new Response(JSON.stringify({ success: false, error: 'Signature expired — please reconnect your wallet' }), { status: 200, headers });
         }

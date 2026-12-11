@@ -124,10 +124,10 @@ export async function login(w, username, opts = {}) {
   const r = await call('authWallet', { wallet_address: w.address, signature, message, ...(username ? { username } : {}) }, opts.headers || {});
   return { ...r, message, signature };
 }
-/** Register a fresh synthetic player and return {wallet, token, id, username}. */
-export async function newPlayer(username) {
+/** Register a fresh synthetic player and return {wallet, token, id, username}. `{ legacy: true }` registers with the legacy client-composed message (no challenge mark). */
+export async function newPlayer(username, opts = {}) {
   const wallet = newWallet();
-  const r = await login(wallet, username);
+  const r = await login(wallet, username, opts.legacy ? { legacy: true } : undefined);
   if (!r.json?.success) throw new Error(`registration failed: ${JSON.stringify(r.json)}`);
   return { wallet, token: r.json.user.session_token, id: r.json.user.id, username };
 }

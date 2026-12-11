@@ -19,7 +19,9 @@ const admin = () => createClientFromRequest(new Request('http://isolated.local/a
 // Challenges are issued at controlled instants: the mark is millisecond-precise, so a test that issued two challenges in
 // the same millisecond would be testing clock resolution rather than replay protection.
 let clock = 0;
-const nextInstant = () => (clock += 1000);
+// Never behind the real clock: registration redeems a challenge issued at the real time, which can be later than the
+// test's start under load, and the controlled instants must come after that mark.
+const nextInstant = () => (clock = Math.max(clock, Date.now()) + 1000);
 
 beforeEach(() => {
   db.resetDb();

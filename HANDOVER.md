@@ -25,3 +25,5 @@ Not closed; rewards NOT activated (external prerequisites). Critical-CSS and rou
 **2026-12-10 account transition:** see `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md` (branch table, blockers, continuation prompt). Restore procedure: `docs/multichain/PRODUCTION_RESTORE_PROCEDURE.md`.
 
 **2026-12-11 final outstanding tasks:** results, matrix, ratings: `docs/multichain/FINAL_DEVELOPMENT_CLOSURE_REPORT.md` (last section). Open: 4 pages at Lighthouse 94, owner checklist #1-#13, F7 awaiting approval. Gates closed.
+
+**2026-12-11 account transition 2:** running handover with milestone SHAs: `docs/multichain/ACCOUNT_TRANSITION_2_HANDOVER_2026-12-11.md`.

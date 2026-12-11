@@ -1,0 +1,50 @@
+# Account transition 2: running handover (2026-12-11)
+
+Updated at every pushed milestone. If this session stops, the next one starts here.
+
+## Ground rules (unchanged)
+
+- `EXECUTOR_ARMED=false`, `SETTLEMENT_ARMED=false`, `FINANCIAL_GATE=HOLD`, stored gaming reward policy disabled.
+- No publish, no token launch, no keys generated, no transactions, no transfers, no production data changes, no paid services, no validator changes, no live `LEGACY_SIGNIN_MODE` change.
+- No force-push. Merge to `main` only after final qualification. F7 (`approval/f7-owner-only-financial-authority`) stays isolated until the owner approves it.
+
+## Branches and references
+
+| Ref | SHA | Purpose |
+|---|---|---|
+| `main` | `b45de8ebfc9ee77437566b38fa47440152bf3c28` | Last verified main. Untouched. |
+| `backup/account-transition-2-b45de8e-20261211T0907Z` | `b45de8e` | Recovery reference made at the start of this round. |
+| `claude/code-run-ba3lr9` | see milestone table | Development branch for this round. Every milestone is pushed here. |
+| `approval/f7-owner-only-financial-authority` | `07b9ba84` | F7, awaiting owner approval. Not merged. |
+| `backup/*` (9), `final/*`, `claude/compassionate-heisenberg-h2k8os` | unchanged | Earlier recovery references, preserved. |
+
+## Recovery finding
+
+The interrupted session's work was never pushed (no GitHub push events after 2026-12-11 01:24 UTC; every branch is at `b45de8e` or older). It ran on another account and cannot be reached, so the owner authorised rebuilding it from the session log, without reducing scope.
+
+## Milestones pushed
+
+| # | Commit | What | Verification |
+|---|---|---|---|
+| 1 | `b906237` | Canonical SIWS / EIP-4361 server module (`base44/shared/signInMessage.ts`), wired into `authChallenge`, `authWallet`, `linkWallet`; link messages carry domain, URI, origin binding and account; purposes separated; real ethers 6.13.4 in tests; harness defaults legacy sign-in to closed. | Vitest 1024/1024 (97 files), tsc 0, ESLint 0, npm audit 0. |
+| 3 | (this commit, see `git log`) | Legacy closure: per-account no-downgrade rule (`LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT`), lifecycle tests through the real handler (mode values, dated sunset with a fake clock, rollback, migration, closed-mode journey), runbook `LEGACY_SIGNIN_CLOSURE.md`, offline `scripts/legacy-signin-readiness.mjs`; fixed a load-dependent clock race in `authReplay.test.js`. | Vitest 1070/1070 (100 files), tsc 0, ESLint 0, readiness 10/10 PASS. |
+| 2 | `4a9e1cb` | Client signer `src/lib/walletSign.js` (native `signIn` with exact-text and account checks, fail closed, no fallback); WalletModal and LinkedWallets use it; 32-byte Solana key check; demo build signs in with the canonical message under closed legacy mode; standards and client test suites. | Vitest 1053/1053 (99 files), tsc 0, ESLint 0, production build and demo build pass, no ethers in the client bundle, demo signs in under real Chromium. |
+
+## Owner decision raised
+
+The legacy sunset is 22 Dec 2026. If the new frontend is not live by then, the published `edd63c9` frontend stops signing anyone in. See `LEGACY_SIGNIN_CLOSURE.md` (publish first, or set `LEGACY_SIGNIN_MODE=open` before the date).
+
+## Environment
+
+- Playwright browsers: Chromium 159, Firefox 159 and WebKit 27.2 downloaded and launch, after the owner allowed `cdn.playwright.dev` and `playwright.download.prss.microsoft.com`.
+- Not reachable from this session: `rpc.x1galaxy.io`, `rpc.mainnet.x1.xyz` (proxy 403). Anything that needs live X1 RPC (live prices) is not available here; tests and prerender capture must use stubbed or hanging RPC.
+
+## Remaining (in order)
+
+1. Deployment attestation: owner-signed source fingerprint, platform-secret cross-check, nonce ledger, pause, fail closed, tests, owner provisioning instructions.
+2. WebKit RPC cancellation: AbortController ownership in RPC polling; precise cancellation filter in the music e2e test.
+3. Route-level first-paint shells, critical CSS cost measurement, Lighthouse 14 pages × 5 runs (median ≥ 95).
+4. Independent adversarial review (separate contexts), fixes and regression tests.
+5. Full regression and browser matrix on Chromium, Firefox and WebKit.
+6. F7 refresh against final main and its regression (no merge).
+7. Docs and register updates, merge to `main` after qualification, final report.
