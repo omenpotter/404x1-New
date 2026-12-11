@@ -66,7 +66,11 @@ export function useTrades(enabled = true) {
     if (!enabled) return undefined;
     refresh();
     const id = setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
-    return () => { clearInterval(id); ctl.current?.abort(); };
+    // Back/forward cache: requests in flight when the page was hidden were cancelled by the page itself (rpc.js), so load
+    // again when the same page comes back instead of waiting for the next interval.
+    const back = (e) => { if (e.persisted) refresh(); };
+    window.addEventListener('pageshow', back);
+    return () => { clearInterval(id); window.removeEventListener('pageshow', back); ctl.current?.abort(); };
   }, [refresh, enabled]);
 
   const isOld = state.updatedAt && Date.now() - state.updatedAt > STALE_AFTER_MS;

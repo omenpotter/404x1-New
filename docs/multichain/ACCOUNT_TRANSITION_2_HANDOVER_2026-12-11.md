@@ -30,6 +30,9 @@ The interrupted session's work was never pushed (no GitHub push events after 202
 | 4 | `d9f388c`, `1ac932d` | Deployment attestation (built on `claude/attestation-ba3lr9`, fast-forwarded here): deterministic backend source fingerprint, owner ed25519 statement trusted only via external `OWNER_KEY_FINGERPRINT`, commit binding to `DEPLOYED_COMMIT`, ≤30-day lifetime, single-use nonce and monotonic issue time in a compare-and-set ledger, pause, fail closed; wired into the reward gate as an extra condition (gate still closed). Docs `DEPLOYMENT_ATTESTATION.md`; ledger entity proposed only (`patches/DeploymentAttestationLedger.entity.jsonc`); F9 "mitigated in code, not closed". | Vitest 1106/1106 (101 files), tsc 0, ESLint 0. Gates verified unchanged in the diff. |
 | 3 | `02aed4a` | Legacy closure: per-account no-downgrade rule (`LEGACY_SIGNIN_RETIRED_FOR_ACCOUNT`), lifecycle tests through the real handler (mode values, dated sunset with a fake clock, rollback, migration, closed-mode journey), runbook `LEGACY_SIGNIN_CLOSURE.md`, offline `scripts/legacy-signin-readiness.mjs`; fixed a load-dependent clock race in `authReplay.test.js`. | Vitest 1070/1070 (100 files), tsc 0, ESLint 0, readiness 10/10 PASS. |
 | 2 | `4a9e1cb` | Client signer `src/lib/walletSign.js` (native `signIn` with exact-text and account checks, fail closed, no fallback); WalletModal and LinkedWallets use it; 32-byte Solana key check; demo build signs in with the canonical message under closed legacy mode; standards and client test suites. | Vitest 1053/1053 (99 files), tsc 0, ESLint 0, production build and demo build pass, no ethers in the client bundle, demo signs in under real Chromium. |
+| 5 | `2688002` | Route-level first-paint shells captured from the real app in headless Chromium (allowlists per route, sanitiser, masks, width check), critical CSS with route chunk CSS, `#root` mirrored to `#boot-shell`, `font-display:block` plus preload for the shell's fonts. Architecture review and cost in `ROUTE_FIRST_PAINT_SHELLS.md`. | Prerender suite 84/84 in Chromium, Firefox and WebKit; Vitest 1171/1171; tsc 0; ESLint 0. |
+| 5b | next commit | Lighthouse 14 pages × 5 runs (mobile): every median 99 or 100, lowest single run 94; the LCP entry is a shell element with the page's real text on all 14 pages. Evidence `evidence/lighthouse/shells-*`. | See `ROUTE_FIRST_PAINT_SHELLS.md`. |
+| 6 | next commit | RPC cancellation: request ownership and `pagehide` teardown in `rpc.js`, `pageshow` reload in the two hooks; the music suite's 250 ms window replaced by a per-document RPC ledger; self-test proving real failures still fail. `RPC_CANCELLATION.md`. | Vitest 1176/1176 (103 files), tsc 0, ESLint 0; music suite WebKit 51/51 ×6, Chromium 51/51, Firefox 51/51; ledger self-test 3/3 per engine. |
 
 ## Owner decision raised
 
@@ -48,9 +51,7 @@ The legacy sunset is 22 Dec 2026. If the new frontend is not live by then, the p
 
 ## Remaining (in order)
 
-1. WebKit RPC cancellation: AbortController ownership in RPC polling; precise cancellation filter in the music e2e test.
-2. Route-level first-paint shells, critical CSS cost measurement, Lighthouse 14 pages × 5 runs (median ≥ 95).
-3. Independent adversarial review (separate contexts), fixes and regression tests.
-4. Full regression and browser matrix on Chromium, Firefox and WebKit.
-5. F7 refresh against final main and its regression (no merge).
-6. Docs and register updates, merge to `main` after qualification, final report.
+1. Independent adversarial review (separate contexts), fixes and regression tests.
+2. Full regression and browser matrix on Chromium, Firefox and WebKit.
+3. F7 refresh against final main and its regression (no merge).
+4. Docs and register updates, merge to `main` after qualification, final report.

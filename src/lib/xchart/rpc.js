@@ -5,6 +5,23 @@ const sleep = (ms, signal) => new Promise((res, rej) => {
   signal?.addEventListener('abort', () => { clearTimeout(t); rej(new DOMException('Aborted', 'AbortError')); }, { once: true });
 });
 
+// Every RPC request this page starts is owned here until it settles. When the page is being unloaded (reload, navigation
+// away, tab close) the page cancels them itself, so a poll torn down by the page's own navigation ends as a deliberate
+// AbortError instead of being left for the engine to kill mid-flight (WebKit reports such kills as CORS failures). Requests
+// a component cancels on unmount are aborted through its own signal; both kinds settle as AbortError and nothing else does.
+const inflight = new Set();
+const torndown = new WeakSet();
+/** Cancel every RPC request in flight. Used on pagehide; returns how many were cancelled. */
+export function abortAllRpc() {
+  const n = inflight.size;
+  for (const c of [...inflight]) { torndown.add(c); c.abort(); }
+  return n;
+}
+/** In-flight count, for diagnostics and tests. */
+export const rpcInFlight = () => inflight.size;
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') window.addEventListener('pagehide', abortAllRpc);
+const teardownAbort = (ctl) => torndown.has(ctl);
+
 /** POST JSON with timeout, retry+exponential backoff (network/429/5xx), cancellation. */
 /** @param {any} body @param {any} [opts] */
 async function postOne(body, { signal, retries = 3, timeoutMs = 12000, url = X1_RPC, fetchImpl = fetch } = /** @type {any} */ ({})) {
@@ -15,18 +32,19 @@ async function postOne(body, { signal, retries = 3, timeoutMs = 12000, url = X1_
     const onAbort = () => ctl.abort();
     signal?.addEventListener('abort', onAbort, { once: true });
     const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    inflight.add(ctl);
     try {
       const res = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       if (res.status === 429 || res.status >= 500) throw Object.assign(new Error(`RPC HTTP ${res.status}`), { retryable: true });
       if (!res.ok) throw Object.assign(new Error(`RPC HTTP ${res.status}`), { retryable: false });
       return await res.json();
     } catch (e) {
-      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      if (signal?.aborted || teardownAbort(ctl)) throw new DOMException('Aborted', 'AbortError');
       lastErr = e.name === 'AbortError' ? new Error('RPC request timed out') : e;
       if (e.retryable === false || attempt === retries) break;
       await sleep(400 * 2 ** attempt + Math.random() * 200, signal);
     } finally {
-      clearTimeout(timer); signal?.removeEventListener('abort', onAbort);
+      clearTimeout(timer); signal?.removeEventListener('abort', onAbort); inflight.delete(ctl);
     }
   }
   throw lastErr;

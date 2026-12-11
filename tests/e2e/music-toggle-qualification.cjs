@@ -3,6 +3,7 @@
 // the default autoplay policy applies, and playback only ever starts from real clicks/keys.
 //   bash scripts/e2e-env.sh && bash scripts/virtual-audio.sh (Firefox) && node tests/e2e/music-toggle-qualification.cjs
 const { chromium, engineName } = require('./support/engine.cjs');
+const { installRpcLedger, ledgerFor, routeRpcMessage } = require('./support/rpcLedger.cjs');
 const BASE = process.env.E2E_BASE || 'http://localhost:5174';
 const KEY = '404x1_music_enabled';
 let pass = 0, fail = 0;
@@ -37,9 +38,11 @@ const toggle = (p) => p.locator('[data-music-toggle]');
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] });
-  const mk = async (opts = {}) => { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, ...opts }); await ctx.addInitScript(INIT); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => { if (/rpc\.mainnet\.x1\.xyz.*access control checks/.test(String(e))) { p.__rpcCors++; if (Date.now() - (p.__navAt || 0) <= 250) p.__navCors = (p.__navCors || 0) + 1; (p.__corsLog = p.__corsLog || []).push(`sinceNav=${Date.now() - (p.__navAt || 0)}ms ${p.url().replace(BASE,'')} ${String(typeof m !== 'undefined' ? m.text() : e).slice(0,160)}`) } else errs.push(String(e)); }); let cancelledRpc = 0; p.__navAt = 0; p.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === p.mainFrame()) p.__navAt = Date.now(); }); // WebKit reports an RPC poll cancelled by our own reload as a CORS console error; only that exact case is excused. WebKit does not expose the CORS preflight as a request event, so a poll torn down by OUR navigation is recognised by timing: the message arrives within 250 ms of our main-frame navigation request (measured: 5-6 ms in both observed cases). Any other RPC CORS message still fails the check.
-    p.on('requestfailed', (r) => { if (/rpc\.mainnet\.x1\.xyz/.test(r.url()) && /cancel|abort/i.test(r.failure()?.errorText || '')) cancelledRpc++; });
-    p.on('console', (m) => { if (m.type() !== 'error') return; if (/rpc\.mainnet\.x1\.xyz.*access control checks/.test(m.text())) { { p.__rpcCors++; if (Date.now() - (p.__navAt || 0) <= 250) p.__navCors = (p.__navCors || 0) + 1; (p.__corsLog = p.__corsLog || []).push(`${new Date().toISOString().slice(17,23)} ${p.url().replace(BASE,'')} ${String(typeof m !== 'undefined' ? m.text() : e).slice(0,160)}`) }; return; } errs.push(m.text()); }); p.__errs = errs; p.__rpcCors = 0; p.__cancelled = () => cancelledRpc; return { ctx, p }; };
+  // RPC outcomes are attributed precisely by tests/e2e/support/rpcLedger.cjs (request ownership, not timing): a WebKit
+  // "access control checks" message for the RPC host is excused only by a request this page itself cancelled or that its own
+  // navigation tore down; anything else, and any real RPC failure, fails the check below.
+  const mk = async (opts = {}) => { const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, ...opts }); await installRpcLedger(ctx); await ctx.addInitScript(INIT); const p = await ctx.newPage(); ledgerFor(p); const errs = []; p.on('pageerror', (e) => { if (!routeRpcMessage(p, String(e))) errs.push(String(e)); });
+    p.on('console', (m) => { if (m.type() !== 'error') return; if (routeRpcMessage(p, m.text())) return; errs.push(m.text()); }); p.__errs = errs; return { ctx, p }; };
   const nav = (p, path) => p.evaluate((x) => { history.pushState({}, '', x); window.dispatchEvent(new PopStateEvent('popstate')); }, path); // in-app navigation, like a real visitor
   const go = async (p, path) => { await p.goto(BASE + path, { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(500); if (await p.locator('.guide-dialog').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(300); } };
 
@@ -192,7 +195,7 @@ const toggle = (p) => p.locator('[data-music-toggle]');
   const allErrs = [...guest.p.__errs, ...adm.p.__errs];
   await adm.ctx.close();
   check('no page errors or console errors across the guest and admin sweeps', allErrs.length === 0, allErrs.slice(0, 3).join(' | '));
-  check('no page errors in the main flow', p.__errs.length === 0 && p.__rpcCors <= p.__cancelled() + (p.__navCors || 0), p.__errs.slice(0, 3).join(' | ') + ` (rpc cors msgs ${p.__rpcCors}, rpc requests cancelled by our reloads ${p.__cancelled()}; cors-log ${(p.__corsLog||[]).join(' | ')})`);
+  check('no page errors in the main flow; every RPC outcome accounted for', p.__errs.length === 0 && ledgerFor(p).clean(), p.__errs.slice(0, 3).join(' | ') + ' ' + ledgerFor(p).summary());
   await b.close();
   console.log(JSON.stringify({ engine: engineName, pass, fail })); process.exit(fail ? 1 : 0);
 })();

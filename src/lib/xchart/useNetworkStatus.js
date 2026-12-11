@@ -17,7 +17,8 @@ export function useNetworkStatus(intervalMs = 20000) {
     };
     tick(); const id = setInterval(tick, intervalMs);
     const vis = () => { if (!document.hidden) tick(); }; document.addEventListener('visibilitychange', vis);
-    return () => { stop = true; ctl?.abort(); clearInterval(id); document.removeEventListener('visibilitychange', vis); };
+    const back = (e) => { if (e.persisted) tick(); }; window.addEventListener('pageshow', back); // see useTrades
+    return () => { stop = true; ctl?.abort(); clearInterval(id); document.removeEventListener('visibilitychange', vis); window.removeEventListener('pageshow', back); };
   }, [intervalMs]);
   return s;
 }
