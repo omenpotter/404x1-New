@@ -2,19 +2,13 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { addressFitsChain } from '../../shared/addressFormat.ts';
 import { verifySignature } from '../../shared/walletSignature.ts';
+import { issueMessage, messageSecret, verifyMessage, walletKey } from '../../shared/signInMessage.ts';
 
 // Secure multichain wallet linking. A wallet is only attached to a player after the
 // wallet signs a server-issued, single-use challenge. Nothing here signs or moves funds.
 
 const CHAINS = ['solana', 'x1', 'evm'];
-const CHALLENGE_TTL_MS = 10 * 60 * 1000;
 const MAX_WALLETS = 5;
-
-function newNonce(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 function publicRow(row: any) {
   return {
@@ -71,18 +65,27 @@ export default async function (req: Request): Promise<Response> {
         return Response.json({ error: 'That wallet is already linked to another account' }, { status: 409 });
       }
 
-      const nonce = newNonce();
-      const expires_at = new Date(Date.now() + CHALLENGE_TTL_MS).toISOString();
-      const message = [
-        '404x1 wallet link',
-        `Player: ${player.username}`,
-        `Wallet: ${wallet}`,
-        `Timestamp: ${new Date().toISOString()}`,
-        `Nonce: ${nonce}`,
-      ].join('\n');
+      // The link message is the canonical SIWS / EIP-4361 layout with purpose `link-wallet` and the account it links to as
+      // signed resources, the page origin as domain + URI, and a server HMAC proof. It cannot be redeemed as a sign-in,
+      // for another account, on another network or from another origin (signInMessage.ts).
+      const issued = await issueMessage({
+        secret: messageSecret(), purpose: 'link-wallet', network: chain, origin: req.headers.get('origin'),
+        address: wallet, account: String(player.id),
+      });
+      if (!issued.ok) {
+        if (issued.reason === 'secret_missing') console.error('linkWallet: no message signing secret configured');
+        const error = issued.reason === 'origin_not_allowed' ? 'This site is not authorised to link a 404x1 wallet.'
+          : issued.reason === 'secret_missing' ? 'Wallet linking is temporarily unavailable. Please try again shortly.'
+          : issued.reason === 'account_invalid' ? 'Your account cannot link wallets right now.'
+          : 'That address does not match the selected chain';
+        return Response.json({ error }, { status: issued.reason === 'secret_missing' ? 503 : 400 });
+      }
+      const nonce = issued.nonce as string;
+      const message = issued.message as string;
+      const expires_at = issued.expires_at as string;
 
       // One pending challenge per wallet: a new request replaces the old one.
-      for (const stale of mine.filter((r: any) => r.status === 'pending' && r.wallet_address === wallet)) {
+      for (const stale of mine.filter((r: any) => r.status === 'pending' && walletKey(r.wallet_address) === walletKey(wallet))) {
         await base44.asServiceRole.entities.LinkedWallet.delete(stale.id).catch(() => {});
       }
       await base44.asServiceRole.entities.LinkedWallet.create({
@@ -95,7 +98,7 @@ export default async function (req: Request): Promise<Response> {
         message,
         expires_at,
       });
-      return Response.json({ ok: true, message, expires_at });
+      return Response.json({ ok: true, message, expires_at, ...(issued.sign_in_input ? { sign_in_input: issued.sign_in_input } : {}) });
     }
 
     if (action === 'link') {
@@ -104,17 +107,25 @@ export default async function (req: Request): Promise<Response> {
       const signature = String(body.signature || '');
       if (!wallet || !message || !signature) return Response.json({ error: 'Wallet, message and signature are required' }, { status: 400 });
 
-      const pending = mine.find((r: any) => r.status === 'pending' && r.wallet_address === wallet);
+      const pending = mine.find((r: any) => r.status === 'pending' && walletKey(r.wallet_address) === walletKey(wallet));
       if (!pending) return Response.json({ error: 'No pending challenge for that wallet. Start the link again' }, { status: 400 });
       if (new Date(pending.expires_at).getTime() < Date.now()) {
         await base44.asServiceRole.entities.LinkedWallet.delete(pending.id).catch(() => {});
         return Response.json({ error: 'That challenge expired. Start the link again' }, { status: 400 });
       }
-      // The signed text must be exactly the challenge we issued, nonce included.
+      // The signed text must be exactly the challenge we issued, nonce included, and still verify as a link message for
+      // THIS account, on the pending row's network, redeemed from the origin it was issued for.
       if (message !== pending.message) return Response.json({ error: 'The signed message does not match the challenge' }, { status: 400 });
-      const nonceMatch = message.match(/Nonce: ([0-9a-f]{32})/);
-      if (!nonceMatch || nonceMatch[1] !== pending.nonce) {
-        return Response.json({ error: 'Challenge nonce mismatch' }, { status: 400 });
+      const checked = await verifyMessage({
+        secret: messageSecret(), message, purpose: 'link-wallet', address: wallet, network: pending.chain,
+        account: String(player.id), requestOrigin: req.headers.get('origin'),
+      });
+      if (!checked.ok || checked.fields?.nonce !== pending.nonce) {
+        const reason = checked.reason || 'nonce';
+        const error = reason === 'origin_mismatch' || reason === 'origin_not_allowed'
+          ? 'This link was started on another site. Start the link again from 404x1'
+          : reason === 'expired' ? 'That challenge expired. Start the link again' : 'Challenge verification failed. Start the link again';
+        return Response.json({ error }, { status: 400 });
       }
       if (!verifySignature(wallet, message, signature)) {
         return Response.json({ error: 'Signature does not match that wallet' }, { status: 400 });

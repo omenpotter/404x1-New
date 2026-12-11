@@ -97,8 +97,12 @@ describe('sign-in proof must be the exact 404x1 template (security review M1)', 
       expect(r.json.error).toMatch(/Invalid message format/);
     }
     expect(db.dump('Player').length).toBe(0);
-    const okMsg = authMessage(); const ok = await call('authWallet', { wallet_address: w.address, message: okMsg, signature: sign(w, okMsg), username: 'm1_ok' });
-    expect(ok.json.success || ok.json.needs_username).toBeTruthy();
+    // The legacy template is refused once the legacy path is closed (the harness default, i.e. the post-release state) ...
+    const okMsg = authMessage(); const legacy = await call('authWallet', { wallet_address: w.address, message: okMsg, signature: sign(w, okMsg), username: 'm1_ok' });
+    expect(legacy.json.success).toBeFalsy(); expect(legacy.json.error).toMatch(/upgraded/);
+    // ... and the server-issued challenge is the sign-in proof.
+    const ok = await login(w, 'm1_ok');
+    expect(ok.json.success).toBe(true);
     destroyWallet(w);
   });
 });

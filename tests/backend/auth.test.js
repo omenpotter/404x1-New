@@ -1,7 +1,10 @@
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, afterAll } from 'vitest';
 import { call, login, newWallet, sign, authMessage, nonce, db, newPlayer, destroyWallet, cleanup } from '../harness/backend.js';
 
-beforeEach(() => db.resetDb());
+// This file also covers the LEGACY client-composed sign-in (freshness windows, nonce history) for as long as that path
+// exists, so it runs with the legacy path explicitly open. The harness default is 'closed' (the post-release state).
+beforeEach(() => { db.resetDb(); globalThis.__env = { LEGACY_SIGNIN_MODE: 'open' }; });
+afterEach(() => { globalThis.__env = {}; });
 afterAll(cleanup);
 
 describe('wallet authentication (real authWallet handler, isolated in-memory backend)', () => {
@@ -80,7 +83,9 @@ describe('wallet authentication (real authWallet handler, isolated in-memory bac
     const p = await newPlayer('qa_ivy'); const used = [];
     for (let i = 0; i < 12; i++) { const m = authMessage(); used.push(m); expect((await login(p.wallet, null, { message: m })).json.success).toBe(true); }
     expect(db.dump('Player')[0].last_auth_nonce.split(',').length).toBeLessThanOrEqual(8);
-    for (const m of used.slice(-8)) expect((await login(p.wallet, null, { message: m })).json.success).toBe(false);
+    // Registration redeemed a server challenge, so one of the 8 slots holds its monotonic mark: 7 legacy nonces remain.
+    // (Legacy messages carry no server time, which is one reason the legacy path is being retired.)
+    for (const m of used.slice(-7)) expect((await login(p.wallet, null, { message: m })).json.success).toBe(false);
   });
 
   it('usernames are unique (case-insensitive) and two simultaneous claims of one name leave exactly one holder', async () => {

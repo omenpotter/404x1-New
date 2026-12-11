@@ -66,10 +66,13 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ success: false, error }), { status: 200, headers });
         }
 
+        // sign_in_input carries the same fields for wallets with a native SIWS `signIn` method, which compose and
+        // domain-check the identical text themselves. EVM wallets sign `message` with personal_sign.
         return new Response(JSON.stringify({
             success: true,
             message: issued.message,
-            expires_at: issued.expires_at
+            expires_at: issued.expires_at,
+            ...(issued.sign_in_input ? { sign_in_input: issued.sign_in_input } : {})
         }), { status: 200, headers });
 
     } catch (error) {

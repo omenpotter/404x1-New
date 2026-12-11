@@ -31,7 +31,8 @@ describe('server-issued sign-in challenge', () => {
     expect(r.json.success).toBe(true);
     expect(r.json.message).toContain(`\n${w.address}\n`);
     expect(r.json.message).toMatch(/^localhost:5173 wants you to sign in with your Solana account:/); // EIP-4361 / SIWS layout
-    expect(r.json.message).toContain('Version: 1'); expect(r.json.message).toContain('Chain ID: solana');
+    expect(r.json.message).toContain('Version: 1'); expect(r.json.message).toContain('\nChain ID: mainnet\n'); // SIWS published value
+    expect(r.json.message).toMatch(/\nResources:\n- urn:404x1:purpose:sign-in\n- urn:404x1:network:solana$/);
     expect(r.json.message).toContain('URI: http://localhost:5173');
     expect(r.json.message).toContain('authorises no transfer');
     expect(r.json.message).toMatch(/Nonce: [0-9a-f]{32}/);
@@ -101,11 +102,17 @@ describe('server-issued sign-in challenge', () => {
     expect(r.json.error).toMatch(/not issued by 404x1|expired/);
   });
 
-  it('the legacy client-composed message still works during the transition window', async () => {
+  it('the legacy client-composed message works only while LEGACY_SIGNIN_MODE keeps it open, and is refused when closed', async () => {
+    const saved = globalThis.__env;
     const w = newWallet();
     const legacy = `404x1 Authentication\nTimestamp: ${new Date().toISOString()}\nNonce: ${'cd'.repeat(16)}`;
-    const r = await call('authWallet', { wallet_address: w.address, username: 'ch_erin', message: legacy, signature: sign(w, legacy) });
-    expect(r.json.success).toBe(true);
+    globalThis.__env = { ...saved, LEGACY_SIGNIN_MODE: 'closed' };
+    const closed = await call('authWallet', { wallet_address: w.address, username: 'ch_erin', message: legacy, signature: sign(w, legacy) });
+    expect(closed.json.success).toBe(false); expect(closed.json.error).toMatch(/upgraded/);
+    globalThis.__env = { ...saved, LEGACY_SIGNIN_MODE: 'open' };
+    const open = await call('authWallet', { wallet_address: w.address, username: 'ch_erin', message: legacy, signature: sign(w, legacy) });
+    globalThis.__env = saved;
+    expect(open.json.success).toBe(true);
   });
 
   it('prefers the dedicated AUTH_CHALLENGE_SECRET over the shared cron secret', async () => {
@@ -114,7 +121,7 @@ describe('server-issued sign-in challenge', () => {
     expect(challengeSecret()).toBe('dedicated-value');
     globalThis.__env = { CRON_SECRET: 'cron-value' };
     expect(challengeSecret()).toBe('cron-value');
-    globalThis.__env = {};
+    globalThis.__env = { AUTH_CHALLENGE_SECRET: '' };
     expect(challengeSecret()).toBe(null);
     globalThis.__env = saved;
   });
@@ -147,7 +154,7 @@ describe('server-issued sign-in challenge', () => {
   it('fails closed when no signing secret is configured', async () => {
     const w = newWallet();
     const saved = globalThis.__env;
-    globalThis.__env = {};
+    globalThis.__env = { AUTH_CHALLENGE_SECRET: '' };
     const r = await challenge(w);
     globalThis.__env = saved;
     expect(r.json.success).toBe(false);
@@ -203,8 +210,11 @@ describe('SIWS/EIP-4361 binding: signed domain, URI, chain, nonce and window', (
   it('chain identity is signed: a challenge issued for x1 cannot be redeemed as solana, nor with another chain id', async () => {
     const w = newWallet();
     const c = await call('authChallenge', { wallet_address: w.address, network: 'x1' }, { origin: ORIGIN });
-    expect(c.json.message).toContain('Chain ID: x1'); expect(c.json.message).toContain('your X1 account');
-    const swapped = c.json.message.replace('Chain ID: x1', 'Chain ID: solana');
+    // X1 publishes no SIWS chain identifier: none is invented. The SVM account line stays the SIWS literal "Solana",
+    // and the network is bound by a signed resource instead.
+    expect(c.json.message).not.toContain('Chain ID:'); expect(c.json.message).toContain('your Solana account');
+    expect(c.json.message).toContain('\n- urn:404x1:network:x1');
+    const swapped = c.json.message.replace('urn:404x1:network:x1', 'urn:404x1:network:solana');
     expect((await call('authWallet', { wallet_address: w.address, message: swapped, signature: sign(w, swapped), username: 'siws_ch' }, { origin: ORIGIN })).json.success).toBe(false);
     expect((await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'siws_ch2', network: 'solana' }, { origin: ORIGIN })).json.success).toBe(false);
     expect((await call('authWallet', { wallet_address: w.address, message: c.json.message, signature: sign(w, c.json.message), username: 'siws_ch3', network: 'x1' }, { origin: ORIGIN })).json.success).toBe(true);
