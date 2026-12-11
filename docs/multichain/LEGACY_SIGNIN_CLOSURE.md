@@ -54,3 +54,6 @@ Set `LEGACY_SIGNIN_MODE=open`. No code change, no data change, effective on the 
 ## Afterwards
 
 Once the new frontend has been live and closed for one full release cycle with no rollback, delete the legacy branch from `authWallet` and the `AUTH_MESSAGE` helpers in `authNonce.ts`, and keep the closed-mode tests as regression tests.
+
+## Related setting
+`AUTH_ALLOW_LOCAL_ORIGINS` lets `localhost` pages obtain challenges. Only the test harness and the private demo build set it. Production must never set it (owner checklist #17).

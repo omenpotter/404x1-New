@@ -62,7 +62,8 @@ rendered (`visibility:hidden`) and not exposed (`aria-hidden`, `inert`).
 
 The critical CSS grows by 2.5 KB compressed; the whole document by about 10 KB gzip (8.4 KB brotli), roughly 50 ms on
 Lighthouse's simulated mobile link. The earlier session's design reached 41 KB raw critical CSS; this one stays at 31 KB
-because only rules matched by shown markup are kept.
+because only rules matched by shown markup are kept. On the final build after the review fixes the whole `index.html`
+is 70,038 B raw, 17,874 B gzip, 15,242 B brotli.
 
 ## Risks and how they are handled
 
@@ -113,3 +114,27 @@ so the LCP element was recorded separately with a `PerformanceObserver` (Chromiu
 font and geometry to the element the started app draws. Markets is the one data page whose LCP entry is a loading
 placeholder, as noted above. On the other data pages (Leaderboard, Chat) the heading was the only LCP entry, but outside
 requests were held in these runs, so whether live rows would later replace it is not measured here. These are local measurements, not field data from the published site.
+
+## Final qualification run (final build after the review fixes, 11 Dec 2026)
+
+Same method: mobile preset, 5 runs per page, the production build served locally, outside requests held. Evidence `evidence/lighthouse/qualified-<page>/`.
+
+| Page | Median | Range | FCP ms | LCP ms | TBT ms | CLS |
+|---|---|---|---|---|---|---|
+| Home | 100 | 99–100 | 794 | 1801 | 51 | 0.000 |
+| Leaderboard | 100 | 100–100 | 778 | 1651 | 36 | 0.000 |
+| Chat | 100 | 100–100 | 1201 | 1651 | 36 | 0.000 |
+| About | 100 | 98–100 | 788 | 1801 | 42 | 0.000 |
+| Contact | 100 | 96–100 | 791 | 1802 | 49 | 0.000 |
+| Docs | 99 | 96–99 | 814 | 1951 | 58 | 0.000 |
+| Launch | 100 | 99–100 | 786 | 1800 | 30 | 0.000 |
+| Markets | 99 | 99–99 | 900 | 1801 | 55 | 0.000 |
+| Arena | 100 | 99–100 | 901 | 1801 | 35 | 0.000 |
+| Snake | 100 | 100–100 | 900 | 1800 | 32 | 0.000 |
+| Duel | 100 | 99–100 | 901 | 1801 | 26 | 0.000 |
+| Merge | 100 | 100–100 | 901 | 1801 | 38 | 0.000 |
+| Soundtrack | 100 | 100–100 | 1051 | 1801 | 29 | 0.000 |
+| No Cross | 100 | 100–100 | 901 | 1801 | 33 | 0.000 |
+
+Every median is 99 or 100 and the lowest of the 70 single runs is 96. The first table above is the run on the shells before the review fixes; both are kept.
+

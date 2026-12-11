@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-09T19:14:44.780Z",
+ "generatedAt": "2026-12-11T11:56:52.435Z",
  "budgetNodes": 2000000,
- "durationMs": 1378,
+ "durationMs": 1523,
  "totals": {
   "levels": 700,
   "solvable": 700,
@@ -18,7 +18,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 1
+   "maxMs": 6
   },
   "easy": {
    "size": 6,
@@ -26,7 +26,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 1
+   "maxMs": 6
   },
   "medium": {
    "size": 7,
@@ -34,7 +34,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 3
+   "maxMs": 5
   },
   "hard": {
    "size": 8,
@@ -50,7 +50,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 12
+   "maxMs": 13
   },
   "legendary": {
    "size": 10,
@@ -58,7 +58,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 43
+   "maxMs": 46
   },
   "impossible": {
    "size": 12,
@@ -66,7 +66,7 @@
    "unique": 100,
    "multiple": 0,
    "unproven": 0,
-   "maxMs": 412
+   "maxMs": 427
   }
  },
  "rows": [
@@ -112,7 +112,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 40,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-5",
@@ -123,7 +123,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 70,
-   "ms": 0
+   "ms": 3
   },
   {
    "id": "beginner-6",
@@ -222,7 +222,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 43,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-15",
@@ -233,7 +233,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 67,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-16",
@@ -321,7 +321,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 188,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-24",
@@ -332,7 +332,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 38,
-   "ms": 0
+   "ms": 5
   },
   {
    "id": "beginner-25",
@@ -354,7 +354,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 148,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-27",
@@ -376,7 +376,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 39,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-29",
@@ -398,7 +398,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 35,
-   "ms": 0
+   "ms": 6
   },
   {
    "id": "beginner-31",
@@ -486,7 +486,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 50,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-39",
@@ -607,7 +607,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 97,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-50",
@@ -827,7 +827,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 25,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-70",
@@ -838,7 +838,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 182,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-71",
@@ -937,7 +937,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 38,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "beginner-80",
@@ -970,7 +970,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 26,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-83",
@@ -1036,7 +1036,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 25,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-89",
@@ -1124,7 +1124,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 23,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "beginner-97",
@@ -1234,7 +1234,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 45,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-7",
@@ -1278,7 +1278,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 259,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-11",
@@ -1300,7 +1300,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 67,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-13",
@@ -1432,7 +1432,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 216,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-25",
@@ -1520,7 +1520,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 54,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-33",
@@ -1597,7 +1597,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 89,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "easy-40",
@@ -1641,7 +1641,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 33,
-   "ms": 0
+   "ms": 2
   },
   {
    "id": "easy-44",
@@ -1718,7 +1718,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 189,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-51",
@@ -1806,7 +1806,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 49,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-59",
@@ -2004,7 +2004,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 50,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-77",
@@ -2026,7 +2026,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 43,
-   "ms": 0
+   "ms": 6
   },
   {
    "id": "easy-79",
@@ -2125,7 +2125,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 117,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "easy-88",
@@ -2301,7 +2301,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 130,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-4",
@@ -2312,7 +2312,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 102,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-5",
@@ -2422,7 +2422,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 187,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-15",
@@ -2466,7 +2466,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 133,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-19",
@@ -2576,7 +2576,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 183,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-29",
@@ -2587,7 +2587,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1008,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-30",
@@ -2598,7 +2598,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 72,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-31",
@@ -2631,7 +2631,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 150,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-34",
@@ -2719,7 +2719,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 471,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-42",
@@ -2796,7 +2796,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 78,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-49",
@@ -2829,7 +2829,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 271,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-52",
@@ -2851,7 +2851,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 800,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-54",
@@ -2928,7 +2928,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 51,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-61",
@@ -2983,7 +2983,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 167,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-66",
@@ -2994,7 +2994,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 20597,
-   "ms": 3
+   "ms": 5
   },
   {
    "id": "medium-67",
@@ -3038,7 +3038,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 84,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-71",
@@ -3049,7 +3049,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 391,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-72",
@@ -3071,7 +3071,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 461,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-74",
@@ -3137,7 +3137,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 141,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-80",
@@ -3203,7 +3203,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 414,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-86",
@@ -3324,7 +3324,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 81,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "medium-97",
@@ -3335,7 +3335,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 189,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "medium-98",
@@ -3368,7 +3368,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 150,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-1",
@@ -3379,7 +3379,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1146,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-2",
@@ -3467,7 +3467,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 110,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-10",
@@ -3588,7 +3588,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 327,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-21",
@@ -3764,7 +3764,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 147,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-37",
@@ -3852,7 +3852,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 368,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-45",
@@ -3863,7 +3863,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1232,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-46",
@@ -4006,7 +4006,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1447,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-59",
@@ -4094,7 +4094,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 4193,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "hard-67",
@@ -4127,7 +4127,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 688,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-70",
@@ -4149,7 +4149,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 90,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-72",
@@ -4182,7 +4182,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 142,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-75",
@@ -4248,7 +4248,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 59,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-81",
@@ -4270,7 +4270,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 390,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-83",
@@ -4336,7 +4336,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 153,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "hard-89",
@@ -4347,7 +4347,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 139,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-90",
@@ -4380,7 +4380,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 108,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "hard-93",
@@ -4512,7 +4512,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 6423,
-   "ms": 2
+   "ms": 1
   },
   {
    "id": "expert-5",
@@ -4523,7 +4523,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 269,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-6",
@@ -4534,7 +4534,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 103,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-7",
@@ -4545,7 +4545,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3891,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "expert-8",
@@ -4644,7 +4644,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 628,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-17",
@@ -4655,7 +4655,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 161,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-18",
@@ -4732,7 +4732,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 190,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-25",
@@ -4776,7 +4776,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 107,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-29",
@@ -4842,7 +4842,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 626,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-35",
@@ -4897,7 +4897,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 387,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-40",
@@ -5018,7 +5018,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 262,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-51",
@@ -5029,7 +5029,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 146,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-52",
@@ -5040,7 +5040,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 31959,
-   "ms": 12
+   "ms": 13
   },
   {
    "id": "expert-53",
@@ -5073,7 +5073,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 241,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-56",
@@ -5150,7 +5150,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 791,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-63",
@@ -5161,7 +5161,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 742,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-64",
@@ -5172,7 +5172,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1115,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-65",
@@ -5238,7 +5238,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 442,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-71",
@@ -5271,7 +5271,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 582,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-74",
@@ -5293,7 +5293,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 277,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-76",
@@ -5315,7 +5315,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 155,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-78",
@@ -5326,7 +5326,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 253,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-79",
@@ -5403,7 +5403,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 218,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-86",
@@ -5458,7 +5458,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 96,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-91",
@@ -5491,7 +5491,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 2290,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-94",
@@ -5513,7 +5513,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 280,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-96",
@@ -5535,7 +5535,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 373,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-98",
@@ -5546,7 +5546,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 539,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "expert-99",
@@ -5557,7 +5557,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 229,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "expert-100",
@@ -5579,7 +5579,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 374,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-2",
@@ -5601,7 +5601,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 526,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-4",
@@ -5656,7 +5656,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1705,
-   "ms": 2
+   "ms": 1
   },
   {
    "id": "legendary-9",
@@ -5667,7 +5667,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 328,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-10",
@@ -5678,7 +5678,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 128,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-11",
@@ -5689,7 +5689,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 759,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-12",
@@ -5711,7 +5711,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 432,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-14",
@@ -5744,7 +5744,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 220,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-17",
@@ -5821,7 +5821,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 612,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-24",
@@ -5843,7 +5843,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 959,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-26",
@@ -5876,7 +5876,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 132,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-29",
@@ -5909,7 +5909,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 788,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-32",
@@ -5942,7 +5942,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 431,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-35",
@@ -5953,7 +5953,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 787,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-36",
@@ -6030,7 +6030,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 578,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-43",
@@ -6041,7 +6041,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 4107,
-   "ms": 3
+   "ms": 4
   },
   {
    "id": "legendary-44",
@@ -6052,7 +6052,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1063,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-45",
@@ -6063,7 +6063,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 289,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-46",
@@ -6085,7 +6085,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 287,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-48",
@@ -6107,7 +6107,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 10690,
-   "ms": 5
+   "ms": 6
   },
   {
    "id": "legendary-50",
@@ -6140,7 +6140,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 458,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-53",
@@ -6151,7 +6151,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 347,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-54",
@@ -6228,7 +6228,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 152,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-61",
@@ -6239,7 +6239,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 233,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-62",
@@ -6272,7 +6272,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 326,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-65",
@@ -6283,7 +6283,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 319,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-66",
@@ -6305,7 +6305,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 28578,
-   "ms": 12
+   "ms": 13
   },
   {
    "id": "legendary-68",
@@ -6316,7 +6316,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1104,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-69",
@@ -6382,7 +6382,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 9335,
-   "ms": 5
+   "ms": 6
   },
   {
    "id": "legendary-75",
@@ -6426,7 +6426,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 507,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-79",
@@ -6437,7 +6437,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 43830,
-   "ms": 15
+   "ms": 14
   },
   {
    "id": "legendary-80",
@@ -6492,7 +6492,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 721,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-85",
@@ -6503,7 +6503,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1600,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-86",
@@ -6514,7 +6514,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 188,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-87",
@@ -6525,7 +6525,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1878,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-88",
@@ -6536,7 +6536,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 210,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-89",
@@ -6569,7 +6569,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 113399,
-   "ms": 43
+   "ms": 46
   },
   {
    "id": "legendary-92",
@@ -6580,7 +6580,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 282,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "legendary-93",
@@ -6624,7 +6624,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 667,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "legendary-97",
@@ -6690,7 +6690,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 91807,
-   "ms": 114
+   "ms": 119
   },
   {
    "id": "impossible-3",
@@ -6701,7 +6701,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 707,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-4",
@@ -6712,7 +6712,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3571,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "impossible-5",
@@ -6723,7 +6723,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 652,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-6",
@@ -6734,7 +6734,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 2073,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "impossible-7",
@@ -6745,7 +6745,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1356,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-8",
@@ -6756,7 +6756,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 331,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-9",
@@ -6767,7 +6767,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3265,
-   "ms": 3
+   "ms": 2
   },
   {
    "id": "impossible-10",
@@ -6789,7 +6789,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 7657,
-   "ms": 7
+   "ms": 8
   },
   {
    "id": "impossible-12",
@@ -6844,7 +6844,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1404,
-   "ms": 2
+   "ms": 1
   },
   {
    "id": "impossible-17",
@@ -6910,7 +6910,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 17705,
-   "ms": 13
+   "ms": 14
   },
   {
    "id": "impossible-23",
@@ -6921,7 +6921,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 5964,
-   "ms": 5
+   "ms": 6
   },
   {
    "id": "impossible-24",
@@ -6943,7 +6943,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 7011,
-   "ms": 6
+   "ms": 5
   },
   {
    "id": "impossible-26",
@@ -6954,7 +6954,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 507,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-27",
@@ -6965,7 +6965,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 27884,
-   "ms": 22
+   "ms": 23
   },
   {
    "id": "impossible-28",
@@ -6987,7 +6987,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 664737,
-   "ms": 412
+   "ms": 427
   },
   {
    "id": "impossible-30",
@@ -6998,7 +6998,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1049,
-   "ms": 3
+   "ms": 0
   },
   {
    "id": "impossible-31",
@@ -7042,7 +7042,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 4292,
-   "ms": 6
+   "ms": 4
   },
   {
    "id": "impossible-35",
@@ -7064,7 +7064,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 750,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-37",
@@ -7075,7 +7075,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 49654,
-   "ms": 45
+   "ms": 47
   },
   {
    "id": "impossible-38",
@@ -7108,7 +7108,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 117148,
-   "ms": 86
+   "ms": 89
   },
   {
    "id": "impossible-41",
@@ -7119,7 +7119,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 50655,
-   "ms": 27
+   "ms": 28
   },
   {
    "id": "impossible-42",
@@ -7141,7 +7141,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 14203,
-   "ms": 11
+   "ms": 12
   },
   {
    "id": "impossible-44",
@@ -7152,7 +7152,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3761,
-   "ms": 3
+   "ms": 2
   },
   {
    "id": "impossible-45",
@@ -7218,7 +7218,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3659,
-   "ms": 3
+   "ms": 4
   },
   {
    "id": "impossible-51",
@@ -7229,7 +7229,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 2145,
-   "ms": 2
+   "ms": 1
   },
   {
    "id": "impossible-52",
@@ -7240,7 +7240,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 642,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-53",
@@ -7284,7 +7284,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 22088,
-   "ms": 14
+   "ms": 15
   },
   {
    "id": "impossible-57",
@@ -7295,7 +7295,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3713,
-   "ms": 3
+   "ms": 2
   },
   {
    "id": "impossible-58",
@@ -7306,7 +7306,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 671,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-59",
@@ -7317,7 +7317,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 591,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-60",
@@ -7328,7 +7328,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 867,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-61",
@@ -7361,7 +7361,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 622,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-64",
@@ -7372,7 +7372,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 9621,
-   "ms": 9
+   "ms": 10
   },
   {
    "id": "impossible-65",
@@ -7471,7 +7471,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 23988,
-   "ms": 16
+   "ms": 18
   },
   {
    "id": "impossible-74",
@@ -7493,7 +7493,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 14990,
-   "ms": 12
+   "ms": 13
   },
   {
    "id": "impossible-76",
@@ -7570,7 +7570,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 495,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-83",
@@ -7581,7 +7581,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 743,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-84",
@@ -7592,7 +7592,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 340,
-   "ms": 0
+   "ms": 1
   },
   {
    "id": "impossible-85",
@@ -7603,7 +7603,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 1492,
-   "ms": 1
+   "ms": 0
   },
   {
    "id": "impossible-86",
@@ -7658,7 +7658,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 2075,
-   "ms": 1
+   "ms": 2
   },
   {
    "id": "impossible-91",
@@ -7669,7 +7669,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 14266,
-   "ms": 7
+   "ms": 6
   },
   {
    "id": "impossible-92",
@@ -7691,7 +7691,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 5593,
-   "ms": 2
+   "ms": 3
   },
   {
    "id": "impossible-94",
@@ -7724,7 +7724,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 4346,
-   "ms": 2
+   "ms": 3
   },
   {
    "id": "impossible-97",
@@ -7735,7 +7735,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 27621,
-   "ms": 19
+   "ms": 20
   },
   {
    "id": "impossible-98",
@@ -7746,7 +7746,7 @@
    "status": "unique",
    "solutionsSeen": 1,
    "nodes": 3291,
-   "ms": 2
+   "ms": 3
   },
   {
    "id": "impossible-99",
