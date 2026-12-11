@@ -52,3 +52,6 @@ Baseline `aa1218a` (verified remote `main`); recovery reference `backup/pre-stag
 
 ## Ratings (evidence-based; 9.5 is not claimed where evidence is missing)
 Engineering 9.5 · Gameplay 9.4 · Performance 9.0 (7/14 pages at target) · Accessibility 9.0 (no human testing) · Audio 9.0 (no human listening) · Security 9.0 · Financial integrity 9.0 (gates correctly closed; platform guarantees unproven) · Backup/recovery 8.8 (no real run) · Release readiness 8.8.
+
+## 2026-12-11 update
+Browser matrix (header, responsive, duel, No Cross modes/keyboard, gameplay, music, a11y, cosmetics, prod smoke) on Chromium/Firefox/WebKit all green on the final code (WebKit music intermittency documented); 700-level audit documented; Lighthouse 10/14 pages >= 95 (Launch, Markets, Soundtrack, No Cross 94). Stages needing credentials/people remain external; see the checklist.

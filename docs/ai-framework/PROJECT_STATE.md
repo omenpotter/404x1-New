@@ -2,6 +2,9 @@
 
 **Project:** 404x1 / 404 ARENA (Vite + React on Base44). **App ID:** `6988b1920d2dc3e06784fc73`.
 
+## Final outstanding tasks round (11 Dec 2026)
+1024 tests / 97 files, tsc 0, ESLint 0, audit 0, builds/audio pass, nocross audit 13/3 skipped. Lighthouse: 10/14 pages >= 95; Launch, Markets, Soundtrack, No Cross 94 (see FINAL_DEVELOPMENT_CLOSURE_REPORT.md). All suites on Chromium/Firefox/WebKit incl. cosmetics; WebKit music flake documented. 700-level audit documented. Second review in the register (F15 not conformant). F7 branch refreshed, not merged. Gates closed.
+
 ## Account transition (10 December 2026)
 982 tests / 95 files (includes 3 critical-CSS tests), tsc 0, ESLint 0 warnings, audit 0, production/preview/demo builds + audio validate pass. Prod-build smoke 108/108 on Chromium, Firefox, WebKit. Pre-flight has four phases with attested evidence; platform restore tooling added (not executed). Gates closed; rewards NOT activated. Three unrelated legacy branches preserved, never merge. Full handover: `docs/multichain/ACCOUNT_TRANSITION_HANDOVER_2026-12-10.md`.
 
