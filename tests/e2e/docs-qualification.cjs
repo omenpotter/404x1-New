@@ -48,7 +48,7 @@ const hash = (p) => p.evaluate(() => location.hash);
     check('a search with no match says so', (await p.locator('.dc-none').count()) === 1);
     await p.locator('input[type=search]').press('Escape');
     check('Escape clears the search and shows the section again', (await p.locator('input[type=search]').inputValue()) === '' && (await p.locator('.dc-none').count()) === 0 && /Gaming RP/.test(await title(p)));
-    await p.locator('.docs-nav-item', { hasText: 'Cosmetics' }).first().click();
+    await p.locator('.docs-nav-item[href="#cosmetics"]').click();
     await p.waitForTimeout(300);
     const navActive = await p.locator('.docs-nav-item[aria-current="page"]').allInnerTexts();
     check('the sidebar opens a section and marks it as current', (await hash(p)) === '#cosmetics' && /Cosmetics/.test(await title(p)) && navActive.length === 1 && /Cosmetics/.test(navActive[0]), JSON.stringify(navActive));
