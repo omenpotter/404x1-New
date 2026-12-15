@@ -1,0 +1,20 @@
+PASS  desktop: opens on the overview with one h1
+PASS  "/" moves focus to the search box
+PASS  search lists the Cartographer achievement first, marks the word and announces the count
+PASS  choosing a result opens its section, puts the card in view and moves focus to it
+PASS  choosing a result clears the search
+PASS  a search with no match says so
+PASS  Escape clears the search and shows the section again
+PASS  the sidebar opens a section and marks it as current
+PASS  the back button returns to the previous section
+PASS  the next-section link moves on
+PASS  a direct card link opens Gaming RP with the card in view and all 21 achievements
+PASS  phone: the section picker is shown and opens a section
+PASS  phone: #gaming-rp has no horizontal overflow
+PASS  phone: #cosmetics has no horizontal overflow
+PASS  phone: #rp-limits has no horizontal overflow
+PASS  phone: #roles has no horizontal overflow
+PASS  phone: #x1-token has no horizontal overflow
+PASS  no page errors
+
+18 passed, 0 failed
