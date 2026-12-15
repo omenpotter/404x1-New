@@ -120,7 +120,11 @@ a { color: inherit; }
 }
 @media (min-width: 1121px) and (max-width: 1320px) { .ds-net .label { display: none; } .ds-link { padding: 8px 9px; } }
 @media (max-width: 420px) { .ds-net .label { display: none; } .ds-brand-word { font-size: 17px; } }
-@media (min-width: 1121px) { .ds-drawer { display: none; } }
+/* The menu drawer is taken out only where its button is hidden: above 1400px for ordinary accounts and above 1900px for
+   staff (the drawer follows the header). It used to go above 1120px, which left the button working with no menu between
+   1121px and the burger limits. tests/headerCss.test.js keeps these limits in step. */
+@media (min-width: 1401px) { .ds-nav:not(.staff) ~ .ds-drawer { display: none; } }
+@media (min-width: 1901px) { .ds-nav.staff ~ .ds-drawer { display: none; } }
 
 /* ---- primitives ---- */
 .ds-card { position: relative; background: linear-gradient(180deg, rgba(19,32,26,.55), rgba(8,13,10,.78)); border: 1px solid var(--border); border-radius: var(--r-md); }

@@ -24,7 +24,12 @@ const OUT = path.resolve('docs/multichain/evidence/responsive'); fs.mkdirSync(OU
         const first = links.length ? links[0].getBoundingClientRect().left : null, last = links.length ? links[links.length - 1].getBoundingClientRect().right : null;
         return { links: links.length, overlap: links.length > 0 && (last > right - 4 || first < brand), burger: vis(document.querySelector('.ds-burger')), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
-      const ok = !r.overlap && r.over <= 1 && (r.links > 0 || r.burger); rows.push({ role, width: w, ...r, pass: ok });
+      // Where the menu button shows, pressing it must open the drawer with every link.
+      if (r.burger) {
+        await p.click('.ds-burger'); await p.waitForTimeout(400);
+        r.menu = await p.evaluate(() => { const d = document.getElementById('ds-drawer'); const cs = getComputedStyle(d); const box = d.getBoundingClientRect(); return { shown: cs.display !== 'none' && cs.visibility === 'visible' && box.height > 0, links: d.querySelectorAll('a').length, navLinks: document.querySelectorAll('.ds-links .ds-link').length }; });
+      }
+      const ok = !r.overlap && r.over <= 1 && (r.links > 0 || r.burger) && (!r.burger || (r.menu.shown && r.menu.navLinks > 0 && r.menu.links >= r.menu.navLinks)); rows.push({ role, width: w, ...r, pass: ok });
       if (!ok) console.log(`FAIL  ${role} ${w}px`, JSON.stringify(r)); await ctx.close();
     }
   }
