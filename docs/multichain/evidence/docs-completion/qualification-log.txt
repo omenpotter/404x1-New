@@ -1,0 +1,1403 @@
+=== install
+
+added 707 packages, and audited 708 packages in 17s
+
+224 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255)[2m from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-linux64.zip[22m
+|                                                                                |   0% of 199.3 MiB
+|■■■■■■■■                                                                        |  10% of 199.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 199.3 MiB
+Chrome for Testing 159.0.8154.6 (playwright chromium v1255) downloaded to /home/projectsx1/.cache/ms-playwright/chromium-1255
+Downloading FFmpeg (playwright ffmpeg v1013)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip[22m
+|                                                                                |   0% of 2.2 MiB
+|■■■■■■■■                                                                        |  10% of 2.2 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+FFmpeg (playwright ffmpeg v1013) downloaded to /home/projectsx1/.cache/ms-playwright/ffmpeg-1013
+Downloading Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255)[2m from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip[22m
+|                                                                                |   0% of 125.7 MiB
+|■■■■■■■■                                                                        |  10% of 125.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 125.7 MiB
+Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) downloaded to /home/projectsx1/.cache/ms-playwright/chromium_headless_shell-1255
+=== docs data matches the reward policy
+
+> base44-app@0.0.0 docs:check
+> node scripts/generate-docs-data.mjs --check
+
+src/lib/docs/rewardData.generated.json matches the canonical reward policy
+PASS  docs data matches the reward policy
+=== unit tests
+
+> base44-app@0.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/home/projectsx1/404x1-New[39m
+
+ [32m✓[39m tests/cosmetics.test.js [2m([22m[2m39 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m tests/arena/matchEngine.test.js [2m([22m[2m30 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m tests/docs/docsContent.test.js [2m([22m[2m24 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m tests/backend/activationPreflight.test.js [2m([22m[2m44 tests[22m[2m)[22m[33m 3128[2mms[22m[39m
+   [32m✓[39m Defect B: qualification is separate from activation; phases have distinct expectations [2m(7)[22m
+     [33m[2m✓[22m[39m ready is not satisfied without strictly valid evidence and never opens a gate[33m 358[2mms[22m[39m
+   [32m✓[39m Review regressions F1/F2/F3/F5 [2m(3)[22m
+     [33m[2m✓[22m[39m F1: null/0/false/empty policy files never verify a pause[33m 620[2mms[22m[39m
+   [32m✓[39m F9: deployment gate recorded in code is checked by the pre-flight [2m(1)[22m
+     [33m[2m✓[22m[39m qualify/ready require the recorded qualified commit to be empty; post requires equality with the external commit[33m 335[2mms[22m[39m
+   [32m✓[39m review finding 4: stale-lock takeover is atomic [2m(1)[22m
+     [33m[2m✓[22m[39m 12 racing processes over a dead owner lock: exactly one consumes the nonce, the ledger has no duplicates[33m 628[2mms[22m[39m
+ [32m✓[39m tests/backend/deploymentAttestation.test.js [2m([22m[2m36 tests[22m[2m)[22m[33m 4087[2mms[22m[39m
+   [32m✓[39m owner CLI: commit binding against the commit tree (temporary git repository, synthetic key) [2m(4)[22m
+     [33m[2m✓[22m[39m the CLI refuses lifetimes over 30 days and missing trust roots; verify exits 2 without OWNER_KEY_FINGERPRINT[33m 343[2mms[22m[39m
+   [32m✓[39m activation pre-flight checks the deployment attestation (ready/post) [2m(1)[22m
+     [33m[2m✓[22m[39m BLOCKED without a file, PASS for a valid owner-signed attestation of HEAD, FAIL when tampered or untrusted; the phase never passes on it alone[33m 3026[2mms[22m[39m
+[90mstderr[2m | tests/backend/authChallenge.test.js[2m > [22m[2mserver-issued sign-in challenge[2m > [22m[2mfails closed when no signing secret is configured
+[22m[39mauthChallenge: no signing secret configured
+
+[90mstderr[2m | tests/backend/collusionReview.test.js[2m > [22m[2mcollusionReview function[2m > [22m[2mreview writes an append-only audit row, changes nothing else, and filters/status/pagination work
+[22m[39mauthWallet error: Error: Player player_1 not found
+    at Object.update (/tmp/b44-harness-7S3bGD/authWallet.mjs?t=17973256708440.3203720357306534:6382:23)
+    at issueSession (/tmp/b44-harness-7S3bGD/authWallet.mjs?t=17973256708440.3203720357306534:6478:3)
+    at /tmp/b44-harness-7S3bGD/authWallet.mjs?t=17973256708440.3203720357306534:30355:21
+    at call [90m(/home/projectsx1/404x1-New/[39mtests/harness/backend.js:71:15[90m)[39m
+    at login [90m(/home/projectsx1/404x1-New/[39mtests/harness/backend.js:124:13[90m)[39m
+    at newPlayer [90m(/home/projectsx1/404x1-New/[39mtests/harness/backend.js:130:13[90m)[39m
+    at seed [90m(/home/projectsx1/404x1-New/[39mtests/backend/collusionReview.test.js:87:15[90m)[39m
+    at [90m/home/projectsx1/404x1-New/[39mtests/backend/collusionReview.test.js:92:19
+    at [90mfile:///home/projectsx1/404x1-New/[39mnode_modules/[4mvitest[24m/dist/chunks/run.CjdgFZiW.js:2801:20
+
+ [32m✓[39m tests/backend/authChallenge.test.js [2m([22m[2m19 tests[22m[2m)[22m[33m 6628[2mms[22m[39m
+   [32m✓[39m server-issued sign-in challenge [2m(11)[22m
+     [33m[2m✓[22m[39m binds the challenge to the wallet, this origin, the sign-in purpose and a short expiry[33m 3143[2mms[22m[39m
+     [33m[2m✓[22m[39m a signed challenge registers a new wallet and records the server nonce[33m 2801[2mms[22m[39m
+ [31m❯[39m tests/backend/deferredSettlement.test.js [2m([22m[2m16 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 7118[2mms[22m[39m
+   [31m❯[39m gates: settlement stays disabled until separate owner activation [2m(6)[22m
+     [32m✓[39m is not armed in this repository[32m 2[2mms[22m[39m
+[31m     [31m×[31m a stored enabled flag is never sufficient: unarmed or gate-closed settlement refuses without touching a record[39m[33m 5006[2mms[22m[39m
+[31m     [31m×[31m the HTTP function can never settle, even for the owner with a perfect confirmation, and a request cannot open a gate[39m[33m 1451[2mms[22m[39m
+     [32m✓[39m only the owner can call settle; moderators and members cannot even read the console[32m 157[2mms[22m[39m
+     [32m✓[39m emergency pause stops settlement even with every other gate open[32m 32[2mms[22m[39m
+     [32m✓[39m an incomplete configuration fails closed[32m 52[2mms[22m[39m
+   [32m✓[39m operator console: list and simulation are read-only and complete [2m(2)[22m
+     [32m✓[39m lists player, event, amount, reason, timestamps, capacity and eligibility, and writes nothing[32m 45[2mms[22m[39m
+     [32m✓[39m simulation reports the exact result and the confirmation phrase, with zero writes[32m 84[2mms[22m[39m
+   [32m✓[39m settlement on isolated simulated balances [2m(8)[22m
+     [32m✓[39m insufficient capacity defers the FULL entitlement (never a truncated payment, never a forfeit)[32m 29[2mms[22m[39m
+     [32m✓[39m settles on a later day: credits exactly once, finalises the receipt in place and records history[32m 23[2mms[22m[39m
+     [32m✓[39m refuses when capacity is still insufficient: no bypass, no partial, nothing changes[32m 26[2mms[22m[39m
+     [32m✓[39m can never settle twice: sequential and 10 concurrent attempts credit once[32m 34[2mms[22m[39m
+     [32m✓[39m works under the pessimistic conditional-write store too[32m 24[2mms[22m[39m
+     [32m✓[39m interruption after the balance write is recovered without a second credit[32m 30[2mms[22m[39m
+     [32m✓[39m refuses a wrong confirmation phrase, an unauthorised operator, a banned player and an ownership hold[32m 54[2mms[22m[39m
+     [32m✓[39m exceeding the review threshold never removes an entitlement: 30 pending all stay, are flagged, and ALL settle over time[32m 60[2mms[22m[39m
+ [31m❯[39m tests/backend/collusionReview.test.js [2m([22m[2m18 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 7343[2mms[22m[39m
+   [32m✓[39m detection and evidence (pure) [2m(8)[22m
+     [32m✓[39m flags 5 rated wins against one opponent and attaches only those matches as evidence[32m 8[2mms[22m[39m
+     [32m✓[39m false positives: 4 wins vs one friend, unrated, unfinished and draws produce no flag[32m 2[2mms[22m[39m
+     [32m✓[39m legitimate long games between regular opponents are not "short wins"[32m 1[2mms[22m[39m
+     [32m✓[39m short wins, surrenders, reciprocal trading and combined behaviour are each reported[32m 21[2mms[22m[39m
+     [32m✓[39m observation window bounds the evidence, and an invalid window falls back to 1 day[32m 7[2mms[22m[39m
+     [32m✓[39m reward accumulation is informational monitoring only, never a flag[32m 4[2mms[22m[39m
+     [32m✓[39m deterministic ordering, pagination bounds and audit encoding[32m 8[2mms[22m[39m
+     [32m✓[39m the shipped live policy stays disabled and review evaluation does not mutate it[32m 1[2mms[22m[39m
+   [31m❯[39m collusionReview function [2m(10)[22m
+[31m     [31m×[31m refuses members and moderators and guests; allows admin and superuser[39m[33m 5009[2mms[22m[39m
+[31m     [31m×[31m scan is read-only, shows no wallet data and carries the advisory notice[39m[33m 848[2mms[22m[39m
+     [33m[2m✓[22m[39m review writes an append-only audit row, changes nothing else, and filters/status/pagination work[33m 522[2mms[22m[39m
+     [33m[2m✓[22m[39m moderators cannot read collusion audit rows through the moderation log, admins can[33m 579[2mms[22m[39m
+     [32m✓[39m the latest review wins even when every audit row shares one timestamp[32m 107[2mms[22m[39m
+     [32m✓[39m validates window_days, keys and flags; refuses a banned admin; audit rows never look like staff work[32m 103[2mms[22m[39m
+     [32m✓[39m evidence is limited to the observation window and a null winner is never a win[32m 0[2mms[22m[39m
+     [32m✓[39m evidence is exactly the triggering matches; ids with odd characters attribute correctly[32m 1[2mms[22m[39m
+     [32m✓[39m scan reports monitoring separately and an old review survives many newer audit rows[32m 116[2mms[22m[39m
+     [32m✓[39m cannot bypass any financial gate[32m 0[2mms[22m[39m
+ [31m❯[39m tests/backend/multiplayerPessimistic.test.js [2m([22m[2m19 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 8528[2mms[22m[39m
+   [31m❯[39m live-style multiplayer under the PESSIMISTIC store (non-id updateMany non-atomic) [2m(15)[22m
+[31m     [31m×[31m Quick Match pairs two players; both see the same active match, one seat each[39m[33m 5027[2mms[22m[39m
+     [33m[2m✓[22m[39m Private room: code-only join, host cannot join own room, a third player cannot take a full room[33m 1516[2mms[22m[39m
+     [32m✓[39m Friend invitations: invite, pending list, decline, accept starts a private match; a second accept is refused[32m 146[2mms[22m[39m
+     [32m✓[39m legal moves, illegal moves, turn enforcement and duplicate/stale move rejection[32m 87[2mms[22m[39m
+     [32m✓[39m concurrent identical and conflicting moves: exactly one is applied[32m 183[2mms[22m[39m
+     [32m✓[39m victory and defeat are decided by the server from the move list; the loser cannot keep playing[32m 55[2mms[22m[39m
+     [32m✓[39m a draw is recorded as a draw, and no rating moves in an unrated match[32m 50[2mms[22m[39m
+     [32m✓[39m sequence mode: scoring a sequence keeps the turn (extra turn) and the clock restarts[32m 126[2mms[22m[39m
+     [32m✓[39m surrender ends the match for the surrenderer, once; a second surrender or leave cannot change the result[32m 42[2mms[22m[39m
+     [32m✓[39m TIMEOUT: the server ends the match when the player on turn runs out of time, enforced by the opponent's poll[32m 61[2mms[22m[39m
+     [32m✓[39m timeout cannot be forged or avoided by the client clock, and many simultaneous polls process it once[32m 95[2mms[22m[39m
+     [32m✓[39m Reconnection: `mine` returns the live match with the server-side time left; the clock kept running while away[32m 37[2mms[22m[39m
+     [32m✓[39m Rematch: finished matches only, seats swap, created once even when both players press it[32m 34[2mms[22m[39m
+     [33m[2m✓[22m[39m Ratings, history and the profile record update after rated matches; unrated matches do not move the rating[33m 443[2mms[22m[39m
+     [32m✓[39m account isolation: a third identity cannot read, move, surrender or rematch someone else's match[32m 67[2mms[22m[39m
+   [32m✓[39m multiplayer creation races under the pessimistic store [2m(4)[22m
+     [32m✓[39m two players joining one private room at once: exactly one seat is taken; the match has two distinct players[32m 133[2mms[22m[39m
+     [32m✓[39m simultaneous quick-match requests from four players: nobody is in two matches; every started match has two distinct players[32m 86[2mms[22m[39m
+     [32m✓[39m liveness: seekers stranded by a simultaneous quick-match race are paired when they poll; nobody ends in two live matches[32m 91[2mms[22m[39m
+     [32m✓[39m rated and unrated seekers are never merged together[32m 36[2mms[22m[39m
+[90mstderr[2m | tests/backend/authReplay.test.js[2m > [22m[2mstorage bounds, corruption and interruption[2m > [22m[2man interrupted consumption leaves the challenge unused and the account unchanged
+[22m[39mauthWallet error: Error: injected interruption
+    at globalThis.__b44hook [90m(/home/projectsx1/404x1-New/[39mtests/backend/authReplay.test.js:218:85[90m)[39m
+    at Object.updateMany (/tmp/b44-harness-XsFaxB/authWallet.mjs?t=17973256708600.5207669591503193:6392:20)
+    at /tmp/b44-harness-XsFaxB/authWallet.mjs?t=17973256708600.5207669591503193:30269:26
+    at call [90m(/home/projectsx1/404x1-New/[39mtests/harness/backend.js:71:15[90m)[39m
+    at [90m/home/projectsx1/404x1-New/[39mtests/backend/authReplay.test.js:220:20
+    at [90mfile:///home/projectsx1/404x1-New/[39mnode_modules/[4mvitest[24m/dist/chunks/run.CjdgFZiW.js:2801:20
+
+ [31m❯[39m tests/backend/stage7Qualification.test.js [2m([22m[2m13 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 8639[2mms[22m[39m
+   [32m✓[39m the approved configuration [2m(2)[22m
+     [32m✓[39m 74 events, 24,450 RP permanent one-time ceiling, 500/2,500 caps, multiplier 1.0, cooldown 5 minutes[32m 9[2mms[22m[39m
+     [32m✓[39m rejects every invalid configuration instead of clamping it[32m 2[2mms[22m[39m
+   [32m✓[39m every one of the 74 events under every relevant policy condition [2m(2)[22m
+     [32m✓[39m pays the approved amount when everything is in order, and exactly 0 when any single condition fails[32m 39[2mms[22m[39m
+     [32m✓[39m cooldown groups: one clock per game mode, shared by run and record, none for once-ever events[32m 1[2mms[22m[39m
+   [31m❯[39m approved stacking priority [2m(4)[22m
+     [32m✓[39m is exactly: achievements, campaign first clears, daily challenges, rated wins, personal records, run completion[32m 1[2mms[22m[39m
+     [32m✓[39m is deterministic whatever order the candidates arrive in[32m 13[2mms[22m[39m
+[31m     [31m×[31m when capacity is short the once-ever entitlement is served first and the repeatable ones take only what is left[39m[33m 5005[2mms[22m[39m
+     [33m[2m✓[22m[39m a record and a run completion of the SAME action both pay (one cooldown clock must not block the second event)[33m 1755[2mms[22m[39m
+   [32m✓[39m per-mode cooldown and UTC boundaries [2m(4)[22m
+     [32m✓[39m a second run in the same mode inside 5 minutes is not rewarded; another mode is unaffected; after 5 minutes it pays[32m 29[2mms[22m[39m
+     [32m✓[39m a cooldown never forfeits a once-ever entitlement[32m 22[2mms[22m[39m
+     [32m✓[39m UTC rollover: the daily total resets at 00:00:00.000Z and the weekly total at Monday 00:00:00.000Z[32m 31[2mms[22m[39m
+     [32m✓[39m concurrent mixed events and duplicate requests never exceed the caps and conserve the balance[32m 73[2mms[22m[39m
+   [32m✓[39m server-authoritative duration [2m(1)[22m
+     [33m[2m✓[22m[39m the stored run duration is the server clock (submit time minus the server-stored start), never a client value[33m 1652[2mms[22m[39m
+ [32m✓[39m tests/backend/walletMessageStandards.test.js [2m([22m[2m17 tests[22m[2m)[22m[33m 9610[2mms[22m[39m
+   [32m✓[39m layout matches the published standards byte for byte [2m(3)[22m
+     [33m[2m✓[22m[39m Solana: the issued message equals SIWS createSignInMessageText of the returned sign_in_input[33m 3143[2mms[22m[39m
+   [32m✓[39m EVM sign-in with real secp256k1 signatures (ethers 6.13.4) [2m(2)[22m
+     [33m[2m✓[22m[39m registers and signs in; another EVM key and a replay are refused[33m 3442[2mms[22m[39m
+   [32m✓[39m purpose separation through the real handlers [2m(7)[22m
+     [33m[2m✓[22m[39m a wallet-link message is never a sign-in proof[33m 2050[2mms[22m[39m
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (default store)[2m > [22m[2minterrupted before the recipient credit: nothing is lost; reconciliation credits exactly once; conservation holds
+[22m[39mtransfer reconcile deferred player_1 simulated crash before credit
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (default store)[2m > [22m[2minterrupted after the credit but before the audit row: no double credit; the sender's next request finishes the row
+[22m[39mtransfer reconcile deferred player_1 injected create failure
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (default store)[2m > [22m[2msix concurrent reconcilers on one pending transfer credit the recipient exactly once (money); audit rows are at-least-once
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (default store)[2m > [22m[2ma recipient that no longer exists: the amount returns to the sender once, never destroyed
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (default store)[2m > [22m[2man old unconfirmed credit is NOT applied automatically (fail closed) and is reported as stuck
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (pessimistic store)[2m > [22m[2minterrupted before the recipient credit: nothing is lost; reconciliation credits exactly once; conservation holds
+[22m[39mtransfer reconcile deferred player_1 simulated crash before credit
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (pessimistic store)[2m > [22m[2minterrupted after the credit but before the audit row: no double credit; the sender's next request finishes the row
+[22m[39mtransfer reconcile deferred player_1 injected create failure
+
+ [31m❯[39m tests/backend/authReplay.test.js [2m([22m[2m24 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 10249[2mms[22m[39m
+   [31m❯[39m a redeemed challenge stays redeemed after history eviction [2m(7)[22m
+[31m     [31m×[31m refuses the same challenge twice[39m[33m 5011[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a replay after eight subsequent logins[33m 1199[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses a replay after twelve subsequent logins, although its nonce has been evicted[33m 382[2mms[22m[39m
+     [32m✓[39m refuses a replay after intervening session issuance on another challenge[32m 84[2mms[22m[39m
+     [33m[2m✓[22m[39m concurrent redemption of one challenge mints exactly one session[33m 323[2mms[22m[39m
+     [32m✓[39m two different challenges redeemed at once: each is consumed once and neither can be replayed[32m 124[2mms[22m[39m
+     [32m✓[39m holds under the pessimistic conditional-write model too[32m 59[2mms[22m[39m
+   [32m✓[39m challenge validity, binding and malformed input [2m(5)[22m
+     [32m✓[39m refuses an expired challenge[32m 66[2mms[22m[39m
+     [32m✓[39m refuses a challenge issued for another wallet[32m 39[2mms[22m[39m
+     [32m✓[39m never issues a challenge for an origin this app does not serve[32m 17[2mms[22m[39m
+     [32m✓[39m rejects a tampered challenge: changed purpose, changed proof, changed expiry[32m 28[2mms[22m[39m
+     [32m✓[39m refuses a challenge signed by a different key[32m 56[2mms[22m[39m
+   [32m✓[39m storage bounds, corruption and interruption [2m(9)[22m
+     [33m[2m✓[22m[39m keeps the stored column bounded and still refuses the oldest challenge after forty logins[33m 923[2mms[22m[39m
+     [32m✓[39m ignores a malformed or oversized stored history instead of trusting it[32m 54[2mms[22m[39m
+     [32m✓[39m a lost response cannot be redeemed again, and no second session is issued[32m 79[2mms[22m[39m
+     [32m✓[39m an interrupted consumption leaves the challenge unused and the account unchanged[32m 197[2mms[22m[39m
+     [32m✓[39m a first-time registration race leaves exactly one account whatever the interleaving[32m 79[2mms[22m[39m
+     [33m[2m✓[22m[39m repeated registration races never leave two accounts[33m 1142[2mms[22m[39m
+     [32m✓[39m a registration arriving after the first completed is an ordinary sign-in to that account, not a second account[32m 151[2mms[22m[39m
+     [32m✓[39m a verified linked wallet signs into the account that owns it[32m 169[2mms[22m[39m
+     [32m✓[39m the legacy client-composed sign-in still works until cutover[32m 60[2mms[22m[39m
+   [32m✓[39m mark helpers [2m(3)[22m
+     [32m✓[39m records a mark without growing past the token budget[32m 1[2mms[22m[39m
+     [32m✓[39m never lowers an existing mark when a legacy sign-in is recorded[32m 0[2mms[22m[39m
+     [32m✓[39m reads no mark from junk[32m 1[2mms[22m[39m
+ [32m✓[39m tests/backend/rewardExecutor.test.js [2m([22m[2m24 tests[22m[2m)[22m[33m 7295[2mms[22m[39m
+   [32m✓[39m reward executor: disabled in the product [2m(3)[22m
+     [33m[2m✓[22m[39m unarmed or unenabled: returns "disabled" without a single read or write[33m 4541[2mms[22m[39m
+     [33m[2m✓[22m[39m a real game submission awards nothing (RP-disabled verification, end to end)[33m 1911[2mms[22m[39m
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (pessimistic store)[2m > [22m[2msix concurrent reconcilers on one pending transfer credit the recipient exactly once (money); audit rows are at-least-once
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (pessimistic store)[2m > [22m[2ma recipient that no longer exists: the amount returns to the sender once, never destroyed
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mRP transfers are durable, resumable and idempotent (pessimistic store)[2m > [22m[2man old unconfirmed credit is NOT applied automatically (fail closed) and is reported as stuck
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2meconomyReconcile safeguards and monitoring output[2m > [22m[2mreport: counts, oldest age and >24h markers, no writes; settle honours min_age_seconds; non-admins refused
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mderived ledger rows can duplicate when reads lag; the admin dedupe removes them (no exactly-once claim for rows)[2m > [22m[2mconcurrent reconcilers that cannot see each other's rows create duplicates; dedupe apply keeps one
+[22m[39mtransfer reconcile deferred player_1 crash
+
+[90mstdout[2m | tests/backend/transfers.test.js[2m > [22m[2mderived ledger rows can duplicate when reads lag; the admin dedupe removes them (no exactly-once claim for rows)[2m > [22m[2mconcurrent reconcilers that cannot see each other's rows create duplicates; dedupe apply keeps one
+[22m[39mduplicate RpAward rows observed under read lag: [33m6[39m
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mconvertRp: single-record conversion with derived ledger row; disabled without a schedule[2m > [22m[2mconverts once, the row is derived, interruptions settle, duplicates charge once, the weekly cap holds under contention (default)
+[22m[39mconversion ledger deferred player_1 injected create failure
+
+[90mstderr[2m | tests/backend/transfers.test.js[2m > [22m[2mconvertRp: single-record conversion with derived ledger row; disabled without a schedule[2m > [22m[2mconverts once, the row is derived, interruptions settle, duplicates charge once, the weekly cap holds under contention (pessimistic)
+[22m[39mconversion ledger deferred player_1 injected create failure
+
+ [32m✓[39m tests/backend/transfers.test.js [2m([22m[2m21 tests[22m[2m)[22m[33m 5170[2mms[22m[39m
+   [32m✓[39m RP transfers are durable, resumable and idempotent (default store) [2m(8)[22m
+     [33m[2m✓[22m[39m a normal transfer moves RP once, writes one audit row, and leaves nothing pending[33m 3210[2mms[22m[39m
+ [32m✓[39m tests/backend/multiplayer.test.js [2m([22m[2m15 tests[22m[2m)[22m[33m 5583[2mms[22m[39m
+   [32m✓[39m live-style multiplayer against the real arenaMatch handler (isolated, two synthetic identities) [2m(15)[22m
+     [33m[2m✓[22m[39m Quick Match pairs two players; both see the same active match, one seat each[33m 3878[2mms[22m[39m
+     [33m[2m✓[22m[39m Ratings, history and the profile record update after rated matches; unrated matches do not move the rating[33m 745[2mms[22m[39m
+ [32m✓[39m tests/arena/guideContent.test.js [2m([22m[2m14 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m tests/backend/rewardDurability.test.js [2m([22m[2m10 tests[22m[2m)[22m[33m 4460[2mms[22m[39m
+   [32m✓[39m durable reward identity [2m(10)[22m
+     [33m[2m✓[22m[39m the receipt row is the durable identity, independent of any bounded window[33m 2508[2mms[22m[39m
+     [33m[2m✓[22m[39m refuses replay after more than 1,000 later reward events, for every identity type[33m 1512[2mms[22m[39m
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mRP debit + ledger consistency (default store)[2m > [22m[2man interrupted ledger write leaves a marker; the next request finishes it exactly once and the ledger equals the debits
+[22m[39mRpSpend reconcile deferred player_1 injected create failure
+
+ [32m✓[39m tests/backend/cosmetics.test.js [2m([22m[2m11 tests[22m[2m)[22m[33m 7257[2mms[22m[39m
+   [32m✓[39m cosmetic economy (real handlers, synthetic balances only) [2m(11)[22m
+     [33m[2m✓[22m[39m purchase is server-priced: the catalogue price is charged, a spoofed client price is ignored, ownership is permanent[33m 3026[2mms[22m[39m
+     [33m[2m✓[22m[39m inventory, equip, unequip and free switching; equipping what you do not own fails[33m 1148[2mms[22m[39m
+     [33m[2m✓[22m[39m timed perks: username colour 500 RP/week and profile frame 300 RP/week, bounded weeks, server-priced[33m 998[2mms[22m[39m
+     [33m[2m✓[22m[39m appearance shows in public chat history and the profile payload (real chatSend + chatHistory)[33m 701[2mms[22m[39m
+     [33m[2m✓[22m[39m weekly conversion cap of 3,000 RP: enforced server-side, atomic, resets on a new week; conversions are off without a schedule[33m 1012[2mms[22m[39m
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mRP debit + ledger consistency (default store)[2m > [22m[2man unsettled marker is never overwritten: while the ledger stays down a second debit fails closed with nothing charged
+[22m[39mRpSpend reconcile deferred player_1 injected create failure
+
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mRP debit + ledger consistency (pessimistic store)[2m > [22m[2man interrupted ledger write leaves a marker; the next request finishes it exactly once and the ledger equals the debits
+[22m[39mRpSpend reconcile deferred player_1 injected create failure
+
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mRP debit + ledger consistency (pessimistic store)[2m > [22m[2man unsettled marker is never overwritten: while the ledger stays down a second debit fails closed with nothing charged
+[22m[39mRpSpend reconcile deferred player_1 injected create failure
+
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mpermanent cosmetics: ownership is the authoritative record (default store)[2m > [22m[2minterrupted ledger writes never lose or duplicate the item; the next economy request completes each row exactly once
+[22m[39mledger reconcile deferred player_4 injected create failure
+
+[90mstderr[2m | tests/backend/economyIntegrity.test.js[2m > [22m[2mpermanent cosmetics: ownership is the authoritative record (pessimistic store)[2m > [22m[2minterrupted ledger writes never lose or duplicate the item; the next economy request completes each row exactly once
+[22m[39mledger reconcile deferred player_4 injected create failure
+
+ [31m❯[39m tests/backend/recoveryDrillExtended.test.js [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 6905[2mms[22m[39m
+   [31m❯[39m recovery drill, extended failure modes (isolated, synthetic) [2m(9)[22m
+     [32m✓[39m an export is complete even when more rows than one page share a created_date[32m 53[2mms[22m[39m
+[31m     [31m×[31m a truncated or structurally damaged archive fails closed with no partial restore[39m[33m 5013[2mms[22m[39m
+     [33m[2m✓[22m[39m an interrupted export produces no bundle and never reports success[33m 773[2mms[22m[39m
+     [33m[2m✓[22m[39m a bundle that lost records is caught: verification against the true source reports the missing rows[33m 438[2mms[22m[39m
+     [32m✓[39m restoring twice is refused (no duplicate restoration), and the first restore stays intact[32m 108[2mms[22m[39m
+     [32m✓[39m deferred entitlements, cosmetic ownership and wallet associations survive with remapped owners[32m 83[2mms[22m[39m
+     [32m✓[39m after restore the deferred entitlement is not paid twice and an already-granted reward cannot be replayed[32m 111[2mms[22m[39m
+     [32m✓[39m orphaned records in a source bundle are reported, not silently dropped[32m 112[2mms[22m[39m
+     [32m✓[39m restoration into the live (non-empty) store is impossible by construction[32m 99[2mms[22m[39m
+ [32m✓[39m tests/backend/rewardGates.test.js [2m([22m[2m6 tests[22m[2m)[22m[33m 6190[2mms[22m[39m
+   [32m✓[39m financial gates [2m(6)[22m
+     [33m[2m✓[22m[39m a claim without the financial gate returns "disabled" without a single read or write[33m 3518[2mms[22m[39m
+     [33m[2m✓[22m[39m an ordinary administrator cannot configure or activate rewards; the owner can configure but not activate[33m 537[2mms[22m[39m
+     [33m[2m✓[22m[39m a stored policy change alone can never open the gate[33m 1930[2mms[22m[39m
+ [32m✓[39m tests/backend/economyIntegrity.test.js [2m([22m[2m22 tests[22m[2m)[22m[33m 5602[2mms[22m[39m
+   [32m✓[39m RP debit + ledger consistency (default store) [2m(5)[22m
+     [33m[2m✓[22m[39m debit, version, operation and pending marker change in one write; the ledger row is derived and the marker clears[33m 4221[2mms[22m[39m
+   [32m✓[39m daily staff reward pays once per day via a conditional write on the member's own record (default store) [2m(1)[22m
+     [33m[2m✓[22m[39m six overlapping runs pay the member exactly once; the grant row is the derived audit record[33m 440[2mms[22m[39m
+ [32m✓[39m tests/backend/schemaCompat.test.js [2m([22m[2m10 tests[22m[2m)[22m[33m 5062[2mms[22m[39m
+   [32m✓[39m Player.is_stress_test is absent-safe: only a literal true hides an account [2m(2)[22m
+     [33m[2m✓[22m[39m player search includes an account with no field and with false, and excludes only true[33m 4574[2mms[22m[39m
+     [33m[2m✓[22m[39m the arena leaderboard ranks a normal and a false-flagged account, and gives a true-flagged one no position[33m 458[2mms[22m[39m
+ [31m❯[39m tests/backend/community.test.js [2m([22m[2m21 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 17430[2mms[22m[39m
+   [31m❯[39m public chat (real handlers, synthetic accounts) [2m(6)[22m
+[31m     [31m×[31m requires human verification and a session; sends text; validates length; enforces the 3-second cooldown[39m[33m 5020[2mms[22m[39m
+     [33m[2m✓[22m[39m replies point at their parent; reactions add, toggle off and change; you cannot react to your own message; RP stays bounded[33m 2838[2mms[22m[39m
+     [33m[2m✓[22m[39m pins: only staff may pin, one pin at a time; deletion is author-or-staff, soft, and flagging is open to everyone[33m 1279[2mms[22m[39m
+     [33m[2m✓[22m[39m search finds messages case-insensitively, ignores empty queries and does not return deleted messages[33m 608[2mms[22m[39m
+     [32m✓[39m typing indicator is visible to others for a short window; online count tracks activity[32m 184[2mms[22m[39m
+     [32m✓[39m image messages: only this app's uploaded images (https, own app id, image type, size cap); external or disguised links are refused[32m 68[2mms[22m[39m
+   [32m✓[39m chatReact integrity (Phase 5C) [2m(3)[22m
+     [32m✓[39m concurrent removals deduct once; the counter never goes negative[32m 111[2mms[22m[39m
+     [32m✓[39m a reaction that earned nothing (daily cap reached) costs nothing to remove[32m 57[2mms[22m[39m
+     [32m✓[39m add/remove cycling cannot grow the balance, and emoji input is bounded[32m 77[2mms[22m[39m
+   [32m✓[39m moderation and administration [2m(5)[22m
+     [33m[2m✓[22m[39m role hierarchy: members cannot moderate; staff act only on strictly lower roles; actions are logged[33m 1251[2mms[22m[39m
+     [33m[2m✓[22m[39m only a superuser changes roles, never to or from superuser by a lower role, and the change is logged[33m 933[2mms[22m[39m
+     [32m✓[39m spam penalties and message deletion by staff are capped by role and change RP only for the target[32m 35[2mms[22m[39m
+     [32m✓[39m security review M4: a negative or non-numeric penalty cannot bypass the cap or add RP[32m 35[2mms[22m[39m
+     [32m✓[39m security review M5: staff cannot delete a superior's message through another target, or directly[32m 101[2mms[22m[39m
+   [32m✓[39m private messages: isolation, receipts, hiding [2m(4)[22m
+     [33m[2m✓[22m[39m conversation lifecycle: create (idempotent), send text and image, history, delivered/read receipts, typing[33m 2168[2mms[22m[39m
+     [33m[2m✓[22m[39m a third account can neither read, write, mark read, signal typing in, nor hide someone else's conversation[33m 987[2mms[22m[39m
+     [32m✓[39m hiding a conversation is personal and non-destructive; a new message brings it back for the hider only[32m 131[2mms[22m[39m
+     [32m✓[39m banned and muted accounts cannot send private messages[32m 119[2mms[22m[39m
+   [32m✓[39m profiles and search [2m(3)[22m
+     [33m[2m✓[22m[39m bio saves (truncated at 300), is returned to the owner and to staff but never to another member; secrets are stripped[33m 1006[2mms[22m[39m
+     [32m✓[39m recent activity lists the player's own messages[32m 22[2mms[22m[39m
+     [33m[2m✓[22m[39m player search needs a session and 2+ characters and leaks no wallet or session data[33m 390[2mms[22m[39m
+ [31m❯[39m tests/backend/recoveryDrill.test.js [2m([22m[2m8 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7710[2mms[22m[39m
+   [31m❯[39m backup and restore drill (isolated, synthetic) [2m(8)[22m
+[31m     [31m×[31m exports every entity with counts and hashes, and the manifest is deterministic[39m[33m 5046[2mms[22m[39m
+     [33m[2m✓[22m[39m encrypts at rest (no readable personal data), decrypts exactly, and detects tampering and a wrong passphrase[33m 1281[2mms[22m[39m
+     [32m✓[39m total loss -> restore into a fresh empty store with NEW ids: counts, relationships and balances reconcile exactly[32m 222[2mms[22m[39m
+     [32m✓[39m never overwrites: refuses an undeclared target and any non-empty target[32m 115[2mms[22m[39m
+     [32m✓[39m interrupted restore (partial failure) resumes from its checkpoint without duplicates or loss[32m 109[2mms[22m[39m
+     [32m✓[39m verification catches corruption: a lost row, a changed balance and a dangling reference are all reported[32m 92[2mms[22m[39m
+     [32m✓[39m every relationship field the schemas declare is covered by the restore map[32m 3[2mms[22m[39m
+     [33m[2m✓[22m[39m the source manifest covers 25 schemas, 4 workflows, every backend function and all 12 soundtrack masters[33m 837[2mms[22m[39m
+ [32m✓[39m tests/backend/drawRules.test.js [2m([22m[2m13 tests[22m[2m)[22m[33m 4133[2mms[22m[39m
+   [32m✓[39m Signature draws through the real match handler [2m(6)[22m
+     [33m[2m✓[22m[39m a RATED draw applies the standard draw calculation once, recorded as a draw (not a win or loss), and rating moves zero-sum[33m 3625[2mms[22m[39m
+ [32m✓[39m tests/solana.test.js [2m([22m[2m20 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/routeShells.test.js [2m([22m[2m64 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m tests/backend/rpSafeguards.test.js [2m([22m[2m11 tests[22m[2m)[22m[33m 3230[2mms[22m[39m
+   [32m✓[39m transfer caps under simultaneous requests [2m(4)[22m
+     [33m[2m✓[22m[39m a burst at the boundary cannot push past the cap, and every success created exactly one ledger row[33m 2368[2mms[22m[39m
+ [32m✓[39m tests/backend/platformRestore.test.js [2m([22m[2m12 tests[22m[2m)[22m[33m 4798[2mms[22m[39m
+   [32m✓[39m real-platform restore: target safety [2m(2)[22m
+     [33m[2m✓[22m[39m the production id is refused even when typed as the confirmation[33m 2664[2mms[22m[39m
+   [32m✓[39m real-platform restore: behaviour [2m(6)[22m
+     [33m[2m✓[22m[39m resumes after an interruption without duplicating, and a finished restore re-run creates nothing[33m 1398[2mms[22m[39m
+ [32m✓[39m tests/lib/walletSign.test.js [2m([22m[2m14 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m tests/xchart.test.js [2m([22m[2m19 tests[22m[2m)[22m[33m 581[2mms[22m[39m
+   [32m✓[39m rpc [2m(4)[22m
+     [33m[2m✓[22m[39m retries 429 then succeeds[33m 557[2mms[22m[39m
+ [32m✓[39m tests/arena/soundtrackManifest.test.js [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+[90mstdout[2m | tests/arena/matchPoller.test.js[2m > [22m[2msimulated request volume (deterministic clock, no jitter, not a production measurement)[2m > [22m[2mcounts requests for 5, 15 and 60 minute sessions in each scenario
+[22m[39m┌─────────┬─────────┬────────────────┬────────┬───────────┬──────────┬─────────────────┐
+│ (index) │ minutes │ opponentToMove │ myTurn │ hiddenTab │ finished │ failureRecovery │
+├─────────┼─────────┼────────────────┼────────┼───────────┼──────────┼─────────────────┤
+│ 0       │ [33m5[39m       │ [33m200[39m            │ [33m75[39m     │ [33m0[39m         │ [33m0[39m        │ [33m22[39m              │
+│ 1       │ [33m15[39m      │ [33m600[39m            │ [33m225[39m    │ [33m0[39m         │ [33m0[39m        │ [33m62[39m              │
+│ 2       │ [33m60[39m      │ [33m2400[39m           │ [33m900[39m    │ [33m0[39m         │ [33m0[39m        │ [33m242[39m             │
+└─────────┴─────────┴────────────────┴────────┴───────────┴──────────┴─────────────────┘
+
+ [32m✓[39m tests/arena/matchPoller.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 129[2mms[22m[39m
+ [32m✓[39m tests/backend/networkPolicy.test.js [2m([22m[2m12 tests[22m[2m)[22m[33m 5709[2mms[22m[39m
+   [32m✓[39m wallet AUTHENTICATION is independent of the token market, trading and reward flags [2m(4)[22m
+     [33m[2m✓[22m[39m X1 and Solana wallets both sign in while NetworkConfig(solana).auth_enabled is false: the flag does not gate sign-in[33m 2086[2mms[22m[39m
+     [33m[2m✓[22m[39m a Solana-declared wallet link works prelaunch and grants no market, trading or reward capability[33m 2211[2mms[22m[39m
+   [32m✓[39m privileged configuration is admin-only and refuses misleading or unimplemented switches [2m(2)[22m
+     [33m[2m✓[22m[39m unauthorised and non-admin requests are refused[33m 378[2mms[22m[39m
+ [32m✓[39m tests/backend/auth.test.js [2m([22m[2m12 tests[22m[2m)[22m[33m 3933[2mms[22m[39m
+   [32m✓[39m wallet authentication (real authWallet handler, isolated in-memory backend) [2m(12)[22m
+     [33m[2m✓[22m[39m a new wallet is asked for a username, then registered; the session token is stored only as a prefixed hash[33m 2394[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps only a bounded nonce history (no unbounded growth) and stays replay-safe inside it[33m 416[2mms[22m[39m
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mwallet ownership and concurrent writes (default store)[2m > [22m[2mtwo rows claiming one wallet: NOBODY authenticates with it (fail closed), existing rows are not deleted
+[22m[39mauthWallet: ambiguous wallet ownership 9KSb7D [33m2[39m
+
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mwallet ownership and concurrent writes (default store)[2m > [22m[2ma wallet that is one account's primary AND another account's verified linked wallet is ambiguous: sign-in refused
+[22m[39mauthWallet: ambiguous wallet ownership FE9Bz5 [33m2[39m
+
+ [32m✓[39m tests/arena/rewardAmounts.test.js [2m([22m[2m7 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/arena/rules.test.js [2m([22m[2m14 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m tests/backend/rpAdmin.test.js [2m([22m[2m13 tests[22m[2m)[22m[33m 7412[2mms[22m[39m
+   [32m✓[39m awardRp: grants and adjustments (Phase 5A) [2m(6)[22m
+     [33m[2m✓[22m[39m only a superuser; strict numeric validation[33m 3238[2mms[22m[39m
+   [32m✓[39m moderateUser input validation and balance floor (Phase 5B) [2m(3)[22m
+     [33m[2m✓[22m[39m rejects bad action, penalty, duration and reason; never creates RP[33m 1448[2mms[22m[39m
+   [32m✓[39m re-audit follow-ups (D1, D2, D3, D7, V1) [2m(4)[22m
+     [33m[2m✓[22m[39m D2: deleting an already-deleted message costs nothing and is refused[33m 700[2mms[22m[39m
+     [33m[2m✓[22m[39m D1/D7: invalidate needs a string run id; a banned admin is refused[33m 1438[2mms[22m[39m
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mwallet ownership and concurrent writes (pessimistic store: no general atomicity)[2m > [22m[2mtwo rows claiming one wallet: NOBODY authenticates with it (fail closed), existing rows are not deleted
+[22m[39mauthWallet: ambiguous wallet ownership BTap31 [33m2[39m
+
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mwallet ownership and concurrent writes (pessimistic store: no general atomicity)[2m > [22m[2ma wallet that is one account's primary AND another account's verified linked wallet is ambiguous: sign-in refused
+[22m[39mauthWallet: ambiguous wallet ownership 3kEfJj [33m2[39m
+
+[90mstdout[2m | tests/arena/nocross.test.js[2m > [22m[2mall 700 campaign levels[2m > [22m[2mare solvable, covered, distinct and ordered by difficulty
+[22m[39m700 levels built and validated in [33m597[39m ms
+
+ [32m✓[39m tests/backend/inflowGuard.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 4410[2mms[22m[39m
+   [32m✓[39m strict recipient inflow limit [2m(8)[22m
+     [33m[2m✓[22m[39m a transfer at the full limit is refused, moves nothing and returns the sender exactly[33m 3846[2mms[22m[39m
+ [32m✓[39m tests/networks.test.js [2m([22m[2m13 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/backend/rpSafety.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 7494[2mms[22m[39m
+   [32m✓[39m gaming RP is disabled: no Arena pathway can award, spend or convert RP [2m(6)[22m
+     [33m[2m✓[22m[39m live: a verified Snake run is submitted end to end and awards 0 RP, changes no balance and writes no RP ledger row[33m 4514[2mms[22m[39m
+     [33m[2m✓[22m[39m live: online multiplayer (rated win and loss) moves rating only, never RP[33m 769[2mms[22m[39m
+     [33m[2m✓[22m[39m the reward policy is configured but disabled, and the admin endpoint refuses to enable it[33m 1572[2mms[22m[39m
+     [33m[2m✓[22m[39m achievements and daily challenges award no RP either[33m 346[2mms[22m[39m
+ [32m✓[39m tests/arena/nocross.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 678[2mms[22m[39m
+   [32m✓[39m all 700 campaign levels [2m(1)[22m
+     [33m[2m✓[22m[39m are solvable, covered, distinct and ordered by difficulty[33m 599[2mms[22m[39m
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mambiguous wallet ownership also stops authenticated requests (not only sign-in)[2m > [22m[2ma duplicate wallet row created next to a new account: its session stops working at once, and sign-in holds both
+[22m[39mauthWallet: ambiguous wallet ownership DMLpR5 [33m2[39m
+
+ [32m✓[39m tests/backend/productionBackupTools.test.js [2m([22m[2m10 tests[22m[2m)[22m[33m 5473[2mms[22m[39m
+   [32m✓[39m production export (read-only) and isolated restore drill [2m(10)[22m
+     [33m[2m✓[22m[39m the export client can read but any write method is refused before it runs[33m 4085[2mms[22m[39m
+[90mstderr[2m | tests/backend/dataIntegrity.test.js[2m > [22m[2mambiguous wallet ownership also stops authenticated requests (not only sign-in)[2m > [22m[2man older account is held by the sign-in check; walletReconcile reports it and releases only when one claimant remains
+[22m[39mauthWallet: ambiguous wallet ownership CcnksP [33m2[39m
+
+ [32m✓[39m tests/lib/rpcTeardown.test.js [2m([22m[2m8 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+[90mstderr[2m | tests/backend/abuse.test.js[2m > [22m[2madministrative award markers survive eviction and interruption[2m > [22m[2man operation interrupted before the balance moved stays pending and is never re-applied automatically
+[22m[39mawardRp failed simulated crash before balance
+
+ [32m✓[39m tests/backend/abuse.test.js [2m([22m[2m10 tests[22m[2m)[22m[33m 6406[2mms[22m[39m
+   [32m✓[39m repeated account-pair reward events [2m(4)[22m
+     [33m[2m✓[22m[39m a pair may transfer 20 times a day, and the 21st is refused instead of silently ignored[33m 4674[2mms[22m[39m
+   [32m✓[39m coordinated reaction farming [2m(3)[22m
+     [33m[2m✓[22m[39m one pair stops paying after five reactions a day, in both directions, while the reaction itself still registers[33m 724[2mms[22m[39m
+   [32m✓[39m administrative award markers survive eviction and interruption [2m(3)[22m
+     [33m[2m✓[22m[39m a delayed retry of an old operation is still recognised after 200 later grants to the same player[33m 545[2mms[22m[39m
+ [32m✓[39m tests/rain.test.js [2m([22m[2m16 tests[22m[2m)[22m[32m 112[2mms[22m[39m
+ [31m❯[39m tests/backend/candidate.test.js [2m([22m[2m14 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 5736[2mms[22m[39m
+   [31m❯[39m experimental candidates are gated to the private preview [2m(4)[22m
+[31m     [31m×[31m production (flag unset): variant request is ignored; the qualified level is served and only it validates[39m[33m 5012[2mms[22m[39m
+     [32m✓[39m preview (flag on): candidate is served and the server validates against it; solution is not leaked[32m 238[2mms[22m[39m
+     [32m✓[39m the puzzle is fixed by the run, not by the level in the payload[32m 37[2mms[22m[39m
+     [32m✓[39m a run cannot be submitted against a different campaign level than it started (regression)[32m 46[2mms[22m[39m
+   [32m✓[39m No Cross: the stored run is the only authority for the puzzle (Phase 2) [2m(10)[22m
+     [32m✓[39m stored level missing: the run is rejected and flagged, never completed with the payload's level[32m 59[2mms[22m[39m
+     [32m✓[39m stored level empty object: the run is rejected and flagged, never completed with the payload's level[32m 33[2mms[22m[39m
+     [32m✓[39m stored level malformed JSON: the run is rejected and flagged, never completed with the payload's level[32m 48[2mms[22m[39m
+     [32m✓[39m stored level zero: the run is rejected and flagged, never completed with the payload's level[32m 48[2mms[22m[39m
+     [32m✓[39m stored level out of range: the run is rejected and flagged, never completed with the payload's level[32m 35[2mms[22m[39m
+     [32m✓[39m stored level fractional: the run is rejected and flagged, never completed with the payload's level[32m 21[2mms[22m[39m
+     [32m✓[39m stored level string: the run is rejected and flagged, never completed with the payload's level[32m 27[2mms[22m[39m
+     [32m✓[39m stored level unknown variant: the run is rejected and flagged, never completed with the payload's level[32m 34[2mms[22m[39m
+     [32m✓[39m a candidate run on a deployment that no longer serves candidates is refused, not downgraded[32m 18[2mms[22m[39m
+     [32m✓[39m a client-supplied replacement level never selects a different puzzle; a matching solve works exactly once; duplicates and cross-player use fail[32m 74[2mms[22m[39m
+ [32m✓[39m tests/backend/dataIntegrity.test.js [2m([22m[2m15 tests[22m[2m)[22m[33m 9456[2mms[22m[39m
+   [32m✓[39m wallet ownership and concurrent writes (default store) [2m(6)[22m
+     [33m[2m✓[22m[39m concurrent first sign-ins of ONE wallet under different usernames leave one account, and at most one session[33m 3542[2mms[22m[39m
+     [33m[2m✓[22m[39m two accounts linking the same new wallet at once: at most one verified owner; a later sign-in is never ambiguous-successful[33m 1760[2mms[22m[39m
+   [32m✓[39m ambiguous wallet ownership also stops authenticated requests (not only sign-in) [2m(3)[22m
+     [33m[2m✓[22m[39m an older account is held by the sign-in check; walletReconcile reports it and releases only when one claimant remains[33m 1969[2mms[22m[39m
+     [33m[2m✓[22m[39m non-admins cannot use the reconciliation functions[33m 680[2mms[22m[39m
+ [32m✓[39m tests/walletAuth.test.js [2m([22m[2m10 tests[22m[2m)[22m[32m 105[2mms[22m[39m
+ [32m✓[39m tests/backend/linking.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 7400[2mms[22m[39m
+   [32m✓[39m wallet linking (real linkWallet handler) [2m(8)[22m
+     [33m[2m✓[22m[39m requires a signed server challenge: a link without a signature, with a wrong key or with altered text is refused[33m 4293[2mms[22m[39m
+     [33m[2m✓[22m[39m RACE (x12): two accounts verifying the same wallet at the same instant never leave two owners[33m 1552[2mms[22m[39m
+     [33m[2m✓[22m[39m logout really ends the session[33m 1061[2mms[22m[39m
+ [32m✓[39m tests/arena/rewardPolicy.test.js [2m([22m[2m7 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m tests/session.test.js [2m([22m[2m15 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossCampaign.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 442[2mms[22m[39m
+   [32m✓[39m published campaign [2m(4)[22m
+     [33m[2m✓[22m[39m keeps stable level identifiers for every tier[33m 361[2mms[22m[39m
+ [32m✓[39m tests/backend/legacyClosure.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 4784[2mms[22m[39m
+   [32m✓[39m lifecycle through the real handler [2m(4)[22m
+     [33m[2m✓[22m[39m scheduled (unset): legacy accepted before the sunset instant and refused after it, with no deployment[33m 1833[2mms[22m[39m
+     [33m[2m✓[22m[39m a legacy-registered account moves to the new sign-in without losing anything, and cannot go back[33m 1350[2mms[22m[39m
+   [32m✓[39m the new frontend needs no legacy sign-in (closed mode, whole journey) [2m(1)[22m
+     [33m[2m✓[22m[39m register, sign in again, link a second wallet, sign in with the linked wallet, unlink[33m 1495[2mms[22m[39m
+ [31m❯[39m tests/arena/duelModes.test.js [2m([22m[2m72 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 14642[2mms[22m[39m
+   [32m✓[39m Signature: every classic mode resolves every victory direction [2m(13)[22m
+     [32m✓[39m classic: 3x3, 3 in a row, direction 0,1[32m 6[2mms[22m[39m
+     [32m✓[39m classic: 3x3, 3 in a row, direction 1,0[32m 3[2mms[22m[39m
+     [32m✓[39m classic: 3x3, 3 in a row, direction 1,1[32m 1[2mms[22m[39m
+     [32m✓[39m classic: 3x3, 3 in a row, direction 1,-1[32m 0[2mms[22m[39m
+     [32m✓[39m advanced: 5x5, 4 in a row, direction 0,1[32m 0[2mms[22m[39m
+     [32m✓[39m advanced: 5x5, 4 in a row, direction 1,0[32m 3[2mms[22m[39m
+     [32m✓[39m advanced: 5x5, 4 in a row, direction 1,1[32m 1[2mms[22m[39m
+     [32m✓[39m advanced: 5x5, 4 in a row, direction 1,-1[32m 1[2mms[22m[39m
+     [32m✓[39m master: 7x7, 5 in a row, direction 0,1[32m 8[2mms[22m[39m
+     [32m✓[39m master: 7x7, 5 in a row, direction 1,0[32m 1[2mms[22m[39m
+     [32m✓[39m master: 7x7, 5 in a row, direction 1,1[32m 0[2mms[22m[39m
+     [32m✓[39m master: 7x7, 5 in a row, direction 1,-1[32m 1[2mms[22m[39m
+     [32m✓[39m a win ends the match immediately: later moves are not replayed[32m 4[2mms[22m[39m
+   [32m✓[39m Signature: draws and full boards [2m(3)[22m
+     [32m✓[39m classic: a full board with no line is a draw (found by seeded playouts)[32m 1[2mms[22m[39m
+     [32m✓[39m advanced: a full board with no line is a draw (found by seeded playouts)[32m 1[2mms[22m[39m
+     [32m✓[39m master: a full board with no line is a draw (found by seeded playouts)[32m 13[2mms[22m[39m
+   [32m✓[39m Signature: 404 sequence rules in every sequence mode [2m(12)[22m
+     [32m✓[39m sequence_mini (5x5, run of 4): completing a run scores 1 and keeps the turn[32m 9[2mms[22m[39m
+     [32m✓[39m sequence_mini: extending a run is a new sequence; the same run is never scored twice[32m 3[2mms[22m[39m
+     [32m✓[39m sequence_mini: a full board is decided by sequence count (win, loss, draw all reachable)[32m 2[2mms[22m[39m
+     [32m✓[39m sequence_classic (7x7, run of 4): completing a run scores 1 and keeps the turn[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_classic: extending a run is a new sequence; the same run is never scored twice[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_classic: a full board is decided by sequence count (win, loss, draw all reachable)[32m 5[2mms[22m[39m
+     [32m✓[39m sequence_master (9x9, run of 5): completing a run scores 1 and keeps the turn[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_master: extending a run is a new sequence; the same run is never scored twice[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_master: a full board is decided by sequence count (win, loss, draw all reachable)[32m 12[2mms[22m[39m
+     [32m✓[39m sequence_legendary (12x12, run of 5): completing a run scores 1 and keeps the turn[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_legendary: extending a run is a new sequence; the same run is never scored twice[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_legendary: a full board is decided by sequence count (win, loss, draw all reachable)[32m 9[2mms[22m[39m
+   [31m❯[39m Computer opponents: every mode and level returns a legal move quickly [2m(42)[22m
+     [32m✓[39m classic / beginner[32m 1[2mms[22m[39m
+     [32m✓[39m classic / easy[32m 2[2mms[22m[39m
+     [32m✓[39m classic / normal[32m 6[2mms[22m[39m
+     [32m✓[39m classic / medium[32m 1[2mms[22m[39m
+     [32m✓[39m classic / hard[32m 12[2mms[22m[39m
+     [32m✓[39m classic / expert[32m 22[2mms[22m[39m
+     [32m✓[39m advanced / beginner[32m 0[2mms[22m[39m
+     [32m✓[39m advanced / easy[32m 0[2mms[22m[39m
+     [32m✓[39m advanced / normal[32m 1[2mms[22m[39m
+     [32m✓[39m advanced / medium[32m 1[2mms[22m[39m
+     [32m✓[39m advanced / hard[32m 33[2mms[22m[39m
+     [33m[2m✓[22m[39m advanced / expert[33m 1103[2mms[22m[39m
+     [32m✓[39m master / beginner[32m 0[2mms[22m[39m
+     [32m✓[39m master / easy[32m 1[2mms[22m[39m
+     [32m✓[39m master / normal[32m 2[2mms[22m[39m
+     [32m✓[39m master / medium[32m 2[2mms[22m[39m
+     [32m✓[39m master / hard[32m 181[2mms[22m[39m
+     [33m[2m✓[22m[39m master / expert[33m 1107[2mms[22m[39m
+     [32m✓[39m sequence_mini / beginner[32m 1[2mms[22m[39m
+     [32m✓[39m sequence_mini / easy[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_mini / normal[32m 30[2mms[22m[39m
+     [32m✓[39m sequence_mini / medium[32m 16[2mms[22m[39m
+     [32m✓[39m sequence_mini / hard[32m 67[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_mini / expert[33m 572[2mms[22m[39m
+     [32m✓[39m sequence_classic / beginner[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_classic / easy[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_classic / normal[32m 76[2mms[22m[39m
+     [32m✓[39m sequence_classic / medium[32m 105[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_classic / hard[33m 349[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_classic / expert[33m 308[2mms[22m[39m
+     [32m✓[39m sequence_master / beginner[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_master / easy[32m 0[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_master / normal[33m 314[2mms[22m[39m
+     [32m✓[39m sequence_master / medium[32m 268[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_master / hard[33m 436[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_master / expert[33m 637[2mms[22m[39m
+     [32m✓[39m sequence_legendary / beginner[32m 0[2mms[22m[39m
+     [32m✓[39m sequence_legendary / easy[32m 0[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_legendary / normal[33m 1919[2mms[22m[39m
+[31m     [31m×[31m sequence_legendary / medium[39m[33m 2589[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_legendary / hard[33m 2145[2mms[22m[39m
+     [33m[2m✓[22m[39m sequence_legendary / expert[33m 2238[2mms[22m[39m
+   [32m✓[39m Computer level labels [2m(2)[22m
+     [32m✓[39m maps every UI label to an engine level and never to the strongest by accident[32m 1[2mms[22m[39m
+     [32m✓[39m BEGINNER is far weaker than EXPERT: it misses an immediate win most of the time[32m 1[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossGen.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 7843[2mms[22m[39m
+   [32m✓[39m campaign: all 700 levels, strict guarantees [2m(3)[22m
+     [33m[2m✓[22m[39m every level is a valid full cover, distinct, proved unique by two solvers, and meets its adjacency target[33m 3140[2mms[22m[39m
+   [32m✓[39m Daily and Endless are unique and deterministic [2m(2)[22m
+     [33m[2m✓[22m[39m endless puzzles are unique at every tier for sampled seeds and reproducible from the seed[33m 2091[2mms[22m[39m
+   [32m✓[39m runtime generation never serves an unproven puzzle [2m(2)[22m
+     [33m[2m✓[22m[39m when generation cannot reach a proof the fallback is a proven campaign puzzle, deterministic per key[33m 846[2mms[22m[39m
+     [33m[2m✓[22m[39m bounded generation time: Impossible-tier endless puzzles are produced well inside a request budget[33m 1458[2mms[22m[39m
+ [32m✓[39m tests/backend/linkStates.test.js [2m([22m[2m6 tests[22m[2m)[22m[33m 5187[2mms[22m[39m
+   [32m✓[39m LinkedWallet state machine stays inside the schema enum (pending | verified) [2m(5)[22m
+     [33m[2m✓[22m[39m every transition: challenge -> pending (nonce set) -> verified (nonce cleared); no other status is ever written (the harness rejects out-of-enum values)[33m 4765[2mms[22m[39m
+ [32m✓[39m tests/arena/duel.test.js [2m([22m[2m12 tests[22m[2m)[22m[33m 2254[2mms[22m[39m
+   [32m✓[39m computer opponents [2m(4)[22m
+     [33m[2m✓[22m[39m returns a legal sequence move on a large board without stalling[33m 2052[2mms[22m[39m
+ [31m❯[39m tests/backend/policies.test.js [2m([22m[2m5 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 6093[2mms[22m[39m
+   [31m❯[39m owner policy enforcement [2m(5)[22m
+[31m     [31m×[31m policy 1 and 2: a moderator reads only moderator-tier logs, never administrative or financial entries[39m[33m 5012[2mms[22m[39m
+     [33m[2m✓[22m[39m policy 3: operational health is administrative; moderators and anonymous callers are refused[33m 529[2mms[22m[39m
+     [32m✓[39m policy 7: a moderator cannot lift a sanction an administrator imposed; an administrator can[32m 152[2mms[22m[39m
+     [33m[2m✓[22m[39m policy 5 and 6: banned and internal stress-test accounts are absent from public search[33m 393[2mms[22m[39m
+     [32m✓[39m policy 12: legacy sign-in closes by release flag, opens only by an operator, and falls back to the dated sunset[32m 3[2mms[22m[39m
+ [31m❯[39m tests/backend/rewardWiring.test.js [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 6605[2mms[22m[39m
+   [31m❯[39m gameplay integration (payouts disabled) [2m(6)[22m
+     [32m✓[39m rewards are not live in this build[32m 3[2mms[22m[39m
+[31m     [31m×[31m a verified campaign clear reports the events it would earn, credits nothing and writes no receipt[39m[33m 5011[2mms[22m[39m
+     [33m[2m✓[22m[39m an equal or worse repeat of the same level is not a personal record[33m 569[2mms[22m[39m
+     [33m[2m✓[22m[39m a settled rated match credits neither player and writes no receipt[33m 443[2mms[22m[39m
+     [32m✓[39m the hook itself reports the candidate events and touches no record while closed[32m 22[2mms[22m[39m
+     [33m[2m✓[22m[39m the public rewards catalogue reports the configured table and that payouts are off[33m 551[2mms[22m[39m
+ [32m✓[39m tests/solanaMarket.test.js [2m([22m[2m11 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m tests/challenge.test.js [2m([22m[2m11 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m tests/arena/snake.test.js [2m([22m[2m7 tests[22m[2m)[22m[32m 93[2mms[22m[39m
+ [32m✓[39m tests/walletAddressCase.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 4973[2mms[22m[39m
+   [32m✓[39m EVM address case [2m(5)[22m
+     [33m[2m✓[22m[39m one EVM key holds one account, whatever case the address is sent in[33m 3550[2mms[22m[39m
+     [33m[2m✓[22m[39m a second account cannot link another account's EVM sign-in wallet by changing its case[33m 1103[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossWalls.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m tests/backend/economyMarkers.test.js [2m([22m[2m6 tests[22m[2m)[22m[33m 3129[2mms[22m[39m
+   [32m✓[39m credit markers with a recorded recipient version [2m(6)[22m
+     [33m[2m✓[22m[39m a retry applies exactly once when nothing credited the recipient in between[33m 2976[2mms[22m[39m
+ [32m✓[39m tests/images.test.js [2m([22m[2m14 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/framework.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m tests/criticalCss.test.js [2m([22m[2m7 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m tests/backend/platformProbe.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 1946[2mms[22m[39m
+   [32m✓[39m tools/platform-probe (validated on the in-memory fake only) [2m(7)[22m
+     [33m[2m✓[22m[39m refuses without admin[33m 646[2mms[22m[39m
+     [33m[2m✓[22m[39m NEVER writes unless the function itself sees an empty database while production has records (isolation canary)[33m 1247[2mms[22m[39m
+ [32m✓[39m tests/arena/rewardStack.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/arena/audio.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m tests/solanaTreasury.test.js [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/backend/collusionGuards.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m tests/backend/rewardAntiFarm.test.js [2m([22m[2m4 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m tests/tokenSupply.test.js [2m([22m[2m8 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m tests/backend/exposure.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 4775[2mms[22m[39m
+   [32m✓[39m response allowlists [2m(3)[22m
+     [33m[2m✓[22m[39m V1: player activity carries no credential, auth state or economy bookkeeping[33m 2716[2mms[22m[39m
+     [33m[2m✓[22m[39m V6 and V8: a private thread carries no built-in columns and no hidden_for state[33m 1967[2mms[22m[39m
+ [32m✓[39m tests/arena/musicSwitch.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/backend/multiplayerRecovery.test.js [2m([22m[2m4 tests[22m[2m)[22m[33m 4607[2mms[22m[39m
+   [32m✓[39m lost responses and stale matches [2m(4)[22m
+     [33m[2m✓[22m[39m a move whose response was lost can be repeated safely: it is refused and changes nothing[33m 4255[2mms[22m[39m
+ [32m✓[39m tests/arena/merge.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+ [32m✓[39m tests/conversations.test.js [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+[90mstderr[2m | tests/signInReviewFixes.test.js[2m > [22m[2merror text (review #5)[2m > [22m[2man internal failure returns a generic message, never the exception text
+[22m[39mauthWallet error: Error: INTERNAL secret-ish detail /srv/db
+    at Object.filter (/tmp/b44-harness-SfLnri/authWallet.mjs?t=17973257050940.5443273812018911:6355:44)
+[90m    at runNextTicks (node:internal/process/task_queues:65:5)[39m
+[90m    at processImmediate (node:internal/timers:473:9)[39m
+    at async Promise.all (index 0)
+    at rowsForWallet (/tmp/b44-harness-SfLnri/authWallet.mjs?t=17973257050940.5443273812018911:30143:17)
+    at async Promise.all (index 0)
+    at walletOwners (/tmp/b44-harness-SfLnri/authWallet.mjs?t=17973257050940.5443273812018911:30149:29)
+    at /tmp/b44-harness-SfLnri/authWallet.mjs?t=17973257050940.5443273812018911:30250:20
+    at call [90m(/home/projectsx1/404x1-New/[39mtests/harness/backend.js:71:15[90m)[39m
+    at [90m/home/projectsx1/404x1-New/[39mtests/signInReviewFixes.test.js:60:17
+
+ [32m✓[39m tests/signInReviewFixes.test.js [2m([22m[2m6 tests[22m[2m)[22m[33m 3783[2mms[22m[39m
+   [32m✓[39m local development origins (review #2) [2m(3)[22m
+     [33m[2m✓[22m[39m a production backend refuses to issue a challenge for a local page[33m 1892[2mms[22m[39m
+   [32m✓[39m legacy timestamps chosen by the client (review #4) [2m(2)[22m
+     [33m[2m✓[22m[39m a future-dated legacy message cannot open a new account while legacy is open[33m 1677[2mms[22m[39m
+ [32m✓[39m tests/backend/creditVersionOutcomes.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 4161[2mms[22m[39m
+   [32m✓[39m recipient credit-version outcomes [2m(5)[22m
+     [33m[2m✓[22m[39m interrupted after the credit but before the marker was cleared: the retry adds nothing[33m 4015[2mms[22m[39m
+ [32m✓[39m tests/lib/lazySocketIo.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m tests/launchConfig.test.js [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/backend/backendPerformance.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 4491[2mms[22m[39m
+   [32m✓[39m backend performance budgets [2m(3)[22m
+     [33m[2m✓[22m[39m the collusionReview scan handler answers a 1,000-match window quickly[33m 4054[2mms[22m[39m
+     [33m[2m✓[22m[39m 30 simultaneous leaderboard reads all succeed[33m 371[2mms[22m[39m
+ [32m✓[39m tests/arena/matchPolling.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/seo.test.js [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossSolver.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 659[2mms[22m[39m
+   [32m✓[39m no cross solver soundness [2m(5)[22m
+     [33m[2m✓[22m[39m finds a solution for generated boards of every campaign size[33m 515[2mms[22m[39m
+ [32m✓[39m tests/backend/creditEviction.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 4431[2mms[22m[39m
+   [32m✓[39m operation-id eviction cannot cause an automatic double credit (Phase 10) [2m(5)[22m
+     [33m[2m✓[22m[39m an op whose id was evicted (50+ newer credits within minutes) is held, not re-credited, even though it is far younger than 24 h[33m 4083[2mms[22m[39m
+ [32m✓[39m tests/usernames.test.js [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/legacy-evidence.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m tests/arena/soundtrackPackage.test.js [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossCandidate.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 1159[2mms[22m[39m
+   [32m✓[39m experimental long-path candidates [2m(3)[22m
+     [33m[2m✓[22m[39m a sample is proved uniquely solvable by BOTH solvers (full proof of all levels: audit)[33m 919[2mms[22m[39m
+ [32m✓[39m tests/arena/mergeTiles.test.js [2m([22m[2m2 tests[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m tests/arena/walletRegistryLogic.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+[90mstderr[2m | tests/arena/stalemate.test.js[2m > [22m[2mSTALEMATE screen[2m > [22m[2mshows the headline copy, rematch and return to arena, with a status heading
+[22m[39mWarning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:10629:5)
+    at div
+    at section
+    at StalemateScreen (/home/projectsx1/404x1-New/src/components/arena/StalemateScreen.jsx:5:28)
+    at Router (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7139:13)
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+
+[90mstderr[2m | tests/arena/stalemate.test.js[2m > [22m[2mSTALEMATE screen[2m > [22m[2msequence draws show the final scores; 0-0 is explained, equal non-zero scores too
+[22m[39mWarning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:10629:5)
+    at div
+    at section
+    at StalemateScreen (/home/projectsx1/404x1-New/src/components/arena/StalemateScreen.jsx:5:28)
+    at Router (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7139:13)
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:10629:5)
+    at div
+    at section
+    at StalemateScreen (/home/projectsx1/404x1-New/src/components/arena/StalemateScreen.jsx:5:28)
+    at Router (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7139:13)
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+
+[90mstderr[2m | tests/arena/stalemate.test.js[2m > [22m[2mSTALEMATE screen[2m > [22m[2mrated draws show the rating change as half a result; unrated draws show no rating line; no RP is mentioned
+[22m[39mWarning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:10629:5)
+    at div
+    at section
+    at StalemateScreen (/home/projectsx1/404x1-New/src/components/arena/StalemateScreen.jsx:5:28)
+    at Router (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7139:13)
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at LinkWithRef (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:10629:5)
+    at div
+    at section
+    at StalemateScreen (/home/projectsx1/404x1-New/src/components/arena/StalemateScreen.jsx:5:28)
+    at Router (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7139:13)
+    at MemoryRouter (file:///home/projectsx1/404x1-New/node_modules/react-router/dist/development/chunk-6KYCQHYJ.mjs:7049:3)
+
+[90mstderr[2m | tests/backend/arenaAdminStart.test.js[2m > [22m[2marenaStart run cap fails closed (Phase 6)[2m > [22m[2ma failing cap check creates no run and returns a retryable 503; the cap still returns 429
+[22m[39marenaStart: run-cap check failed injected count failure
+
+ [32m✓[39m tests/arena/apiError.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/arena/stalemate.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m tests/arena/api.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+[90mstdout[2m | tests/arena/_probe.test.js[2m > [22m[2mprobe[2m > [22m[2mtimes the solver with a large budget
+[22m[39mbeginner size=5 level=1 pairs=3 solve=11ms count=1 nodes=120 budgetHit=false
+beginner size=5 level=30 pairs=5 solve=2ms count=1 nodes=35 budgetHit=false
+beginner size=5 level=60 pairs=5 solve=1ms count=1 nodes=30 budgetHit=false
+beginner size=5 level=100 pairs=2 solve=2ms count=1 nodes=360 budgetHit=false
+easy size=6 level=1 pairs=7 solve=0ms count=1 nodes=40 budgetHit=false
+easy size=6 level=30 pairs=7 solve=2ms count=1 nodes=71 budgetHit=false
+easy size=6 level=60 pairs=8 solve=0ms count=1 nodes=43 budgetHit=false
+easy size=6 level=100 pairs=7 solve=0ms count=1 nodes=67 budgetHit=false
+medium size=7 level=1 pairs=8 solve=0ms count=1 nodes=200 budgetHit=false
+medium size=7 level=30 pairs=9 solve=0ms count=1 nodes=72 budgetHit=false
+medium size=7 level=60 pairs=7 solve=0ms count=1 nodes=51 budgetHit=false
+medium size=7 level=100 pairs=5 solve=1ms count=1 nodes=150 budgetHit=false
+hard size=8 level=1 pairs=8 solve=2ms count=1 nodes=1146 budgetHit=false
+hard size=8 level=30 pairs=12 solve=1ms count=1 nodes=105 budgetHit=false
+hard size=8 level=60 pairs=11 solve=1ms count=1 nodes=268 budgetHit=false
+hard size=8 level=100 pairs=11 solve=1ms count=1 nodes=257 budgetHit=false
+expert size=9 level=1 pairs=9 solve=2ms count=1 nodes=654 budgetHit=false
+expert size=9 level=30 pairs=16 solve=1ms count=1 nodes=119 budgetHit=false
+expert size=9 level=60 pairs=15 solve=1ms count=1 nodes=95 budgetHit=false
+expert size=9 level=100 pairs=13 solve=1ms count=1 nodes=162 budgetHit=false
+legendary size=10 level=1 pairs=16 solve=1ms count=1 nodes=374 budgetHit=false
+legendary size=10 level=30 pairs=11 solve=1ms count=1 nodes=539 budgetHit=false
+legendary size=10 level=60 pairs=17 solve=1ms count=1 nodes=152 budgetHit=false
+legendary size=10 level=100 pairs=12 solve=2ms count=1 nodes=782 budgetHit=false
+impossible size=12 level=1 pairs=19 solve=0ms count=1 nodes=347 budgetHit=false
+impossible size=12 level=30 pairs=19 solve=2ms count=1 nodes=1049 budgetHit=false
+impossible size=12 level=60 pairs=19 solve=9ms count=1 nodes=867 budgetHit=false
+impossible size=12 level=100 pairs=17 solve=3ms count=1 nodes=1563 budgetHit=false
+
+ [32m✓[39m tests/arena/_probe.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m tests/arena/nocrossAdjacent.test.js [2m([22m[2m1 test[22m[2m)[22m[33m 443[2mms[22m[39m
+   [32m✓[39m adjacent endpoints [2m(1)[22m
+     [33m[2m✓[22m[39m every campaign level with side-by-side endpoints validates, and many solutions use the direct two-cell link[33m 441[2mms[22m[39m
+ [32m✓[39m tests/backend/arenaAdminStart.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 4337[2mms[22m[39m
+   [32m✓[39m arenaStart run cap fails closed (Phase 6) [2m(1)[22m
+     [33m[2m✓[22m[39m a failing cap check creates no run and returns a retryable 503; the cap still returns 429[33m 3889[2mms[22m[39m
+ [32m✓[39m tests/backend/financialAuthority.test.js [2m([22m[2m4 tests[22m[2m)[22m[33m 1791[2mms[22m[39m
+   [32m✓[39m F7 financial authority (owner-only configuration; admins may only pause) [2m(4)[22m
+     [33m[2m✓[22m[39m moderators and members have no access to any financial action[33m 1678[2mms[22m[39m
+[90mstdout[2m | tests/arena/_probe2.test.js[2m > [22m[2mprobe2[2m > [22m[2mdebug small
+[22m[39m[33m5[39m [33m12345[39m pairs [33m4[39m valid [33mtrue[39m count [33m2[39m nodes [33m143[39m hit [33mfalse[39m
+[33m5[39m [33m99[39m pairs [33m4[39m valid [33mtrue[39m count [33m2[39m nodes [33m143[39m hit [33mfalse[39m
+[33m5[39m [33m4242[39m pairs [33m4[39m valid [33mtrue[39m count [33m2[39m nodes [33m519[39m hit [33mfalse[39m
+[33m5[39m [33m777[39m pairs [33m4[39m valid [33mtrue[39m count [33m2[39m nodes [33m366[39m hit [33mfalse[39m
+[33m5[39m [33m31415[39m pairs [33m4[39m valid [33mtrue[39m count [33m2[39m nodes [33m140[39m hit [33mfalse[39m
+[33m6[39m [33m12345[39m pairs [33m5[39m valid [33mtrue[39m count [33m2[39m nodes [33m3144[39m hit [33mfalse[39m
+[33m6[39m [33m99[39m pairs [33m5[39m valid [33mtrue[39m count [33m2[39m nodes [33m173[39m hit [33mfalse[39m
+[33m6[39m [33m4242[39m pairs [33m5[39m valid [33mtrue[39m count [33m2[39m nodes [33m2500[39m hit [33mfalse[39m
+[33m6[39m [33m777[39m pairs [33m5[39m valid [33mtrue[39m count [33m2[39m nodes [33m1996[39m hit [33mfalse[39m
+[33m6[39m [33m31415[39m pairs [33m5[39m valid [33mtrue[39m count [33m2[39m nodes [33m1443[39m hit [33mfalse[39m
+[33m7[39m [33m12345[39m pairs [33m6[39m valid [33mtrue[39m count [33m2[39m nodes [33m161[39m hit [33mfalse[39m
+[33m7[39m [33m99[39m pairs [33m6[39m valid [33mtrue[39m count [33m2[39m nodes [33m91224[39m hit [33mfalse[39m
+[33m7[39m [33m4242[39m pairs [33m6[39m valid [33mtrue[39m count [33m2[39m nodes [33m2415095[39m hit [33mfalse[39m
+[33m7[39m [33m777[39m pairs [33m6[39m valid [33mtrue[39m count [33m2[39m nodes [33m292918[39m hit [33mfalse[39m
+[33m7[39m [33m31415[39m pairs [33m6[39m valid [33mtrue[39m count [33m2[39m nodes [33m13029[39m hit [33mfalse[39m
+
+ [32m✓[39m tests/arena/_probe2.test.js [2m([22m[2m1 test[22m[2m)[22m[33m 741[2mms[22m[39m
+   [32m✓[39m probe2 [2m(1)[22m
+     [33m[2m✓[22m[39m debug small[33m 739[2mms[22m[39m
+[90mstdout[2m | tests/arena/_probe3.test.js[2m > [22m[2mdensity probe[2m > [22m[2munique rate at maximum pair density
+[22m[39msize=6 pairs=10 unique=0 multiple=20 unknown=0 ms=52
+size=7 pairs=11 unique=0 multiple=20 unknown=0 ms=43
+size=8 pairs=12 unique=0 multiple=20 unknown=0 ms=761
+size=9 pairs=13 unique=0 multiple=11 unknown=9 ms=6428
+
+ [32m✓[39m tests/arena/_probe3.test.js [2m([22m[2m1 test[22m[2m)[22m[33m 7292[2mms[22m[39m
+   [32m✓[39m density probe [2m(1)[22m
+     [33m[2m✓[22m[39m unique rate at maximum pair density[33m 7289[2mms[22m[39m
+ [32m✓[39m tests/backend/reviewF16F17.test.js [2m([22m[2m4 tests[22m[2m)[22m[33m 14935[2mms[22m[39m
+   [32m✓[39m F16 behavioural: a banned superuser cannot change roles [2m(1)[22m
+     [33m[2m✓[22m[39m actual handler execution: refused while banned, allowed again once unbanned[33m 4326[2mms[22m[39m
+   [32m✓[39m F17 behavioural: wallet limit and pending challenge cap via the real handler [2m(2)[22m
+     [33m[2m✓[22m[39m caps pending challenges at 10 per account (429) so older rows cannot be pushed out of view[33m 1596[2mms[22m[39m
+   [32m✓[39m F6 behavioural: awardRp duplicate retry across the pending→applied window [2m(1)[22m
+     [33m[2m✓[22m[39m sweeps the relative start of a retry across every await point: the balance moves exactly once[33m 3669[2mms[22m[39m
+ [32m✓[39m tests/build/cleanBuild.test.js [2m([22m[2m1 test[22m[2m)[22m[33m 37795[2mms[22m[39m
+   [32m✓[39m clean-checkout builds [2m(1)[22m
+     [33m[2m✓[22m[39m production and demo builds succeed from a fresh copy and stay isolated[33m 37792[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 14 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/arena/duelModes.test.js[2m > [22mComputer opponents: every mode and level returns a legal move quickly[2m > [22msequence_legendary / medium
+[31m[1mAssertionError[22m: expected 3252 to be less than 3000[39m
+[36m [2m❯[22m tests/arena/duelModes.test.js:[2m140:33[22m[39m
+    [90m138|[39m         [34mexpect[39m(mv)[33m.[39mnot[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m139|[39m         [34mexpect[39m(board[mv[33m.[39mi])[33m.[39m[34mtoBe[39m([32m''[39m)[33m;[39m
+    [90m140|[39m         [34mexpect[39m([33mDate[39m[33m.[39m[34mnow[39m() [33m-[39m t0)[33m.[39m[34mtoBeLessThan[39m([34m3000[39m)[33m;[39m
+    [90m   |[39m                                 [31m^[39m
+    [90m141|[39m       })[33m;[39m
+    [90m142|[39m     }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/authReplay.test.js[2m > [22ma redeemed challenge stays redeemed after history eviction[2m > [22mrefuses the same challenge twice
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/authReplay.test.js:[2m49:5[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m describe('a redeemed challenge stays redeemed after history eviction',…
+    [90m 49|[39m   [34mit[39m([32m'refuses the same challenge twice'[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m   |[39m     [31m^[39m
+    [90m 50|[39m     [35mconst[39m p [33m=[39m [35mawait[39m [34mnewPlayer[39m([32m'rp_ann'[39m)[33m;[39m
+    [90m 51|[39m     [35mconst[39m m [33m=[39m [35mawait[39m [34mchallenge[39m(p[33m.[39mwallet)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/candidate.test.js[2m > [22mexperimental candidates are gated to the private preview[2m > [22mproduction (flag unset): variant request is ignored; the qualified level is served and only it validates
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/candidate.test.js:[2m12:5[22m[39m
+    [90m 10|[39m
+    [90m 11|[39m describe('experimental candidates are gated to the private preview', (…
+    [90m 12|[39m   it('production (flag unset): variant request is ignored; the qualifi…
+    [90m   |[39m     [31m^[39m
+    [90m 13|[39m     [35mconst[39m p [33m=[39m [35mawait[39m [34mnewPlayer[39m([32m'cand_a'[39m)[33m;[39m
+    [90m 14|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mstart[39m(p[33m,[39m { variant[33m:[39m [32m'candidate'[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/collusionReview.test.js[2m > [22mcollusionReview function[2m > [22mrefuses members and moderators and guests; allows admin and superuser
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/collusionReview.test.js:[2m91:5[22m[39m
+    [90m 89|[39m     [35mreturn[39m { a[33m,[39m b }[33m;[39m
+    [90m 90|[39m   }[33m;[39m
+    [90m 91|[39m   it('refuses members and moderators and guests; allows admin and supe…
+    [90m   |[39m     [31m^[39m
+    [90m 92|[39m     const { a } = await seed(); const mod = await staff('colmod', 'mod…
+    [90m 93|[39m     expect((await call('collusionReview', { session_token: a.token }))…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/collusionReview.test.js[2m > [22mcollusionReview function[2m > [22mscan is read-only, shows no wallet data and carries the advisory notice
+[31m[1mError[22m: registration failed: {"success":false,"error":"Username already taken. Please choose another."}[39m
+[36m [2m❯[22m newPlayer tests/harness/backend.js:[2m131:31[22m[39m
+    [90m129|[39m   [35mconst[39m wallet [33m=[39m [34mnewWallet[39m()[33m;[39m
+    [90m130|[39m   const r = await login(wallet, username, opts.legacy ? { legacy: true…
+    [90m131|[39m   if (!r.json?.success) throw new Error(`registration failed: ${JSON.s…
+    [90m   |[39m                               [31m^[39m
+    [90m132|[39m   return { wallet, token: r.json.user.session_token, id: r.json.user.i…
+    [90m133|[39m }
+[90m [2m❯[22m seed tests/backend/collusionReview.test.js:[2m87:15[22m[39m
+[90m [2m❯[22m tests/backend/collusionReview.test.js:[2m100:22[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/community.test.js[2m > [22mpublic chat (real handlers, synthetic accounts)[2m > [22mrequires human verification and a session; sends text; validates length; enforces the 3-second cooldown
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/community.test.js:[2m20:5[22m[39m
+    [90m 18|[39m
+    [90m 19|[39m [34mdescribe[39m([32m'public chat (real handlers, synthetic accounts)'[39m[33m,[39m () [33m=>[39m {
+    [90m 20|[39m   it('requires human verification and a session; sends text; validates…
+    [90m   |[39m     [31m^[39m
+    [90m 21|[39m     [35mconst[39m p [33m=[39m [35mawait[39m [34mnewPlayer[39m([32m'qa_unverified'[39m)[33m;[39m
+    [90m 22|[39m     [34mexpect[39m(([35mawait[39m [34msend[39m(p[33m,[39m [32m'hi'[39m))[33m.[39mjson[33m.[39mneeds_verification)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/deferredSettlement.test.js[2m > [22mgates: settlement stays disabled until separate owner activation[2m > [22ma stored enabled flag is never sufficient: unarmed or gate-closed settlement refuses without touching a record
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/deferredSettlement.test.js:[2m42:5[22m[39m
+    [90m 40|[39m   it('is not armed in this repository', () => { expect(SETTLEMENT_ARME…
+    [90m 41|[39m
+    [90m 42|[39m   it('a stored enabled flag is never sufficient: unarmed or gate-close…
+    [90m   |[39m     [31m^[39m
+    [90m 43|[39m     const p = await mk('ds_a'); await defer(p, POL, 'achievement:merge…
+    [90m 44|[39m     const row = await policyRow({ amounts_json: JSON.stringify(approve…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/deferredSettlement.test.js[2m > [22mgates: settlement stays disabled until separate owner activation[2m > [22mthe HTTP function can never settle, even for the owner with a perfect confirmation, and a request cannot open a gate
+[31m[1mAssertionError[22m: expected 2 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m tests/backend/deferredSettlement.test.js:[2m61:61[22m[39m
+    [90m 59|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m 60|[39m     [34mexpect[39m(res[33m.[39mjson[33m.[39mresult[33m.[39mstatus)[33m.[39m[34mtoBe[39m([32m'disabled'[39m)[33m;[39m
+    [90m 61|[39m     [34mexpect[39m([34mreceipts[39m((x) [33m=>[39m x[33m.[39mstatus [33m===[39m [32m'deferred'[39m)[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   |[39m                                                             [31m^[39m
+    [90m 62|[39m     [34mexpect[39m([34mplayer[39m(p)[33m.[39mreputation_points)[33m.[39m[34mtoBe[39m([34m1010[39m)[33m;[39m
+    [90m 63|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/multiplayerPessimistic.test.js[2m > [22mlive-style multiplayer under the PESSIMISTIC store (non-id updateMany non-atomic)[2m > [22mQuick Match pairs two players; both see the same active match, one seat each
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/multiplayerPessimistic.test.js:[2m28:5[22m[39m
+    [90m 26|[39m
+    [90m 27|[39m describe('live-style multiplayer under the PESSIMISTIC store (non-id u…
+    [90m 28|[39m   it('Quick Match pairs two players; both see the same active match, o…
+    [90m   |[39m     [31m^[39m
+    [90m 29|[39m     [35mconst[39m g [33m=[39m [35mawait[39m [34mduel[39m()[33m;[39m
+    [90m 30|[39m     const sa = (await m(g.a, 'state', { match_id: g.id })).json.match,…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/policies.test.js[2m > [22mowner policy enforcement[2m > [22mpolicy 1 and 2: a moderator reads only moderator-tier logs, never administrative or financial entries
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/policies.test.js:[2m22:5[22m[39m
+    [90m 20|[39m
+    [90m 21|[39m [34mdescribe[39m([32m'owner policy enforcement'[39m[33m,[39m () [33m=>[39m {
+    [90m 22|[39m   it('policy 1 and 2: a moderator reads only moderator-tier logs, neve…
+    [90m   |[39m     [31m^[39m
+    [90m 23|[39m     const mod = await user('pol_mod', 'moderator'), adm = await user('…
+    [90m 24|[39m     await call('moderateUser', { session_token: mod.token, target_play…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/recoveryDrill.test.js[2m > [22mbackup and restore drill (isolated, synthetic)[2m > [22mexports every entity with counts and hashes, and the manifest is deterministic
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/recoveryDrill.test.js:[2m47:5[22m[39m
+    [90m 45|[39m
+    [90m 46|[39m [34mdescribe[39m([32m'backup and restore drill (isolated, synthetic)'[39m[33m,[39m () [33m=>[39m {
+    [90m 47|[39m   it('exports every entity with counts and hashes, and the manifest is…
+    [90m   |[39m     [31m^[39m
+    [90m 48|[39m     [35mawait[39m [34mseed[39m()[33m;[39m
+    [90m 49|[39m     [35mconst[39m bundle [33m=[39m [35mawait[39m [34mexportAll[39m([33mE[39m())[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/recoveryDrillExtended.test.js[2m > [22mrecovery drill, extended failure modes (isolated, synthetic)[2m > [22ma truncated or structurally damaged archive fails closed with no partial restore
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/recoveryDrillExtended.test.js:[2m58:5[22m[39m
+    [90m 56|[39m   })[33m;[39m
+    [90m 57|[39m
+    [90m 58|[39m   it('a truncated or structurally damaged archive fails closed with no…
+    [90m   |[39m     [31m^[39m
+    [90m 59|[39m     await seed(); const env = encryptBundle(await exportAll(E()), PASS…
+    [90m 60|[39m     [35mconst[39m raw [33m=[39m [33mBuffer[39m[33m.[39m[35mfrom[39m(env[33m.[39mdata[33m,[39m [32m'base64'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/rewardWiring.test.js[2m > [22mgameplay integration (payouts disabled)[2m > [22ma verified campaign clear reports the events it would earn, credits nothing and writes no receipt
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/rewardWiring.test.js:[2m21:5[22m[39m
+    [90m 19|[39m   })[33m;[39m
+    [90m 20|[39m
+    [90m 21|[39m   it('a verified campaign clear reports the events it would earn, cred…
+    [90m   |[39m     [31m^[39m
+    [90m 22|[39m     const p = await newPlayer('wire_a'); await Player().update(p.id, {…
+    [90m 23|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mstart[39m(p)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/backend/stage7Qualification.test.js[2m > [22mapproved stacking priority[2m > [22mwhen capacity is short the once-ever entitlement is served first and the repeatable ones take only what is left
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/backend/stage7Qualification.test.js:[2m97:5[22m[39m
+    [90m 95|[39m     expect(stackForMatch({ mode: 'classic', matchId: 'm', won: true, r…
+    [90m 96|[39m   })[33m;[39m
+    [90m 97|[39m   it('when capacity is short the once-ever entitlement is served first…
+    [90m   |[39m     [31m^[39m
+    [90m 98|[39m     [35mconst[39m p [33m=[39m [35mawait[39m [34mmk[39m([32m's7_stack'[39m)[33m;[39m
+    [90m 99|[39m     await E().Player.update(p.id, { reward_day: '2026-12-09', reward_d…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-pool]: Failed to start forks worker for test files /home/projectsx1/404x1-New/tests/docs/docsPage.test.js.[39m
+[90m [2m❯[22m node_modules/vitest/dist/chunks/index.Di8au7q4.js:[2m5932:94[22m[39m
+[90m [2m❯[22m processTicksAndRejections node:internal/process/task_queues:[2m105:5[22m[39m
+[90m [2m❯[22m Pool.schedule node_modules/vitest/dist/chunks/index.Di8au7q4.js:[2m5932:5[22m[39m
+
+[31m[1mCaused by: Error[22m: Cannot find package 'jsdom' imported from /home/projectsx1/404x1-New/node_modules/vitest/dist/chunks/index.Bi0NXYPf.js[39m
+[90m [2m❯[22m Object.getPackageJSONURL node:internal/modules/package_json_reader:[2m316:9[22m[39m
+[90m [2m❯[22m packageResolve node:internal/modules/esm/resolve:[2m768:81[22m[39m
+[90m [2m❯[22m moduleResolve node:internal/modules/esm/resolve:[2m858:18[22m[39m
+[90m [2m❯[22m defaultResolve node:internal/modules/esm/resolve:[2m990:11[22m[39m
+[90m [2m❯[22m #cachedDefaultResolve node:internal/modules/esm/loader:[2m757:20[22m[39m
+[90m [2m❯[22m ModuleLoader.resolve node:internal/modules/esm/loader:[2m734:38[22m[39m
+[90m [2m❯[22m ModuleLoader.getModuleJobForImport node:internal/modules/esm/loader:[2m317:38[22m[39m
+[90m [2m❯[22m onImport.tracePromise.__proto__ node:internal/modules/esm/loader:[2m685:36[22m[39m
+[90m [2m❯[22m TracingChannel.tracePromise node:diagnostics_channel:[2m350:14[22m[39m
+[90m [2m❯[22m ModuleLoader.import node:internal/modules/esm/loader:[2m684:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'ERR_MODULE_NOT_FOUND' }[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[31m12 failed[39m[22m[2m | [22m[1m[32m95 passed[39m[22m[90m (107)[39m
+[2m      Tests [22m [1m[31m14 failed[39m[22m[2m | [22m[1m[32m1209 passed[39m[22m[90m (1223)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 12:07:46
+[2m   Duration [22m 79.70s[2m (tests 84%, transform 11%, import 5%)[22m
+
+FAIL  unit tests
+=== typecheck
+PASS  typecheck
+=== eslint (0 warnings)
+PASS  eslint (0 warnings)
+=== dependency audit
+found 0 vulnerabilities
+PASS  dependency audit
+=== regenerate route shells
+
+> base44-app@0.0.0 shells:capture
+> node scripts/capture-route-shells.mjs
+
+[base44] Warning: VITE_BASE44_APP_ID is not set — this build
+[base44] will not know its app id and its API calls will fail.
+[base44] Build with:  base44 build   (or base44 deploy --build)
+[base44] Proxy not enabled (VITE_BASE44_APP_BASE_URL not set)
+/                     500 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Leaderboard         1735 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Chat                7682 B  held: rpc.mainnet.x1.xyz
+/About               2768 B  held: rpc.mainnet.x1.xyz
+/Contact             1870 B  held: rpc.mainnet.x1.xyz
+/Docs               19281 B  held: rpc.mainnet.x1.xyz
+/Launch               553 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Markets             2240 B  held: rpc.mainnet.x1.xyz
+/Arena                796 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Arena/Snake          624 B  held: rpc.mainnet.x1.xyz
+/Arena/Duel           569 B  held: rpc.mainnet.x1.xyz
+/Arena/Merge          624 B  held: rpc.mainnet.x1.xyz
+/Arena/NoCross        635 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Arena/Soundtrack    1018 B  held: rpc.mainnet.x1.xyz
+
+wrote src/shells/route-shells.generated.json
+PASS  regenerate route shells
+=== route shells match the app
+
+> base44-app@0.0.0 shells:check
+> node scripts/capture-route-shells.mjs --check
+
+[base44] Warning: VITE_BASE44_APP_ID is not set — this build
+[base44] will not know its app id and its API calls will fail.
+[base44] Build with:  base44 build   (or base44 deploy --build)
+[base44] Proxy not enabled (VITE_BASE44_APP_BASE_URL not set)
+/                     500 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Leaderboard         1735 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Chat                7682 B  held: rpc.mainnet.x1.xyz
+/About               2768 B  held: rpc.mainnet.x1.xyz
+/Contact             1870 B  held: rpc.mainnet.x1.xyz
+/Docs               19281 B  held: rpc.mainnet.x1.xyz
+/Launch               553 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Markets             2240 B  held: rpc.mainnet.x1.xyz
+/Arena                796 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Arena/Snake          624 B  held: rpc.mainnet.x1.xyz
+/Arena/Duel           569 B  held: rpc.mainnet.x1.xyz
+/Arena/Merge          624 B  held: rpc.mainnet.x1.xyz
+/Arena/NoCross        635 B  held: 404x1.base44.app, rpc.mainnet.x1.xyz
+/Arena/Soundtrack    1018 B  held: rpc.mainnet.x1.xyz
+
+Committed shells match a fresh capture.
+PASS  route shells match the app
+=== production build (with new shells)
+
+> base44-app@0.0.0 build
+> vite build
+
+[base44] Warning: VITE_BASE44_APP_ID is not set — this build
+[base44] will not know its app id and its API calls will fail.
+[base44] Build with:  base44 build   (or base44 deploy --build)
+[base44] Proxy not enabled (VITE_BASE44_APP_BASE_URL not set)
+PASS  production build (with new shells)
+=== demo build
+
+> base44-app@0.0.0 build:preview
+> VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview
+
+[base44] Proxy not enabled (VITE_BASE44_APP_BASE_URL not set)
+PASS  demo build
+=== serve dist on 4173
+node:events:486
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::4173
+    at Server.setupListenHandle [as _listen2] (node:net:1940:16)
+    at listenInCluster (node:net:1997:12)
+    at Server.listen (node:net:2102:7)
+    at file:///home/projectsx1/404x1-New/scripts/serve-dist.mjs:14:4
+    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:691:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1976:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4173
+}
+
+Node.js v24.10.0
+=== first-paint shells, 14 routes x mobile+desktop
+page.goto: Timeout 30000ms exceeded.
+Call log:
+[2m  - navigating to "http://localhost:4173/", waiting until "domcontentloaded"[22m
+
+    at /home/projectsx1/404x1-New/tests/e2e/prerender-qualification.cjs:40:15 {
+  log: [
+    '  - navigating to "http://localhost:4173/", waiting until "domcontentloaded"'
+  ],
+  name: 'TimeoutError'
+}
+FAIL  first-paint shells, 14 routes x mobile+desktop
+=== production build smoke (incl. /Docs)
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('#boot-shell') to be visible[22m
+
+    at run (/home/projectsx1/404x1-New/tests/e2e/prod-build-smoke.cjs:25:13)
+    at async /home/projectsx1/404x1-New/tests/e2e/prod-build-smoke.cjs:39:29 {
+  log: [ "  - waiting for locator('#boot-shell') to be visible" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.10.0
+FAIL  production build smoke (incl. /Docs)
+=== Lighthouse, 5 mobile runs per route (local measurement)
+{"runs":5,"scores":[67,73,75,75,75],"median":75,"range":[67,75],"FCP_ms":"912 [909-913]","LCP_ms":"4112 [3983-4125]","TBT_ms":"394 [370-434]","CLS":"0.104 [0.103-0.104]","SI_ms":"1841 [1809-6250]","TTI_ms":"4970 [4920-5090]"}
+FAIL  Lighthouse / median 75
+{"runs":5,"scores":[69,69,69,70,71],"median":69,"range":[69,71],"FCP_ms":"911 [907-913]","LCP_ms":"12604 [12546-13004]","TBT_ms":"274 [229-293]","CLS":"0.000 [0.000-0.000]","SI_ms":"1079 [1057-1819]","TTI_ms":"12604 [12546-13004]"}
+FAIL  Lighthouse /Leaderboard median 69
+{"runs":5,"scores":[99,99,100,100,100],"median":100,"range":[99,100],"FCP_ms":"909 [909-911]","LCP_ms":"909 [909-911]","TBT_ms":"80 [34-104]","CLS":"0.001 [0.001-0.001]","SI_ms":"909 [909-911]","TTI_ms":"2938 [2886-3031]"}
+PASS  Lighthouse /Chat median 100
+{"runs":5,"scores":[70,87,91,92,93],"median":91,"range":[70,93],"FCP_ms":"907 [906-909]","LCP_ms":"3048 [2861-3553]","TBT_ms":"204 [166-932]","CLS":"0.000 [0.000-0.000]","SI_ms":"984 [907-3349]","TTI_ms":"3048 [2938-3684]"}
+FAIL  Lighthouse /About median 91
+{"runs":5,"scores":[88,90,93,93,94],"median":93,"range":[88,94],"FCP_ms":"907 [906-912]","LCP_ms":"2874 [2864-3119]","TBT_ms":"177 [123-269]","CLS":"0.000 [0.000-0.014]","SI_ms":"907 [906-912]","TTI_ms":"2921 [2867-3119]"}
+FAIL  Lighthouse /Contact median 93
+{"runs":5,"scores":[99,100,100,100,100],"median":100,"range":[99,100],"FCP_ms":"909 [908-910]","LCP_ms":"909 [908-910]","TBT_ms":"42 [17-116]","CLS":"0.001 [0.001-0.001]","SI_ms":"910 [908-1011]","TTI_ms":"2887 [2811-2982]"}
+PASS  Lighthouse /Docs median 100
+{"runs":5,"scores":[98,99,100,100,100],"median":100,"range":[98,100],"FCP_ms":"908 [906-911]","LCP_ms":"908 [906-911]","TBT_ms":"88 [65-101]","CLS":"0.001 [0.001-0.001]","SI_ms":"911 [908-3663]","TTI_ms":"2870 [2861-2977]"}
+PASS  Lighthouse /Launch median 100
+{"runs":5,"scores":[100,100,100,100,100],"median":100,"range":[100,100],"FCP_ms":"909 [908-911]","LCP_ms":"909 [908-911]","TBT_ms":"48 [41-59]","CLS":"0.001 [0.001-0.001]","SI_ms":"909 [908-911]","TTI_ms":"2903 [2878-3051]"}
+PASS  Lighthouse /Markets median 100
+{"runs":5,"scores":[99,100,100,100,100],"median":100,"range":[99,100],"FCP_ms":"909 [908-911]","LCP_ms":"909 [908-911]","TBT_ms":"56 [43-96]","CLS":"0.001 [0.001-0.001]","SI_ms":"909 [908-911]","TTI_ms":"2926 [2866-2964]"}
+PASS  Lighthouse /Arena median 100
+{"runs":5,"scores":[100,100,100,100,100],"median":100,"range":[100,100],"FCP_ms":"911 [909-911]","LCP_ms":"911 [909-911]","TBT_ms":"72 [49-90]","CLS":"0.001 [0.001-0.001]","SI_ms":"911 [909-911]","TTI_ms":"2882 [2852-2979]"}
+PASS  Lighthouse /Arena/Snake median 100
+{"runs":5,"scores":[94,100,100,100,100],"median":100,"range":[94,100],"FCP_ms":"909 [907-911]","LCP_ms":"909 [907-911]","TBT_ms":"77 [50-91]","CLS":"0.001 [0.000-0.002]","SI_ms":"911 [907-6350]","TTI_ms":"2859 [2835-2900]"}
+PASS  Lighthouse /Arena/Duel median 100
+{"runs":5,"scores":[100,100,100,100,100],"median":100,"range":[100,100],"FCP_ms":"908 [908-910]","LCP_ms":"908 [908-910]","TBT_ms":"70 [47-72]","CLS":"0.001 [0.001-0.001]","SI_ms":"908 [908-910]","TTI_ms":"2870 [2838-2879]"}
+PASS  Lighthouse /Arena/Merge median 100
+{"runs":5,"scores":[99,99,99,100,100],"median":99,"range":[99,100],"FCP_ms":"910 [909-912]","LCP_ms":"910 [909-912]","TBT_ms":"93 [64-144]","CLS":"0.002 [0.002-0.002]","SI_ms":"910 [909-912]","TTI_ms":"2936 [2906-2996]"}
+PASS  Lighthouse /Arena/NoCross median 99
+{"runs":5,"scores":[99,99,100,100,100],"median":100,"range":[99,100],"FCP_ms":"909 [908-910]","LCP_ms":"909 [908-910]","TBT_ms":"78 [55-106]","CLS":"0.002 [0.002-0.002]","SI_ms":"910 [908-2164]","TTI_ms":"2975 [2876-3023]"}
+PASS  Lighthouse /Arena/Soundtrack median 100
+=== isolated e2e environment on 5174 (synthetic backend, nothing reaches Base44)
+vite 200
+{"ok":true}
+=== accessibility (axe, keyboard, reflow; includes /Docs)
+home         violations: none
+arena        violations: none
+snake        violations: none
+merge        violations: none
+duel         violations: none
+nocross      violations: none
+soundtrack   violations: none
+leaderboard  violations: none
+inventory    violations: none
+markets      violations: none
+launch       violations: none
+docs         violations: none
+arena        tab stops=58 withoutName=0 withoutVisibleFocus=0 
+snake        tab stops=22 withoutName=0 withoutVisibleFocus=0 
+merge        tab stops=23 withoutName=0 withoutVisibleFocus=0 
+duel         tab stops=27 withoutName=0 withoutVisibleFocus=0 
+nocross      tab stops=60 withoutName=0 withoutVisibleFocus=0 
+soundtrack   tab stops=19 withoutName=0 withoutVisibleFocus=0 
+snake        reduced-motion: rainHidden= true infinite animations= 0 
+merge        reduced-motion: rainHidden= true infinite animations= 0 
+duel         reduced-motion: rainHidden= true infinite animations= 0 
+nocross      reduced-motion: rainHidden= true infinite animations= 0 
+arena        reduced-motion: rainHidden= true infinite animations= 0 
+{"axeViolations":0,"axeSeriousOrCritical":0,"reflowFailures":0}
+PASS  accessibility (axe, keyboard, reflow; includes /Docs)
+=== accessibility semantics
+arena       {"h1":1,"main":1,"nav":1,"liveRegions":1,"unnamed":0,"lang":"en","title":"404 ARENA — Four Games, One Identity"}
+snake       {"h1":1,"main":1,"nav":1,"liveRegions":1,"unnamed":0,"lang":"en","title":"404 ARENA | 404X1"}
+merge       {"h1":1,"main":1,"nav":1,"liveRegions":1,"unnamed":0,"lang":"en","title":"404 ARENA | 404X1"}
+duel        {"h1":1,"main":1,"nav":1,"liveRegions":1,"unnamed":0,"lang":"en","title":"404 ARENA | 404X1"}
+nocross     {"h1":1,"main":1,"nav":1,"liveRegions":3,"unnamed":0,"lang":"en","title":"404 ARENA | 404X1"}
+soundtrack  {"h1":1,"main":1,"nav":1,"liveRegions":2,"unnamed":0,"lang":"en","title":"404 ARENA | 404X1"}
+arena       reduced-motion infinite animations running: 0
+nocross     reduced-motion infinite animations running: 0
+burger      { open: true, focusAfterEscape: 'Menu' }
+ALL SEMANTIC CHECKS PASS
+PASS  accessibility semantics
+=== global music switch (includes /Docs)
+PASS  first visit: toggle is in the header
+PASS  first visit: default OFF (aria-pressed false, state off, nothing stored)
+PASS  first visit: silent, no scheduler running  {"loaded":false,"ctx":false,"rms":0,"live":0}
+PASS  first visit: the audio engine is not even downloaded (saves bytes)  {"loaded":false,"ctx":false,"rms":0,"live":0}
+PASS  toggle label names the state
+PASS  ON: audible, one voice, context running  {"ctx":true,"state":"running","rms":0.03820845056644695,"live":1,"track":"arena_lobby","on":true}
+PASS  ON: aria-pressed true, stored 1
+PASS  OFF: silent within 0.7 s  {"ctx":true,"state":"running","rms":0,"live":0,"track":null,"on":false}
+PASS  OFF: no scheduler left (no leak), stays silent  {"ctx":true,"state":"running","rms":0,"live":0,"track":null,"on":false}
+PASS  OFF: stored 0
+PASS  OFF persists across navigation: still silent  {"loaded":false,"ctx":false,"rms":0,"live":0}
+PASS  rapid x25 (ends ON): exactly one voice, audible, no overlap  {"ctx":true,"state":"running","rms":0.034372693312656306,"live":1,"track":"arena_lobby","on":true}
+PASS  rapid x24 (ends ON): still exactly one voice  {"ctx":true,"state":"running","rms":0.0380113244244619,"live":1,"track":"arena_lobby","on":true}
+PASS  after the storm OFF is fully silent with no scheduler  {"ctx":true,"state":"running","rms":0,"live":0,"track":null,"on":false}
+PASS  navigation: same voice continues (no restart), one scheduler  track=arena_lobby {"ctx":true,"state":"running","rms":0.03308108052310259,"live":1,"track":"arena_lobby","on":true}
+PASS  refresh: toggle restored ON
+PASS  refresh: first gesture starts playback exactly once  {"ctx":true,"state":"running","rms":0.03902656166404101,"live":1,"track":"arena_lobby","on":true}
+PASS  browser restart: preference survives (ON)
+PASS  browser restart: plays after first gesture  {"ctx":true,"state":"running","rms":0.039223643018754556,"live":1,"track":"arena_lobby","on":true}
+PASS  login: still ON, toggle visible for the authenticated header
+PASS  logout: preference unchanged (stored 1)
+PASS  Arena (music ON): Arena theme plays, exactly one voice  {"ctx":true,"state":"running","rms":0.050255461268813986,"live":1,"track":"arena_main","on":true}
+PASS  leaving Arena: site bed replaces it, never two voices  {"ctx":true,"state":"running","rms":0.03308108052951319,"live":1,"track":"arena_lobby","on":true}
+PASS  Arena (music OFF): Arena theme is suppressed  {"loaded":true,"ctx":false,"rms":0,"live":0}
+PASS  music OFF: game sound effects still audible, SFX setting untouched  {"peak":0.05771583121367939,"muted":false,"sfx":0.7,"live":0}
+PASS  Snake run with music OFF: no music voice starts  {"loaded":true,"ctx":false,"rms":0,"live":0}
+PASS  turning ON inside a game: one voice, audible  {"ctx":true,"state":"running","rms":0.04289139783618913,"live":1,"track":"arena_lobby","on":true}
+PASS  background tab: audio suspends while hidden and resumes once, one voice  {"hiddenState":"suspended","shownState":"running","live":1}
+PASS  keyboard: Space and Enter toggle, visible focus ring  {"afterSpace":"true","afterEnter":"false","focusRing":{"outline":"solid","w":"2px"}}
+PASS  screen-reader state: native button, aria-pressed, descriptive label and tooltip  {"role":"BUTTON","name":"Background music: off. Turn music on","title":"Music off — click to turn on","pressed":"false"}
+PASS  desktop 1280: toggle >= 44x44, in view, no overlap, no horizontal overflow  {"w":44,"h":44,"vis":true,"overlap":0,"over":0}
+PASS  tablet 820: toggle >= 44x44, in view, no overlap, no horizontal overflow  {"w":44,"h":44,"vis":true,"overlap":0,"over":0}
+PASS  mobile 390: toggle >= 44x44, in view, no overlap, no horizontal overflow  {"w":44,"h":44,"vis":true,"overlap":0,"over":0}
+PASS  mobile 320: toggle >= 44x44, in view, no overlap, no horizontal overflow  {"w":44,"h":44,"vis":true,"overlap":0,"over":0}
+PASS  guest /: music toggle present
+PASS  guest /Markets: music toggle present
+PASS  guest /Chat: music toggle present
+PASS  guest /Leaderboard: music toggle present
+PASS  guest /Docs: music toggle present
+PASS  guest /Launch: music toggle present
+PASS  guest /About: music toggle present
+PASS  guest /Arena: music toggle present
+PASS  guest /Arena/Soundtrack: music toggle present
+PASS  Soundtrack page explains previews are silent while music is OFF
+PASS  admin /Messages: music toggle present
+PASS  admin /Profile: music toggle present
+PASS  admin /AdminRewards: music toggle present
+PASS  admin /AdminCollusion: music toggle present
+PASS  admin /ModPanel: music toggle present
+PASS  no page errors or console errors across the guest and admin sweeps
+PASS  no page errors in the main flow; every RPC outcome accounted for   rpc started 11, ok 7, cancelled 4, torn down by own navigation 0, webkit cors messages 0 (explained 0), unexplained 0, real errors 0
+{"engine":"chromium","pass":51,"fail":0}
+PASS  global music switch (includes /Docs)
+=== guides
+PASS  snake: HOW TO PLAY opens a labelled modal dialog for the current game  HOW TO PLAY · 404 SNAKE
+PASS  snake · CLASSIC: guide shows summary, rules and 1 illustrated example(s) with text alternatives  286 chars
+PASS  snake · ENDLESS: guide shows summary, rules and 1 illustrated example(s) with text alternatives  301 chars
+PASS  snake · SURVIVAL: guide shows summary, rules and 1 illustrated example(s) with text alternatives  377 chars
+PASS  snake · MAZE: guide shows summary, rules and 1 illustrated example(s) with text alternatives  331 chars
+PASS  snake: the open guide has 0 axe violations  
+PASS  snake: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY  
+PASS  merge: HOW TO PLAY opens a labelled modal dialog for the current game  HOW TO PLAY · 404 MERGE
+PASS  merge · 512: guide shows summary, rules and 2 illustrated example(s) with text alternatives  402 chars
+PASS  merge · 2048: guide shows summary, rules and 2 illustrated example(s) with text alternatives  405 chars
+PASS  merge · 4096: guide shows summary, rules and 2 illustrated example(s) with text alternatives  405 chars
+PASS  merge · 8192: guide shows summary, rules and 2 illustrated example(s) with text alternatives  405 chars
+PASS  merge · ENDLESS: guide shows summary, rules and 2 illustrated example(s) with text alternatives  331 chars
+PASS  merge: the open guide has 0 axe violations  
+PASS  merge: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY  
+PASS  duel: HOW TO PLAY opens a labelled modal dialog for the current game  HOW TO PLAY · 404 SIGNATURE
+PASS  duel · CLASSIC: guide shows summary, rules and 3 illustrated example(s) with text alternatives  702 chars
+PASS  duel · ADVANCED: guide shows summary, rules and 3 illustrated example(s) with text alternatives  703 chars
+PASS  duel · MASTER: guide shows summary, rules and 3 illustrated example(s) with text alternatives  701 chars
+PASS  duel · SEQUENCE MINI: guide shows summary, rules and 3 illustrated example(s) with text alternatives  942 chars
+PASS  duel · SEQUENCE CLASSIC: guide shows summary, rules and 3 illustrated example(s) with text alternatives  945 chars
+PASS  duel · SEQUENCE MASTER: guide shows summary, rules and 3 illustrated example(s) with text alternatives  944 chars
+PASS  duel · SEQUENCE LEGENDARY: guide shows summary, rules and 3 illustrated example(s) with text alternatives  949 chars
+PASS  duel: the open guide has 0 axe violations  
+PASS  duel: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY  
+PASS  nocross: HOW TO PLAY opens a labelled modal dialog for the current game  HOW TO PLAY · 404 NO CROSS
+PASS  nocross · CAMPAIGN: guide shows summary, rules and 3 illustrated example(s) with text alternatives  612 chars
+PASS  nocross · DAILY: guide shows summary, rules and 3 illustrated example(s) with text alternatives  539 chars
+PASS  nocross · ENDLESS: guide shows summary, rules and 3 illustrated example(s) with text alternatives  536 chars
+PASS  nocross: the open guide has 0 axe violations  
+PASS  nocross: focus is trapped in the dialog, Escape closes it and returns focus to HOW TO PLAY  
+PASS  All 19 mode guides were opened and verified  19
+PASS  Guides raised no page errors  
+PASS  Arena lobby: HOW TO PLAY · ALL GAMES opens the guide with all four games  
+PASS  Arena lobby: switching games shows that game's guide  
+PASS  Arena lobby: PLAY THE TUTORIAL goes to the game and opens its tutorial  
+PASS  First entry: the tutorial is offered (non-blocking, labelled region)  
+PASS  First entry: NO THANKS hides the offer and it is remembered  
+PASS  First entry: after a reload the offer does not return, but TUTORIAL stays reachable from the lobby  
+PASS  First entry: START TUTORIAL opens the guided tutorial  
+PASS  Skipping from inside the tutorial also hides the first-visit banner at once  
+PASS  Skip (Escape) closes the tutorial and is remembered as skipped  
+PASS  Tutorial dialog: 0 axe violations  
+PASS  Tutorial feedback is announced through a polite live region  
+PASS  Tutorial progress is exposed as a progressbar  
+PASS  Reduced motion: no infinite animation runs in the tutorial  0
+PASS  Local 2P: a full classic board shows STALEMATE with REMATCH and RETURN TO ARENA  
+PASS  Local 2P: REMATCH starts a fresh board  
+PASS  Surrender against the computer is a DEFEAT (the opponent wins), never a draw or "no result"  
+PASS  desktop snake tutorial: reversing into the body is refused with an explanation  You cannot reverse straight into your own body. Turn left or right instead.
+PASS  desktop snake tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  desktop snake tutorial: REPLAY restarts at step 1  
+PASS  desktop snake tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  desktop snake tutorial: no page errors  
+PASS  desktop merge tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  desktop merge tutorial: REPLAY restarts at step 1  
+PASS  desktop merge tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  desktop merge tutorial: no page errors  
+PASS  desktop signature tutorial: a taken cell is refused with feedback  
+PASS  desktop duel tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  desktop duel tutorial: REPLAY restarts at step 1  
+PASS  desktop duel tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  desktop duel tutorial: no page errors  
+PASS  desktop no-cross tutorial: joining every pair but leaving cells empty is NOT accepted  
+PASS  desktop nocross tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  desktop nocross tutorial: REPLAY restarts at step 1  
+PASS  desktop nocross tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  desktop nocross tutorial: no page errors  
+PASS  desktop: after all four tutorials no balance, run, match, reward or statistic changed on the server  
+PASS  mobile snake tutorial: reversing into the body is refused with an explanation  You cannot reverse straight into your own body. Turn left or right instead.
+PASS  mobile snake tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  mobile snake tutorial: REPLAY restarts at step 1  
+PASS  mobile snake tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  mobile snake tutorial: no page errors  
+PASS  mobile merge tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  mobile merge tutorial: REPLAY restarts at step 1  
+PASS  mobile merge tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  mobile merge tutorial: no page errors  
+PASS  mobile signature tutorial: a taken cell is refused with feedback  
+PASS  mobile duel tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  mobile duel tutorial: REPLAY restarts at step 1  
+PASS  mobile duel tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  mobile duel tutorial: no page errors  
+PASS  mobile no-cross tutorial: joining every pair but leaving cells empty is NOT accepted  
+PASS  mobile nocross tutorial: completes with the completion screen (PLAY NOW / REPLAY)  
+PASS  mobile nocross tutorial: REPLAY restarts at step 1  
+PASS  mobile nocross tutorial: makes no backend request (nothing can reach RP, ratings, records or progress)  
+PASS  mobile nocross tutorial: no page errors  
+PASS  mobile: after all four tutorials no balance, run, match, reward or statistic changed on the server  
+PASS  Mobile 390px: the guide has no horizontal overflow and no target under 32px  {"over":0,"small":0}
+{"pass":90,"fail":0}
+PASS  guides
