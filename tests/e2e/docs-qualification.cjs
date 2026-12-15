@@ -35,7 +35,7 @@ const hash = (p) => p.evaluate(() => location.hash);
     await p.waitForSelector('.dc-result');
     const first = (await p.locator('.dc-result').first().innerText()).replace(/\s+/g, ' ');
     const mark = (await p.locator('.dc-result mark').first().innerText()).toLowerCase();
-    const live = await p.locator('[aria-live="polite"]').first().innerText();
+    const live = await p.locator('.docs-main p.sr-only[aria-live="polite"]').innerText(); // the page's own region (the header has another)
     check('search lists the Cartographer achievement first, marks the word and announces the count', /Cartographer/.test(first) && mark === 'cartographer' && /result/.test(live), `${first} | ${mark} | ${live}`);
     const href = await p.locator('.dc-result').first().getAttribute('href');
     await p.locator('.dc-result').first().click();

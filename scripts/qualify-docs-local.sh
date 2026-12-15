@@ -17,13 +17,19 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT=docs/multichain/evidence/docs-completion
 mkdir -p "$OUT"
-LOG="$OUT/qualification-log.txt"; : > "$LOG"
+LOG="$PWD/$OUT/qualification-log.txt"; : > "$LOG"   # absolute: some steps run in another directory
 declare -a RESULTS=() INFO=()
 BACKEND_HOSTS="404x1.base44.app,rpc.mainnet.x1.xyz"
 LH_BLOCK="--blocked-url-patterns=*404x1.base44.app* --blocked-url-patterns=*rpc.mainnet.x1.xyz*"
 step() { echo; echo "=== $1" | tee -a "$LOG"; }
 record() { RESULTS+=("$1|$2"); echo "$2  $1" | tee -a "$LOG"; }
-run() { local name=$1; shift; step "$name"; if "$@" >>"$LOG" 2>&1; then record "$name" PASS; else record "$name" FAIL; fi; }
+# A failing step also prints its failure lines here, so the terminal alone shows why.
+run() {
+  local name=$1; shift; step "$name"; local t; t=$(mktemp)
+  if "$@" >"$t" 2>&1; then cat "$t" >>"$LOG"; record "$name" PASS
+  else cat "$t" >>"$LOG"; record "$name" FAIL; grep -aE 'FAIL|Error|×|expected|Timeout' "$t" | grep -av 'PASS' | head -20 | sed 's/^/    /'; fi
+  rm -f "$t"
+}
 free_port() { node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})"; }
 SERVERS=()
 cleanup() { for p in "${SERVERS[@]:-}"; do [ -n "$p" ] && kill "$p" 2>/dev/null; done; pkill -f "[h]arness/server.js" 2>/dev/null; pkill -f "[v]ite.e2e.config" 2>/dev/null; [ -n "${WT:-}" ] && git worktree remove --force "$WT" >/dev/null 2>&1; true; }
@@ -86,18 +92,26 @@ else
   record "serve the production build" FAIL
 fi
 
-step "information only: live backend reachable, this branch vs current main"
+step "information only: this branch vs current main, same machine and conditions"
 git fetch -q origin main >>"$LOG" 2>&1
 WT=$(mktemp -d)/main
 if git worktree add --detach "$WT" origin/main >>"$LOG" 2>&1 && ln -s "$PWD/node_modules" "$WT/node_modules" && (cd "$WT" && npx vite build --outDir dist-compare >>"$LOG" 2>&1) && serve "$WT/dist-compare"; then
   MAIN_PORT=$SERVED_PORT
   serve dist; BR_PORT=$SERVED_PORT
+  MAIN_SHA=$(git rev-parse --short origin/main)
+  # Same condition as the gate (live backend refused), for the home page and the Docs page.
+  for r in / /Docs; do
+    l=$(label_of "$r")
+    a=$(lh "http://localhost:$BR_PORT" "$r" "cmp-branch-$l" "$LH_BLOCK")
+    z=$(lh "http://localhost:$MAIN_PORT" "$r" "cmp-main-$l" "$LH_BLOCK")
+    INFO+=("$r|backend refused|$a|$z"); echo "refused $r: branch $a, main $MAIN_SHA $z" | tee -a "$LOG"
+  done
+  # Live backend reachable: real data loads during the measurement.
   for r in / /Leaderboard /About /Contact; do
     l=$(label_of "$r")
     a=$(lh "http://localhost:$BR_PORT" "$r" "live-branch-$l" "")
     z=$(lh "http://localhost:$MAIN_PORT" "$r" "live-main-$l" "")
-    INFO+=("$r|$a|$z")
-    echo "live $r: branch $a, main $(git rev-parse --short origin/main) $z" | tee -a "$LOG"
+    INFO+=("$r|live backend|$a|$z"); echo "live $r: branch $a, main $MAIN_SHA $z" | tee -a "$LOG"
   done
 else
   echo "comparison build of main failed; skipped" | tee -a "$LOG"
@@ -121,10 +135,10 @@ run "guides" env PW_ENGINE=chromium BASE=http://localhost:5174 node tests/e2e/gu
   for r in "${RESULTS[@]}"; do echo "| ${r%%|*} | ${r##*|} |"; done
   if [ ${#INFO[@]} -gt 0 ]; then
     echo
-    echo "Information only, live backend reachable (Lighthouse mobile median of 5):"
+    echo "Information only: this branch against current main $(git rev-parse --short origin/main), same machine (Lighthouse mobile median of 5):"
     echo
-    echo "| Page | This branch | Current main |"; echo "|---|---|---|"
-    for r in "${INFO[@]}"; do IFS='|' read -r pg a z <<<"$r"; echo "| $pg | $a | $z |"; done
+    echo "| Page | Condition | This branch | Current main |"; echo "|---|---|---|---|"
+    for r in "${INFO[@]}"; do IFS='|' read -r pg c a z <<<"$r"; echo "| $pg | $c | $a | $z |"; done
   fi
 } > "$OUT/SUMMARY.md"
 echo; cat "$OUT/SUMMARY.md"
