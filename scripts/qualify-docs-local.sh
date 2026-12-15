@@ -4,8 +4,10 @@
 #   bash scripts/qualify-docs-local.sh
 # It regenerates the route first-paint shells (Docs and About changed), runs the browser suites that cover /Docs and the
 # Lighthouse median (5 mobile runs) on the 14 shell routes, and writes a summary under
-# docs/multichain/evidence/docs-completion/. It changes no live system: everything runs against local builds with every
-# outside request held or stubbed. Nothing is committed or pushed; review `git status` afterwards.
+# docs/multichain/evidence/docs-completion/. It publishes and writes nothing live. The shell capture, the shell check and the
+# e2e environment on :5174 hold or stub every outside request. The production-build smoke and Lighthouse run the real
+# production build, so on a machine with open internet they read public data from the live backend (signed out, read only).
+# Nothing is committed or pushed; review `git status` afterwards.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT=docs/multichain/evidence/docs-completion
