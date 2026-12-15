@@ -20,7 +20,9 @@ export const ROUTE_SHELLS = [
   { path: '/Chat', ready: '.chat-title', keep: ['.chat-title', '.messages-area'] },
   { path: '/About', ready: '.ab-card p', keep: ['.ab > .ds-eyebrow', '.ab-title', '.ab-lede', '.ab-card'] },
   { path: '/Contact', ready: '.ct-card p', keep: ['.ct > .ds-eyebrow', '.ct-title', '.ct-lede', '.ct-grid'] },
-  { path: '/Docs', ready: '.docs-card-body', keep: ['.docs-sidebar', '.docs-main > .ds-eyebrow', '.docs-title', '.docs-subtitle', '.docs-section-title', '.docs-card'] },
+  // Docs: the full section list (the phone picker before it is a hidden placeholder, so it keeps its space without a
+  // control in the shell) and the first two cards of the opening section; later cards appear below them once the app runs.
+  { path: '/Docs', ready: '.docs-card-body', keep: ['.dc-full-nav', '.docs-main > .ds-eyebrow', '.docs-title', '.docs-subtitle', '.docs-section-title', '.docs-main section > article.docs-card:nth-of-type(-n+2)'] },
   { path: '/Launch', ready: '.mc-secthead p.ds-sub', keep: ['.mc-secthead > div', '.ds-page > .mc-empty'], mask: ['.mc-secthead > .mc-badge'] },
   { path: '/Markets', ready: '.hm-metric-value', keep: ['.mc-secthead', '.mc-tabs', '.hm-sechead', '.hm-metrics'] },
   { path: '/Arena', ready: '.arena-title', keep: ['.arena-hero-grid', '.arena-eyebrow', '.arena-title', '.arena-tagline'], mask: ['.arena-hero-actions', '.arena-hero-meta'] },

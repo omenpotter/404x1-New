@@ -15,12 +15,16 @@ const stubRpc = (ctx) => ctx.route(RPC, (r) => {
   if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
   return r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify({ jsonrpc: '2.0', id: 1, result: { context: { slot: 1 }, value: 0 } }) });
 });
+// Opt-in (E2E_REFUSE_HOSTS=host1,host2): requests to these hosts are refused, as a machine without internet access would
+// refuse them. Used on machines that can reach the live backend, so a run neither reads production nor depends on its data.
+const REFUSE = (process.env.E2E_REFUSE_HOSTS || '').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean);
+const refuseHosts = (ctx) => (REFUSE.length ? ctx.route((u) => REFUSE.includes(u.hostname.toLowerCase()), (r) => r.abort('connectionrefused')) : null);
 const wrapContexts = (browser) => {
   const nc = browser.newContext.bind(browser);
   browser.newContext = async (o = {}) => {
     let opts = o || {};
     if (engineName === 'firefox') { const { isMobile, ...rest } = opts; opts = rest; }
-    const ctx = await nc(opts); await stubRpc(ctx); return ctx;
+    const ctx = await nc(opts); await stubRpc(ctx); await refuseHosts(ctx); return ctx;
   };
   return browser;
 };
