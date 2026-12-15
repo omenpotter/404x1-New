@@ -21,7 +21,9 @@
     "build:preview": "VITE_PREVIEW_DEMO=true VITE_BASE44_APP_ID=6988b1920d2dc3e06784fc73 vite build --base ./ --outDir dist-preview",
     "audio:verify-gain": "node scripts/verify-playback-gain.mjs --check",
     "shells:capture": "node scripts/capture-route-shells.mjs",
-    "shells:check": "node scripts/capture-route-shells.mjs --check"
+    "shells:check": "node scripts/capture-route-shells.mjs --check",
+    "docs:data": "node scripts/generate-docs-data.mjs",
+    "docs:check": "node scripts/generate-docs-data.mjs --check"
   },
   "overrides": {
     "@babel/core": "^7.29.13",

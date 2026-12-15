@@ -27,8 +27,8 @@ export const PAGES = {
     description: 'The official 404 Solana launch centre: proposed supply, Pump.fun lifecycle, verified mint status and anti-scam guidance. Pre-launch until verified.',
   },
   Docs: {
-    title: '404X1 Docs — Token, Reputation Points and Roles',
-    description: 'How 404X1 works: the 404 ERROR token contract, wallet sign-in, earning and losing reputation points, role tiers, chat rules and the arcade game.',
+    title: '404X1 Docs — Reputation Points, Arena, Cosmetics and Tokens',
+    description: 'How 404X1 works: wallet sign-in, Reputation Points and Gaming RP, the 404 ARENA games, cosmetics, roles, chat rules and the X1 and Solana editions.',
   },
   Arena: {
     title: '404 ARENA — Four Games, One Identity',
@@ -36,7 +36,7 @@ export const PAGES = {
   },
   About: {
     title: 'About 404X1 — the 404 ERROR token hub on X1',
-    description: 'What 404X1 does, who it is for and who builds it: the 404 token on X1, live on-chain market data, chat, arcade and reputation points. Built by ARKBS Labs.',
+    description: 'What 404X1 does, who it is for and who builds it: the 404 token on X1, live on-chain market data, chat, 404 ARENA and reputation points. Built by ARKBS Labs.',
   },
   Contact: {
     title: 'Contact 404X1 — X, Telegram and Docs',
@@ -89,7 +89,7 @@ export function structuredData(meta) {
       identifier: { '@type': 'PropertyValue', propertyID: 'X1 mint address', value: TOKEN_MINT } },
     { '@type': meta.page === 'Docs' ? 'TechArticle' : 'WebPage', '@id': `${meta.canonical}#webpage`, url: meta.canonical, name: meta.title,
       description: meta.description, isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, about: { '@id': `${SITE_ORIGIN}/#token` }, inLanguage: 'en',
-      ...(meta.page === 'Docs' ? { headline: meta.title, author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, dateModified: '2026-11-20' } : {}) },
+      ...(meta.page === 'Docs' ? { headline: meta.title, author: { '@id': ORG_ID }, publisher: { '@id': ORG_ID }, dateModified: '2026-12-15' } : {}) },
   ];
   if (meta.page !== 'Home') {
     graph.push({ '@type': 'BreadcrumbList', itemListElement: [

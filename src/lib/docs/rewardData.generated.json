@@ -1,0 +1,1135 @@
+{
+  "DOC_GAME_LABEL": {
+    "snake": "404 SNAKE",
+    "merge": "404 MERGE",
+    "duel": "404 SIGNATURE",
+    "nocross": "404 NO CROSS",
+    "arena": "404 ARENA"
+  },
+  "REWARD_EVENTS": [
+    {
+      "key": "run:snake:classic",
+      "trigger": "run_complete",
+      "game": "snake",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:snake:classic",
+      "trigger": "personal_record",
+      "game": "snake",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "run:snake:endless",
+      "trigger": "run_complete",
+      "game": "snake",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:snake:endless",
+      "trigger": "personal_record",
+      "game": "snake",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "run:snake:survival",
+      "trigger": "run_complete",
+      "game": "snake",
+      "mode": "survival",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:snake:survival",
+      "trigger": "personal_record",
+      "game": "snake",
+      "mode": "survival",
+      "tier": null,
+      "slug": null,
+      "amount": 30
+    },
+    {
+      "key": "run:snake:maze",
+      "trigger": "run_complete",
+      "game": "snake",
+      "mode": "maze",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:snake:maze",
+      "trigger": "personal_record",
+      "game": "snake",
+      "mode": "maze",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "run:merge:mini",
+      "trigger": "run_complete",
+      "game": "merge",
+      "mode": "mini",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:merge:mini",
+      "trigger": "personal_record",
+      "game": "merge",
+      "mode": "mini",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "run:merge:classic",
+      "trigger": "run_complete",
+      "game": "merge",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:merge:classic",
+      "trigger": "personal_record",
+      "game": "merge",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "run:merge:advanced",
+      "trigger": "run_complete",
+      "game": "merge",
+      "mode": "advanced",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "record:merge:advanced",
+      "trigger": "personal_record",
+      "game": "merge",
+      "mode": "advanced",
+      "tier": null,
+      "slug": null,
+      "amount": 40
+    },
+    {
+      "key": "run:merge:master",
+      "trigger": "run_complete",
+      "game": "merge",
+      "mode": "master",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "record:merge:master",
+      "trigger": "personal_record",
+      "game": "merge",
+      "mode": "master",
+      "tier": null,
+      "slug": null,
+      "amount": 60
+    },
+    {
+      "key": "run:merge:endless",
+      "trigger": "run_complete",
+      "game": "merge",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:merge:endless",
+      "trigger": "personal_record",
+      "game": "merge",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "run:duel:classic",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:duel:classic",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "run:duel:advanced",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "advanced",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:duel:advanced",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "advanced",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "run:duel:master",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "master",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "record:duel:master",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "master",
+      "tier": null,
+      "slug": null,
+      "amount": 30
+    },
+    {
+      "key": "run:duel:sequence_mini",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "sequence_mini",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:duel:sequence_mini",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "sequence_mini",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "run:duel:sequence_classic",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "sequence_classic",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:duel:sequence_classic",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "sequence_classic",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "run:duel:sequence_master",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "sequence_master",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "record:duel:sequence_master",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "sequence_master",
+      "tier": null,
+      "slug": null,
+      "amount": 40
+    },
+    {
+      "key": "run:duel:sequence_legendary",
+      "trigger": "run_complete",
+      "game": "duel",
+      "mode": "sequence_legendary",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "record:duel:sequence_legendary",
+      "trigger": "personal_record",
+      "game": "duel",
+      "mode": "sequence_legendary",
+      "tier": null,
+      "slug": null,
+      "amount": 60
+    },
+    {
+      "key": "run:nocross:campaign",
+      "trigger": "run_complete",
+      "game": "nocross",
+      "mode": "campaign",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:nocross:campaign",
+      "trigger": "personal_record",
+      "game": "nocross",
+      "mode": "campaign",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "run:nocross:daily",
+      "trigger": "run_complete",
+      "game": "nocross",
+      "mode": "daily",
+      "tier": null,
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "record:nocross:daily",
+      "trigger": "personal_record",
+      "game": "nocross",
+      "mode": "daily",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "run:nocross:endless",
+      "trigger": "run_complete",
+      "game": "nocross",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "record:nocross:endless",
+      "trigger": "personal_record",
+      "game": "nocross",
+      "mode": "endless",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "duel_win:classic",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "classic",
+      "tier": null,
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "duel_win:advanced",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "advanced",
+      "tier": null,
+      "slug": null,
+      "amount": 25
+    },
+    {
+      "key": "duel_win:master",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "master",
+      "tier": null,
+      "slug": null,
+      "amount": 40
+    },
+    {
+      "key": "duel_win:sequence_mini",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "sequence_mini",
+      "tier": null,
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "duel_win:sequence_classic",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "sequence_classic",
+      "tier": null,
+      "slug": null,
+      "amount": 30
+    },
+    {
+      "key": "duel_win:sequence_master",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "sequence_master",
+      "tier": null,
+      "slug": null,
+      "amount": 45
+    },
+    {
+      "key": "duel_win:sequence_legendary",
+      "trigger": "duel_win",
+      "game": "duel",
+      "mode": "sequence_legendary",
+      "tier": null,
+      "slug": null,
+      "amount": 60
+    },
+    {
+      "key": "campaign:beginner",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "beginner",
+      "slug": null,
+      "amount": 5
+    },
+    {
+      "key": "campaign:easy",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "easy",
+      "slug": null,
+      "amount": 10
+    },
+    {
+      "key": "campaign:medium",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "medium",
+      "slug": null,
+      "amount": 15
+    },
+    {
+      "key": "campaign:hard",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "hard",
+      "slug": null,
+      "amount": 20
+    },
+    {
+      "key": "campaign:expert",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "expert",
+      "slug": null,
+      "amount": 30
+    },
+    {
+      "key": "campaign:legendary",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "legendary",
+      "slug": null,
+      "amount": 50
+    },
+    {
+      "key": "campaign:impossible",
+      "trigger": "campaign_level",
+      "game": "nocross",
+      "mode": null,
+      "tier": "impossible",
+      "slug": null,
+      "amount": 75
+    },
+    {
+      "key": "daily:nocross",
+      "trigger": "daily_challenge",
+      "game": "nocross",
+      "mode": "daily",
+      "tier": null,
+      "slug": null,
+      "amount": 50
+    },
+    {
+      "key": "achievement:arena_first_run",
+      "trigger": "achievement",
+      "game": "arena",
+      "mode": null,
+      "tier": null,
+      "slug": "arena_first_run",
+      "amount": 50
+    },
+    {
+      "key": "achievement:arena_ten_runs",
+      "trigger": "achievement",
+      "game": "arena",
+      "mode": null,
+      "tier": null,
+      "slug": "arena_ten_runs",
+      "amount": 100
+    },
+    {
+      "key": "achievement:arena_fifty_runs",
+      "trigger": "achievement",
+      "game": "arena",
+      "mode": null,
+      "tier": null,
+      "slug": "arena_fifty_runs",
+      "amount": 250
+    },
+    {
+      "key": "achievement:snake_first_meal",
+      "trigger": "achievement",
+      "game": "snake",
+      "mode": null,
+      "tier": null,
+      "slug": "snake_first_meal",
+      "amount": 50
+    },
+    {
+      "key": "achievement:snake_survivor",
+      "trigger": "achievement",
+      "game": "snake",
+      "mode": null,
+      "tier": null,
+      "slug": "snake_survivor",
+      "amount": 100
+    },
+    {
+      "key": "achievement:snake_expert_500",
+      "trigger": "achievement",
+      "game": "snake",
+      "mode": null,
+      "tier": null,
+      "slug": "snake_expert_500",
+      "amount": 250
+    },
+    {
+      "key": "achievement:snake_maze_300",
+      "trigger": "achievement",
+      "game": "snake",
+      "mode": null,
+      "tier": null,
+      "slug": "snake_maze_300",
+      "amount": 250
+    },
+    {
+      "key": "achievement:merge_512",
+      "trigger": "achievement",
+      "game": "merge",
+      "mode": null,
+      "tier": null,
+      "slug": "merge_512",
+      "amount": 50
+    },
+    {
+      "key": "achievement:merge_2048",
+      "trigger": "achievement",
+      "game": "merge",
+      "mode": null,
+      "tier": null,
+      "slug": "merge_2048",
+      "amount": 100
+    },
+    {
+      "key": "achievement:merge_4096",
+      "trigger": "achievement",
+      "game": "merge",
+      "mode": null,
+      "tier": null,
+      "slug": "merge_4096",
+      "amount": 250
+    },
+    {
+      "key": "achievement:merge_score_20000",
+      "trigger": "achievement",
+      "game": "merge",
+      "mode": null,
+      "tier": null,
+      "slug": "merge_score_20000",
+      "amount": 500
+    },
+    {
+      "key": "achievement:duel_first_win",
+      "trigger": "achievement",
+      "game": "duel",
+      "mode": null,
+      "tier": null,
+      "slug": "duel_first_win",
+      "amount": 50
+    },
+    {
+      "key": "achievement:duel_five_wins",
+      "trigger": "achievement",
+      "game": "duel",
+      "mode": null,
+      "tier": null,
+      "slug": "duel_five_wins",
+      "amount": 100
+    },
+    {
+      "key": "achievement:duel_twenty_wins",
+      "trigger": "achievement",
+      "game": "duel",
+      "mode": null,
+      "tier": null,
+      "slug": "duel_twenty_wins",
+      "amount": 250
+    },
+    {
+      "key": "achievement:duel_sequence_win",
+      "trigger": "achievement",
+      "game": "duel",
+      "mode": null,
+      "tier": null,
+      "slug": "duel_sequence_win",
+      "amount": 100
+    },
+    {
+      "key": "achievement:nocross_first",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_first",
+      "amount": 50
+    },
+    {
+      "key": "achievement:nocross_25",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_25",
+      "amount": 100
+    },
+    {
+      "key": "achievement:nocross_100",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_100",
+      "amount": 250
+    },
+    {
+      "key": "achievement:nocross_350",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_350",
+      "amount": 500
+    },
+    {
+      "key": "achievement:nocross_perfect",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_perfect",
+      "amount": 500
+    },
+    {
+      "key": "achievement:nocross_daily_3",
+      "trigger": "achievement",
+      "game": "nocross",
+      "mode": null,
+      "tier": null,
+      "slug": "nocross_daily_3",
+      "amount": 100
+    }
+  ],
+  "REWARD_GAMES": [
+    {
+      "game": "snake",
+      "title": "404 SNAKE",
+      "modes": [
+        {
+          "mode": "classic",
+          "label": "Classic",
+          "run": 5,
+          "record": 15,
+          "win": null
+        },
+        {
+          "mode": "endless",
+          "label": "Endless",
+          "run": 5,
+          "record": 20,
+          "win": null
+        },
+        {
+          "mode": "survival",
+          "label": "Survival",
+          "run": 10,
+          "record": 30,
+          "win": null
+        },
+        {
+          "mode": "maze",
+          "label": "Maze",
+          "run": 10,
+          "record": 25,
+          "win": null
+        }
+      ]
+    },
+    {
+      "game": "merge",
+      "title": "404 MERGE",
+      "modes": [
+        {
+          "mode": "mini",
+          "label": "Mini",
+          "run": 5,
+          "record": 15,
+          "win": null
+        },
+        {
+          "mode": "classic",
+          "label": "Classic",
+          "run": 10,
+          "record": 25,
+          "win": null
+        },
+        {
+          "mode": "advanced",
+          "label": "Advanced",
+          "run": 15,
+          "record": 40,
+          "win": null
+        },
+        {
+          "mode": "master",
+          "label": "Master",
+          "run": 20,
+          "record": 60,
+          "win": null
+        },
+        {
+          "mode": "endless",
+          "label": "Endless",
+          "run": 5,
+          "record": 25,
+          "win": null
+        }
+      ]
+    },
+    {
+      "game": "duel",
+      "title": "404 SIGNATURE",
+      "modes": [
+        {
+          "mode": "classic",
+          "label": "Classic",
+          "run": 5,
+          "record": 10,
+          "win": 15
+        },
+        {
+          "mode": "advanced",
+          "label": "Advanced",
+          "run": 10,
+          "record": 20,
+          "win": 25
+        },
+        {
+          "mode": "master",
+          "label": "Master",
+          "run": 15,
+          "record": 30,
+          "win": 40
+        },
+        {
+          "mode": "sequence_mini",
+          "label": "Sequence Mini",
+          "run": 5,
+          "record": 15,
+          "win": 20
+        },
+        {
+          "mode": "sequence_classic",
+          "label": "Sequence Classic",
+          "run": 10,
+          "record": 25,
+          "win": 30
+        },
+        {
+          "mode": "sequence_master",
+          "label": "Sequence Master",
+          "run": 15,
+          "record": 40,
+          "win": 45
+        },
+        {
+          "mode": "sequence_legendary",
+          "label": "Sequence Legendary",
+          "run": 20,
+          "record": 60,
+          "win": 60
+        }
+      ]
+    },
+    {
+      "game": "nocross",
+      "title": "404 NO CROSS",
+      "modes": [
+        {
+          "mode": "campaign",
+          "label": "Campaign",
+          "run": 5,
+          "record": 15,
+          "win": null
+        },
+        {
+          "mode": "daily",
+          "label": "Daily",
+          "run": 10,
+          "record": 25,
+          "win": null
+        },
+        {
+          "mode": "endless",
+          "label": "Endless",
+          "run": 5,
+          "record": 20,
+          "win": null
+        }
+      ]
+    }
+  ],
+  "CAMPAIGN_TIERS": [
+    {
+      "tier": "beginner",
+      "label": "Beginner",
+      "size": 5,
+      "levels": 100,
+      "amount": 5,
+      "tierTotal": 500
+    },
+    {
+      "tier": "easy",
+      "label": "Easy",
+      "size": 6,
+      "levels": 100,
+      "amount": 10,
+      "tierTotal": 1000
+    },
+    {
+      "tier": "medium",
+      "label": "Medium",
+      "size": 7,
+      "levels": 100,
+      "amount": 15,
+      "tierTotal": 1500
+    },
+    {
+      "tier": "hard",
+      "label": "Hard",
+      "size": 8,
+      "levels": 100,
+      "amount": 20,
+      "tierTotal": 2000
+    },
+    {
+      "tier": "expert",
+      "label": "Expert",
+      "size": 9,
+      "levels": 100,
+      "amount": 30,
+      "tierTotal": 3000
+    },
+    {
+      "tier": "legendary",
+      "label": "Legendary",
+      "size": 10,
+      "levels": 100,
+      "amount": 50,
+      "tierTotal": 5000
+    },
+    {
+      "tier": "impossible",
+      "label": "Impossible",
+      "size": 12,
+      "levels": 100,
+      "amount": 75,
+      "tierTotal": 7500
+    }
+  ],
+  "CAMPAIGN_LEVEL_TOTAL": 700,
+  "DAILY_CHALLENGE": {
+    "key": "daily:nocross",
+    "amount": 50
+  },
+  "ACHIEVEMENT_REWARDS": [
+    {
+      "slug": "arena_first_run",
+      "game": "arena",
+      "gameLabel": "404 ARENA",
+      "name": "Boot Sequence",
+      "description": "Finish your first Arena run.",
+      "tier": "Bronze",
+      "amount": 50
+    },
+    {
+      "slug": "arena_ten_runs",
+      "game": "arena",
+      "gameLabel": "404 ARENA",
+      "name": "Resident",
+      "description": "Finish ten Arena runs.",
+      "tier": "Silver",
+      "amount": 100
+    },
+    {
+      "slug": "arena_fifty_runs",
+      "game": "arena",
+      "gameLabel": "404 ARENA",
+      "name": "Permanent Fixture",
+      "description": "Finish fifty Arena runs.",
+      "tier": "Gold",
+      "amount": 250
+    },
+    {
+      "slug": "snake_first_meal",
+      "game": "snake",
+      "gameLabel": "404 SNAKE",
+      "name": "First Byte",
+      "description": "Score 100 in 404 Snake.",
+      "tier": "Bronze",
+      "amount": 50
+    },
+    {
+      "slug": "snake_survivor",
+      "game": "snake",
+      "gameLabel": "404 SNAKE",
+      "name": "Still Running",
+      "description": "Score 750 in 404 Snake.",
+      "tier": "Silver",
+      "amount": 100
+    },
+    {
+      "slug": "snake_expert_500",
+      "game": "snake",
+      "gameLabel": "404 SNAKE",
+      "name": "Expert Protocol",
+      "description": "Score 500 on Expert.",
+      "tier": "Gold",
+      "amount": 250
+    },
+    {
+      "slug": "snake_maze_300",
+      "game": "snake",
+      "gameLabel": "404 SNAKE",
+      "name": "Corridor Runner",
+      "description": "Score 300 in Maze mode.",
+      "tier": "Gold",
+      "amount": 250
+    },
+    {
+      "slug": "merge_512",
+      "game": "merge",
+      "gameLabel": "404 MERGE",
+      "name": "Half Way Home",
+      "description": "Reach a 512 tile.",
+      "tier": "Bronze",
+      "amount": 50
+    },
+    {
+      "slug": "merge_2048",
+      "game": "merge",
+      "gameLabel": "404 MERGE",
+      "name": "Target Found",
+      "description": "Reach a 2048 tile.",
+      "tier": "Gold",
+      "amount": 100
+    },
+    {
+      "slug": "merge_4096",
+      "game": "merge",
+      "gameLabel": "404 MERGE",
+      "name": "Beyond Target",
+      "description": "Reach a 4096 tile.",
+      "tier": "Platinum",
+      "amount": 250
+    },
+    {
+      "slug": "merge_score_20000",
+      "game": "merge",
+      "gameLabel": "404 MERGE",
+      "name": "Multiplier",
+      "description": "Score 20,000 in 404 Merge.",
+      "tier": "Silver",
+      "amount": 500
+    },
+    {
+      "slug": "duel_first_win",
+      "game": "duel",
+      "gameLabel": "404 SIGNATURE",
+      "name": "Victory Found",
+      "description": "Win a match of 404.",
+      "tier": "Bronze",
+      "amount": 50
+    },
+    {
+      "slug": "duel_five_wins",
+      "game": "duel",
+      "gameLabel": "404 SIGNATURE",
+      "name": "Opponent Not Found",
+      "description": "Win five matches of 404.",
+      "tier": "Silver",
+      "amount": 100
+    },
+    {
+      "slug": "duel_twenty_wins",
+      "game": "duel",
+      "gameLabel": "404 SIGNATURE",
+      "name": "Dominant",
+      "description": "Win twenty matches of 404.",
+      "tier": "Gold",
+      "amount": 250
+    },
+    {
+      "slug": "duel_sequence_win",
+      "game": "duel",
+      "gameLabel": "404 SIGNATURE",
+      "name": "Sequence Complete",
+      "description": "Win a sequence match.",
+      "tier": "Silver",
+      "amount": 100
+    },
+    {
+      "slug": "nocross_first",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Never Cross",
+      "description": "Complete your first puzzle.",
+      "tier": "Bronze",
+      "amount": 50
+    },
+    {
+      "slug": "nocross_25",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Path Finder",
+      "description": "Complete 25 campaign levels.",
+      "tier": "Silver",
+      "amount": 100
+    },
+    {
+      "slug": "nocross_100",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Cartographer",
+      "description": "Complete 100 campaign levels.",
+      "tier": "Gold",
+      "amount": 250
+    },
+    {
+      "slug": "nocross_350",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Route Master",
+      "description": "Complete 350 campaign levels.",
+      "tier": "Platinum",
+      "amount": 500
+    },
+    {
+      "slug": "nocross_perfect",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Unaided",
+      "description": "Complete a level without a hint.",
+      "tier": "Silver",
+      "amount": 500
+    },
+    {
+      "slug": "nocross_daily_3",
+      "game": "nocross",
+      "gameLabel": "404 NO CROSS",
+      "name": "Daily Habit",
+      "description": "Complete three daily puzzles in a row.",
+      "tier": "Gold",
+      "amount": 100
+    }
+  ],
+  "REWARD_RULES": {
+    "eventCount": 74,
+    "counts": {
+      "run_complete": 19,
+      "personal_record": 19,
+      "duel_win": 7,
+      "campaign_level": 7,
+      "daily_challenge": 1,
+      "achievement": 21
+    },
+    "dailyCap": 500,
+    "weeklyCap": 2500,
+    "cooldownMinutes": 5,
+    "repeatable": [
+      "run_complete",
+      "personal_record",
+      "duel_win"
+    ],
+    "minRunSeconds": {
+      "snake": 15,
+      "merge": 20,
+      "duel": 20,
+      "nocross": 30
+    },
+    "priority": [
+      "Achievements",
+      "No Cross campaign first clears",
+      "Daily challenge",
+      "Rated multiplayer victories",
+      "Personal records",
+      "Run completion"
+    ],
+    "totals": {
+      "achievements": 3950,
+      "campaign": 20500,
+      "oneTime": 24450,
+      "daily": 50
+    }
+  },
+  "REWARD_ACTIVATION": {
+    "financialGate": "HOLD",
+    "payable": false,
+    "label": "Rewards are configured but not active",
+    "detail": "Every amount is set, but payouts stay off until financial qualification is complete and the owner activates them separately."
+  }
+}

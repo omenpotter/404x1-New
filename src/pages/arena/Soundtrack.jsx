@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { audio } from '@/arena/audio';
 import { SOUNDTRACK, SOUNDTRACK_COUNT } from '@/arena/soundtrack';
-import { ALBUM } from '@/arena/soundtrackManifest';
+import { ALBUM, MANIFEST } from '@/arena/soundtrackManifest';
+
+const DELIVERED = MANIFEST.filter((t) => t.supplied).length;
 import SoundtrackTrack from '@/components/arena/SoundtrackTrack';
 import '@/styles/arena.css';
 
@@ -67,10 +69,9 @@ export default function Soundtrack() {
         </ul>
 
         <p className="snd-note">
-          What you are hearing, plainly: the recorded masters have not been delivered to the site yet, so every track
-          currently plays its procedural composition, synthesised live in the browser from the same chords, bassline,
-          arpeggio and percussion the recording was written from. It is the intended arrangement, not the final mix. As
-          soon as the {ALBUM.tracks} masters are added, the engine plays them instead with no code change.
+          {DELIVERED === ALBUM.tracks
+            ? `All ${ALBUM.tracks} recorded masters are on the site and play as delivered. If a file cannot load, the track falls back to its procedural composition, synthesised in the browser from the same chords, bassline, arpeggio and percussion, so the music never stops.`
+            : `${DELIVERED} of ${ALBUM.tracks} recorded masters are on the site. The others play their procedural composition, synthesised in the browser from the same chords, bassline, arpeggio and percussion the recording was written from, until their masters are added.`}
         </p>
       </section>
     </div>

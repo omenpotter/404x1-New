@@ -31,7 +31,9 @@ describe('404X1 search metadata', () => {
   it('token entity uses the verified mint address', () => {
     const g = structuredData(metaFor('/'))['@graph'];
     expect(g.find((n) => n['@id'] === 'https://404x1.xyz/#token').identifier.value).toBe(TOKEN_MINT);
-    expect(fs.readFileSync('src/pages/Docs.jsx', 'utf8')).toContain(TOKEN_MINT);
+    // The Docs page renders the X1 token section from src/lib/docs/docsContent.js, which takes the mint from the xchart config.
+    expect(fs.readFileSync('src/lib/docs/docsContent.js', 'utf8')).toMatch(/code\(TOKEN_MINT, 'X1 mint address'\)/);
+    expect(fs.readFileSync('src/lib/xchart/config.js', 'utf8')).toContain(TOKEN_MINT);
   });
   it('sitemap equals indexable pages; serializer is script-safe', () => {
     const locs = [...fs.readFileSync('public/sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]).sort();

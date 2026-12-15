@@ -5,10 +5,10 @@ import { createPageUrl } from '@/utils';
 const LINKS = [
   { page: 'Chat', title: 'Community chat', copy: 'One global room for both chains. Same accounts, same history.' },
   { page: 'Messages', title: 'Private messages', copy: 'Direct conversations with read receipts, kept server-side.' },
-  { page: 'Game', title: 'Arcade', copy: 'The terminal game, with server-issued sessions and anti-cheat checks.' },
+  { page: 'Arena', title: '404 ARENA', copy: 'Four games and 19 modes, with server-verified scores and online play.' },
   { page: 'Leaderboard', title: 'Leaderboards', copy: 'Unified rankings. No per-chain split, no reset of old scores.' },
   { page: 'Profile', title: 'Reputation points', copy: 'Earned in chat and games, unchanged by the expansion.' },
-  { page: 'Docs', title: 'Documentation', copy: 'Token facts, roles, RP rules and how the two editions relate.' },
+  { page: 'Docs', title: 'Documentation', copy: 'RP rules, Gaming RP, games, cosmetics, roles and how the two editions relate.' },
 ];
 
 /** One community, both chains. Links out to the systems that already exist. */

@@ -1,6 +1,6 @@
 # 404X1
 
-> Community site for 404 ERROR, an experimental Token-2022 meme token on X1 mainnet (SVM-compatible layer-1), and its separate Solana edition. Token dashboard with live 404/XNT price from on-chain swaps, wallet sign-in, global chat, direct messages, an arcade game and reputation points. Built by ARKBS Labs.
+> Community site for 404 ERROR, an experimental Token-2022 meme token on X1 mainnet (SVM-compatible layer-1), and its separate Solana edition. Token dashboard with live 404/XNT price from on-chain swaps, wallet sign-in, global chat, direct messages, 404 ARENA (four games, 19 modes) and reputation points. Built by ARKBS Labs.
 
 Two chains, one identity. The X1 edition and the Solana edition are independent assets: separate mints, separate supply, separate markets. There is no bridge, no conversion and no price parity between them.
 
@@ -15,8 +15,8 @@ Solana edition: pre-launch. The official Solana mint is published on the launch 
 - [Home](https://404x1.xyz/): contract address, live X1 market, both editions
 - [Markets](https://404x1.xyz/Markets): X1 and Solana market terminals
 - [Launch](https://404x1.xyz/Launch): Solana launch centre, verification status, anti-scam guidance
-- [Docs](https://404x1.xyz/Docs): token, sign-in, reputation points, roles, rules
-- [Game](https://404x1.xyz/Game): arcade
+- [Docs](https://404x1.xyz/Docs): sign-in, reputation points, Gaming RP, Arena games, cosmetics, roles, rules, both editions
+- [404 ARENA](https://404x1.xyz/Arena): Snake, Merge, 404 Signature and No Cross; server-verified scores and online play
 - [About](https://404x1.xyz/About): who builds it
 - [Contact](https://404x1.xyz/Contact): X and Telegram
 

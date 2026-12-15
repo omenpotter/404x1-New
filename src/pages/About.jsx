@@ -28,8 +28,9 @@ export default function About() {
           404X1 puts the whole 404 token in one place: the contract address, a live price chart built only from
           verified 404/XNT swaps in the xDEX pool, and the current supply, market cap, liquidity, holder count and
           holder distribution, all read straight from X1 RPC instead of a third-party feed. On top of the market
-          data there is a global crypto chat, direct messages, an arcade game with a shared leaderboard, and
-          Reputation Points (RP) that you earn by taking part and can spend on cosmetic perks. Sign-in is wallet
+          data there is a global crypto chat, direct messages, 404 ARENA (four games and 19 modes with server-verified
+          scores, leaderboards and online play), and Reputation Points (RP) that you earn by taking part and can spend on
+          cosmetics. Sign-in is wallet
           based: connect an X1 or Solana-compatible wallet, sign once, and your wallet address is your account.
         </p>
       </section>
@@ -39,9 +40,9 @@ export default function About() {
         <p>
           404X1 is for people who follow 404 on X1 and want market numbers they can check against the chain, and for
           the wider crypto community that wants somewhere to talk markets, tokens and on-chain data without leaving
-          the dashboard. It is also for players who like a quick arcade run and a leaderboard, and for the moderators
+          the dashboard. It is also for players who like a quick game and a leaderboard, and for the moderators
           who keep the chat usable. No trading account or email address is needed to look around: the dashboard, the
-          docs and the game are open to anyone.
+          docs and the Arena are open to anyone.
         </p>
       </section>
 

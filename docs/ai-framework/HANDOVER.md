@@ -1,5 +1,11 @@
 # Handover
 
+## Resume point (2026-12-15, public Docs completion, branch `claude/404x1-docs-completion-vncnvo`)
+Content, data generation and tests are done and green locally (see PROJECT_STATE). Next step: with a Chromium available,
+run `npm run shells:capture` (Docs and About shells are stale), `npm run shells:check`, the e2e harnesses on /Docs
+(prerender, prod-build-smoke, a11y, responsive, music-toggle) and `scripts/lighthouse-median.sh` on the 14 shell routes
+(median >= 95), then fast-forward `main` and verify the remote SHA. Nothing published; payouts remain HOLD.
+
 ## Current resume point (2026-12-08, consolidated release qualification)
 
 `main`, baseline `584e1be`. **843 tests / 83 files passing, 0 failed, 0 skipped · `tsc` 0 · `eslint` 0 · `npm audit` 0 ·
