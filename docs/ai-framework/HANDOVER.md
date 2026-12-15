@@ -1,10 +1,7 @@
 # Handover
 
-## Resume point (2026-12-15, public Docs completion, branch `claude/404x1-docs-completion-vncnvo`)
-Content, data generation and tests are done (see PROJECT_STATE; owner run 1 found two faults, both fixed). Next step: with a Chromium available,
-run `bash scripts/qualify-docs-local.sh` (does all of the following and writes docs/multichain/evidence/docs-completion/SUMMARY.md), i.e. `npm run shells:capture` (Docs and About shells are stale; `tests/routeShells.test.js` /Docs size fails until regenerated), `npm run shells:check`, the e2e harnesses on /Docs
-(prerender, prod-build-smoke, a11y, responsive, music-toggle) and `scripts/lighthouse-median.sh` on the 14 shell routes
-(median >= 95), then fast-forward `main` and verify the remote SHA. Nothing published; payouts remain HOLD.
+## Resume point (2026-12-15, public Docs completion, merged to `main`)
+The Docs completion branch is merged into `main` (fast-forward) after the owner's local browser qualification passed (see PROJECT_STATE). Nothing is published; payouts remain HOLD. Next owner step: Publish in Base44. To requalify locally with a browser: `bash scripts/qualify-docs-local.sh`. Open finding: Profile highlight (25 RP) and pin (100 RP) purchases have no effect in chat.
 
 ## Current resume point (2026-12-08, consolidated release qualification)
 
