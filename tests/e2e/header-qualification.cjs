@@ -16,7 +16,18 @@ const OUT = path.resolve('docs/multichain/evidence/responsive'); fs.mkdirSync(OU
     for (const w of [1000, 1121, 1240, 1241, 1280, 1366, 1400, 1401, 1440, 1560, 1600, 1700, 1800, 1900, 1901, 1920, 2560]) {
       const ctx = await b.newContext({ viewport: { width: w, height: 800 } });
       await ctx.addInitScript((x) => localStorage.setItem('404x1_user', JSON.stringify(x)), { id: u.id, username: u.username, wallet_address: u.wallet_address, session_token: u.session_token, user_role: role });
-      const p = await ctx.newPage(); await p.goto(BASE + '/Arena', { waitUntil: 'networkidle' }).catch(() => {}); await p.waitForTimeout(300);
+      const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e.message).slice(0, 160)));
+      await p.goto(BASE + '/Arena', { waitUntil: 'networkidle' }).catch(() => {});
+      // The header renders only after the app's auth and settings load, which can take several seconds on a cold dev server.
+      // Wait for it, and record a failing case (with what the page shows) instead of crashing when it never appears.
+      const ready = await p.waitForSelector('.ds-nav .ds-nav-right', { timeout: 20000 }).then(() => true).catch(() => false);
+      if (!ready) {
+        const seen = await p.evaluate(() => ({ url: location.pathname, text: (document.body ? document.body.innerText : '').replace(/\s+/g, ' ').trim().slice(0, 200) })).catch(() => ({}));
+        const shot = path.join(OUT, `header-missing-${role}-${w}.png`); await p.screenshot({ path: shot }).catch(() => {});
+        rows.push({ role, width: w, header: 'missing', ...seen, errors: errs.slice(0, 3), pass: false });
+        console.log(`FAIL  ${role} ${w}px header never appeared`, JSON.stringify({ ...seen, errors: errs.slice(0, 3), screenshot: path.relative(process.cwd(), shot) })); await ctx.close(); continue;
+      }
+      await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const vis = (e) => e && getComputedStyle(e).display !== 'none';
         const linksEl = document.querySelector('.ds-links'); const links = vis(linksEl) ? [...linksEl.querySelectorAll('.ds-link')] : [];
