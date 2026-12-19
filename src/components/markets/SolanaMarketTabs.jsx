@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { nf } from '@/components/markets/format';
+import { isApprovedTradingUrl, safeDexPairUrl } from '@/lib/networks';
 import Metric from '@/components/markets/Metric';
 import SolanaCandles from '@/components/markets/SolanaCandles';
 import SolanaTrades from '@/components/markets/SolanaTrades';
@@ -21,7 +22,11 @@ const TABS = [
 export default function SolanaMarketTabs({ data }) {
   const [tab, setTab] = useState('overview');
   const market = data?.market || null;
-  const pairs = (data?.pairs || []).filter((p) => typeof p.url === 'string' && p.url.startsWith('https://'));
+  // Provider links are third-party data: only known DexScreener pair pages become links.
+  const pairs = (data?.pairs || [])
+    .map((p) => ({ ...p, safeUrl: safeDexPairUrl(p?.url, 'solana') }))
+    .filter((p) => p.safeUrl);
+  const tradingUrl = isApprovedTradingUrl(data?.trading_url, 'solana', data?.mint) ? data.trading_url : '';
 
   return (
     <div className="mc-section">
@@ -77,15 +82,15 @@ export default function SolanaMarketTabs({ data }) {
               <h3>Trading pairs</h3>
               {pairs.length === 0 && <p>No verified pair links are available.</p>}
               {pairs.map((p) => (
-                <p key={p.pair || p.url}>
-                  <a className="mc-inline-link" href={p.url} target="_blank" rel="noopener noreferrer">
+                <p key={p.pair || p.safeUrl}>
+                  <a className="mc-inline-link" href={p.safeUrl} target="_blank" rel="noopener noreferrer">
                     {p.dex} · {String(p.pair).slice(0, 6)}… ↗
                   </a>{' '}
                   <span className="mc-src">{p.liquidity_usd ? usd(p.liquidity_usd) + ' liquidity' : ''}</span>
                 </p>
               ))}
-              {data?.trading_url && (
-                <p><a className="ds-btn solid" href={data.trading_url} target="_blank" rel="noopener noreferrer">Official trading page ↗</a></p>
+              {tradingUrl && (
+                <p><a className="ds-btn solid" href={tradingUrl} target="_blank" rel="noopener noreferrer">Official trading page ↗</a></p>
               )}
               <p className="mc-src">
                 Solana figures are never added to X1 figures. Each edition has its own market.{' '}

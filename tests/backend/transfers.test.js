@@ -5,7 +5,7 @@ import { createClientFromRequest } from '../harness/fakeSdk.js';
 beforeEach(() => { db.resetDb(); globalThis.__env = {}; });
 afterAll(() => { globalThis.__env = {}; cleanup(); });
 const E = () => createClientFromRequest().asServiceRole.entities;
-const rich = async (name, rp, extra = {}) => { const p = await newPlayer(name); await E().Player.update(p.id, { is_verified: true, reputation_points: rp, locked_rp: 0, ...extra }); return p; };
+const rich = async (name, rp, extra = {}) => { const p = await newPlayer(name); await E().Player.update(p.id, { is_verified: true, reputation_points: rp, locked_rp: 0, created_date: new Date(Date.now() - 8 * 86400000).toISOString() /* past the 7-day minimum for tips and conversion */, ...extra }); return p; };
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const give = (a, b, amount = 5, extra = {}) => call('chatAwardRp', { session_token: a.token, to_user_id: b.id, amount, ...extra });
 const total = (...ps) => ps.reduce((n, p) => n + row(p).reputation_points, 0);

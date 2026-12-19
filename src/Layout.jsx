@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import WalletModal from '@/components/WalletModal';
-import { getSessionToken } from '@/lib/auth';
+import { getSessionToken, clearLocalSession, isSessionRejected } from '@/lib/auth';
 import BrandMark from '@/components/BrandMark';
 import MatrixRain from '@/components/MatrixRain';
 import NetworkSelector from '@/components/NetworkSelector';
@@ -33,11 +33,14 @@ export default function Layout({ children, currentPageName }) {
   const refreshRp = async (u) => {
     if (!u?.id) return;
     try {
+      const sent = getSessionToken();
       const res = await fetch(BASE + 'gameStats', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: u.id, session_token: getSessionToken() })
+        body: JSON.stringify({ user_id: u.id, session_token: sent })
       });
+      // The server no longer accepts this session (expired, revoked or banned): drop the stored copy.
+      if (isSessionRejected(res.status, sent)) { clearLocalSession(); return; }
       const data = await res.json();
       if (data.success && data.stats) {
         setRp(data.stats.reputation_points || 0);
@@ -89,9 +92,8 @@ export default function Layout({ children, currentPageName }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_token: token }),
     }).catch(() => {});
-    localStorage.removeItem('404x1_user');
     setUser(null);
-    window.dispatchEvent(new Event('userAuthChanged'));
+    clearLocalSession();
   };
 
   const isMod = user && ['moderator', 'admin', 'superuser'].includes(user.user_role);

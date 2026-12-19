@@ -107,6 +107,25 @@ export function isApprovedTradingUrl(url, network, mint) {
   return parsed.href.toLowerCase().includes(String(mint).toLowerCase());
 }
 
+/** DexScreener hosts a market-data pair link may point at. */
+export const DEX_PAIR_HOSTS = ['dexscreener.com', 'www.dexscreener.com'];
+
+/**
+ * A pair link from the market provider, or '' when it is not a plain https DexScreener page.
+ * Provider data is third-party content, so a link it returns is rendered only on a known host
+ * (no credentials, no custom port, under the chain's own path); anything else renders as text.
+ */
+export function safeDexPairUrl(url, chain = 'solana') {
+  if (typeof url !== 'string' || !url || url.length > 300) return '';
+  let parsed;
+  try { parsed = new URL(url); } catch { return ''; }
+  if (parsed.protocol !== 'https:') return '';
+  if (parsed.username || parsed.password || parsed.port) return '';
+  if (!DEX_PAIR_HOSTS.includes(parsed.hostname.toLowerCase())) return '';
+  if (!parsed.pathname.toLowerCase().startsWith(`/${chain}/`)) return '';
+  return parsed.href;
+}
+
 export function chainFor(key) {
   return CHAINS[key] || CHAINS.x1;
 }

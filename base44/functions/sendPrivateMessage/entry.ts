@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { normalizeImageUrl, inspectStoredImage } from '../../shared/images.ts';
 import { participantsOf, withUnhiddenFor } from '../../shared/conversations.ts';

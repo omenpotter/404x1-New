@@ -66,7 +66,8 @@ export const LOCAL_ORIGINS = [
   'http://localhost:4173',
   'http://127.0.0.1:5173',
 ];
-function localOriginsAllowed(): boolean {
+/** True only when the deployment sets AUTH_ALLOW_LOCAL_ORIGINS to exactly '1' (never in production). */
+export function localOriginsAllowed(): boolean {
   try {
     const env = typeof Deno !== 'undefined' && Deno && typeof Deno.env?.get === 'function' ? Deno.env : null;
     return !!env && String(env.get('AUTH_ALLOW_LOCAL_ORIGINS') || '').trim() === '1';
@@ -308,10 +309,11 @@ export function messageSecret(): string | null {
   try {
     const env = typeof Deno !== 'undefined' && Deno && typeof Deno.env?.get === 'function' ? Deno.env : null;
     if (!env) return null;
+    // The dedicated key only. Reusing CRON_SECRET here would make the scheduled-job credential double as the sign-in
+    // signing key (and a leak of either would forge the other's proof), so without AUTH_CHALLENGE_SECRET sign-in fails
+    // closed with 'secret_missing'.
     const dedicated = env.get('AUTH_CHALLENGE_SECRET');
-    if (dedicated) return String(dedicated);
-    const fallback = env.get('CRON_SECRET');
-    return fallback ? String(fallback) : null;
+    return dedicated ? String(dedicated) : null;
   } catch {
     return null;
   }

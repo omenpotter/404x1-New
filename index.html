@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Content-Security-Policy as a meta tag: Base44 hosting cannot set the header. frame-ancestors cannot be set here;
+         X-Frame-Options DENY comes from the host. 'unsafe-inline' scripts stay allowed (no hashes or nonces) because the
+         first-paint loader, the route-shell picker, the stylesheet onload handler and the host's analytics script are inline;
+         adding any hash or nonce would switch 'unsafe-inline' off and break them. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://*.base44.com https://*.base44.app; object-src 'none'; base-uri 'self'; form-action 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https://*.base44.com https://*.base44.app; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' https: wss:; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.json" />

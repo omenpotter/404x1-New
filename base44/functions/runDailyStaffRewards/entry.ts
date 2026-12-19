@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { authorizeCronOrAdmin } from '../../shared/session.ts';
 import { escapeHtml } from '../../shared/telegram.ts';
+import { isActiveStaff } from '../../shared/staff.ts';
 
 const TELEGRAM_BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN');
 const TELEGRAM_CHAT_ID   = Deno.env.get('TELEGRAM_CHAT_ID');
@@ -74,6 +75,11 @@ Deno.serve(async (req) => {
       const role = member.user_role;
       const cfg  = REWARDS[role];
       if (!cfg) continue;
+      // A banned staff member keeps the role but earns nothing for it.
+      if (!isActiveStaff(member)) {
+        report.push({ username: member.username, role, rp_awarded: 0, reason: 'Account banned' });
+        continue;
+      }
 
       const isActive = member.last_seen && member.last_seen >= yesterday;
       if (!isActive) {

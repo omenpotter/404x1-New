@@ -115,12 +115,13 @@ describe('server-issued sign-in challenge', () => {
     expect(open.json.success).toBe(true);
   });
 
-  it('prefers the dedicated AUTH_CHALLENGE_SECRET over the shared cron secret', async () => {
+  it('uses only the dedicated AUTH_CHALLENGE_SECRET, never the shared cron secret', async () => {
     const saved = globalThis.__env;
     globalThis.__env = { CRON_SECRET: 'cron-value', AUTH_CHALLENGE_SECRET: 'dedicated-value' };
     expect(challengeSecret()).toBe('dedicated-value');
-    globalThis.__env = { CRON_SECRET: 'cron-value' };
-    expect(challengeSecret()).toBe('cron-value');
+    // Security audit 2026-12-19: the cron key is no longer a fallback signing key; without the dedicated key sign-in fails closed.
+    globalThis.__env = { CRON_SECRET: 'cron-value', AUTH_CHALLENGE_SECRET: undefined };
+    expect(challengeSecret()).toBe(null);
     globalThis.__env = { AUTH_CHALLENGE_SECRET: '' };
     expect(challengeSecret()).toBe(null);
     globalThis.__env = saved;

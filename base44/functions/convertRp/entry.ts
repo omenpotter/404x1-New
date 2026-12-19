@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
+import { accountOldEnough, accountTooNewMessage } from '../../shared/accountAge.ts';
 import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, versionFilter } from '../../shared/economy.ts';
 
 const WEEKLY_CAP = 3000;
@@ -36,6 +37,12 @@ Deno.serve(async (req) => {
         disabled: true,
         error: 'RP conversions are temporarily unavailable while the conversion schedule is finalized. No RP was spent.'
       }, { status: 200, headers });
+    }
+
+    // Farming guard: a freshly created account cannot convert RP (shared/accountAge.ts). Checked before any balance is
+    // read or written.
+    if (!accountOldEnough(player)) {
+      return Response.json({ error: accountTooNewMessage(player, 'convert RP'), code: 'account_too_new' }, { status: 403, headers });
     }
 
     const lockedRp = player.locked_rp || 0;

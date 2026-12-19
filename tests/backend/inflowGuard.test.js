@@ -19,7 +19,7 @@ afterAll(() => { cleanup(); });
 
 const rich = async (name, rp) => {
   const p = await newPlayer(name);
-  await E().Player.update(p.id, { is_verified: true, reputation_points: rp });
+  await E().Player.update(p.id, { is_verified: true, reputation_points: rp, created_date: new Date(Date.now() - 8 * 86400000).toISOString() /* past the 7-day minimum for tips and conversion */ });
   return p;
 };
 const give = (a, b, amount = 1, extra = {}) => call('chatAwardRp', { session_token: a.token, to_user_id: b.id, amount, reason: 'qa', ...extra });

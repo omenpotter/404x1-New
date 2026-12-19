@@ -25,7 +25,7 @@ const nextInstant = () => (clock = Math.max(clock, Date.now()) + 1000);
 
 beforeEach(() => {
   db.resetDb();
-  globalThis.__env = { CRON_SECRET: SECRET };
+  globalThis.__env = { CRON_SECRET: SECRET, AUTH_CHALLENGE_SECRET: SECRET }; // the dedicated key signs challenges (no cron fallback)
   // Registration (newPlayer) redeems a real challenge issued now, so the controlled instants start just after it and stay
   // well inside the 60 s issue skew and the 5 minute validity window.
   clock = Date.now();
@@ -261,7 +261,7 @@ describe('storage bounds, corruption and interruption', () => {
   it('repeated registration races never leave two accounts', async () => {
     for (let i = 0; i < 25; i++) {
       db.resetDb();
-      globalThis.__env = { CRON_SECRET: SECRET };
+      globalThis.__env = { CRON_SECRET: SECRET, AUTH_CHALLENGE_SECRET: SECRET }; // the dedicated key signs challenges (no cron fallback)
       const w = newWallet();
       expectOneAccount(w, await registrationRace(w));
     }

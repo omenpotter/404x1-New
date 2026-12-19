@@ -1,5 +1,6 @@
 import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
+import { watchSessionRejections } from '@/lib/auth';
 
 const { appId, token, functionsVersion, appBaseUrl } = appParams;
 
@@ -12,6 +13,12 @@ const client = createClient({
   requiresAuth: false,
   appBaseUrl
 });
+
+// Session hygiene: a 401 to a function call that carried the stored wallet session may mean the
+// session is dead (expired, revoked, banned). Some staff functions also answer 401 to a valid
+// non-staff session, so the session is re-checked (verifyStoredSession) before anything is cleared.
+// The SDK's onError hook does not fire for function calls, so invoke itself is wrapped.
+watchSessionRejections(client);
 
 // Preview safety: when VITE_PREVIEW_READ_ONLY=true (set on the Vercel preview project only),
 // every backend call that could create/change/delete production data is refused client-side.

@@ -1,6 +1,8 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
+import { isActiveStaff, revokeIfBanned, ROLE_RANK } from '../../shared/staff.ts';
+import { redactDeletedMessage, redactQuotesOf } from '../../shared/messageRedaction.ts';
 
 Deno.serve(async (req) => {
     const headers = corsHeaders(req);
@@ -24,18 +26,22 @@ Deno.serve(async (req) => {
             return Response.json({ success: true }, { headers });
         }
 
-        const canDelete = msg.player_id === player.id || ['moderator', 'admin', 'superuser'].includes(player.user_role);
-        if (!canDelete) return Response.json({ error: 'Not authorised' }, { status: 403 });
         if (msg.player_id !== player.id) {
+            // Removing someone else's message is a staff action: a banned staff member holds no authority.
+            if (!isActiveStaff(player)) {
+                await revokeIfBanned(base44, player);
+                return Response.json({ error: 'Not authorised' }, { status: 403 });
+            }
             // Staff may only remove messages of members ranked below them.
-            const rank: Record<string, number> = { member: 1, trusted: 2, moderator: 3, admin: 4, superuser: 5 };
             const author = await base44.asServiceRole.entities.Player.get(msg.player_id);
-            if (author && (rank[author.user_role] || 1) >= (rank[player.user_role] || 1)) {
+            if (author && (ROLE_RANK[author.user_role] || 1) >= (ROLE_RANK[player.user_role] || 1)) {
                 return Response.json({ error: 'Cannot moderate users with equal or higher role' }, { status: 403 });
             }
         }
 
-        await base44.asServiceRole.entities.Message.update(message_id, { is_deleted: true, deleted_by: player.id });
+        // The row stays (moderation history points at it) but its content goes: Message rows are publicly readable.
+        await base44.asServiceRole.entities.Message.update(message_id, redactDeletedMessage(player.id));
+        await redactQuotesOf(base44.asServiceRole.entities, message_id);
 
         return Response.json({ success: true }, { headers });
     } catch (e) {

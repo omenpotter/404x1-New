@@ -7,7 +7,7 @@ Evidence level: code + simulated tests only. No live Base44 verification.
 | F1,F2,F3,F5,F10,F11,F12 | FIXED (previous round) | tests in activationPreflight (41→42), lazySocketIo |
 | F4 stale lock | FIXED | lock holds `pid ts`; recovered only if owner gone/older than 10 min; test `F4` |
 | F6 awardRp duplicate re-check | FIXED (code) | re-read now includes `applied` rows (earliest wins). The true race is not deterministically reproducible in the in-memory harness: sequential duplicate paths are covered by existing economy tests; **no new race regression test** |
-| F7 owner-only policy | **PREPARED, NOT APPLIED (awaits owner approval)** | exact change: `docs/multichain/patches/F7-owner-only-policy.patch`. If approved, apply it and deliberately revise the 3 tests that encode admin-level `update_policy` (`arenaAdminStart`, 2 in `rpSafety`) to expect 403 for admins and success for owner; add direct-API escalation tests |
+| F7 owner-only policy | **MERGED** (PR #3, merge commit `d1c9793`; earlier status: prepared, awaiting owner approval) | change as prepared in: `docs/multichain/patches/F7-owner-only-policy.patch`. If approved, apply it and deliberately revise the 3 tests that encode admin-level `update_policy` (`arenaAdminStart`, 2 in `rpSafety`) to expect 403 for admins and success for owner; add direct-API escalation tests |
 | F8 caps fail closed | FIXED | `payoutGate` requires caps exactly 500/2500 and cooldown 5 (>0, finite); `claimReward` blocks zero/missing/negative/NaN caps; tests in rewardGates (bad values), rewardExecutor (F8). Test fixtures that relied on "no cap" were deliberately revised to explicit large caps |
 | F9 deployment binding | FIXED (gate) | `QUALIFIED_DEPLOYMENT_COMMIT` (empty = closed) + running `DEPLOYED_COMMIT` env must equal it; settlement and hook pass it. **Unverified platform fact:** whether Base44 functions expose the deployed commit as env `DEPLOYED_COMMIT` (owner must provision). Preflight CLI binding unchanged from the previous round |
 | F13 checkpoint binding | FIXED | checkpoint bound to target + archive digest; mismatch refused; tests |
@@ -47,3 +47,17 @@ Separate-context review of all changes since `5a611947`. Outcome and corrected s
 - **F7:** unchanged, prepared on its own branch, not applied. Refreshed against the final main (see the closure report).
 - **New independent review, 19 findings:** `SECURITY_REVIEW_2026-12-11.md`. 0 critical, 0 high, 1 medium (fixed), 7 low (6 fixed, 1 partly fixed), 11 info (6 fixed or hardened, 5 accepted and documented). Every "fixed" entry has a regression test that fails on the code before the fix.
 - Gates unchanged: `FINANCIAL_GATE=HOLD`, `EXECUTOR_ARMED=false`, `SETTLEMENT_ARMED=false`, `QUALIFIED_DEPLOYMENT_COMMIT` empty, stored gaming reward policy disabled.
+
+## 2026-12-19 live audit fixes (branch `claude/security-audit-fixes-2026-12-19`)
+Status of **F7: MERGED** (owner-only financial policy authority; PR #3, merge commit `d1c9793`). The "prepared, not applied" notes above are historical.
+
+Frontend items from the 19 Dec live audit (code + simulated tests; no live verification):
+- Chat/profile image allow-list pinned to this app's exact storage hosts and upload paths (no `*.supabase.co` / `*.base44.app` suffix match).
+- Production builds no longer take `app_base_url`, `functions_version` (or `app_id`, when the build sets it) from the page URL, and accept `access_token` from the URL only on the platform-login callback page, in memory and never persisted; anywhere else it is stripped before the SDK can store it.
+- Provider (DexScreener) pair links render only for https DexScreener pair pages; the official trading link is re-checked against the approved-host rule in the browser.
+- A `Messages?with=<id>` link now asks the signed-in player to confirm before a conversation is created.
+- Content-Security-Policy meta tag in `index.html` (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, scoped script, media and font sources; `frame-ancestors` cannot be set in a meta tag, X-Frame-Options comes from the host).
+- `/.well-known/security.txt` (RFC 9116).
+- Dependencies: `semver@6` pinned to 6.3.2 (GHSA-rfgr-cjwv-66j6), `playwright` moved to devDependencies, unused `@stripe/*`, `react-leaflet` and `html2canvas` removed.
+- Session hygiene: the stored wallet session is cleared when the server rejects it (expired, revoked or banned), after a re-check, as well as at logout.
+Backend items from the same audit are listed with their own changes on the same branch.

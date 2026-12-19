@@ -8,6 +8,11 @@ function getUser() {
   try { return JSON.parse(localStorage.getItem('404x1_user') || 'null'); } catch { return null; }
 }
 
+// Entity ids are short opaque tokens; anything else in `?with=` is ignored.
+export function isPlayerId(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
 function formatTime(ts) {
   if (!ts) return '';
   const d = new Date(ts);
@@ -32,6 +37,9 @@ export default function Messages() {
   const [searchResults, setSearchResults] = useState([]);
   const [searching, setSearching] = useState(false);
   const [deletingConv, setDeletingConv] = useState(null);
+  // A `?with=<player id>` link only proposes a conversation; nothing is created until the
+  // signed-in player confirms it, so a crafted link cannot open DMs on their behalf.
+  const [pendingWithId, setPendingWithId] = useState(null);
 
   const bottomRef = useRef(null);
 
@@ -43,10 +51,21 @@ export default function Messages() {
     if (!user) return;
     if (convId) {
       loadConversation(convId);
-    } else if (withId) {
-      startNewDM(withId);
+    } else if (withId && isPlayerId(withId) && withId !== user.id) {
+      setPendingWithId(withId);
     }
   }, [user]);
+
+  const confirmPendingDM = () => {
+    const id = pendingWithId;
+    setPendingWithId(null);
+    if (id) startNewDM(id);
+  };
+
+  const cancelPendingDM = () => {
+    setPendingWithId(null);
+    window.history.replaceState({}, '', createPageUrl('Messages'));
+  };
 
   // Load all conversations
   const loadConversations = async () => {
@@ -267,6 +286,25 @@ export default function Messages() {
           <span className="dm-sidebar-title">DMs</span>
           <button className="new-dm-btn" onClick={() => setShowNewDM(!showNewDM)}>+ NEW</button>
         </div>
+
+        {pendingWithId && (
+          <div className="new-dm-form" role="alertdialog" aria-labelledby="dm-confirm-title" data-testid="dm-confirm">
+            <div id="dm-confirm-title" style={{ fontSize: '11px', color: '#e8fff1', marginBottom: '6px' }}>
+              Start a private conversation with this player?
+            </div>
+            <div style={{ fontSize: '10px', color: '#82998b', marginBottom: '8px', wordBreak: 'break-all' }}>
+              Player ID <span style={{ fontFamily: 'var(--font-mono, monospace)', color: '#00ff88' }}>{pendingWithId}</span>{' · '}
+              <a href={`${createPageUrl('Profile')}?id=${encodeURIComponent(pendingWithId)}`} style={{ color: '#00ff88' }}>view profile</a>
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button className="new-dm-btn" style={{ flex: 1 }} onClick={confirmPendingDM}>START CONVERSATION</button>
+              <button onClick={cancelPendingDM}
+                style={{ flex: 1, background:'none', border:'1px solid #1d2b22', color:'#82998b', cursor:'pointer', padding:'4px 10px', fontSize:'11px', fontFamily:"var(--font-body)" }}>
+                CANCEL
+              </button>
+            </div>
+          </div>
+        )}
 
         {showNewDM && (
           <div className="new-dm-form">

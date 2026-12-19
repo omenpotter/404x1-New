@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
-import { getSessionPlayer } from '../../shared/session.ts';
+import { requireStaff } from '../../shared/staff.ts';
+import { redactDeletedMessage, redactQuotesOf } from '../../shared/messageRedaction.ts';
 
 // Deducts up to `want` RP without ever taking a balance below zero; returns what was actually taken.
 // Conditional on the balance read, retried on a lost race.
@@ -41,13 +42,12 @@ Deno.serve(async (req) => {
         const base44 = createClientFromRequest(req);
 
         // Moderator is the authenticated caller — never trust client-supplied moderator_id.
-        const moderator = await getSessionPlayer(base44, session_token);
-        if (!moderator || !['moderator', 'admin', 'superuser'].includes(moderator.user_role)) {
+        // A banned staff member holds no authority, and their session is ended when it is presented here.
+        const staff = await requireStaff(base44, session_token);
+        if (!staff.ok) {
             return Response.json({ success: false, error: 'Insufficient permissions' }, { status: 403 });
         }
-        if (moderator.is_banned === true) {
-            return Response.json({ success: false, error: 'Insufficient permissions' }, { status: 403 });
-        }
+        const moderator = staff.player;
 
         const targetPlayer = await base44.asServiceRole.entities.Player.get(target_player_id);
         if (!targetPlayer) {
@@ -145,11 +145,12 @@ Deno.serve(async (req) => {
                 // The deletion is the claim: an already-deleted message costs the target nothing and pays nobody again.
                 const gone = await base44.asServiceRole.entities.Message.updateMany(
                     { id: message_id, is_deleted: { $ne: true } },
-                    { $set: { is_deleted: true, deleted_by: moderator.id } }
+                    { $set: redactDeletedMessage(moderator.id) }
                 );
                 if (!gone?.updated) {
                     return Response.json({ success: false, error: 'Message is already deleted' }, { status: 409 });
                 }
+                await redactQuotesOf(base44.asServiceRole.entities, message_id);
                 const takenOrNull = await deductFloored(base44, target_player_id, 5);
                 const taken = takenOrNull ?? 0; // the message is already deleted; a lost race only skips the RP cost
                 rpChange = -taken;
