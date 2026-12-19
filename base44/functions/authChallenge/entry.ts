@@ -1,23 +1,14 @@
 import { corsHeaders } from '../../shared/cors.ts';
 import { addressFitsChain, isBase58Address, isEvmAddress } from '../../shared/addressFormat.ts';
 import { challengeSecret, issueChallenge } from '../../shared/authChallenge.ts';
+import { clientKey, createLimiter } from '../../shared/rateLimit.ts';
 
-// Rate limiting is per function instance (Base44 gives functions no shared counter store without a new entity, which
-// needs owner approval). It stops a single client hammering the endpoint; it is not a global quota. Recorded as a
-// platform limitation in REMAINING_PLATFORM_BLOCKERS.md rather than presented as a distributed guarantee.
+// Rate limiting is per function instance (shared/rateLimit.ts explains why). Callers are keyed by IP address, with the
+// Origin header only as the fallback when the edge reports no address.
 const WINDOW_MS = 60_000;
 const PER_WALLET = 12;
-const PER_ORIGIN = 120;
-const hits = new Map<string, number[]>();
-
-function allow(key: string, limit: number, now: number): boolean {
-  const list = (hits.get(key) || []).filter((t) => now - t < WINDOW_MS);
-  if (list.length >= limit) { hits.set(key, list); return false; }
-  list.push(now);
-  hits.set(key, list);
-  if (hits.size > 5000) hits.clear(); // bounded memory; a burst this large is already throttled per key
-  return true;
-}
+const PER_CLIENT = 120;
+const limiter = createLimiter(WINDOW_MS);
 
 /**
  * Issue a single-use, short-lived sign-in challenge for a wallet.
@@ -51,7 +42,7 @@ Deno.serve(async (req) => {
         // script. A non-browser caller may omit it; the challenge is then only usable from an allowed origin anyway.
         const origin = req.headers.get('origin') || '';
         const now = Date.now();
-        if (!allow(`o:${origin}`, PER_ORIGIN, now) || !allow(`w:${wallet}`, PER_WALLET, now)) {
+        if (!limiter.allow(clientKey(req, origin), PER_CLIENT, now) || !limiter.allow(`w:${wallet}`, PER_WALLET, now)) {
             return new Response(JSON.stringify({ success: false, error: 'Too many sign-in attempts. Please wait a moment.' }), { status: 200, headers });
         }
 

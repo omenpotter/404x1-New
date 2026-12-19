@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer, isBanned } from '../../shared/session.ts';
+import { accountOldEnough, accountTooNewMessage } from '../../shared/accountAge.ts';
 import { MAX_DEBIT_ATTEMPTS, pendingMarker, reconcilePending, reconcilePendingDetailed, versionFilter } from '../../shared/economy.ts';
 
 // Cross-account farming guard: transfers between the same two accounts per day. Derived from the RpAward ledger rows
@@ -34,6 +35,10 @@ Deno.serve(async (req) => {
         }
         if (isBanned(fromPlayer)) {
             return Response.json({ error: 'Your account is suspended' }, { status: 403 });
+        }
+        // Farming guard: a freshly created account cannot pass RP on (shared/accountAge.ts).
+        if (!accountOldEnough(fromPlayer)) {
+            return Response.json({ error: accountTooNewMessage(fromPlayer, 'tip RP'), code: 'account_too_new' }, { status: 403 });
         }
 
         if (fromPlayer.id === to_user_id) {

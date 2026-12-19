@@ -8,11 +8,20 @@ import { challengeSecret, legacySigninClosed, parseChallenge, verifyChallenge } 
 import { parseMessage } from '../../shared/signInMessage.ts';
 import { walletOwners, claimRank, AMBIGUOUS_MESSAGE, storedWallet } from '../../shared/walletOwnership.ts';
 import { walletKey } from '../../shared/signInMessage.ts';
+import { clientKey, createLimiter } from '../../shared/rateLimit.ts';
 
 // Freshness: 5 minutes for a returning account, 30 minutes only for a new wallet choosing a username
 // (see shared/authNonce.ts). The widest window is checked here; the exact one once we know which case applies.
 const MAX_AGE_MS = NEW_WALLET_MAX_AGE_MS;
 const LEGACY_FUTURE_SKEW_MS = 60 * 1000; // clock skew tolerated for a legacy message dated ahead of the server
+
+// Sign-in attempts, per function instance (shared/rateLimit.ts). Per client: the same budget as authChallenge. Per wallet:
+// looser than authChallenge's 12, because a successful sign-in already needs one of those challenges; this bound only caps
+// failed attempts against one wallet.
+const WINDOW_MS = 60_000;
+const PER_WALLET = 60;
+const PER_CLIENT = 120;
+const limiter = createLimiter(WINDOW_MS);
 
 // Signature verification lives in base44/shared/walletSignature.ts and is shared with
 // the wallet-linking endpoint, so both paths accept exactly the same proof of ownership.
@@ -56,6 +65,11 @@ Deno.serve(async (req) => {
 
         if (!wallet_address) {
             return new Response(JSON.stringify({ success: false, error: 'wallet_address is required' }), { status: 200, headers });
+        }
+
+        const attemptAt = Date.now();
+        if (!limiter.allow(clientKey(req), PER_CLIENT, attemptAt) || !limiter.allow(`w:${walletKey(String(wallet_address))}`, PER_WALLET, attemptAt)) {
+            return new Response(JSON.stringify({ success: false, error: 'Too many sign-in attempts. Please wait a moment.' }), { status: 200, headers });
         }
 
         // Require wallet signature

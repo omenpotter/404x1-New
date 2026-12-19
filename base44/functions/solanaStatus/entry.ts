@@ -3,6 +3,7 @@ import {
   fetchDexPairs, fetchMintInfo, fetchTreasury, isValidMint, lifecycleFromPairs,
   marketFreshness, publicConfigRow,
 } from '../../shared/solana.ts';
+import { clientKey, createLimiter } from '../../shared/rateLimit.ts';
 
 // Read-only Solana market status. The mint is taken from stored configuration only,
 // never from the caller, so this endpoint cannot be pointed at an arbitrary token.
@@ -16,6 +17,15 @@ const TTL_MS = 45_000;
 // They are published unless the network is paused, so transparency works before launch too.
 const treasuryCache = new Map<string, CacheEntry>();
 const TREASURY_TTL_MS = 60_000;
+
+// A provider answer that failed (mint check failed, no pair) is cached like any other for TTL_MS above. An unexpected error
+// is remembered for FAILURE_TTL_MS, so repeated calls while something is down do not each start another round of RPC calls.
+const FAILURE_TTL_MS = 30_000;
+let lastError: { at: number; body: any } | null = null;
+// Per-client budget (shared/rateLimit.ts).
+const WINDOW_MS = 60_000;
+const PER_CLIENT = 60;
+const limiter = createLimiter(WINDOW_MS);
 
 async function readTreasury(config: any): Promise<any> {
   const wallet = config?.treasury_wallet || '';
@@ -34,6 +44,10 @@ async function readTreasury(config: any): Promise<any> {
 
 export default async function (req: Request): Promise<Response> {
   try {
+    if (!limiter.allow(clientKey(req), PER_CLIENT)) {
+      return Response.json({ ok: true, available: false, reason: 'rate_limited', error: 'Too many requests. Please wait a moment.', treasury: null, checked_at: new Date().toISOString() });
+    }
+    if (lastError && Date.now() - lastError.at < FAILURE_TTL_MS) return Response.json({ ...lastError.body, cached: true }, { status: 500 });
     const base44 = createClientFromRequest(req);
     const rows = await base44.asServiceRole.entities.NetworkConfig.filter({ network: 'solana' }, '-created_date', 5);
     const row = (rows || [])[0];
@@ -105,6 +119,9 @@ export default async function (req: Request): Promise<Response> {
     cache.set(mint, { at: Date.now(), body });
     return Response.json({ ...body, treasury });
   } catch (error) {
-    console.error('solanaStatus failed', (error as Error).message); return Response.json({ ok: false, available: false, reason: 'provider_error', error: 'Could not complete the request' }, { status: 500 });
+    console.error('solanaStatus failed', (error as Error).message);
+    const body = { ok: false, available: false, reason: 'provider_error', error: 'Could not complete the request' };
+    lastError = { at: Date.now(), body };
+    return Response.json(body, { status: 500 });
   }
 }

@@ -1,5 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getSessionPlayer } from '../../shared/session.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { requireStaff } from '../../shared/staff.ts';
 
 // Same ordering moderateUser uses: a staff member must never act on a peer or a superior.
 const ROLE_LEVEL = { member: 0, trusted: 1, moderator: 2, admin: 3, superuser: 4 };
@@ -16,11 +16,12 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const mod = await getSessionPlayer(base44, session_token);
-    if (!mod) return Response.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    if (!['moderator','admin','superuser'].includes(mod.user_role)) {
+    const staff = await requireStaff(base44, session_token);
+    if (!staff.ok && staff.reason === 'unauthenticated') return Response.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    if (!staff.ok) {
       return Response.json({ success: false, error: 'Insufficient permissions' }, { status: 403 });
     }
+    const mod = staff.player;
 
     const targets = await base44.asServiceRole.entities.Player.filter({ id: target_player_id }, '-created_date', 1);
     const target = targets[0];

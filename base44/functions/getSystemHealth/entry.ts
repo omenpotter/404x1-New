@@ -1,5 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
-import { getSessionPlayer } from '../../shared/session.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { ADMIN_ROLES, requireStaff } from '../../shared/staff.ts';
 import { corsHeaders as buildCorsHeaders } from '../../shared/cors.ts';
 
 Deno.serve(async (req) => {
@@ -16,10 +16,10 @@ Deno.serve(async (req) => {
 
         // Require staff authentication — operational metrics are not public
         const session_token = req.headers.get('Authorization')?.replace('Bearer ', '');
-        const caller = await getSessionPlayer(base44, session_token);
-        if (!caller) return Response.json({ error: 'Unauthorized' }, { status: 401, headers: corsHeaders });
         // Owner policy 3: operational and infrastructure detail is administrative. Moderators do not see it.
-        if (!['admin', 'superuser'].includes(caller.user_role)) {
+        const staff = await requireStaff(base44, session_token, ADMIN_ROLES);
+        if (!staff.ok && staff.reason === 'unauthenticated') return Response.json({ error: 'Unauthorized' }, { status: 401, headers: corsHeaders });
+        if (!staff.ok) {
             return Response.json({ error: 'Forbidden' }, { status: 403, headers: corsHeaders });
         }
 

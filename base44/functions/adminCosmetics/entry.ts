@@ -1,6 +1,7 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
 import { corsHeaders } from '../../shared/cors.ts';
+import { ADMIN_ROLES, isActiveStaff, revokeIfBanned } from '../../shared/staff.ts';
 import {
   auditCatalogue,
   isCategory,
@@ -15,7 +16,8 @@ import {
 /** Session admin/superuser, or a platform admin reaching this from the dashboard. */
 async function authorizeAdmin(base44: any, sessionToken: string | undefined) {
   const player = await getSessionPlayer(base44, sessionToken);
-  if (player && ['admin', 'superuser'].includes(player.user_role)) return player;
+  if (isActiveStaff(player, ADMIN_ROLES)) return player;
+  await revokeIfBanned(base44, player);
   const platformUser = await base44.auth.me().catch(() => null);
   if (platformUser?.role === 'admin') {
     return { id: platformUser.id, username: platformUser.full_name || 'platform-admin', user_role: 'admin', platform: true };

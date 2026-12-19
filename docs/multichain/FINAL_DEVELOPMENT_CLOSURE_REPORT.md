@@ -53,7 +53,7 @@ Cosmetics: launcher fixed (supported executable); one real stale assertion fixed
 Vitest 1024 / 97 files; tsc 0; ESLint 0 warnings; `npm audit` 0; production, preview, demo and fresh-copy builds and audio validation pass (12/12 recordings); nocross audit 13/3 skipped.
 
 ## Ratings (evidence-based, no inflation; 9.5 is the owner standard and is NOT reached on every axis)
-Code/tests 9.3 · Security design 8.5 (F15 not wallet-verified, F7 pending, legacy path open) · Performance 8.8 (10/14 pages at 95) · Browser compatibility 9.2 (one engine-level intermittency, explained) · Financial safety 9.5 (all gates closed) · Operational readiness 7.5 (no platform credentials, no real-wallet or human testing).
+Code/tests 9.3 · Security design 8.5 (F15 not wallet-verified, F7 pending at the time (since merged: PR #3, `d1c9793`), legacy path open) · Performance 8.8 (10/14 pages at 95) · Browser compatibility 9.2 (one engine-level intermittency, explained) · Financial safety 9.5 (all gates closed) · Operational readiness 7.5 (no platform credentials, no real-wallet or human testing).
 
 ---
 
@@ -90,3 +90,19 @@ WebKit music: 51/51 on every run since the ledger replaced the timing window (10
 
 ## What is still not proven here
 Real wallets, real Safari/iOS/Android, human listening and screen readers, live Base44 behaviour (Origin forwarding, atomicity), production backup and restore. These are owner checklist items, not development work.
+
+---
+
+# 2026-12-19 live audit fixes (branch `claude/security-audit-fixes-2026-12-19`)
+Status of **F7: MERGED** (owner-only financial policy authority; PR #3, merge commit `d1c9793`). Earlier mentions of F7 as pending or approval-ready in this report are historical.
+
+Frontend items from the 19 Dec live audit (code + simulated tests; no live verification):
+- Chat/profile image allow-list pinned to this app's exact storage hosts and upload paths (no `*.supabase.co` / `*.base44.app` suffix match).
+- Production builds no longer take `app_base_url`, `functions_version` (or `app_id`, when the build sets it) from the page URL, and accept `access_token` from the URL only on the platform-login callback page, in memory and never persisted; anywhere else it is stripped before the SDK can store it.
+- Provider (DexScreener) pair links render only for https DexScreener pair pages; the official trading link is re-checked against the approved-host rule in the browser.
+- A `Messages?with=<id>` link now asks the signed-in player to confirm before a conversation is created.
+- Content-Security-Policy meta tag in `index.html` (`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, scoped script, media and font sources; `frame-ancestors` cannot be set in a meta tag, X-Frame-Options comes from the host).
+- `/.well-known/security.txt` (RFC 9116).
+- Dependencies: `semver@6` pinned to 6.3.2 (GHSA-rfgr-cjwv-66j6), `playwright` moved to devDependencies, unused `@stripe/*`, `react-leaflet` and `html2canvas` removed.
+- Session hygiene: the stored wallet session is cleared when the server rejects it (expired, revoked or banned), after a re-check, as well as at logout.
+Backend items from the same audit are listed with their own changes on the same branch.

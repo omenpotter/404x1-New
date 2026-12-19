@@ -1,6 +1,7 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { authorizeCronOrAdmin } from '../../shared/session.ts';
 import { escapeHtml } from '../../shared/telegram.ts';
+import { redactDeletedMessage, redactQuotesOf } from '../../shared/messageRedaction.ts';
 
 const TELEGRAM_BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN');
 const TELEGRAM_CHAT_ID = Deno.env.get('TELEGRAM_CHAT_ID');
@@ -160,10 +161,8 @@ Deno.serve(async (req) => {
             if (!violation) continue;
 
             try {
-                await base44.asServiceRole.entities.Message.update(msg.id, {
-                    is_deleted: true,
-                    deleted_by: '404x1 Chat Moderator AI'
-                });
+                await base44.asServiceRole.entities.Message.update(msg.id, redactDeletedMessage('404x1 Chat Moderator AI'));
+                await redactQuotesOf(base44.asServiceRole.entities, msg.id);
                 stats.deleted++;
             } catch(e) { continue; }
 

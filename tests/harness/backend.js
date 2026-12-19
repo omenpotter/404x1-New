@@ -20,15 +20,13 @@ const secrets = new WeakMap(); // key material lives only here, in memory
 
 // Test-only defaults, used when a test's own __env does not name the key. The challenge secret is a fixed in-memory test
 // value (never a real secret) so every suite can use the server-issued sign-in flow the shipped client uses. A test that
-// needs it absent sets AUTH_CHALLENGE_SECRET: '' (and no CRON_SECRET) in its __env.
+// needs it absent sets AUTH_CHALLENGE_SECRET: '' in its __env. (CRON_SECRET is never a fallback for it: signInMessage.ts.)
 // LEGACY_SIGNIN_MODE defaults to 'closed': every suite runs in the post-release state, so nothing silently depends on the
 // legacy client-composed sign-in (which also closes by date on 2026-12-22). Legacy-retirement tests opt in explicitly.
 const HARNESS_ENV_DEFAULTS = { AUTH_CHALLENGE_SECRET: 'harness-only-auth-challenge-secret-not-a-real-key', LEGACY_SIGNIN_MODE: 'closed', AUTH_ALLOW_LOCAL_ORIGINS: '1' }; // the harness serves the app on localhost
 function harnessEnv(k) {
   const env = globalThis.__env || {};
   if (Object.prototype.hasOwnProperty.call(env, k)) return env[k];
-  // A test that configures its own cron secret is testing the real fallback order: add no dedicated key behind its back.
-  if (k === 'AUTH_CHALLENGE_SECRET' && Object.prototype.hasOwnProperty.call(env, 'CRON_SECRET')) return undefined;
   return HARNESS_ENV_DEFAULTS[k];
 }
 
@@ -59,6 +57,7 @@ async function loadOnce(name) {
   return handler;
 }
 
+let walletCalls = 0;
 /** Call a function like the Base44 gateway would: POST JSON, get {status, json}. */
 export async function call(name, body = {}, headers = {}) {
   // The web client always states the network of the sign-in it is redeeming. Mirror that here unless a test sets `network: null`
@@ -66,6 +65,9 @@ export async function call(name, body = {}, headers = {}) {
   if (name === 'authWallet' && body.network === undefined && typeof body.message === 'string') {
     const m = /\n- urn:404x1:network:(solana|x1|evm)(\n|$)/.exec(body.message); if (m) body = { ...body, network: m[1] };
   }
+  // authWallet has the same per-instance sign-in budget as authChallenge (shared/rateLimit.ts): spread a long suite's
+  // sign-ins over fresh instances the same way issueForLogin does.
+  if (name === 'authWallet' && ++walletCalls % 100 === 0) cache.delete('authWallet');
   const handler = await load(name);
   const req = new Request(`http://isolated.local/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:5173', ...headers }, body: JSON.stringify(body) });
   const res = await handler(req);

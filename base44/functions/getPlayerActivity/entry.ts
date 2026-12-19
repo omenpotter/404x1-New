@@ -1,5 +1,6 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
+import { ADMIN_ROLES, isActiveStaff, revokeIfBanned } from '../../shared/staff.ts';
 import { normalizeImageUrl } from '../../shared/images.ts';
 // Resolves permanent cosmetics and timed perks into the appearance the profile renders.
 import { appearancePublic, publicCosmetic } from '../../shared/cosmetics.ts';
@@ -47,14 +48,15 @@ Deno.serve(async (req) => {
   if (!player_id) return Response.json({ success: false, error: 'player_id required' });
 
   // Only the player themselves or staff (moderator/admin/superuser) may view full activity
-  const isStaff = ['moderator', 'admin', 'superuser'].includes(caller.user_role);
+  const isStaff = isActiveStaff(caller);
   if (player_id !== caller.id && !isStaff) {
+    await revokeIfBanned(base44, caller);
     return Response.json({ success: false, error: 'Forbidden' }, { status: 403 });
   }
 
   // Owner policy 1: a moderator sees the balance it needs for moderation, never the economy ledger.
   // The full RP history stays with the account owner, administrators and superusers.
-  const canSeeEconomy = player_id === caller.id || ['admin', 'superuser'].includes(caller.user_role);
+  const canSeeEconomy = player_id === caller.id || isActiveStaff(caller, ADMIN_ROLES);
 
   try {
     const [players, messages, rpReceived, rpSent] = await Promise.all([

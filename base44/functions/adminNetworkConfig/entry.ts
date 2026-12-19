@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
 import { getSessionPlayer } from '../../shared/session.ts';
+import { ADMIN_ROLES, isActiveStaff, revokeIfBanned } from '../../shared/staff.ts';
 import {
   fetchDexPairs, fetchMintInfo, isApprovedTradingUrl, isValidMint, lifecycleFromPairs,
 } from '../../shared/solana.ts';
@@ -23,7 +24,9 @@ export default async function (req: Request): Promise<Response> {
     const body = await req.json().catch(() => ({}));
 
     const caller = await getSessionPlayer(base44, body?.session_token);
-    let operator: any = caller && ['admin', 'superuser'].includes(caller.user_role) ? caller : null;
+    // A banned admin holds no authority (their session is ended here); a platform admin can still act from the dashboard.
+    let operator: any = isActiveStaff(caller, ADMIN_ROLES) ? caller : null;
+    if (!operator) await revokeIfBanned(base44, caller);
     let isPlatform = false;
     if (!operator) {
       const platformUser = await base44.auth.me().catch((e: any) => (e.status === 401 ? null : Promise.reject(e)));

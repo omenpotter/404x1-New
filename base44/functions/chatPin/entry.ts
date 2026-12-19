@@ -1,5 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.6';
-import { getSessionPlayer } from '../../shared/session.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { requireStaff } from '../../shared/staff.ts';
 import { corsHeaders } from '../../shared/cors.ts';
 
 Deno.serve(async (req) => {
@@ -17,11 +17,9 @@ Deno.serve(async (req) => {
 
         const base44 = createClientFromRequest(req);
 
-        const player = await getSessionPlayer(base44, body.session_token);
-        if (!player) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
-        const modRoles = ['moderator', 'admin', 'superuser'];
-        if (!modRoles.includes(player.user_role)) {
+        const staff = await requireStaff(base44, body.session_token);
+        if (!staff.ok && staff.reason === 'unauthenticated') return Response.json({ error: 'Unauthorized' }, { status: 401 });
+        if (!staff.ok) {
             return Response.json({ error: 'Not authorised' }, { status: 403 });
         }
 

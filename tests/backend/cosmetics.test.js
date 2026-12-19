@@ -14,7 +14,7 @@ const CATALOGUE = [
   ['amber_watch', 'frame', 'rare', 3200, null], ['bloodline', 'frame', 'rare', 3600, null], ['ghost_protocol', 'frame', 'legendary', 8000, null]
 ];
 const seedCatalogue = () => CATALOGUE.forEach(([slug, category, tier, price_rp, color], i) => db.seed('Cosmetic', { slug, name: slug.replace(/_/g, ' '), category, tier, price_rp, active: true, sort_order: i, preview_color: color, preview_glow: category === 'frame' ? `0 0 8px #00ff88` : null, description: '' }));
-const rich = async (name, rp = 100000, extra = {}) => { const p = await newPlayer(name); await (await import('../harness/fakeSdk.js')).createClientFromRequest().asServiceRole.entities.Player.update(p.id, { reputation_points: rp, is_verified: true, ...extra }); return p; };
+const rich = async (name, rp = 100000, extra = {}) => { const p = await newPlayer(name); await (await import('../harness/fakeSdk.js')).createClientFromRequest().asServiceRole.entities.Player.update(p.id, { reputation_points: rp, is_verified: true, created_date: new Date(Date.now() - 8 * 86400000).toISOString() /* past the 7-day minimum for tips and conversion */, ...extra }); return p; };
 const row = (p) => db.dump('Player').find((x) => x.id === p.id);
 const buy = (p, slug, extra = {}) => call('buyCosmetic', { session_token: p.token, slug, ...extra });
 

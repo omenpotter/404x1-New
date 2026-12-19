@@ -1,5 +1,5 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.20';
-import { getSessionPlayer } from '../../shared/session.ts';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.60';
+import { requireStaff } from '../../shared/staff.ts';
 
 // Owner policy 1 and 2: a moderator sees the moderation record it needs for accountability, never the
 // higher-authority administrative trail and never the financial record. Admins and superusers see everything.
@@ -12,10 +12,11 @@ Deno.serve(async (req) => {
 
   try {
     // Auth: only admin/moderator/superuser may read moderation logs.
-    const caller = await getSessionPlayer(base44, session_token);
-    if (!caller || !['admin', 'moderator', 'superuser'].includes(caller.user_role)) {
+    const staff = await requireStaff(base44, session_token);
+    if (!staff.ok) {
       return Response.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
+    const caller = staff.player;
 
     const isModerator = caller.user_role === 'moderator';
 

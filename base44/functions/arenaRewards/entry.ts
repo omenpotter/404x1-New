@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     return Response.json({
       success: true,
       ...payoutStatus(),
-      caps: { daily: Number(row.daily_cap) || 0, weekly: Number(row.weekly_cap) || 0 },
+      caps: { daily: Number(row?.daily_cap) || 0, weekly: Number(row?.weekly_cap) || 0 },
       configured_events: configuredEventCount(row),
       totals: APPROVED_TOTALS,
       events,
